@@ -51,12 +51,13 @@ Name the species as your read; the user confirms it. Music goes in through the a
 The light way: one photo from each burst they want, a folder holding only those bursts, or a video.
 
 1. **Bursts:** `python3 BC/bursts.py list FOLDER --sheet WORK/bursts` (photos: `--with` their names,
-   per folder; it makes the folder), one look at its sheet (two crops of the bird per burst): species, and flying,
-   perched or mixed. Then the proposal. Canon RAWs: camera JPEGs (developing them is untested).
+   per folder; it makes the folder), one look at its sheet (two crops of the bird per burst):
+   species, and flying, perched or mixed. Then the proposal. Canon RAWs: camera JPEGs (developing
+   them is untested).
 2. **Each clip**, numbered in `OUT` in the order shot, one command (10-minute timeout; a
    developed burst takes about 6 s a frame: say how long first):
-   `uv run BC/make.py SRC --flying -o OUT/<n>-<what>-<first frame>.mp4 --work WORK/<n>` (it makes
-   the folders itself)
+   `uv run BC/make.py SRC --flying -o OUT/<n>-<what>-<first frame>.mp4 --work WORK/<n>`. It makes
+   the folders, opens a progress page in the browser and notifies when done (Chinese: `--lang zh`).
    - SRC: the photo the user gave (it stands for its burst), the folder, or the video.
      `--perched`: held still (a 5 fps burst smoothed to 30 fps).
    - Choices: `--shape 3:4` or `9:16` (default 4:3 flying, 3:4 perched), `--short 1080` (default

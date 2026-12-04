@@ -84,8 +84,9 @@ Open the bursts sheet for them (`open WORK/bursts/sheet-1.jpg`), so they see the
 
 ## Before a long run
 
-One line, before anything that takes over a minute: "This takes about 4 minutes; I'll tell you
-when it's done. You can stop me any time." About 6 s a frame for a developed burst, 1 minute for
+One line, before anything that takes over a minute: "This takes about 4 minutes. A page opens in
+your browser to show how it's going, and you'll get a notification when it's ready. You can stop me
+any time." About 6 s a frame for a developed burst, 1 minute for
 camera JPEGs, 20 s per second of 4K video.
 
 ## After each clip

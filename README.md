@@ -37,7 +37,8 @@ Claude plan** (Pro or higher).
    - **Pick:** in Finder, select one photo from each burst you want, press Option-Command-C, paste
      into the message and send. Or drag in a folder or a video.
    - **Say OK:** Claude shows the birds it found and suggests the settings. Change any you like.
-   - **Wait:** about 5 minutes a burst. The clip lands in your Movies folder.
+   - **Wait:** about 5 minutes a burst. A page in your browser shows how it's going, and a
+     notification says when it's ready. The clip lands in your Movies folder.
 
 **Along the way:**
 

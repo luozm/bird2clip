@@ -199,3 +199,15 @@ No places, names or file paths.
   in Chinese with the Chinese install line (帮我安装 Bird2Clip：…), all in Chinese. The guide's copy
   button now copies the line in the page's language.
 
+## 2026-12 · progress page · Sony A7 V · RAW burst, landing; 4K owl video, trimmed · "a progress bar for the minutes-long wait?"
+
+- make.py keeps a page up to date (each step, a bar, about how long is left; then a still, the clip's
+  length and shape, and a link) and sends a Mac notification when a clip is ready; no model calls.
+- Landing, developed: the count of developed photos drives the bar (20/51 at 2:06, "about 5 min
+  left"); steps took 3 s, 4:25, 16 s, 27 s, 4 s, 8 s against estimates of 4 s, 4:50, 28 s, 21 s, 9 s,
+  21 s. The clip's frames are the same as before.
+- The Chinese page (`--lang zh`) for a trimmed owl video; a stopped clip shows "停了，Claude 会在对话里
+  说明怎么办" without the technical reason.
+- Found on the way: a trimmed video could not be held still, since lock.py will not write beside its
+  source and the cut lay in the same folder. The cut now has a folder of its own.
+

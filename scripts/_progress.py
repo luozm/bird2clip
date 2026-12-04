@@ -1,0 +1,212 @@
+"""The progress page make.py keeps up to date while it works, so the user can see what is going
+on during a minutes-long run without Claude spending a message on it.
+
+One page per session (WORK/progress.html), one card per clip (each WORK/<n>/progress.json): the
+step it is on, a bar, roughly how long is left, and when it is done a still from the clip and a
+link to it. The page reloads itself every 2 s while anything is running. make.py opens it in the
+browser at the start of a batch, and a Mac notification says when each clip is ready.
+BIRD2CLIP_QUIET=1 (or make.py --no-page) leaves both out.
+"""
+from __future__ import annotations
+
+import html
+import json
+import os
+import subprocess
+import threading
+import time
+from pathlib import Path
+
+WORDS = {
+    "en": dict(
+        making="Making {n} clip{s}", done_all="All done", left="about {t} left", ready="Ready",
+        open="Open the clip", stopped="Stopped. Claude will explain in the chat what to do.", waiting="waiting", note="This page updates by itself. "
+        "You can use your Mac for other things meanwhile; a notification says when each clip is ready.",
+        done_note="Your clips are in your Movies folder, in RedNote. Please watch each one once before posting.",
+        min="{n} min", sec="{n} s", notify_ok="{f} is ready", notify_bad="{f} stopped",
+        find="Finding the burst", develop="Developing {n} photos from the RAW", jpegs="Reading the camera's {n} JPEGs",
+        follow="Following the bird", hold="Holding it steady", fill="Filling the {n} frames the camera skipped",
+        smooth="Smoothing to {fps} frames a second", slow="Making it slow motion", dark="Brightening the dark bird",
+        finish="Colour and finishing", check="Checking the clip", trim="Cutting out the part you chose",
+        bird="Finding the bird", hold2="Holding it steady, in a smaller frame",
+    ),
+    "zh": dict(
+        making="正在做 {n} 条短片", done_all="都做好了", left="还要大约 {t}", ready="做好了",
+        open="打开短片", stopped="停了，Claude 会在对话里说明怎么办。", waiting="等待中", note="这个页面会自己更新。等的时候可以用电脑做别的，"
+        "每条做好时会有通知。",
+        done_note="短片在“影片”文件夹的 RedNote 里。发之前请每条自己看一遍。",
+        min="{n} 分钟", sec="{n} 秒", notify_ok="做好了：{f}", notify_bad="停了：{f}",
+        find="找到这组连拍", develop="用 RAW 出片（{n} 张）", jpegs="读取相机直出（{n} 张）",
+        follow="镜头跟着鸟", hold="稳住画面", fill="补上相机漏拍的 {n} 帧", smooth="补到每秒 {fps} 帧",
+        slow="做慢动作", dark="深色的鸟提亮", finish="调色、收尾", check="检查成片", trim="剪出你要的片段",
+        bird="找鸟", hold2="稳住画面（画面小一点）",
+    ),
+}
+
+
+def say(lang: str, key: str, **kw) -> str:
+    return WORDS.get(lang, WORDS["en"])[key].format(**kw)
+
+
+def clock(secs: int) -> str:
+    return f"{secs // 60}:{secs % 60:02d}" if secs >= 60 else f"{secs} s"
+
+
+def span(lang: str, s: float) -> str:
+    return say(lang, "min", n=round(s / 60)) if s >= 90 else say(lang, "sec", n=max(5, round(s / 5) * 5))
+
+
+class Progress:
+    def __init__(self, work: Path, out: Path, lang: str = "en", quiet: bool = False):
+        self.work, self.out, self.lang = work, out, lang
+        self.quiet = quiet or os.environ.get("BIRD2CLIP_QUIET") == "1"
+        self.page = work.parent / "progress.html"
+        self.lock = threading.Lock()
+        self.steps: list[dict] = []                 # {key, label, est, count: (folder, total) | None, t0, t1}
+        self.state = dict(file=out.name, out=str(out), started=time.time(), status="running", note="", poster=None)
+        fresh = not self.page.exists() or time.time() - self.page.stat().st_mtime > 600
+        self.save()
+        if fresh and not self.quiet:
+            subprocess.run(["open", str(self.page)], capture_output=True)
+        threading.Thread(target=self._tick, daemon=True).start()
+
+    def plan(self, steps: list[tuple]) -> None:
+        """The steps still to come: (key, label, seconds, count) with count (folder, total) or None."""
+        with self.lock:
+            done = [s for s in self.steps if s["t0"]]
+            self.steps = done + [dict(key=k, label=l, est=e, count=c, t0=None, t1=None) for k, l, e, c in steps]
+        self.save()
+
+    def start(self, key: str, label: str | None = None, est: float = 5, count=None) -> None:
+        now = time.time()
+        with self.lock:
+            for s in self.steps:
+                if s["t0"] and not s["t1"]:
+                    s["t1"] = now
+            hit = next((s for s in self.steps if s["key"] == key and not s["t0"]), None)
+            if hit is None:                         # a step the plan did not know: before the rest
+                hit = dict(key=key, label=label or key, est=est, count=count, t0=None, t1=None)
+                at = next((i for i, s in enumerate(self.steps) if not s["t0"]), len(self.steps))
+                self.steps.insert(at, hit)
+            if label:
+                hit["label"] = label
+            hit["t0"] = now
+        self.save()
+
+    def finish(self, ok: bool, note: str = "", poster: Path | None = None) -> None:
+        now = time.time()
+        with self.lock:
+            for s in self.steps:
+                if s["t0"] and not s["t1"]:
+                    s["t1"] = now
+            self.steps = [s for s in self.steps if s["t0"]]
+            self.state.update(status="done" if ok else "stopped", note=note, poster=str(poster) if poster else None)
+        self.save()
+        if not self.quiet:
+            text = say(self.lang, "notify_ok" if ok else "notify_bad", f=self.out.name)
+            subprocess.run(["osascript", "-e", f'display notification {json.dumps(text)} with title "Bird2Clip" '
+                            f'sound name "Glass"'], capture_output=True)
+
+    def _fraction(self, s: dict, now: float) -> float:
+        if s["count"]:
+            folder, total = s["count"]
+            n = len(list(Path(folder).glob("*.jpg"))) if Path(folder).is_dir() else 0
+            return min(n / max(total, 1), 0.99)
+        return min((now - s["t0"]) / max(s["est"], 1), 0.95)
+
+    def _tick(self) -> None:
+        while self.state["status"] == "running":
+            time.sleep(2)
+            self.save()
+
+    def save(self) -> None:
+        with self.lock:                             # the ticker and the main thread both write
+            self._save()
+
+    def _save(self) -> None:
+        now = time.time()
+        if True:
+            spent = left = 0.0
+            rows = []
+            for s in self.steps:
+                if s["t1"]:
+                    spent += s["t1"] - s["t0"]
+                    rows.append(dict(label=s["label"], state="done", secs=round(s["t1"] - s["t0"])))
+                elif s["t0"]:
+                    f = self._fraction(s, now)
+                    took = now - s["t0"]
+                    # counted steps go by their rate once a tenth is done; the rest by the estimate
+                    total = took / f if s["count"] and f >= 0.1 else max(s["est"], took * 1.1)
+                    spent += took
+                    left += max(total - took, 0)
+                    extra = (f"{len(list(Path(s['count'][0]).glob('*.jpg'))) if Path(s['count'][0]).is_dir() else 0}"
+                             f"/{s['count'][1]}") if s["count"] else ""
+                    rows.append(dict(label=s["label"], state="now", secs=round(took), extra=extra))
+                else:
+                    left += s["est"]
+                    rows.append(dict(label=s["label"], state="next"))
+            card = dict(self.state, steps=rows, fraction=1.0 if self.state["status"] != "running" else
+                        spent / max(spent + left, 1), left=round(left), updated=now)
+        tmp = self.work / "progress.json.tmp"
+        tmp.write_text(json.dumps(card))
+        tmp.replace(self.work / "progress.json")
+        render(self.page, self.lang)
+
+
+def render(page: Path, lang: str) -> None:
+    """The page, from every clip's card in this session (the last 12 hours)."""
+    cards = []
+    for p in sorted(page.parent.glob("*/progress.json")):
+        try:
+            c = json.loads(p.read_text())
+        except (OSError, ValueError):
+            continue
+        if time.time() - c.get("updated", 0) < 12 * 3600:
+            c["dir"] = p.parent.name
+            cards.append(c)
+    cards.sort(key=lambda c: c["started"])
+    running = any(c["status"] == "running" for c in cards)
+    w = lambda k, **kw: html.escape(say(lang, k, **kw))  # noqa: E731
+    head = w("making", n=len(cards), s="" if len(cards) == 1 else "s") if running else w("done_all")
+    out = []
+    for c in cards:
+        state = c["status"]
+        bar = f'<div class="bar"><div style="width:{100 * c["fraction"]:.0f}%"></div></div>' if state == "running" else ""
+        sub = (w("left", t=span(lang, c["left"])) if state == "running" else
+               w("ready") if state == "done" else w("stopped"))     # the reason is Claude's to explain
+        steps = "".join(
+            f'<li class="{s["state"]}">{html.escape(s["label"])}'
+            + (f' <span>{clock(s["secs"])}</span>' if s["state"] == "done" else
+               f' <span>{html.escape(s.get("extra") or "")} {s["secs"] // 60}:{s["secs"] % 60:02d}</span>' if s["state"] == "now"
+               else "") + "</li>" for s in c["steps"])
+        still = (f'<a href="file://{html.escape(c["out"])}"><img src="{html.escape(c["dir"])}/poster.jpg" alt=""></a>'
+                 if state == "done" and c.get("poster") else "")
+        link = (f'<p class="clip">{html.escape(c["note"])} · <a href="file://{html.escape(c["out"])}">{w("open")}</a></p>'
+                if state == "done" else "")
+        out.append(f'<section class="{state}"><h2>{html.escape(c["file"])}</h2><p class="sub">{sub}</p>{bar}'
+                   f'{still}{link}<ul>{steps}</ul></section>')
+    refresh = '<meta http-equiv="refresh" content="2">' if running else ""
+    page_html = f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8">{refresh}
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Bird2Clip · {head}</title>
+<style>
+body {{ font: 16px/1.5 -apple-system, "PingFang SC", sans-serif; background: #f7f6f2; color: #1d211c;
+  max-width: 720px; margin: 32px auto; padding: 0 20px; }}
+h1 {{ font-size: 26px; margin: 0 0 4px; }} .note {{ color: #5d625a; margin: 0 0 24px; }}
+section {{ background: #fff; border: 1px solid #e2e0d8; border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; }}
+h2 {{ font-size: 18px; margin: 0; }} .sub {{ margin: 2px 0 10px; color: #5d625a; }}
+.stopped .sub {{ color: #a33a2a; }} .done .sub {{ color: #2e6b3f; font-weight: 600; }}
+.bar {{ height: 10px; background: #e6e9e1; border-radius: 5px; overflow: hidden; margin-bottom: 12px; }}
+.bar div {{ height: 100%; background: #2e6b3f; transition: width 1s; }}
+ul {{ list-style: none; padding: 0; margin: 0; font-size: 15px; }}
+li {{ padding: 2px 0 2px 24px; position: relative; color: #8a8e86; }}
+li::before {{ position: absolute; left: 0; }}
+li.done {{ color: #1d211c; }} li.done::before {{ content: "✓"; color: #2e6b3f; }}
+li.now {{ color: #1d211c; font-weight: 600; }} li.now::before {{ content: "●"; color: #2e6b3f; }}
+li.next::before {{ content: "○"; }} li span {{ color: #8a8e86; font-weight: 400; margin-left: 6px; }}
+img {{ max-width: 100%; width: 360px; max-height: 270px; object-fit: contain; object-position: left;
+  border-radius: 8px; display: block; margin: 4px 0 8px; }}
+.clip {{ margin: 0 0 10px; }} a {{ color: #2e6b3f; }}
+</style></head><body><h1>Bird2Clip · {head}</h1><p class="note">{w("note") if running else w("done_note")}</p>{"".join(out)}</body></html>"""
+    tmp = page.with_suffix(".tmp")
+    tmp.write_text(page_html)
+    tmp.replace(page)

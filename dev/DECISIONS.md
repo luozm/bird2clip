@@ -101,6 +101,10 @@ Add an entry when you make a choice the next person might undo without knowing w
   installer before anything is explained. After Homebrew, Claude adds its PATH line to `~/.zprofile`
   (Homebrew's own "Next steps"), and make.py and bursts.py find `/opt/homebrew/bin` themselves, so
   the same conversation can carry on.
+- **A progress page, not progress messages.** A burst takes minutes, and the app shows only a
+  running command. Claude cannot speak while a command runs, and checking on it would cost a model
+  call each time, so make.py itself keeps a page up to date (each step, a bar, about how long is
+  left, then a still and a link) and sends a Mac notification when a clip is ready.
 - **Claude Code's work folder: the one holding the photos.** Reading outside it asks each time, or
   is refused; the photos are only read, and make.py refuses to write inside a source folder.
 

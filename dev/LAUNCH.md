@@ -29,6 +29,8 @@ the outside tester's (section 2).
      Option-Command-C on photos in Finder pastes their paths;
    - with Homebrew missing (outside tester): did the Terminal steps work as written, and could Claude
      carry on in the same conversation afterwards?
+   - did the progress page open in the browser and keep moving, and did the "ready" notification
+     appear (macOS may first ask whether to allow notifications)?
    - anything you had to guess, and every error.
 6. Make one clip from the burst (developed, 3:4) and one from the video, the light way: a folder
    holding only that burst.
