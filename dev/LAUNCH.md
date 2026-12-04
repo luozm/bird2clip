@@ -5,19 +5,37 @@ From v0.1.0 (tagged) to the first public post. Log every run in [TRIALS.md](TRIA
 ## 1. Clean-Mac test (the owner)
 
 Nobody has gone from "send this message" to a finished clip on a Mac without the tools installed.
+A second user on the owner's Mac comes close: its home folder starts empty (no skill, models, RIFE,
+uv cache or Claude settings). It shares what is installed for the whole Mac: Homebrew in
+`/opt/homebrew` (owned by the owner, not on the new user's PATH), the Claude app and Adobe DNG
+Converter. So Claude will see ffmpeg and friends as missing, find Homebrew, and may fail to install
+into a folder it doesn't own: note it, but it is not what a fresh Mac does. The no-Homebrew path is
+the outside tester's (section 2).
 
-1. System Settings → Users & Groups → Add User, as an **Administrator** (Homebrew needs one). Log in.
-2. Install the Claude desktop app, sign in with a **Pro** account if possible, open **Code**, choose **Local**.
-3. Send exactly what the guide says: `Install Bird2Clip from github.com/luozm/bird2clip`.
-4. Note, without helping Claude:
+1. System Settings → Users & Groups → Add User, as an **Administrator** (Homebrew needs one).
+2. Before logging in, copy one RAW burst and one handheld video into `/Users/Shared/bird2clip-test`,
+   so the test user never opens the photo library.
+3. Log in. Open the Claude app, sign in (the owner's account works; a separate **Pro** account if the
+   point is the Pro usage limit), open **Code**, choose **Local**. Note which model and effort it starts
+   on, before changing anything.
+4. Send exactly what the guide says: `Install Bird2Clip from github.com/luozm/bird2clip`.
+5. Note, without helping Claude:
    - did it download the skill and then follow SKILL.md (setup check, then the menu or the guide)?
-   - with no Homebrew: did Claude show the brew.sh line for you to run, never asking for the password?
    - what it asked to install, the sizes it gave, how long the downloads took;
+   - what Code asked for first (a folder to work in?), and what a photographer would choose there;
+   - how many permission prompts, and macOS's own "access files in…" prompts, and whether their
+     wording would stop someone;
+   - whether dragging a folder or a video into the message box gives Claude its path;
    - anything you had to guess, and every error.
-5. Make one clip from one RAW burst (developed, 3:4) and one from a handheld video.
-6. Plan usage: Settings → Usage before and after. Then `python3 dev/tokens.py` on the session's
-   transcript (`~/.claude/projects/<folder>/<session>.jsonl`) to see which steps cost most.
-7. Fix what broke, push, tag a patch release, run again until it goes through untouched.
+6. Make one clip from the burst (developed, 3:4) and one from the video, the light way: a folder
+   holding only that burst.
+7. Plan usage: Settings → Usage before and after. Before logging out, copy the session's transcript
+   (`~/.claude/projects/<folder>/<session>.jsonl`) to `/Users/Shared`; from the owner's user, run
+   `python3 dev/tokens.py` on it.
+8. Clean up: delete the test user with its home folder (the skill, models, RIFE, denoiser, uv cache,
+   clips and the Claude sign-in go with it), then `/Users/Shared/bird2clip-test` and the transcript.
+   Anything installed for the whole Mac stays (Homebrew packages, developer tools).
+9. Fix what broke, push, tag a patch release, run again until it goes through untouched.
 
 ## 2. Outside tester
 
