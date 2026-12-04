@@ -79,6 +79,7 @@ Add an entry when you make a choice the next person might undo without knowing w
   before, then the after: both aims seen in two seconds, no click, and it works as a README image.
 - **The RAW before/after is a drag slider,** as photo tools show it: the same spot, before and
   after, under one finger.
-- **RedNote is named once, as an example,** not in the title: the clips suit any app.
+- **Platforms by language:** the English pages name Instagram, TikTok and YouTube Shorts; the Chinese
+  pages name 小红书 and 视频号. Neither puts a platform in the title: the clips suit any app.
 - **Code tab, Local, is the only mode named.** Chat, claude.ai and Cowork can't reach the photos or
   run the tools (Cowork runs a Linux VM without the Mac's GPU).

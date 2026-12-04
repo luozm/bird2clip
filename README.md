@@ -3,6 +3,7 @@
 **English** · [中文](README.zh-CN.md)
 
 **Steady, smooth clips from your bird videos and RAW bursts, just by asking Claude.**
+For when you'd rather post today than spend the evening editing.
 
 <p align="center">
   <img src="assets/readme/hero_video_en.webp" width="360" alt="A handheld owl video, then the same clip held still">
