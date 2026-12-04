@@ -69,7 +69,10 @@ Add an entry when you make a choice the next person might undo without knowing w
   name is easier to pass around in RedNote posts and WeChat groups than two. The old Chinese name
   (鸟片短视频) read awkwardly.
 - **Written for a hobbyist bird photographer who knows Claude but not code.** Photographers' words
-  first; tool names only under "Thanks to"; measured numbers kept, in plain terms.
+  first; tool names only in the README's credits; measured numbers kept, in plain terms.
+- **The guide shows what it can do; the README holds the details** (install, what's tested, limits,
+  reports, credits) and links to the deeper docs. Neither repeats the other beyond getting started.
+- **Every photo and video shown carries a visible "© 2026 Zhimeng Luo"** and copyright metadata.
 - **The guide is light, dark only when the device is.** Dark reads as a pro tool to people who don't
   live in Lightroom; the page's job is to explain, not to edit photos.
 - **The hero is two tiles, one per aim** (a shaky video, a RAW burst), each one loop that plays the

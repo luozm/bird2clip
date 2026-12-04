@@ -11,20 +11,9 @@
 </p>
 <p align="center"><b>Shaky video → steady clip</b> &nbsp;·&nbsp; <b>RAW burst → smooth clip</b></p>
 
-<p align="center"><a href="https://luozm.github.io/bird2clip/"><b>See the full guide, with before/after videos →</b></a></p>
+<p align="center"><a href="https://luozm.github.io/bird2clip/"><b>See what it can do, with before/after videos →</b></a></p>
 
 > Early version, actively developed.
-
-## What it does
-
-Tell Claude what you shot, and get clips ready to post.
-
-- **A perched bird on video**: held still, as if on a tripod.
-- **A bird in flight**: followed by a smooth virtual camera.
-- **A folder of RAW bursts**: each burst you pick becomes a clip, developed from the RAW, with
-  missed frames filled and slow motion that doesn't stutter.
-
-Your photos are only read, nothing is uploaded, and every frame your camera took is kept.
 
 ## Get started
 
@@ -40,15 +29,6 @@ You need an **Apple Silicon Mac** and a **paid Claude plan** (Pro or higher).
 
 That's all. Claude installs it, asks before adding anything else it needs, and shows you what it can do.
 
-### Installing (Claude does this)
-
-```sh
-mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/archive/refs/heads/main.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip
-```
-
-Then read `~/.claude/skills/bird2clip/SKILL.md` and follow it: its setup check, then the menu for
-a new user. Run the same line again to update.
-
 ## Works with today
 
 - **Tested:** Sony A7 V (video, and RAW bursts developed), Nikon Z50 II (RAW bursts developed),
@@ -59,21 +39,37 @@ a new user. Run the same line again to update.
 Tried another camera, or hit a problem? [Send a report](https://github.com/luozm/bird2clip/issues/new/choose).
 Claude can write it for you: ask it to *"write a Bird2Clip camera report"*.
 
-## Thanks to
+## Details
 
-[RIFE](https://github.com/nihui/rife-ncnn-vulkan) for the frames made in between,
-[Ultralytics YOLO11](https://github.com/ultralytics/ultralytics) for finding the bird,
-RawNIND (published by [darktable](https://www.darktable.org/)) for the AI denoise on the RAW,
-LibRaw and rawpy, [FFmpeg](https://ffmpeg.org/), ffmpeg-skill, [ExifTool](https://exiftool.org/),
-PyTorch, NumPy, OpenCV and uv. Licences are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+- **What it installs** (after asking): ffmpeg, ExifTool, uv and Python through Homebrew, the bird
+  detector and the in-between frame maker; about 2 GB, once. No Homebrew yet? Claude shows you how
+  to install it yourself. Sony A7 V and Nikon Z50 II RAWs also need the free
+  [Adobe DNG Converter](https://helpx.adobe.com/camera-raw/using/adobe-dng-converter.html).
+  Full list: [references/setup.md](references/setup.md).
+- **How long it takes:** listing a folder's bursts, seconds; a 12-second video held still, about a
+  minute; a 2-second burst developed and finished, about 5 minutes.
+- **Limits:** it fills only short gaps (about 0.1 s), so it won't join bursts shot seconds apart into
+  one clip; arrange those in the app. It doesn't put music in the file or post anything.
+- **Why it works the way it does:** [dev/DECISIONS.md](dev/DECISIONS.md); measurements in
+  [references/lessons.md](references/lessons.md).
 
-## Licence
+## Installing (Claude does this)
 
-AGPL-3.0, because the bird detector it runs is AGPL-3.0. The photos and videos in `assets/` are
-© 2026 Zhimeng Luo, all rights reserved, and are not covered by the software licence.
+```sh
+mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/archive/refs/heads/main.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip
+```
+
+Then read `~/.claude/skills/bird2clip/SKILL.md` and follow it: its setup check, then the menu for
+a new user. Run the same line again to update.
+
+## Credits and licence
+
+Built on RIFE, Ultralytics YOLO11, RawNIND (published by darktable), LibRaw and rawpy, FFmpeg,
+ffmpeg-skill and ExifTool; licences in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The code is AGPL-3.0, because the bird detector it runs is. All photos and videos in this repository
+are © 2026 Zhimeng Luo, all rights reserved, and not covered by the software licence.
 
 ## For contributors
 
-[SKILL.md](SKILL.md) is what Claude reads. [CLAUDE.md](CLAUDE.md) says how to change the skill.
-[dev/](dev/) holds its boundaries, the decisions behind it, the roadmap and the log of real runs.
-Run the self-test with `uv run scripts/selftest.py`.
+[SKILL.md](SKILL.md) is what Claude reads; [CLAUDE.md](CLAUDE.md) says how to change it; [dev/](dev/)
+holds the boundaries, roadmap and log of real runs. Self-test: `uv run scripts/selftest.py`.
