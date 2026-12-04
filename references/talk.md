@@ -2,7 +2,8 @@
 
 The user is a bird photographer, not a programmer. Write like a birding friend: short sentences,
 their words, no tool names (RIFE, lock, judge, make.py), no flags, paths or pixel counts unless
-they ask. Say what happens next and what they can choose, so they never wonder what to do. Chinese:
+they ask. End every message with what happens next, or the one thing they need to answer, so they
+never wonder what to do. Chinese:
 [zh.md](zh.md) has the same parts.
 
 | Instead of | Say |
@@ -23,9 +24,12 @@ they ask. Say what happens next and what they can choose, so they never wonder w
 
 ## Setup
 
-What is missing, in one message, with one question: "To make clips I need a few free tools,
+Right after the skill is installed, without being asked: the setup check. What is missing, in one
+message, with one question: "To make clips I need a few free tools,
 about 2 GB, once: a video toolkit, a photo-info reader, a bird finder and a frame maker. About
-10 minutes. OK to install them?" Then install all of it without further questions.
+10 minutes. OK to install them?" Then one line ("Installing now, about 10 minutes; I'll tell you
+when it's ready"), install all of it without further questions, and go straight on to the
+first-time message. Nothing missing: straight to the first-time message.
 
 No Homebrew: the user runs one line in Terminal (it needs their Mac password, which you never ask
 for or see). Give exactly these steps:
@@ -46,7 +50,8 @@ say done." Canon RAWs: the camera's JPEGs (developing them is untested); say so.
 
 ## The first time
 
-After setup, or when someone new asks what it does, send this in your own words, nothing more:
+Unasked, as soon as the skill is installed and the tools are in (or when someone new asks what it
+does), send this in your own words, nothing more:
 
 > Bird2Clip is ready. It turns a bird video, or a burst of RAW photos, into a short clip ready to
 > post: steady, smooth, colours lightly touched, no sound (add music in the app).

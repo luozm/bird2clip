@@ -25,11 +25,11 @@
 2. **发送这句话：**
 
    ```
-   Install Bird2Clip from github.com/luozm/bird2clip
+   帮我安装 Bird2Clip：github.com/luozm/bird2clip
    ```
 
    需要装的东西，Claude 会先问你：大约 2 GB，只装一次。Mac 上还没有 Homebrew 的话，它会一步步教你
-   在“终端”里粘贴一行（大约 10 分钟）。
+   在“终端”里粘贴一行（大约 10 分钟）。装好后它会直接告诉你怎么开始，不用你问。
 3. **做第一条短片**：
    - **挑**：在访达里每组连拍选一张，按 Option-Command-C，粘贴到对话框，发送。也可以直接把文件夹或视频拖进来。
    - **回“可以”**：Claude 会把找到的鸟给你看，再给一套建议设置，想改哪项直接说。
@@ -75,7 +75,8 @@
 mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/archive/refs/heads/main.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip
 ```
 
-装好后读 `~/.claude/skills/bird2clip/SKILL.md`，照着做：先检查缺什么，再给新用户介绍能做什么。
+装好后不等用户问，在同一条回复里接着做：读 `~/.claude/skills/bird2clip/SKILL.md`，先检查缺什么，
+最后要么只问一次要不要装缺的工具，要么直接说它的“第一次”那段话（references/zh.md）。别让用户问“接下来干嘛”。
 想更新，再跑一遍同样的命令。
 
 ## 致谢和开源许可

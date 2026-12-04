@@ -194,4 +194,8 @@ No places, names or file paths.
   opened in Preview, both clips made and reported in plain words, the folder opened. 10 model calls,
   3 images. Its first bursts command had `mkdir &&` in front (asks once); the reports came together at
   the end, not as each clip finished.
+- Re-checked from the install message itself, not "what now?": on Sonnet, "Install Bird2Clip from …"
+  (a local copy) installed it, ran the check, and ended with the first-time message, unasked; the same
+  in Chinese with the Chinese install line (帮我安装 Bird2Clip：…), all in Chinese. The guide's copy
+  button now copies the line in the page's language.
 

@@ -18,17 +18,18 @@ them, write only to `WORK` and `OUT`. FS tools write beside their input without 
 ## Setup (Apple Silicon Mac)
 
 Check: `sh BC/setupcheck.sh`. Anything missing: [references/setup.md](references/setup.md) (what to
-install, after one yes) and talk.md's Setup (what to say). "fewer questions: not set": ask once (setup.md).
+install, after one yes) and talk.md's Setup (what to say). Right after the skill is installed, and
+when the tools are in, go straight on to the first-time message: the user never asks "what now?".
 
 ## 1. Offer the menu first
 
 Talk as [references/talk.md](references/talk.md) says (Chinese: [references/zh.md](references/zh.md)),
-in the user's language: plain words, no tool names. Someone new, or "what can you do": its "first
-time" message, which shows how to give you a folder or a video. Before any work, say what this
-skill can do with what they gave and let them choose. Put what the request leaves open into one
-proposal in the same message ("developed, 4:3, 1440, muted: OK?"); what it already answers, don't
-ask again. Shape per clip: **4:3** for wide action (flight, a landing, spread wings), **3:4** for an
-upright perched bird.
+in the user's language: plain words, no tool names. Every reply ends with what happens next or the
+one thing to answer. Someone new: its "first time" message, which shows how to give you photos.
+Before any work, say what this skill can do with what they gave and let them choose. Put what the
+request leaves open into one proposal in the same message ("developed, 4:3, 1440, muted: OK?");
+what it already answers, don't ask again. Shape per clip: **4:3** for wide action (flight, a
+landing, spread wings), **3:4** for an upright perched bird.
 
 - **A video**: hold a perched bird tripod-still, or follow a flying bird with a smooth virtual
   camera that keeps the whole bird in frame (follow on video is tested on burst frames only:

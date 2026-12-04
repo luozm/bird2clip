@@ -60,6 +60,8 @@ Add an entry when you make a choice the next person might undo without knowing w
   judge decides by measurement; the photographer is told what was held and cut.
 - **One file per clip.** No version per platform and no separate master: the
   same file goes to any app, and the source is kept to remake it from.
+- **The install line is in the page's language** (帮我安装 Bird2Clip：… on the Chinese pages), so
+  Claude's very first reply, and all after it, come in that language.
 - **Chinese or English: whichever the user writes in, not asked.** A question that the first message
   already answers is one too many.
 - **One command per clip (`make.py`), the steps by hand in `references/chain.md`.** Each model call

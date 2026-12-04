@@ -31,7 +31,8 @@ Claude plan** (Pro or higher).
    ```
 
    Claude asks before installing what it needs: about 2 GB, once. With no Homebrew on your Mac yet,
-   it walks you through pasting one line into Terminal (about 10 minutes).
+   it walks you through pasting one line into Terminal (about 10 minutes). Then it tells you how to
+   start, without being asked.
 3. **Make your first clip:**
    - **Pick:** in Finder, select one photo from each burst you want, press Option-Command-C, paste
      into the message and send. Or drag in a folder or a video.
@@ -82,8 +83,10 @@ Claude can write it for you: ask it to *"write a Bird2Clip camera report"*.
 mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/archive/refs/heads/main.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip
 ```
 
-Then read `~/.claude/skills/bird2clip/SKILL.md` and follow it: its setup check, then its first-time
-message (references/talk.md). Run the same line again to update.
+Then carry on in the same reply, without waiting to be asked: read
+`~/.claude/skills/bird2clip/SKILL.md`, run its setup check, and end with either the one question
+about installing what is missing or its first-time message (references/talk.md). The user should
+never have to ask what to do next. Run the same line again to update.
 
 ## Credits and licence
 
