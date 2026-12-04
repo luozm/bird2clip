@@ -150,3 +150,17 @@ No places, names or file paths.
   edge, a 12 px slip at 1.7 s. make.py falls back to 1080x1440: PASS, largest jump 4.5 px, drift 4.0 px.
 - make.py takes as long as the steps it runs (landing 5.3 min, most of it developing); the sheet adds
   about 15 s (the detector on the finished clip). Watched by the photographer: not yet.
+
+## 2026-12 · make.py on three models · Sony A7 V · RAW burst, landing; 4K owl video · "can Sonnet or Haiku do the same?"
+
+- The same two requests headless, effort high, on Opus 5.5, Sonnet 5.5 and Haiku 5.5. Every clip came out:
+  the landing identical on all three (62/62 frames, the same as the steps by hand); the owl locked on all
+  three (PASS, largest jump 4.5 px, drift 4.1-4.2 px).
+- Landing: model calls 10 / 6 / 7, images 4 / 2 / 2, read 488 k / 265 k / 323 k tokens, output 2.9 k / 2.1 k / 3.5 k.
+  Owl: calls 8 / 7 / 7, images 2 each, read 379 k / 327 k / 336 k. About 4-6 min each, nearly all of it make.py.
+- The owl: all three read the marked frame and gave `--bird` within 7 px across and 16 px up and down of
+  each other (and of the eye's 1860,1230); windows 1318-1324, 514-530.
+- Only Opus flagged the smeared tail at touchdown on the sheet (frame 42, judge 0.032) and opened it at full
+  size; Sonnet and Haiku said every made frame read as a photo. The judge kept it either way.
+- Slips in the replies: Haiku said 40 real frames (51); Sonnet called the worst background jerk a limit.
+  All named the species and chose flying for the landing; none asked a question the request had answered.
