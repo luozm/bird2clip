@@ -1,6 +1,6 @@
 # Decisions
 
-One entry per choice, with its reason. Measurements are in [references/lessons.md](references/lessons.md).
+One entry per choice, with its reason. Measurements are in [references/lessons.md](../references/lessons.md).
 Add an entry when you make a choice the next person might undo without knowing why.
 
 - **Our own lock instead of ffmpeg's tripod stabilizer.** The stabilizer lost lock once the camera
@@ -44,7 +44,8 @@ Add an entry when you make a choice the next person might undo without knowing w
 - **The camera JPEG's finest detail goes back after the denoise** (0.6 of it, everywhere). The denoiser
   left 30 % of a pale wing's fine detail; the photographer found the bird less clear than the burst.
 - **Sony, Canon and Nikon RAWs only, for now.** They are what it has been proven on.
-- **Setup is three commands in SKILL.md, not an installer.** The agent runs only what is missing.
+- **Setup is three commands in SKILL.md, not an installer.** The agent runs only what is missing. It
+  never asks for or handles a password: with no Homebrew, the user runs its installer in Terminal.
 - **A burst with files gone from the folder is not exported.** A hole in the file numbers is a frame
   the camera took; RIFE only makes frames the camera missed.
 - **ffmpeg-skill is copied in (MIT, with credit),** not required as a separate install. Only the six
@@ -61,3 +62,20 @@ Add an entry when you make a choice the next person might undo without knowing w
   same file goes to any app, and the source is kept to remake it from.
 - **Chinese or English: whichever the user writes in, not asked.** A question that the first message
   already answers is one too many.
+
+## The front page (README and guide)
+
+- **Named Bird2Clip, in both languages.** It says what it does, nothing else uses the name, and one
+  name is easier to pass around in RedNote posts and WeChat groups than two. The old Chinese name
+  (鸟片短视频) read awkwardly.
+- **Written for a hobbyist bird photographer who knows Claude but not code.** Photographers' words
+  first; tool names only under "Thanks to"; measured numbers kept, in plain terms.
+- **The guide is light, dark only when the device is.** Dark reads as a pro tool to people who don't
+  live in Lightroom; the page's job is to explain, not to edit photos.
+- **The hero is two tiles, one per aim** (a shaky video, a RAW burst), each one loop that plays the
+  before, then the after: both aims seen in two seconds, no click, and it works as a README image.
+- **The RAW before/after is a drag slider,** as photo tools show it: the same spot, before and
+  after, under one finger.
+- **RedNote is named once, as an example,** not in the title: the clips suit any app.
+- **Code tab, Local, is the only mode named.** Chat, claude.ai and Cowork can't reach the photos or
+  run the tools (Cowork runs a Linux VM without the Mac's GPU).

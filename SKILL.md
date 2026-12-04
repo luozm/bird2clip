@@ -1,21 +1,21 @@
 ---
-name: bird-clip
+name: bird2clip
 description: Make RedNote-ready clips from bird videos and RAW bursts — hold a perched bird tripod-still, follow a flying one smoothly, turn bursts into clips with RIFE in-between frames, slow motion, light grade, mute for in-app music, prove the result by measurement. Use when a birding or wildlife video or photo burst is to be edited, steadied, turned into a clip or posted, or a clip is headed for RedNote (Xiaohongshu, 小红书).
 ---
 
-# Bird clip
+# Bird2Clip
 
-Tools: `BC` = `~/.claude/skills/bird-clip/scripts`, run as each step shows; `FS` = `~/.claude/skills/
-bird-clip/vendor/ffmpeg-skill/scripts` (ffmpeg-skill, copied in). `--help` lists the flags.
+Tools: `BC` = `${CLAUDE_SKILL_DIR}/scripts` (this skill's folder), run as each step shows; `FS` =
+`${CLAUDE_SKILL_DIR}/vendor/ffmpeg-skill/scripts` (ffmpeg-skill, copied in). `--help` lists the flags.
 
 Paths: `WORK` = the session scratchpad; `OUT` = `~/Movies/RedNote/<YYYY-MM-DD>-<place>-<species>/`
 (date and place from the source folder's name). Source folders are the photo library: read from
 them, write only to `WORK` and `OUT`. Every FS tool that writes puts its output beside its input
 unless given `-o`, so give `-o` on every call.
 
-## Setup (Mac with Homebrew)
+## Setup (Apple Silicon Mac)
 
-Check: `command -v ffmpeg exiftool uv; python3 -V; ls ~/.local/share/bird-clip`. Anything missing:
+Check: `command -v brew ffmpeg exiftool uv; python3 -V; ls ~/.local/share/bird2clip`. Anything missing:
 [references/setup.md](references/setup.md) (what to install, after the user's yes).
 
 ## 1. Offer the menu first

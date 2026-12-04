@@ -17,7 +17,7 @@ since holding there repeats frame after frame. The report says what was held and
 --no-judge leaves every made frame as RIFE made it.
 
 RIFE (rife-ncnn-vulkan, MIT, model rife-v4.6) runs on the Mac's GPU. It is installed by
-install_rife.sh into ~/.local/share/bird-clip/rife-ncnn-vulkan (or $BIRD_CLIP_RIFE).
+install_rife.sh into ~/.local/share/bird2clip/rife-ncnn-vulkan (or $BIRD2CLIP_RIFE).
 Real frames land on whole multiples of the new rate (5 -> 30 fps: every 6th frame; --slow 2:
 every other frame), so --to-fps should be a whole multiple of the clip's rate. The output is
 picture only: the clip ends on its last real frame, and any sound is left out.
@@ -35,7 +35,7 @@ import time
 from fractions import Fraction
 from pathlib import Path
 
-RIFE = Path(os.environ.get("BIRD_CLIP_RIFE", Path.home() / ".local/share/bird-clip/rife-ncnn-vulkan"))
+RIFE = Path(os.environ.get("BIRD2CLIP_RIFE", Path.home() / ".local/share/bird2clip/rife-ncnn-vulkan"))
 FFMPEG_SKILL = Path(__file__).resolve().parents[1] / "vendor/ffmpeg-skill"
 
 
@@ -125,7 +125,7 @@ def main() -> None:
         fail(f"ffprobe could not read {a.input}")
     fps = Fraction(json.loads(pr.stdout)["streams"][0]["r_frame_rate"])
 
-    tmp = Path(tempfile.mkdtemp(prefix="bird-clip-interp-"))
+    tmp = Path(tempfile.mkdtemp(prefix="bird2clip-interp-"))
     try:
         src, dst = tmp / "in", tmp / "out"
         src.mkdir(), dst.mkdir()

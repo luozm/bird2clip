@@ -17,7 +17,7 @@ the bird is cropped out of each picture onto labelled sheets (sheet-1.jpg, sheet
 
 The detector is Ultralytics YOLO11 (yolo11l-seg), licensed AGPL-3.0. It installs itself on
 first use: uv fetches the pinned packages (about 1.3 GB) and the model (56 MB, checked) goes
-to ~/.local/share/bird-clip (or $BIRD_CLIP_MODELS). After that it runs offline, with
+to ~/.local/share/bird2clip (or $BIRD2CLIP_MODELS). After that it runs offline, with
 Ultralytics' usage reporting off; no picture leaves the machine.
 """
 from __future__ import annotations
@@ -32,7 +32,7 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-SHARE = Path(os.environ.get("BIRD_CLIP_MODELS", Path.home() / ".local/share/bird-clip"))
+SHARE = Path(os.environ.get("BIRD2CLIP_MODELS", Path.home() / ".local/share/bird2clip"))
 MODEL = SHARE / "yolo11l-seg.pt"
 URL = "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11l-seg.pt"
 SHA256 = "cabe90049795dfc9a370b7934d6dec7f6b9e44a20e573b0ff81b7e205512c872"

@@ -79,7 +79,7 @@ def frames_of(folder: Path) -> list[dict]:
 
     # From a copy of each file's first 256 KB: a few seconds, where exiftool on whole CR3s on a
     # network drive took two minutes. A file whose time is not in there is read whole.
-    with tempfile.TemporaryDirectory(prefix="bird-clip-times-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="bird2clip-times-") as tmp:
         def head(i: int) -> str:
             copy = os.path.join(tmp, f"{i:06d}{Path(files[i]).suffix}")
             with open(files[i], "rb") as src, open(copy, "wb") as dst:
@@ -241,7 +241,7 @@ def cmd_list(a) -> None:
         sheet = outside(Path(a.sheet), folder)
         sheet.mkdir(parents=True, exist_ok=True)
         proc = detect("-", "--sheet", "-o", str(sheet / "sheet.jpg"))    # loads its model while the pictures come out
-        with tempfile.TemporaryDirectory(prefix="bird-clip-list-") as tmp, ThreadPoolExecutor(8) as ex:
+        with tempfile.TemporaryDirectory(prefix="bird2clip-list-") as tmp, ThreadPoolExecutor(8) as ex:
             # a folder per burst: two cameras or two subfolders can use the same file names
             pics = list(ex.map(lambda n: save_jpegs([pairs[n][1][len(pairs[n][1]) * q // 4] for q in (1, 3)],
                                                     Path(tmp) / f"{n:03d}"), range(len(pairs))))

@@ -52,7 +52,7 @@ import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 import rawpy  # noqa: E402
 
-ADOBE = Path(os.environ.get("BIRD_CLIP_DNG", "/Applications/Adobe DNG Converter.app/Contents/MacOS/Adobe DNG Converter"))
+ADOBE = Path(os.environ.get("BIRD2CLIP_DNG", "/Applications/Adobe DNG Converter.app/Contents/MacOS/Adobe DNG Converter"))
 MODEL = SHARE / "rawnind-bayer.onnx"
 URL = "https://github.com/darktable-org/darktable-ai/releases/download/release-5.6.0/rawdenoise-nind.dtmodel"
 SHA256 = "d71b5f1e727c85a359e6f74dca9e2016c9d8fc3e2f7ac3e9b347d80ceca969af"
@@ -281,7 +281,7 @@ def main() -> None:
     print(f"bird found in {sum(w > 0 for w in weight)}/{len(todo)} frames, {time.time() - t0:.0f} s", file=sys.stderr)
 
     net = Denoiser()
-    with tempfile.TemporaryDirectory(prefix="bird-clip-develop-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="bird2clip-develop-") as tmp:
         paths = readable([f["raw"] for f in todo], Path(tmp))
         print(f"readable, {time.time() - t0:.0f} s", file=sys.stderr)
         # one curve for the whole burst, from six frames spread through it

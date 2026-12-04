@@ -71,7 +71,7 @@ def run(script: str, *args: str) -> tuple[int, dict]:
 def main() -> None:
     moves = shake()
     results = []
-    with tempfile.TemporaryDirectory(prefix="bird-clip-selftest-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="bird2clip-selftest-") as tmp:
         src, locked = Path(tmp) / "src" / "shaking.mp4", Path(tmp) / "locked.mp4"
         src.parent.mkdir()
         make(src, moves)

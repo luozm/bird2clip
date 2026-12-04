@@ -2,7 +2,7 @@
 # Install RIFE for interp.py: the rife-ncnn-vulkan binary (MIT) and the one model it uses,
 # checked against the files first installed on 2026-12-01. About 35 MB kept, from a 437 MB download.
 set -eu
-DEST="${BIRD_CLIP_RIFE:-$HOME/.local/share/bird-clip/rife-ncnn-vulkan}"
+DEST="${BIRD2CLIP_RIFE:-$HOME/.local/share/bird2clip/rife-ncnn-vulkan}"
 NAME=rife-ncnn-vulkan-20221029-macos
 URL="https://github.com/nihui/rife-ncnn-vulkan/releases/download/20221029/$NAME.zip"
 TMP=$(mktemp -d)

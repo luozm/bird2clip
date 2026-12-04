@@ -1,9 +1,9 @@
 # Licences
 
-bird-clip is copyright (C) 2026 Zhimeng Luo and licensed under the GNU Affero General Public
+Bird2Clip is copyright (C) 2026 Zhimeng Luo and licensed under the GNU Affero General Public
 License v3.0 ([LICENSE](LICENSE)). AGPL-3.0 because the bird detector it runs is AGPL-3.0.
 
-The photos and videos in `assets/guide/` are © 2026 Zhimeng Luo, all rights reserved. They are
+The photos and videos in `assets/guide/` and `assets/readme/` are © 2026 Zhimeng Luo, all rights reserved. They are
 not covered by the software licence.
 
 ## Included in this repository
