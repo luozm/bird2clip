@@ -119,3 +119,14 @@ No places, names or file paths.
   sky and the lifted wing; 41 MB against 7.6 MB for the same 3 s. Left for the photographer to judge by eye.
 - Six clips rebuilt; checks pass; the judge held 0 to 7 frames each and cut one clip where the camera slowed.
   Watched by the photographer: not yet.
+
+## 2026-12 · dark wings opened · Sony A7 V · six RAW flight bursts · "why some frames still too dark for the bird wings?"
+
+- Lift floor 0.012 (was 0.05), amount chosen per burst for the bird's dark tones at 45 of 255; grade saturation only.
+- Amounts chosen: 3.4, 2.0, 3.7, 1.7, 2.2, 4.2 (most for the backlit and the glide against cloud).
+- Bird's darkest 10 % / middle on seven frames per clip, delivered clip, before → now: crushed to 0-1 of 255 in
+  clips 1, 3, 5, 6 before, 14-42 now; middles 37-78. Clips 2 and 4, less dark to start: 15-48 → 18-58.
+- Checks pass on all six; the judge held 0 to 6 frames per clip and cut clip 2 where the camera slowed.
+- The landing burst (against trees, 11 missed frames, camera slowed for its last 0.68 s): lift 1.7; the judge
+  held none and kept the slowed end, as the eye did before. Checks pass.
+  Watched by the photographer: "Good".
