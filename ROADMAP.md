@@ -9,8 +9,8 @@
 5. ~~**Chinese or English.**~~ Done: the user's language; `references/zh.md` has the Chinese wording.
 6. **Any camera:** vertical frames, JPEG/HEIF bursts, log and HDR video, phone video, 1080p sources.
 7. ~~**Self-test.**~~ Done: `uv run scripts/selftest.py` (lock).
-8. **Scrub personal details** (lessons.md, docstrings). Write a README. Link the guide page to the
-   GitHub repo. Licence done: AGPL-3.0, third parties in `THIRD_PARTY_NOTICES.md`.
+8. ~~**Publish.**~~ Done: personal details scrubbed, README, the guide on GitHub Pages and linked to
+   the repo; AGPL-3.0, third parties in `THIRD_PARTY_NOTICES.md`.
 9. **Trials on other photographers' material**, logged in [TRIALS.md](TRIALS.md); follow on real flight video.
 10. ~~**Guide page.**~~ Done: `assets/guide/index.html`, opened for a new user.
 11. **Pick page:** the burst sheet as one offline page. Tick bursts, fix a species, copy

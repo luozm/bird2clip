@@ -159,6 +159,12 @@ Calibrated on 16 Snail Kite flight bursts (Sony A7 V, 600 mm, 30 fps).
   20-fold (fine detail 0.23 to 4.3 of 255). Local contrast, sharpening and the JPEG's detail now go
   only where the picture is sharp: the energy of 1-4 px detail, 0.3 to 14 on the bird, 0.26 at
   most on the trees and sky behind it (focus() in _birdlight.py). Trees: 0.29.
+- Backlit wings stayed black, two causes. The grade's contrast 1.12 (pivot at mid-grey) took the
+  bird's dark tones from 8-16 of 255 to 1-2; its `--lift -0.02` alone to 3-11. And the lift held
+  everything under 0.05 (13 of 255) back, where a backlit wing sits (camera JPEG: 7-10). Now the
+  lift starts at 0.012 and its amount is chosen per burst to bring the bird's dark tones to 45
+  (the Lightroom edit's middle was 47): 1.7 to 4.5; the six snail kite bursts took 1.7 to 4.25.
+  Developed bursts are graded with saturation alone.
 - The denoiser took most of the finest feather detail: on the pale wing 1.4 of the camera JPEG's
   4.7 (1-px band), 3.4 of 5.1 (1-3 px). Unsharp masking could not bring it back (2.6 at most; the
   detail is gone, not soft). 0.6 of the JPEG's own finest detail, where sharp, gives 5.5 / 4.9:

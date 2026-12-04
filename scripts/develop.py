@@ -18,9 +18,11 @@ nothing flickers. lift 0 leaves the bird alone.
 The denoiser also takes most of the finest feather detail (on a snail kite's pale wing, 30 % of
 the camera JPEG's was left), so DETAIL of the JPEG's own finest detail goes back on the whole
 picture: the JPEG is sharpened in camera and, in daylight, carries little noise at that scale.
-The lift is drawn as a radial filter is in Lightroom: an ellipse 1.4 times the bird's box, its edge
-fading over 0.8 of that again, following the bird smoothly; dark tones inside it (the bird, and
-the trees just around it) rise, so there is no edge around the bird to see.
+The lift is drawn as a radial filter is in Lightroom: an ellipse 1.25 times the bird's box, its edge
+fading over 0.7 of that again, following the bird smoothly; dark tones inside it (the bird, and
+the trees just around it) rise, so there is no edge around the bird to see. How far is set once per
+burst (how_far): enough to bring the bird's dark tones to 45 of 255, so a backlit black wing opens
+as far as a dark bird against trees.
 
 Denoise: RawNIND's Bayer model (GPL-3.0, published by the darktable project), 58 MB, downloaded
 once and checked. RAWs LibRaw does not know (the Sony A7 V's compressed ones, the Nikon Z50 II) go through Adobe DNG
@@ -56,6 +58,8 @@ URL = "https://github.com/darktable-org/darktable-ai/releases/download/release-5
 SHA256 = "d71b5f1e727c85a359e6f74dca9e2016c9d8fc3e2f7ac3e9b347d80ceca969af"
 TILE, EDGE = 512, 48                              # the model's fixed input (Bayer quads), and the overlap thrown away
 SATURATION, DETAIL = 1.25, .6                     # detail: how much of the camera JPEG's finest detail goes back
+TARGET, FLOOR = 45 / 255, .012                    # the bird's dark tones are lifted to TARGET; from FLOOR up, not only above .05
+AMOUNTS = (1.7, 2.2, 2.8, 3.4, 4.0, 4.5)          # 1.7: fitted to the photographer's Lightroom edit; 4.5: a backlit black wing
 XYZ = np.array([[.4124564, .3575761, .1804375], [.2126729, .7151522, .0721750], [.0193339, .1191920, .9503041]])
 
 
@@ -235,6 +239,22 @@ def toned(lin: np.ndarray, curve, colour: np.ndarray | None) -> np.ndarray:
     return np.clip(np.stack([r, (y - K[0] * r - K[2] * b) / K[1], b], -1), 0, 1).astype(np.float32)
 
 
+def how_far(pics: list) -> float:
+    """One lift amount for the whole burst (frame by frame it would flicker): the smallest that
+    brings the bird's dark tones (in focus, darker than 0.42, inside the ellipse) to TARGET in the
+    middle of the sampled frames. Tried on the camera's JPEGs, whose tones the development matches."""
+    need = []
+    for j, box in pics:
+        (y0, y1, x0, x1), m = ellipse(box, j.shape[1], j.shape[0])
+        p = j[y0:y1, x0:x1]
+        y = p @ K
+        core = (m > .9) & (focus(y) > .5) & (y < .42)
+        if core.sum() < 500:
+            continue
+        need.append(next((a for a in AMOUNTS if np.median((lift(p, m, amount=a, floor=FLOOR) @ K)[core]) >= TARGET), AMOUNTS[-1]))
+    return float(np.median(need)) if need else AMOUNTS[0]
+
+
 def main() -> None:
     if len(sys.argv) != 2 or sys.argv[1] in ("-h", "--help"):
         print(__doc__)
@@ -280,6 +300,9 @@ def main() -> None:
         colour = colour_of(toned(xs, curve, None), ys)
         off = np.abs(toned(xs, curve, colour) - ys).mean() * 255
         print(f"tone and colour matched to the camera's: {off:.1f} of 255 off on average", file=sys.stderr)
+        amount = how_far([(jpeg(todo[i]["jpeg"]), boxes[i]) for i in sample if boxes[i] is not None and weight[i] > 0])
+        if strength > 0:
+            print(f"bird lift {amount:.1f} (its dark tones to {255 * TARGET:.0f} of 255)", file=sys.stderr)
 
         def one(i: int) -> None:
             f = todo[i]
@@ -295,7 +318,7 @@ def main() -> None:
             if boxes[i] is not None and weight[i] > 0:
                 (y0, y1, x0, x1), m = ellipse(boxes[i], W, H)
                 p = pic[y0:y1, x0:x1]
-                pic[y0:y1, x0:x1] = p + (lift(p, m) - p) * weight[i]
+                pic[y0:y1, x0:x1] = p + (lift(p, m, amount=amount, floor=FLOOR) - p) * weight[i]
             cv2.imwrite(f["out"], (np.clip(pic, 0, 1)[:, :, ::-1] * 255 + .5).astype(np.uint8),
                         [cv2.IMWRITE_JPEG_QUALITY, 96, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])
 

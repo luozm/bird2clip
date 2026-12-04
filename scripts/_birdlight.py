@@ -35,7 +35,7 @@ def focus(y: np.ndarray, scale: float = 1.0) -> np.ndarray:
 
 # defaults fitted to one photographer's own Lightroom edit of a black bird (lessons.md)
 def lift(x: np.ndarray, m: np.ndarray, amount: float = 1.7, contrast: float = 1.0, texture: float = .9,
-         black: float = .05, sharpen: float = 1.1, scale: float = 1.0) -> np.ndarray:
+         black: float = .05, sharpen: float = 1.1, scale: float = 1.0, floor: float = .05) -> np.ndarray:
     """Open the dark tones of RGB x (0..1) inside m: the dark mids rise, blacks are held down, and
     local contrast grows, which is what keeps a dark bird from going flat and grey. scale: 1 at
     camera pixels, smaller for a picture already shrunk. m is a soft ellipse around the bird
@@ -50,7 +50,7 @@ def lift(x: np.ndarray, m: np.ndarray, amount: float = 1.7, contrast: float = 1.
     base = guided(log, log, max(3, int(24 * scale)), .05)
     mid = guided(log, log, max(1, int(round(4 * scale))), .02)
     b = np.exp(base) - .004
-    gain = 1 + amount * np.clip(b / .05, 0, 1) * np.clip(1 - b / .42, 0, 1) ** 2
+    gain = 1 + amount * np.clip(b / floor, 0, 1) * np.clip(1 - b / .42, 0, 1) ** 2
     up = np.log(gain) + sharp * (contrast * soft(mid - base, .35) + texture * soft(log - mid, .2))
     new = np.exp(np.log(y + .004) + up * w) - .004
     new = np.clip(new - black * np.clip(1 - new / .12, 0, 1) * w, 0, 1)

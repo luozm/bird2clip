@@ -84,15 +84,15 @@ copyrighted track in the file gets the post muted.
 2. **Dark bird** on a video or an undeveloped burst, if chosen: `uv run BC/shadows.py CLIP -o
    WORK/open.mp4` (`--amount 0.4` softer); look at 3 frames for a halo or a wing left dark.
 3. **Grade**: `python3 FS/color.py CLIP --correct --contrast 1.12 --saturation 1.15 --lift -0.02
-   --legalize bt709 --quality 14 -o WORK/g.mp4`, then `FS/color.py WORK/g.mp4 --retag bt709 -o
+   --legalize bt709 --quality 14 -o WORK/g.mp4` (a developed burst: `--saturation 1.15` alone, as the
+   contrast puts its opened bird back to black), then `FS/color.py WORK/g.mp4 --retag bt709 -o
    WORK/graded.mp4` (the grade mislabels its file BT.601); show `FS/look.py CLIP --at T --compare WORK/graded.mp4`.
 4. **Sound**: muted → `python3 FS/audio.py WORK/graded.mp4 --mute -o OUT/<n>-<what>-<first frame>.mp4`;
    no sound (bursts, slow motion) → copy it there; kept → copy it (ask about voices or handling noise).
 5. **Check**: `python3 FS/check.py OUT/... --platform custom --aspect 4:3 (3:4, 9:16) --no-loudness
    --expect-identity S:M` and `FS/look.py OUT/... --tiles 6x2`. Report `Done:` (file, length, size,
-   fps), `Steps:`, `Check:`, `Look:`, `Notes:` and the lock line (`Lock: PASS, largest jump N px,
-   drift M px`) or follow line (mode, bird whole, background jerk). Motion was measured, not
-   watched: ask the user to watch once.
+   fps), `Steps:`, `Check:`, `Look:`, `Notes:` and the lock line (`Lock: PASS, largest jump N px, drift
+   M px`) or follow line (mode, bird whole, background jerk). Motion was measured: ask the user to watch once.
 
 ## When something looks wrong
 

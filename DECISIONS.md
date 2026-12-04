@@ -38,6 +38,9 @@ Add an entry when you make a choice the next person might undo without knowing w
   Lifting inside the outline left an edge around the bird against trees that the photographer saw at
   once; the ellipse lifts the dark tones just around the bird too, so there is none. It follows the bird
   smoothly (box steadied over five frames), so it cannot blink where the detector misses a wing.
+- **The lift's strength is set per burst, from how dark the bird is,** and a developed burst gets no
+  contrast in the grade. A fixed lift left a backlit wing black, and the grade's contrast crushed what
+  it opened. One amount per burst, so it cannot flicker.
 - **The camera JPEG's finest detail goes back after the denoise** (0.6 of it, everywhere). The denoiser
   left 30 % of a pale wing's fine detail; the photographer found the bird less clear than the burst.
 - **Sony, Canon and Nikon RAWs only, for now.** They are what it has been proven on.
