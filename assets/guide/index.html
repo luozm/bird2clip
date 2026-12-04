@@ -132,6 +132,8 @@ figcaption b { color: var(--ink); font-weight: 600; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
 .card p, .card li { color: var(--dim); font-size: 16px; }
 .card ul { margin: 6px 0 0; padding-left: 20px; }
+.models { margin: 6px 0 0; padding-left: 20px; }
+.models li { margin: 2px 0; }
 .ready { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: start; }
 .install { list-style: none; padding: 0; margin: 0; counter-reset: n; }
 .install li { counter-increment: n; position: relative; padding-left: 44px; margin-bottom: 18px; }
@@ -380,6 +382,12 @@ html[lang="zh"] [data-zh] { display: revert; }
       <div class="paste"><code id="install-line">Install Bird2Clip from <span class="url">github.com/luozm/bird2clip</span></code><button type="button" data-copy="install-line"><span data-en>Copy</span><span data-zh>复制</span></button></div></li>
   </ol>
   <p class="ready-note"><span data-en>That's all. Claude installs it, asks before adding anything else it needs, and shows you what it can do.</span><span data-zh>剩下的交给 Claude：它会装好 Bird2Clip，缺什么工具先问过你再装，最后告诉你都能做什么。</span></p>
+  <p class="note" style="margin-top: 12px"><b><span data-en>Which model</span><span data-zh>选哪个模型</span></b><span data-en> (the model menu under the message box):</span><span data-zh>（输入框下面的模型菜单）：</span></p>
+  <ul class="note models">
+    <li><span data-en><b>Sonnet</b> for most clips: the same clips as Opus, on less of your plan.</span><span data-zh><b>平时用 Sonnet</b>：片子和 Opus 一样，用掉的额度少很多。</span></li>
+    <li><span data-en><b>Opus</b> for hard cases: a bird that's hard to spot, a whole card of bursts to sort.</span><span data-zh><b>难一点的用 Opus</b>：鸟藏得深不好找，或者一整张卡的连拍要挑。</span></li>
+    <li><span data-en><b>Haiku</b> for easy ones: one burst or one video, with your choices already said.</span><span data-zh><b>简单的用 Haiku</b>：就一组连拍或一段视频，要求也说清楚了。</span></li>
+  </ul>
   <p class="note" style="margin-top: 18px"><span data-en>Early version: tested with Sony video and Sony, Nikon and Canon RAW bursts. </span><span data-zh>目前是早期版本，已经测过索尼的视频，以及索尼、尼康、佳能的 RAW 连拍。</span><a data-en href="https://github.com/luozm/bird2clip#works-with-today">What's tested, what's next, and how to report →</a><a data-zh href="https://github.com/luozm/bird2clip/blob/main/README.zh-CN.md#支持哪些相机">支持哪些相机、接下来做什么、怎么反馈 →</a></p>
 </section>
 

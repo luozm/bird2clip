@@ -30,6 +30,12 @@ You need an **Apple Silicon Mac** and a **paid Claude plan** (Pro or higher).
 
 That's all. Claude installs it, asks before adding anything else it needs, and shows you what it can do.
 
+**Which model** (the model menu under the message box):
+
+- **Sonnet** for most clips: the same clips as Opus, on less of your plan.
+- **Opus** for hard cases: a bird that's hard to spot, a whole card of bursts to sort.
+- **Haiku** for easy ones: one burst or one video, with your choices already said.
+
 ## Works with today
 
 - **Tested:** Sony A7 V (video, and RAW bursts developed), Nikon Z50 II (RAW bursts developed),

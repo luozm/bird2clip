@@ -74,6 +74,12 @@ Add an entry when you make a choice the next person might undo without knowing w
   read by eye (`--bird X,Y`) when it finds none (a camouflaged owl among moss). 1440 falls back to
   1080 when the camera moved past a 1440 window's room in a 4K frame and the lock slipped.
 
+- **Sonnet recommended, not set.** On the same jobs Sonnet and Haiku made the same clips as Opus
+  (TRIALS.md); only Opus caught a smeared made frame on the sheet. A skill's `model:` applies only to
+  the turn a user types `/bird2clip`, not when Claude calls it or to the "OK" after the proposal, and a
+  switch mid-job re-reads the conversation uncached. So the guide and READMEs say which model when:
+  Sonnet for most clips, Opus for hard cases, Haiku for easy ones.
+
 ## The front page (README and guide)
 
 - **Named Bird2Clip, in both languages.** It says what it does, nothing else uses the name, and one
