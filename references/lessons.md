@@ -163,7 +163,7 @@ Calibrated on 16 Snail Kite flight bursts (Sony A7 V, 600 mm, 30 fps).
   bird's dark tones from 8-16 of 255 to 1-2; its `--lift -0.02` alone to 3-11. And the lift held
   everything under 0.05 (13 of 255) back, where a backlit wing sits (camera JPEG: 7-10). Now the
   lift starts at 0.012 and its amount is chosen per burst to bring the bird's dark tones to 45
-  (the Lightroom edit's middle was 47): 1.7 to 4.5; the six snail kite bursts took 1.7 to 4.25.
+  (the Lightroom edit's middle was 47), 1.7 to 4.5: against trees 2.0, backlit against sky 3.4.
   Developed bursts are graded with saturation alone.
 - The denoiser took most of the finest feather detail: on the pale wing 1.4 of the camera JPEG's
   4.7 (1-px band), 3.4 of 5.1 (1-3 px). Unsharp masking could not bring it back (2.6 at most; the

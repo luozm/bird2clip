@@ -35,6 +35,8 @@ p { margin: 0 0 10px; }
 .inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
 .card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
 .card ul { margin: 6px 0 0; padding-left: 20px; }
+.points { margin: 4px 0 10px; padding-left: 18px; }
+.points li { margin: 3px 0; }
 .feature { display: grid; grid-template-columns: 1fr 1.6fr; gap: 24px; align-items: center; background: var(--card);
            border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
 @media (max-width: 760px) { .feature { grid-template-columns: 1fr; } }
@@ -143,7 +145,13 @@ html[lang="zh"] [data-zh] { display: revert; }
 <section class="feature">
   <div>
     <h3><span data-en>Developed from the RAW</span><span data-zh>从 RAW 冲洗</span></h3>
-    <p><span data-en>AI noise reduction on the sensor data with the camera's fine detail kept, your camera's own colours, and a dark bird opened up inside a soft circle that follows it, like a radial filter. The rest is left as it was.</span><span data-zh>在传感器数据上做 AI 降噪并保留相机的细节，保留你相机自己的色彩，并用跟随鸟的柔和椭圆（类似径向滤镜）把鸟的暗部提亮。其余部分保持原样。</span></p>
+    <ul class="points">
+      <li><span data-en><b>AI denoise</b> on the sensor data, like Lightroom Denoise</span><span data-zh><b>AI 降噪</b>：直接在传感器数据上，类似 Lightroom 降噪</span></li>
+      <li><span data-en><b>Your camera's colours and tones</b>, one setting per burst: no flicker</span><span data-zh><b>相机自己的色彩和影调</b>，整组一个设置：不闪烁</span></li>
+      <li><span data-en><b>Feather detail kept</b> on the bird; background stays smooth</span><span data-zh><b>保留羽毛细节</b>；背景依旧干净</span></li>
+      <li><span data-en><b>Dark bird opened</b>: a soft radial filter that follows it. Shadows up, blacks kept, strength set by how dark the bird is</span><span data-zh><b>暗色的鸟提亮</b>：跟随鸟的柔和径向滤镜。提亮暗部、保留黑色，力度按鸟的明暗自动定</span></li>
+      <li><span data-en><b>Nothing painted or added</b>; your RAWs are only read</span><span data-zh><b>不画、不添加</b>；RAW 只读不改</span></li>
+    </ul>
     <span class="num"><span data-en>About 5 s a frame, done for you</span><span data-zh>每帧约 5 秒，全自动</span></span>
   </div>
   <div class="pair">
