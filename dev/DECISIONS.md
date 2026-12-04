@@ -80,6 +80,18 @@ Add an entry when you make a choice the next person might undo without knowing w
   switch mid-job re-reads the conversation uncached. So the guide and READMEs say which model when:
   Sonnet for most clips, Opus for hard cases, Haiku for easy ones.
 
+- **The chat is the interface, so the skill guides in it** ([references/talk.md](../references/talk.md),
+  [zh.md](../references/zh.md)): a first message saying how to hand over a folder or a video, how long
+  before each run, a plain report after each clip (no tool names or pixel counts), what to do next,
+  and how to carry on after a stop. Until there is a page to click, this is all a new user sees.
+- **Bird2Clip's own tools run without a question once the user agrees.** The skill's `allowed-tools`
+  covers its tools only in the turn it is called; the "OK" after the proposal is a new turn, where
+  each tool asked again. So the first setup offers four rules in `~/.claude/settings.json` (its
+  scripts, and showing a clip in Finder), added only on a yes. The first check is a script
+  (`setupcheck.py`), so even it asks nothing.
+- **Claude Code's work folder: the one holding the photos.** Reading outside it asks each time, or
+  is refused; the photos are only read, and make.py refuses to write inside a source folder.
+
 ## The front page (README and guide)
 
 - **Named Bird2Clip, in both languages.** It says what it does, nothing else uses the name, and one

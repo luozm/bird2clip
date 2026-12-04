@@ -240,7 +240,7 @@ html[lang="zh"] [data-zh] { display: revert; }
   <div class="how">
     <ol>
       <li><h3><span data-en>Tell Claude what you shot</span><span data-zh>告诉 Claude 你拍了什么</span></h3>
-        <p><span data-en>Drag in a video, or a folder of RAW bursts.</span><span data-zh>把视频或者连拍文件夹拖进对话框。</span></p></li>
+        <p><span data-en>Put the bursts you want in one folder, or pick a video, and drag it into the message box.</span><span data-zh>把想做的几组连拍放进一个文件夹，或者挑一段视频，拖进对话框。</span></p></li>
       <li><h3><span data-en>Pick and say OK</span><span data-zh>挑好，说声“可以”</span></h3>
         <p><span data-en>Claude shows what it found and suggests the settings. Say OK, or change any.</span><span data-zh>Claude 先把素材列出来，再给一套建议设置。没问题就回“可以”，想改哪项直接说。</span></p></li>
       <li><h3><span data-en>Get clips ready to post</span><span data-zh>拿到成片</span></h3>
@@ -248,16 +248,16 @@ html[lang="zh"] [data-zh] { display: revert; }
     </ol>
     <div class="chat" aria-label="An example conversation">
       <div class="msg you"><span class="who"><span data-en>You</span><span data-zh>你</span></span>
-        <span data-en>Make clips from the bursts in this folder</span><span data-zh>把这个文件夹里的连拍做成短片</span><br>
-        <span class="folder"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-en>Kites, morning</span><span data-zh>早上拍的蜗鸢</span></span></div>
+        <span data-en>Make clips from these bursts</span><span data-zh>把这几组连拍做成短片</span><br>
+        <span class="folder"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-en>Kites, best three</span><span data-zh>蜗鸢，挑出来的三组</span></span></div>
       <div class="msg claude"><span class="who">Claude</span>
-        <span data-en>I found 71 bursts. Here is the bird from each:</span><span data-zh>一共 71 组连拍，每组的鸟我都裁出来了：</span>
-        <img src="bursts_sheet.jpg" alt="">
-        <span data-en>Twelve are snail kites in flight. I suggest: developed from the RAW, 4:3, sound off. OK?</span><span data-zh>有 12 组是飞着的蜗鸢。建议用 RAW 出片、4:3 横版、静音。这样行吗？</span></div>
+        <span data-en>3 bursts, all snail kites in flight. Here is the bird from each:</span><span data-zh>一共 3 组连拍，都是飞着的蜗鸢，每组的鸟我都裁出来了：</span>
+        <img src="bursts_pick.jpg" alt="">
+        <span data-en>I suggest: developed from the RAW, 4:3, sound off. About 5 minutes each. OK?</span><span data-zh>建议用 RAW 出片、4:3 横版、静音，每组大约 5 分钟。这样行吗？</span></div>
       <div class="msg you"><span class="who"><span data-en>You</span><span data-zh>你</span></span>
-        <span data-en>OK. Make 3, 7 and 12, and 12 in slow motion.</span><span data-zh>可以，做 3、7、12 这三组，12 做成慢动作。</span></div>
+        <span data-en>OK, and the last one in slow motion.</span><span data-zh>可以，最后一组做成慢动作。</span></div>
       <div class="msg claude"><span class="who">Claude</span>
-        <span data-en>Done: 3 clips in your Movies folder, ready to post. The whole bird is in every frame and nothing stutters. Have a look at them once.</span><span data-zh>做好了，3 条都在“影片”文件夹里，可以发了。鸟每一帧都不出框，也不卡。发之前你自己再过一遍。</span></div>
+        <span data-en>Done: 3 clips in your Movies folder, and I've opened it. The whole bird is in every frame and nothing stutters. Have a look at them once.</span><span data-zh>做好了，3 条都在“影片”文件夹里，已经帮你打开了。鸟每一帧都不出框，也不卡。发之前你自己再过一遍。</span></div>
     </div>
   </div>
 </section>
@@ -377,11 +377,15 @@ html[lang="zh"] [data-zh] { display: revert; }
     <a href="https://claude.com/pricing"><span data-en>Plans</span><span data-zh>查看套餐</span></a> · <a href="https://claude.com/download"><span data-en>Download Claude</span><span data-zh>下载 Claude</span></a></p>
   <ol class="install">
     <li><h3><span data-en>Open Claude Code on your Mac</span><span data-zh>在 Mac 上打开 Claude Code</span></h3>
-      <p class="note"><span data-en>In the Claude desktop app: the <b>Code</b> tab, set to <b>Local</b>. Chat and Cowork can't reach your photos.</span><span data-zh>打开 Claude 桌面版，切到 <b>Code</b>，选 <b>Local</b>。Chat 和 Cowork 读不到你电脑里的照片，用不了。</span></p></li>
+      <p class="note"><span data-en>In the Claude desktop app: the <b>Code</b> tab, set to <b>Local</b>. Chat and Cowork can't reach your photos. If it asks which folder to work in, choose the one that holds your bird photos (it is only read).</span><span data-zh>打开 Claude 桌面版，切到 <b>Code</b>，选 <b>Local</b>。Chat 和 Cowork 读不到你电脑里的照片，用不了。如果让你选一个工作文件夹，选放拍鸟照片的那个（只读，不会改动）。</span></p></li>
     <li><h3><span data-en>Send this message</span><span data-zh>发送这句话</span></h3>
-      <div class="paste"><code id="install-line">Install Bird2Clip from <span class="url">github.com/luozm/bird2clip</span></code><button type="button" data-copy="install-line"><span data-en>Copy</span><span data-zh>复制</span></button></div></li>
+      <div class="paste"><code id="install-line">Install Bird2Clip from <span class="url">github.com/luozm/bird2clip</span></code><button type="button" data-copy="install-line"><span data-en>Copy</span><span data-zh>复制</span></button></div>
+      <p class="note"><span data-en>Claude asks before installing what it needs: about 2 GB, once, a few minutes on a good connection.</span><span data-zh>需要装的东西，Claude 会先问你：大约 2 GB，只装一次，网速快的话几分钟。</span></p></li>
+    <li><h3><span data-en>Make your first clip</span><span data-zh>做第一条短片</span></h3>
+      <p class="note"><span data-en>Put the bursts you want in one folder (or pick one video), drag it into the message box, and send. Claude suggests the settings: say OK. A burst takes about 5 minutes; the clip lands in your Movies folder.</span><span data-zh>把想做的几组连拍放进一个文件夹（或者挑一段视频），拖进对话框，发送。Claude 会给一套建议设置，回“可以”就行。一组连拍大约 5 分钟，成片在“影片”文件夹里。</span></p>
+      <p class="note"><span data-en>When your Mac or Claude asks to open a folder or run a Bird2Clip tool, choose <b>Allow</b>; Claude offers once to stop asking for its own tools. If a job stops halfway (your plan's limit, say), send "continue" later: finished clips are kept.</span><span data-zh>Mac 或 Claude 弹窗问能不能打开文件夹、运行 Bird2Clip 的工具，选<b>允许</b>；Claude 会问一次要不要以后不再为它自己的工具弹窗。做到一半停了（比如额度用完），过后发“继续”就行，做好的短片都在。</span></p></li>
   </ol>
-  <p class="ready-note"><span data-en>That's all. Claude installs it, asks before adding anything else it needs, and shows you what it can do.</span><span data-zh>剩下的交给 Claude：它会装好 Bird2Clip，缺什么工具先问过你再装，最后告诉你都能做什么。</span></p>
+  <p class="ready-note"><span data-en>Claude walks you through each step in the chat, in your language.</span><span data-zh>每一步 Claude 都会在对话里一步步告诉你，用你的语言。</span></p>
   <p class="note" style="margin-top: 12px"><b><span data-en>Which model</span><span data-zh>选哪个模型</span></b><span data-en> (the model menu under the message box):</span><span data-zh>（输入框下面的模型菜单）：</span></p>
   <ul class="note models">
     <li><span data-en><b>Sonnet</b> for most clips: the same clips as Opus, on less of your plan.</span><span data-zh><b>平时用 Sonnet</b>：片子和 Opus 一样，用掉的额度少很多。</span></li>

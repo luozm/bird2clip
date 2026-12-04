@@ -164,3 +164,18 @@ No places, names or file paths.
   size; Sonnet and Haiku said every made frame read as a photo. The judge kept it either way.
 - Slips in the replies: Haiku said 40 real frames (51); Sonnet called the worst background jerk a limit.
   All named the species and chose flying for the landing; none asked a question the request had answered.
+
+## 2026-12 · guidance in the chat · Sony A7 V · RAW bursts, landing and perched · "a new user who only knows the skill"
+
+- Headless on Sonnet, effort high, asking nothing beyond Bird2Clip's own rules. "I just installed
+  Bird2Clip. What do I do now?" in English and in Chinese: both gave the first-time message (one folder
+  or a video, drag it in or copy its path, Allow on the pop-ups), the Chinese one in plain Chinese.
+- A folder with two bursts, then "OK" in a new turn: the proposal named both, the time each takes and
+  where the clips go; both clips made, the report in plain words with one thing to watch (the folded
+  wing at the landing). 11 model calls, 3 images over the two turns.
+- Without the rules, the second turn's tools are refused: the skill's `allowed-tools` lasts one turn.
+  `open -R` (show the clip) was refused too, so it is now in the rules.
+- A Chinese request about a folder outside the work folder: Claude listed it before loading the skill,
+  was refused, and answered with developer advice (copy the files, `/add-dir`), reading "Kites" as a
+  toy. With the photos' folder as the work folder it went straight to the proposal. The guide now says
+  to choose that folder; the skill's description has Chinese words for its jobs.

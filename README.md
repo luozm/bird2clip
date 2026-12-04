@@ -21,14 +21,21 @@ For when you'd rather post today than spend the evening editing.
 You need an **Apple Silicon Mac** and a **paid Claude plan** (Pro or higher).
 
 1. **Open Claude Code on your Mac**: in the [Claude desktop app](https://claude.com/download), the
-   **Code** tab, set to **Local**. Chat and Cowork can't reach your photos.
+   **Code** tab, set to **Local**. Chat and Cowork can't reach your photos. If it asks which folder
+   to work in, choose the one that holds your bird photos (it is only read).
 2. **Send this message:**
 
    ```
    Install Bird2Clip from github.com/luozm/bird2clip
    ```
 
-That's all. Claude installs it, asks before adding anything else it needs, and shows you what it can do.
+   Claude asks before installing what it needs: about 2 GB, once.
+3. **Make your first clip:** put the bursts you want in one folder (or pick one video), drag it into
+   the message box and send. Claude suggests the settings; say OK. A burst takes about 5 minutes, and
+   the clip lands in your Movies folder.
+
+When your Mac or Claude asks to open a folder or run a Bird2Clip tool, choose **Allow**. If a job
+stops halfway (your plan's limit, say), send "continue" later: finished clips are kept.
 
 **Which model** (the model menu under the message box):
 

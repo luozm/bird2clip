@@ -1,12 +1,15 @@
 ---
 name: bird2clip
-description: Make RedNote-ready clips from bird videos and RAW bursts — hold a perched bird tripod-still, follow a flying one smoothly, turn bursts into clips with RIFE in-between frames, slow motion, light grade, mute for in-app music, prove the result by measurement. Use when a birding or wildlife video or photo burst is to be edited, steadied, turned into a clip or posted, or a clip is headed for RedNote (Xiaohongshu, 小红书).
+allowed-tools: Bash(uv run */.claude/skills/bird2clip/scripts/*), Bash(python3 */.claude/skills/bird2clip/scripts/*), Bash(python3 */.claude/skills/bird2clip/vendor/ffmpeg-skill/scripts/*), Bash(open -R *)
+description: Make RedNote-ready clips from bird videos and RAW bursts — hold a perched bird tripod-still, follow a flying one smoothly, turn bursts into clips with RIFE in-between frames, slow motion, light grade, mute for in-app music, prove the result by measurement. Use when a birding or wildlife video or photo burst is to be edited, steadied, turned into a clip or posted, or a clip is headed for RedNote (Xiaohongshu, 小红书). 拍鸟视频、连拍做成短片。
 ---
 
 # Bird2Clip
 
 Tools: `BC` = `${CLAUDE_SKILL_DIR}/scripts` (this skill's folder), run as each step shows; `FS` =
 `${CLAUDE_SKILL_DIR}/vendor/ffmpeg-skill/scripts` (ffmpeg-skill, copied in). `--help` lists the flags.
+Run each tool as one plain command with its full path (no `cd`, `&&`, `;` or variables in front),
+so the user's permission for Bird2Clip's tools covers it and nothing else is asked.
 
 Paths: `WORK` = the session scratchpad; `OUT` = `~/Movies/RedNote/<YYYY-MM-DD>-<place>-<species>/`
 (date and place from the source folder's name). Source folders are the photo library: read from
@@ -14,17 +17,18 @@ them, write only to `WORK` and `OUT`. FS tools write beside their input without 
 
 ## Setup (Apple Silicon Mac)
 
-Check: `command -v brew ffmpeg exiftool uv; python3 -V; ls ~/.local/share/bird2clip`. Anything missing:
-[references/setup.md](references/setup.md) (what to install, after the user's yes).
+Check: `python3 BC/setupcheck.py`. Anything missing: [references/setup.md](references/setup.md)
+(what to install, after the user's yes). "fewer questions: not set": offer it once (setup.md).
 
 ## 1. Offer the menu first
 
-Use the language the user writes in (Chinese: [references/zh.md](references/zh.md)). A new user, or
-"what can you do": `open BC/../assets/guide/index.html` (examples, defaults, times). Before any
-work, say what this skill can do with what they gave and let them choose. Put what the request
-leaves open into one proposal in the same message ("developed, 4:3, 1440, muted: OK?"); what it
-already answers, don't ask again. Shape per
-clip: **4:3** for wide action (flight, a landing, spread wings), **3:4** for an upright perched bird.
+Talk as [references/talk.md](references/talk.md) says (Chinese: [references/zh.md](references/zh.md)),
+in the user's language: plain words, no tool names. Someone new, or "what can you do": its "first
+time" message, which shows how to give you a folder or a video. Before any work, say what this
+skill can do with what they gave and let them choose. Put what the request leaves open into one
+proposal in the same message ("developed, 4:3, 1440, muted: OK?"); what it already answers, don't
+ask again. Shape per clip: **4:3** for wide action (flight, a landing, spread wings), **3:4** for an
+upright perched bird.
 
 - **A video**: hold a perched bird tripod-still, or follow a flying bird with a smooth virtual
   camera that keeps the whole bird in frame (follow on video is tested on burst frames only:
@@ -48,8 +52,9 @@ The light way: a folder holding only the bursts they want, one burst, or a video
 1. **A burst folder:** `python3 BC/bursts.py list SRCFOLDER --sheet WORK/bursts`, one look at its
    sheet (two crops of the bird per burst): species, and flying, perched or mixed. Then the proposal.
 2. **Each clip**, numbered in `OUT` in the order shot, one command (10-minute timeout; a
-   developed burst takes about 5 s a frame):
-   `uv run BC/make.py SRC --flying -o OUT/<n>-<what>-<first frame>.mp4 --work WORK/<n>`
+   developed burst takes about 6 s a frame: say how long first):
+   `uv run BC/make.py SRC --flying -o OUT/<n>-<what>-<first frame>.mp4 --work WORK/<n>` (it makes
+   the folders itself)
    - `--perched`: held still (a 5 fps burst smoothed to 30 fps). More than one burst in the
      folder: `--first DSCa --last DSCb`.
    - Choices: `--shape 3:4` or `9:16` (default 4:3 flying, 3:4 perched), `--short 1080` (default
@@ -62,9 +67,9 @@ The light way: a folder holding only the bursts they want, one burst, or a video
 4. A failure prints one `error:` line: do what it says; read `WORK/<n>/make.log` only if it
    doesn't. A perched video where the detector sees no bird: look at the marked frame it names,
    then `--bird X,Y`.
-5. Tell the user, per clip, in their language: the report's lines (`Done:` file, length, size,
-   fps; `Steps:`; `Check:`; the `Lock:` or `Follow:` line; `Notes:`, with what was held or cut).
-   Motion was measured: ask them to watch once.
+5. Tell the user, per clip, as talk.md's "after each clip" does: the file, what was done, what was
+   swapped or cut, anything to watch; open its folder; ask them to watch once; offer what's next.
+   A job that stopped partway (a usage limit): on "continue", make only the clips not yet in `OUT`.
 
 ## 3. A whole card (the heavier way)
 
