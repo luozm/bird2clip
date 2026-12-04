@@ -25,7 +25,8 @@
 2. **Usable bursts of the same moment.** For one bird at about the same time: which bursts can be
    used, and where they join across missed frames or a change of speed.
 3. **Pick grid.** The burst sheet as moving previews: tick bursts, fix a species.
-4. **Test on an Intel Mac and on a clean Mac** (at least a sandbox or a fresh user account): the
+4. **Launch:** the steps in [LAUNCH.md](LAUNCH.md) (v0.1.0 tagged).
+5. **Test on an Intel Mac and on a clean Mac** (at least a sandbox or a fresh user account): the
    install from nothing, Homebrew missing, and the whole chain. "Works with today" says Apple
    Silicon until then.
 
