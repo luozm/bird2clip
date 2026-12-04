@@ -1,0 +1,60 @@
+# Decisions
+
+One entry per choice, with its reason. Measurements are in [references/lessons.md](references/lessons.md).
+Add an entry when you make a choice the next person might undo without knowing why.
+
+- **Our own lock instead of ffmpeg's tripod stabilizer.** The stabilizer lost lock once the camera
+  drifted about 1/7 of the frame, and took about an hour on 4K. `lock.py` took under a minute and did not slip.
+- **Follow a flying bird along its path through the scene, not its place in the frame.** Following
+  the frame put the hand's shake back into the background.
+- **Plain sky switches follow to frame mode.** The camera can't be measured against plain sky; a
+  second match on land only decides which mode to trust.
+- **RIFE for made frames, not ffmpeg's minterpolate.** minterpolate made fast wings see-through and doubled.
+- **Real frames pass through RIFE untouched.** Checked pixel for pixel.
+- **No joined montages.** Seconds pass between bursts, so a cut jumps. The photographer arranges
+  clips in the posting app.
+- **Bursts: frames at most 250 ms apart, split where a pause is over 3.5x the usual interval.**
+  A longer pause is another moment.
+- **Muted by default.** A copyrighted track in the file gets the post muted or held back.
+- **Every write goes to a named output.** One tool once wrote a 228 MB file beside the source.
+- **Standalone.** No dependence on any other app: bursts and bird detection come from the files.
+- **Burst rate is the mean of the ordinary gaps, and two real frames never share a place.** The
+  median read a 40 fps camera that records time to 10 ms as 30 fps and dropped a quarter of the frames.
+- **Species and flying or perched come from the agent looking at a sheet of bird crops.** Measured
+  motion could not tell flying from perched (the two groups overlap), so no threshold guesses it.
+- **The detector is Ultralytics YOLO11 (yolo11l-seg, AGPL-3.0), pinned, installed by uv on first use,
+  run offline with usage reporting off.** It is the same model the skill used before, so clips look the same.
+- **The skill is AGPL-3.0,** because the detector is, and Ultralytics asks the same of anything that uses
+  it. Nothing changes for someone running it on their own computer. Most skills on GitHub are MIT;
+  they have no copyleft parts. The guide's photos and videos are the photographer's, outside the licence.
+- **RAWs are developed on request: RawNIND denoise on the sensor data, then matched to the camera's
+  own JPEG.** The photographer's Lightroom edit showed the camera JPEG with our lift was far behind.
+  One tone curve and one colour fit per burst, from six frames, so the burst cannot flicker.
+- **Adobe DNG Converter for RAWs LibRaw does not know** (Sony A7 V compressed, Nikon Z50 II). It is free,
+  runs locally, and is the only tool that read them; an exception to "open-source only", the photographer's call.
+- **A dark bird is opened with its blacks held and its local contrast raised,** fitted to the
+  photographer's own Lightroom edit of one frame. Lifting the blacks most, the first try, made it flat and grey.
+- **The lift is a soft ellipse around the bird, as a radial filter is drawn, not the bird's outline.**
+  Lifting inside the outline left an edge around the bird against trees that the photographer saw at
+  once; the ellipse lifts the dark tones just around the bird too, so there is none. It follows the bird
+  smoothly (box steadied over five frames), so it cannot blink where the detector misses a wing.
+- **The camera JPEG's finest detail goes back after the denoise** (0.6 of it, everywhere). The denoiser
+  left 30 % of a pale wing's fine detail; the photographer found the bird less clear than the burst.
+- **Sony, Canon and Nikon RAWs only, for now.** They are what it has been proven on.
+- **Setup is three commands in SKILL.md, not an installer.** The agent runs only what is missing.
+- **A burst with files gone from the folder is not exported.** A hole in the file numbers is a frame
+  the camera took; RIFE only makes frames the camera missed.
+- **ffmpeg-skill is copied in (MIT, with credit),** not required as a separate install. Only the six
+  tools used and their shared code, unchanged, so a newer release can replace them.
+  Its wrong colour label after a grade is fixed with its own `--retag bt709`, not by changing its code.
+- **Shape per clip: 4:3 for wide action, 3:4 for an upright perched bird; 9:16 if asked.** On the landing,
+  4:3 halved the worst background jerk (13.3 to 7.5 px): the wider window need not chase the wings.
+- **Bursts are developed from the RAW unless the user asks for the camera's JPEG,** and slowed with
+  RIFE, not in the posting app. The camera JPEG's ISO grain made the same clip 2.6x bigger.
+- **Broken made frames are held, or cut where the camera slowed.** A held real frame is a 1/30 s
+  pause; a run of them where the camera slowed is a stutter, so that end of the clip goes. The
+  judge decides by measurement; the photographer is told what was held and cut.
+- **One file per clip.** No version per platform and no separate master: the
+  same file goes to any app, and the source is kept to remake it from.
+- **Chinese or English: whichever the user writes in, not asked.** A question that the first message
+  already answers is one too many.

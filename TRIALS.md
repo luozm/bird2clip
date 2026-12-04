@@ -1,0 +1,121 @@
+# Trials
+
+Every real run, and everything noticed, including what turned out to be nothing. Never delete an
+entry; write a re-check beneath the entry it re-checks. Heading: `date · version · camera · material · asked`.
+No places, names or file paths.
+
+## 2026-11 · first build · Sony A7 V · 4K 60p video, perched owl, handheld · steady, gentle colour, muted
+
+- ffmpeg's tripod stabilizer was too slow on 4K and slipped once at about 2 s; replaced by `lock.py`.
+- A hand-made fix landed one frame off: `look.py --at` returns the next frame.
+- Gentle colour lift approved on a flat, overcast clip.
+
+## 2026-11 · first build · Sony A7 V · RAW bursts, kite flight, landing, perched · clips from bursts
+
+- A joined montage: "the transition is not good enough". Now separate clips, arranged in the posting app.
+- 1080-wide looked small; a 1440x1920 master was made from the same frames.
+- The landing's slower stretch (camera fell to ~12 fps) looked choppy; RIFE fixed it, where minterpolate ghosted wings.
+- Perched clips at 5 fps smoothed to 30 fps with RIFE: "the result looks great".
+- One burst was wrongly put in frame mode; the land-only cross-check corrected it.
+
+## 2026-12 · standalone bursts · Sony A7 V, Nikon Z50 II, Canon R8 · RAW bursts, flight, landing, perched · same clips without the other app
+
+- Old and new side by side on a landing, a flight, a perched bird and plain sky: same frames, same follow modes, pictures alike.
+- The perched bird sits about 9 % larger in its frame (the detector's box is narrower).
+- Canon 40 fps bursts had been read as 30 fps and lost a quarter of their frames; fixed.
+- Species names on the sheet were the agent's to read; a few of the old records' names were wrong.
+- Fuji and OM samples carry no sub-second time, so bursts from them cannot be listed yet.
+- One short perched export took 7 s where it took 4 s: the detector's own start.
+- First install here: 11 s for the packages on a fast line, then the model. Not tested: a machine without uv or Python.
+
+## 2026-12 · ffmpeg-skill copied in · Sony A7 V · RAW burst, landing · the whole chain with the installed copy blocked
+
+- Export, follow, RIFE fill, lock, grade, mute, check, look: every clip and sheet identical to the installed copy's.
+- `audio.py --mute` refuses a clip with no sound, which every burst and slow-motion clip is; SKILL.md now says to copy it.
+
+## 2026-12 · 9:16 · Sony A7 V · RAW bursts, flight, landing, perched · 1080x1920 from the same bursts
+
+- Bird whole in every frame of all three; shape checks pass.
+- The landing is jerkier than in 3:4 (worst background jerk 41 px against 14), probably because
+  spread wings nearly fill the narrower window (not checked). Flight and perched are as steady as in 3:4.
+
+## 2026-12 · dark bird · Sony A7 V · RAW burst, landing · open the bird's shadows, not the whole frame
+
+- RAW: LibRaw 0.22.1 refuses the compressed file; macOS wrote no usable picture. darktable 5.6.2 and
+  RawTherapee 5.13 were downloaded but not run.
+- Instead, on the clip's own frames (from the camera JPEGs): the detector's outline as a soft mask, dark
+  tones only. Outline found in 62/62 frames, 8-16 s. Bird's median tone 36 -> 54 of 255, outside the mask unchanged.
+- A wide, gentle curve gave a light halo at the stronger setting; a tight mask and a curve that acts
+  on the darkest tones only showed none (by eye, two frames).
+- The same curve on the whole frame made dark trees hazy. Flicker not seen in the numbers: the bird's median moved
+  1.9 a frame against 2.1 before. Not yet watched.
+
+### Re-check, 2026-12 · built as shadows.py · Sony A7 V and Canon R8 · landing, flight, perched, plain sky
+
+- Outline found in every frame of five clips; 4-13 s each. Bird's median up 13-21 levels; outside it the
+  average changed by less than 1 level (encoding noise).
+- First build brightened full-range clips (those straight from follow.py) all over; caught by measuring, fixed.
+- Bird lost for 11 frames: the lift fades out and in. No bird at all: refused. Sound is kept.
+- Slight colour speckle in the blackest flight feathers. Not yet watched playing.
+
+### Re-check, 2026-12 · RAW against the camera JPEG · Sony A7 V · one landing frame, one flight frame
+
+- Adobe DNG Converter 19.0: about 0.5-1.5 s a frame; LibRaw 0.22.1 reads its DNG (3 s); denoise 11 s.
+- Both tone-matched to the JPEG and lifted the same way. Our first match turned the bird blue (fitted on
+  sky); redone with the camera's own matrix and brightness only.
+- No more feather detail in the RAW at 1440 wide. Its shadows have less colour speckle than the JPEG's, but it
+  is noisier in sky (fine contrast 1.5 against 0.8) and our denoise smeared the feathers.
+- Adobe's or Sony's own rendering was not tried; only this simple one.
+
+### Re-check, 2026-12 · against the photographer's Lightroom edit of one landing frame · "yours is worse a lot"
+
+- Right. The RAW check above was too crude to judge RAW by; its "no more feather detail" does not stand.
+- The lift was the main fault: it raised blacks most, so the bird went flat and grey. Lightroom's bird is hardly brighter
+  (median 49 against 44) but its blacks stay down (15 against 25) and its feather texture is stronger (9.7).
+- Base lifted with the blacks held, local contrast raised, gated by tone: median 50, blacks 23, texture 10.7 on the
+  JPEG (part of it noise) and 7.9 on the RAW with the RawNIND Bayer model (GPL-3.0), 8.9 with 35 % of the JPEG's texture back.
+- RawNIND: 12 tiles (2800x2000 px) in 1 s on the GPU, checked against the CPU on one tile. Background as clean as Lightroom's by eye.
+- Still behind Lightroom: fine feather lines, depth of black, a thin rim on some edges. One frame; not yet in shadows.py.
+
+### Re-check, 2026-12 · RAW developed automatically, the whole burst · Sony A7 V, Nikon Z50 II · landing, plain sky, osprey
+
+- bursts.py export --develop: landing 51 frames in 4.3 min (outline 35 s, Adobe DNG Converter 10 s,
+  denoise and develop 3.3 min), at most 7.2 GB of memory. The photo folder untouched.
+- Against the Lightroom edit at delivery size: close by eye; bird tones 8/44/114 against 12/47/121
+  (2/50/95 %). Lightroom still crisper in fine feather lines at 1:1.
+- Over the clip: the bird's brightness steps 0.7 a frame (median), 4.9 at most; outside the bird the
+  difference from the plain clip moves 0.5 at most. Follow, fill, grade and check as before.
+- First runs: a wing left out of the outline in 2 frames (16-level jumps), grey grass and a cyan
+  blown sky, and the Mac swapping; each fixed and re-measured (lessons.md).
+- Canon R8 not run: the network drive dropped out twice. Watched by the photographer: not yet.
+
+## 2026-12 · shape and slow motion · Sony A7 V · RAW burst, landing · "why 3:4 instead of 4:3?"; slow here or in the app?
+
+- 4:3 (1920x1440): bird whole 62/62, background jerk 2.3/7.5 px against 3.3/13.3 in 3:4. Now the default for wide action.
+- Slowed 2x with RIFE: 62 real + 61 made frames; six made frames on the fastest wingbeat read as photos.
+- Against yesterday's slow clip from the camera JPEGs: the same RIFE slow-down (every other frame real, the
+  others made, not blended). 34 MB against 13 MB at the same CRF 14: 4.3x more grain in plain background.
+
+## 2026-12 · broken made frames · Sony A7 V · six RAW flight bursts, 2x slow · "some frames jump: fix or cut"
+
+- Shot times: every slowing came at a burst's end (full buffer): 30 fps fell to about 14 for the last
+  0.5 to 0.9 s in 3 of 71 bursts. Now flagged in the list wherever it falls.
+- By eye at full size, 19 of 308 made frames in five flight clips were broken (blobs where a wing turns
+  over, loose feet, see-through wings); the clip that slowed at its end had broken made frames all
+  through its last 0.5 s.
+- judge.py (made backward, compared): held 9 of the 19 and 11 others; cut that clip to its frames on
+  time (0..46 of 62, the same cut made by hand); kept the landing's eleven made frames, which look right.
+  About 0.3 s per made frame on top of RIFE.
+- The delivered clips were fixed by hand before the judge existed (13 frames held, one clip cut).
+  Watched by the photographer: not yet.
+
+## 2026-12 · lift as an ellipse, detail back · Sony A7 V · six RAW flight bursts · "the surrounding looks strange"; "not as clear as the burst"
+
+- The outline lift left a pale rim and a cut-out look against trees. Now a soft ellipse around the bird:
+  no edge to see; the bird's darkest tones as before (darkest 5 % of the frame: 1.0, 0.9, 7.5 against 1.0, 0.9, 8.0).
+- On one frame, fine detail (1-px band, of 255) on the pale wing: camera JPEG 4.7, the delivered clip 3.2,
+  now 5.5; grain in the trees 0.23 before, 0.29 now (4.3 without the focus gate).
+- Without the denoiser (LibRaw's demosaic, all else the same): crisper fine lines, visible grain in trees,
+  sky and the lifted wing; 41 MB against 7.6 MB for the same 3 s. Left for the photographer to judge by eye.
+- Six clips rebuilt; checks pass; the judge held 0 to 7 frames each and cut one clip where the camera slowed.
+  Watched by the photographer: not yet.

@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bird clip: what it can do</title>
+<!-- The guide a new user sees: the agent opens this file (SKILL.md). Offline: no network, no scripts
+     beyond the language switch. Examples are one photographer's own clips (Sony A7 V). -->
+<style>
+:root {
+  --bg: #f7f6f2; --card: #ffffff; --ink: #1d1f1c; --dim: #62665e; --line: #e2e0d8;
+  --accent: #2f6b45; --accent-soft: #e6f0e8; --tag: #f0eee6;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #151714; --card: #1e211d; --ink: #eceee8; --dim: #a3a89c; --line: #30342e;
+          --accent: #7cc395; --accent-soft: #23362a; --tag: #282b26; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 var(--sans); }
+main { max-width: 1040px; margin: 0 auto; padding: 32px 20px 64px; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+h1 { font-size: 34px; line-height: 1.15; margin: 0 0 8px; letter-spacing: -0.01em; }
+h2 { font-size: 22px; margin: 48px 0 12px; }
+h3 { font-size: 18px; margin: 0 0 4px; }
+p { margin: 0 0 10px; }
+.lead { font-size: 18px; color: var(--dim); max-width: 720px; }
+.idea { margin: 20px 0 0; padding: 14px 18px; background: var(--accent-soft); border-radius: 12px; max-width: 720px; }
+.idea b { color: var(--accent); }
+.lang { display: flex; gap: 4px; background: var(--tag); border-radius: 999px; padding: 4px; flex: none; }
+.lang button { border: 0; background: transparent; color: var(--ink); font: inherit; font-size: 14px; padding: 4px 12px; border-radius: 999px; cursor: pointer; }
+.lang button[aria-pressed="true"] { background: var(--card); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+.start { margin-top: 20px; padding: 14px 18px; border: 1px dashed var(--line); border-radius: 12px; max-width: 720px; }
+.start code { background: var(--tag); padding: 2px 8px; border-radius: 6px; font-size: 15px; }
+.inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 20px; }
+.card ul { margin: 6px 0 0; padding-left: 20px; }
+.feature { display: grid; grid-template-columns: 1fr 1.6fr; gap: 24px; align-items: center; background: var(--card);
+           border: 1px solid var(--line); border-radius: 16px; padding: 20px; margin-bottom: 16px; }
+@media (max-width: 760px) { .feature { grid-template-columns: 1fr; } }
+.num { display: inline-block; margin-top: 6px; font-size: 14px; color: var(--accent); background: var(--accent-soft);
+       padding: 3px 10px; border-radius: 999px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
+.pair.wide { grid-template-columns: 1.5fr 1fr; }
+figure { margin: 0; }
+figure video, figure img { width: 100%; display: block; border-radius: 10px; background: #000; }
+figcaption { font-size: 13px; color: var(--dim); margin-top: 6px; }
+figcaption b { color: var(--ink); font-weight: 600; }
+table { border-collapse: collapse; width: 100%; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+th, td { text-align: left; padding: 10px 14px; border-top: 1px solid var(--line); vertical-align: top; font-size: 15px; }
+tr:first-child td, tr:first-child th { border-top: 0; }
+th { color: var(--dim); font-weight: 500; width: 34%; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.small { font-size: 14px; color: var(--dim); }
+footer { margin-top: 48px; font-size: 13px; color: var(--dim); }
+[data-zh] { display: none; }
+html[lang="zh"] [data-en] { display: none; }
+html[lang="zh"] [data-zh] { display: revert; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div>
+    <h1><span data-en>Bird clip</span><span data-zh>鸟片短视频</span></h1>
+    <p class="lead">
+      <span data-en>Turns your bird videos and RAW bursts into short clips ready to post on RedNote and other apps. You talk to Claude; Claude does the editing. No video editor, no settings to learn.</span>
+      <span data-zh>把你拍的鸟类视频和 RAW 连拍，做成可以直接发小红书等平台的短片。你和 Claude 说，Claude 来剪。不用剪辑软件，也不用学参数。</span>
+    </p>
+  </div>
+  <div class="lang" role="group" aria-label="Language">
+    <button type="button" data-set="en" aria-pressed="true">English</button>
+    <button type="button" data-set="zh" aria-pressed="false">中文</button>
+  </div>
+</header>
+
+<div class="idea">
+  <span data-en><b>The one idea:</b> remove your hand, keep the bird's motion. The shake goes, the bird's own movement stays. Every frame your camera took is kept exactly; frames are only made where the camera missed one.</span>
+  <span data-zh><b>核心思路：</b>去掉手的抖动，留下鸟的动作。相机拍到的每一帧都原样保留，只在相机漏拍的地方补帧。</span>
+</div>
+
+<div class="start">
+  <span data-en>To start, tell Claude something like <code>Make clips from the bursts in this folder: …</code> or <code>Steady this owl video</code>. Claude first shows what it can do with what you gave it, and you choose.</span>
+  <span data-zh>开始时，对 Claude 说比如 <code>把这个文件夹里的连拍做成短片：…</code> 或 <code>把这段猫头鹰视频稳住</code>。Claude 会先告诉你能做什么，由你来选。</span>
+</div>
+
+<h2><span data-en>What you give it</span><span data-zh>你可以给它什么</span></h2>
+<div class="inputs">
+  <div class="card">
+    <h3><span data-en>A video</span><span data-zh>一段视频</span></h3>
+    <ul>
+      <li><span data-en>A perched bird, held still as if on a tripod</span><span data-zh>停栖的鸟：稳得像上了三脚架</span></li>
+      <li><span data-en>A flying bird, followed by a smooth virtual camera</span><span data-zh>飞行的鸟：虚拟镜头平稳跟拍</span></li>
+      <li><span data-en>Trim, shape, slow motion, a dark bird opened up</span><span data-zh>剪短、画幅、慢动作、提亮暗色的鸟</span></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3><span data-en>A folder of RAW bursts</span><span data-zh>一个 RAW 连拍文件夹</span></h3>
+    <ul>
+      <li><span data-en>Sony <code>.ARW</code>, Canon <code>.CR3</code>, Nikon <code>.NEF</code></span><span data-zh>索尼 <code>.ARW</code>、佳能 <code>.CR3</code>、尼康 <code>.NEF</code></span></li>
+      <li><span data-en>Every burst found and shown to you; you pick</span><span data-zh>自动找出每一组连拍给你看，由你挑</span></li>
+      <li><span data-en>Each burst becomes its own clip, developed from the RAW</span><span data-zh>每组连拍做成一条短片，从 RAW 冲洗</span></li>
+    </ul>
+  </div>
+</div>
+
+<h2><span data-en>What it can do</span><span data-zh>它能做什么</span></h2>
+
+<section class="feature">
+  <div>
+    <h3><span data-en>Steady like a tripod</span><span data-zh>稳得像三脚架</span></h3>
+    <p><span data-en>For a perched bird shot handheld on a long lens. The scene is held in place while the bird moves as it did.</span><span data-zh>适合长焦手持拍的停栖鸟。画面被固定住，鸟自己的动作照旧。</span></p>
+    <span class="num"><span data-en>Drift at most 3 px over 12 s</span><span data-zh>12 秒内漂移不超过 3 像素</span></span>
+  </div>
+  <div class="pair">
+    <figure><video src="lock_before.mp4" autoplay muted loop playsinline></video><figcaption><b data-en>Handheld</b><b data-zh>手持原片</b></figcaption></figure>
+    <figure><video src="lock_after.mp4" autoplay muted loop playsinline></video><figcaption><b data-en>Held still</b><b data-zh>稳住之后</b></figcaption></figure>
+  </div>
+</section>
+
+<section class="feature">
+  <div>
+    <h3><span data-en>Follow a flying bird</span><span data-zh>平稳跟拍飞鸟</span></h3>
+    <p><span data-en>A virtual camera moves along the bird's path through the scene, so the whole bird stays in frame and the background flows calmly instead of jerking with your hand.</span><span data-zh>虚拟镜头沿着鸟在场景中的路线移动：整只鸟始终在画面里，背景平稳流过，不再跟着手抖。</span></p>
+    <span class="num"><span data-en>Bird whole in every frame; background moves about 1.5 px a frame</span><span data-zh>每一帧都是整只鸟；背景每帧只动约 1.5 像素</span></span>
+  </div>
+  <div class="pair wide">
+    <figure><video src="follow_before.mp4" autoplay muted loop playsinline></video><figcaption><b data-en>Your camera's frames</b><b data-zh>相机原始画面</b></figcaption></figure>
+    <figure><video src="follow_after.mp4" autoplay muted loop playsinline></video><figcaption><b data-en>Followed</b><b data-zh>跟拍之后</b></figcaption></figure>
+  </div>
+</section>
+
+<section class="feature">
+  <div>
+    <h3><span data-en>Every burst, at a glance</span><span data-zh>所有连拍，一眼看全</span></h3>
+    <p><span data-en>Bursts are found from the files themselves. Claude shows a sheet with the bird cropped from each, reads the species and whether it flies or perches, and you choose which to make.</span><span data-zh>直接从文件里找出连拍。Claude 给你一张图，每组都裁出鸟来，说出鸟种、是飞还是停，你来决定做哪几组。</span></p>
+    <span class="num"><span data-en>71 bursts listed in about 12 s</span><span data-zh>71 组连拍，约 12 秒列完</span></span>
+  </div>
+  <figure><img src="bursts_sheet.jpg" alt=""><figcaption><span data-en>Two crops of the bird per burst</span><span data-zh>每组连拍裁出两张鸟</span></figcaption></figure>
+</section>
+
+<section class="feature">
+  <div>
+    <h3><span data-en>Developed from the RAW</span><span data-zh>从 RAW 冲洗</span></h3>
+    <p><span data-en>AI noise reduction on the sensor data with the camera's fine detail kept, your camera's own colours, and a dark bird opened up inside a soft circle that follows it, like a radial filter. The rest is left as it was.</span><span data-zh>在传感器数据上做 AI 降噪并保留相机的细节，保留你相机自己的色彩，并用跟随鸟的柔和椭圆（类似径向滤镜）把鸟的暗部提亮。其余部分保持原样。</span></p>
+    <span class="num"><span data-en>About 5 s a frame, done for you</span><span data-zh>每帧约 5 秒，全自动</span></span>
+  </div>
+  <div class="pair">
+    <figure><img src="develop_jpg.jpg" alt=""><figcaption><b data-en>The camera's JPEG</b><b data-zh>相机直出 JPEG</b></figcaption></figure>
+    <figure><img src="develop_dev.jpg" alt=""><figcaption><b data-en>Developed</b><b data-zh>冲洗之后</b></figcaption></figure>
+  </div>
+</section>
+
+<section class="feature">
+  <div>
+    <h3><span data-en>Slow motion without stutter</span><span data-zh>不卡顿的慢动作</span></h3>
+    <p><span data-en>At half speed there is nothing to show between your frames. A phone app shows each frame twice and the wings step. Here new frames are made in between (RIFE), and your real frames are kept exactly.</span><span data-zh>放慢一半时，两帧之间没有画面。手机 App 一般把每帧放两次，翅膀会一顿一顿。这里会在中间生成新帧（RIFE），你拍的真实帧原样保留。</span></p>
+    <span class="num"><span data-en>Same clip: 62 real frames + 61 made</span><span data-zh>同一段：62 帧真实 + 61 帧生成</span></span>
+  </div>
+  <div class="pair">
+    <figure><video src="slow_repeat.mp4" autoplay muted loop playsinline></video><figcaption><b data-en>Each frame shown twice</b><b data-zh>每帧放两次</b></figcaption></figure>
+    <figure><video src="slow_rife.mp4" autoplay muted loop playsinline></video><figcaption><b data-en>Frames made in between</b><b data-zh>中间补帧</b></figcaption></figure>
+  </div>
+</section>
+
+<section class="feature">
+  <div>
+    <h3><span data-en>The right shape for the shot</span><span data-zh>按画面选画幅</span></h3>
+    <p><span data-en>4:3 for wide action (flight, a landing, spread wings), 3:4 for an upright perched bird, 9:16 if you ask. One file per clip; you post the same file anywhere.</span><span data-zh>大动作（飞行、落枝、展翅）用 4:3，直立停栖的鸟用 3:4，要 9:16 也可以。每条短片一个文件，哪个平台都能发。</span></p>
+    <span class="num"><span data-en>4:3 halved the background shake on this landing</span><span data-zh>这段落枝用 4:3，背景抖动减半</span></span>
+  </div>
+  <div class="pair wide">
+    <figure><img src="shape_43.jpg" alt=""><figcaption><b>4:3</b></figcaption></figure>
+    <figure><img src="shape_34.jpg" alt=""><figcaption><b>3:4</b></figcaption></figure>
+  </div>
+</section>
+
+<section class="feature">
+  <div>
+    <h3><span data-en>Ready to post</span><span data-zh>拿来就能发</span></h3>
+    <p><span data-en>A gentle colour lift, muted so you add licensed music in the app, checked by measurement. Claude tells you what it measured; you watch it once before posting.</span><span data-zh>轻微调色；静音，音乐在 App 里加正版曲库；所有结果都经过测量。Claude 会告诉你测量结果，你发之前看一遍就好。</span></p>
+  </div>
+  <figure><video src="result_43.mp4" autoplay muted loop playsinline></video><figcaption><span data-en>The finished landing: developed, followed, missed frames filled, graded</span><span data-zh>成片：冲洗、跟拍、补漏帧、调色</span></figcaption></figure>
+</section>
+
+<h2><span data-en>What it asks you</span><span data-zh>它会问你什么</span></h2>
+<p class="small"><span data-en>Everything is proposed at once with these defaults; answer "OK" or change any of them.</span><span data-zh>所有选项一次性给你一个方案，默认如下；回一句"可以"，或者改任何一项。</span></p>
+<table>
+  <tr><th><span data-en>Bursts</span><span data-zh>连拍</span></th><td><span data-en>Developed from the RAW (or the camera's JPEG, quicker)</span><span data-zh>从 RAW 冲洗（或用相机直出 JPEG，更快）</span></td></tr>
+  <tr><th><span data-en>Shape and size</span><span data-zh>画幅和尺寸</span></th><td><span data-en>4:3 for action, 3:4 for perched; 1440 on the short side</span><span data-zh>动作用 4:3，停栖用 3:4；短边 1440</span></td></tr>
+  <tr><th><span data-en>Slow motion</span><span data-zh>慢动作</span></th><td><span data-en>Off, or 2x with frames made in between</span><span data-zh>不放慢，或 2 倍并补帧</span></td></tr>
+  <tr><th><span data-en>Colour</span><span data-zh>色彩</span></th><td><span data-en>A gentle lift</span><span data-zh>轻微调色</span></td></tr>
+  <tr><th><span data-en>Sound</span><span data-zh>声音</span></th><td><span data-en>Muted (add music in the app), or kept</span><span data-zh>静音（在 App 里加音乐），或保留原声</span></td></tr>
+  <tr><th><span data-en>Species</span><span data-zh>鸟种</span></th><td><span data-en>Claude's read, which you confirm</span><span data-zh>Claude 认出来，你确认</span></td></tr>
+</table>
+
+<h2><span data-en>Good to know</span><span data-zh>需要知道的</span></h2>
+<div class="cols">
+  <div class="card">
+    <h3><span data-en>What it needs</span><span data-zh>需要什么</span></h3>
+    <ul class="small">
+      <li><span data-en>A Mac with Homebrew. Claude checks what is missing and installs it after asking.</span><span data-zh>一台装了 Homebrew 的 Mac。缺什么 Claude 会先问你再装。</span></li>
+      <li><span data-en>About 2 GB once, for the bird finder and the in-between frames.</span><span data-zh>一次性约 2 GB，用于识别鸟和生成中间帧。</span></li>
+      <li><span data-en>Sony A7 V or Nikon Z50 II RAWs: the free Adobe DNG Converter.</span><span data-zh>索尼 A7 V、尼康 Z50 II 的 RAW：需要免费的 Adobe DNG Converter。</span></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3><span data-en>How long it takes</span><span data-zh>要多久</span></h3>
+    <ul class="small">
+      <li><span data-en>Listing a folder's bursts: seconds.</span><span data-zh>列出文件夹里的连拍：几秒。</span></li>
+      <li><span data-en>A 2-second burst developed and finished: about 5 minutes.</span><span data-zh>一组 2 秒的连拍冲洗加成片：约 5 分钟。</span></li>
+      <li><span data-en>A 12-second video held still: about a minute.</span><span data-zh>一段 12 秒视频稳住：约 1 分钟。</span></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3><span data-en>What it won't do</span><span data-zh>它不会做的</span></h3>
+    <ul class="small">
+      <li><span data-en>Change or add files next to your photos: it only reads them.</span><span data-zh>改动你的照片或在旁边写文件：只读不写。</span></li>
+      <li><span data-en>Put music in the file, or upload anything.</span><span data-zh>在文件里放音乐，或上传任何东西。</span></li>
+      <li><span data-en>Join bursts into one clip: seconds pass between them, so a cut jumps. Arrange the clips in the app.</span><span data-zh>把几组连拍拼成一条：中间隔了几秒，硬接会跳。请在 App 里排列。</span></li>
+      <li><span data-en>Make up long pauses in flight: only gaps of about 0.1 s.</span><span data-zh>补飞行中的长停顿：只补约 0.1 秒以内的空缺。</span></li>
+    </ul>
+  </div>
+</div>
+
+<footer>
+  <p><span data-en>Photos and videos © 2026 Zhimeng Luo. All rights reserved; not covered by the skill's software licence (AGPL-3.0).
+  Shot on a Sony A7 V, 600 mm. Numbers are measured on these clips.</span>
+  <span data-zh>照片和视频 © 2026 Zhimeng Luo，保留所有权利，不在本技能的软件许可（AGPL-3.0）范围内。
+  使用索尼 A7 V、600 毫米拍摄。数字都是在这些素材上测得的。</span></p>
+  <!-- TODO(publish): link to the GitHub repo here, once it exists (ROADMAP.md step 8). -->
+</footer>
+</main>
+<script>
+  const set = (l) => {
+    document.documentElement.lang = l;
+    document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === l)));
+    try { localStorage.setItem('bird-clip-lang', l); } catch (e) {}
+  };
+  document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => set(b.dataset.set)));
+  let start = 'en';
+  try { start = localStorage.getItem('bird-clip-lang') || (navigator.language || '').toLowerCase().startsWith('zh') && 'zh' || 'en'; } catch (e) {}
+  const q = new URLSearchParams(location.search).get('lang');
+  set(q === 'zh' || q === 'en' ? q : start);
+</script>
+</body>
+</html>
