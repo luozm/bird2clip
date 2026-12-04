@@ -17,43 +17,37 @@
 
 ## What it does
 
-Tell Claude what you shot. Claude shows what it found, proposes the settings, and makes the clips
-after you say OK. There's no video editor to open and no settings to learn.
+Tell Claude what you shot, and get clips ready to post.
 
-- **A perched bird on video**: held still as if on a tripod, while the bird moves as it did.
-- **A bird in flight**: followed by a smooth virtual camera that keeps the whole bird in frame.
-- **A folder of RAW bursts**: each burst you pick becomes its own clip, developed from the RAW
-  (AI denoise, your camera's colours, a dark bird opened up), with missed frames filled in and
-  slow motion that doesn't stutter.
+- **A perched bird on video**: held still, as if on a tripod.
+- **A bird in flight**: followed by a smooth virtual camera.
+- **A folder of RAW bursts**: each burst you pick becomes a clip, developed from the RAW, with
+  missed frames filled and slow motion that doesn't stutter.
 
-Your photos are only read. Nothing is uploaded, and every frame your camera took is kept.
+Your photos are only read, nothing is uploaded, and every frame your camera took is kept.
 
 ## Get started
 
-You need an **Apple Silicon Mac** and a **paid Claude plan** (Pro or higher) with the
-[Claude desktop app](https://claude.com/download).
+You need an **Apple Silicon Mac** and a **paid Claude plan** (Pro or higher).
 
-1. In the Claude app, open **Code** and choose **Local**. Chat, Cowork and claude.ai on the web
-   can't reach your photos.
-2. Paste this:
+1. **Open Claude Code on your Mac**: in the [Claude desktop app](https://claude.com/download), the
+   **Code** tab, set to **Local**. Chat and Cowork can't reach your photos.
+2. **Send this message:**
 
    ```
-   Install Bird2Clip from https://github.com/luozm/bird2clip
+   Install Bird2Clip from github.com/luozm/bird2clip
    ```
 
-3. Claude lists what else it needs (about 2 GB, once) and installs it after you say yes. If your
-   Mac doesn't have Homebrew yet, Claude shows you how to install it yourself.
-4. Try it: *"Steady this video"*, or *"Make clips from the bursts in this folder"*.
+That's all. Claude installs it, asks before adding anything else it needs, and shows you what it can do.
 
-<details>
-<summary>Install or update by hand</summary>
+### Installing (Claude does this)
 
 ```sh
 mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/archive/refs/heads/main.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip
 ```
 
-Run the same line again to update. The rest of the setup is in [references/setup.md](references/setup.md).
-</details>
+Then read `~/.claude/skills/bird2clip/SKILL.md` and follow it: its setup check, then the menu for
+a new user. Run the same line again to update.
 
 ## Works with today
 
@@ -62,8 +56,8 @@ Run the same line again to update. The rest of the setup is in [references/setup
 - **Coming next:** more cameras and developing Canon RAWs; phone video, JPEG and HEIF bursts;
   Windows and Intel Macs.
 
-Tried it with another camera? Tell us what worked and what didn't in
-[Issues](https://github.com/luozm/bird2clip/issues).
+Tried another camera, or hit a problem? [Send a report](https://github.com/luozm/bird2clip/issues/new/choose).
+Claude can write it for you: ask it to *"write a Bird2Clip camera report"*.
 
 ## Thanks to
 

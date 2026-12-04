@@ -134,7 +134,11 @@ th { color: var(--dim); font-weight: 500; width: 34%; }
 .install li::before { content: counter(n); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%;
   background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 15px; display: grid; place-items: center; }
 .paste { display: flex; align-items: stretch; margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
-.paste code { flex: 1; padding: 10px 14px; font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-wrap: anywhere; }
+.paste code { flex: 1; padding: 10px 14px; font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+.paste .url { display: inline-block; }
+.get > *, .feature > *, .ready > *, .how > * { min-width: 0; }
+.paste code { min-width: 0; }
+.ready-note { margin: 4px 0 0 44px; color: var(--ink); }
 .paste button { border: 0; border-left: 1px solid var(--line); background: var(--tag); color: var(--ink); font: inherit; font-size: 14px; padding: 0 16px; cursor: pointer; }
 .note { font-size: 15px; color: var(--dim); }
 .status { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
@@ -159,6 +163,9 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line);
   .tile p { font-size: 13px; }
   .bar-right > a { display: none; }
   .feature { padding: 16px; }
+  .paste { flex-direction: column; }
+  .paste code { font-size: 14px; }
+  .paste button { border-left: 0; border-top: 1px solid var(--line); padding: 8px; }
   h2 { font-size: 26px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
@@ -190,7 +197,7 @@ html[lang="zh"] [data-zh] { display: revert; }
 <header class="hero">
   <span class="early"><span data-en>Early version · actively developed</span><span data-zh>早期版本 · 持续开发中</span></span>
   <h1><span data-en>Steady, smooth clips from your bird videos and RAW bursts</span><span data-zh>把拍鸟的视频和连拍，变成稳定流畅的短片</span></h1>
-  <p class="kicker"><span data-en>Tell Claude what you shot. It holds a perched bird still, follows a flying one, develops your RAWs and slows the wings down without stutter. No video editor, no settings to learn.</span><span data-zh>告诉 Claude 你拍了什么。它会把停着的鸟稳住、平稳跟住飞鸟、冲洗你的 RAW，并让慢动作里的翅膀不卡顿。不用剪辑软件，也不用学参数。</span></p>
+  <p class="kicker"><span data-en>Tell Claude what you shot, and get clips ready to post. No video editor, no settings to learn.</span><span data-zh>告诉 Claude 你拍了什么，就能拿到可以直接发的短片。不用剪辑软件，也不用学参数。</span></p>
   <div class="cta">
     <a class="btn primary" href="#start"><span data-en>Get started</span><span data-zh>开始使用</span></a>
     <a class="btn ghost" href="#examples"><span data-en>See more examples</span><span data-zh>看更多例子</span></a>
@@ -203,7 +210,7 @@ html[lang="zh"] [data-zh] { display: revert; }
       </div>
       <div class="steps2" aria-hidden="true"><i></i><i></i></div>
       <h3><span data-en>Shaky video → steady clip</span><span data-zh>抖动视频 → 稳定短片</span></h3>
-      <p><span data-en>A perched owl, handheld at 600 mm</span><span data-zh>停在树上的猫头鹰，600 毫米手持</span></p>
+      <p><span data-en>A perched owl, handheld</span><span data-zh>停在树上的猫头鹰，手持拍摄</span></p>
     </div>
     <div class="tile" data-split="3.07">
       <div class="frame">
@@ -220,15 +227,15 @@ html[lang="zh"] [data-zh] { display: revert; }
 <!-- 2. How it works -->
 <section id="how">
   <h2><span data-en>How it works</span><span data-zh>怎么用</span></h2>
-  <p class="kicker"><span data-en>You talk to Claude the way you would to a friend who edits video. Claude runs the tools on your Mac.</span><span data-zh>就像和一个会剪视频的朋友聊天。Claude 在你的 Mac 上运行这些工具。</span></p>
+  <p class="kicker"><span data-en>You talk to Claude; it runs the tools on your Mac.</span><span data-zh>你和 Claude 说话，它在你的 Mac 上运行这些工具。</span></p>
   <div class="how">
     <ol>
       <li><h3><span data-en>Tell Claude what you shot</span><span data-zh>告诉 Claude 你拍了什么</span></h3>
         <p><span data-en>Drag in a video, or a folder of RAW bursts.</span><span data-zh>拖进一段视频，或者一个 RAW 连拍文件夹。</span></p></li>
       <li><h3><span data-en>Pick and say OK</span><span data-zh>挑选，然后说"可以"</span></h3>
-        <p><span data-en>Claude shows what it found and proposes the settings in one message. Say OK, or change anything.</span><span data-zh>Claude 告诉你它找到了什么，并一次给出全部设置建议。回一句"可以"，或者改任何一项。</span></p></li>
+        <p><span data-en>Claude shows what it found and suggests the settings. Say OK, or change any.</span><span data-zh>Claude 告诉你找到了什么，并给出设置建议。回一句"可以"，或者改。</span></p></li>
       <li><h3><span data-en>Get clips ready to post</span><span data-zh>拿到可以直接发的短片</span></h3>
-        <p><span data-en>The clips are saved in your Movies folder, each checked by measurement. Watch them once; where and when to post is up to you.</span><span data-zh>短片保存在你的"影片"文件夹里，每一条都经过测量检查。看一遍；发不发、发在哪里，由你决定。</span></p></li>
+        <p><span data-en>Saved in your Movies folder, each one checked. Posting is up to you.</span><span data-zh>保存在"影片"文件夹里，每条都检查过。发不发由你决定。</span></p></li>
     </ol>
     <div class="chat" aria-label="An example conversation">
       <div class="msg you"><span class="who"><span data-en>You</span><span data-zh>你</span></span>
@@ -249,14 +256,14 @@ html[lang="zh"] [data-zh] { display: revert; }
 <!-- 3. What you can make, by what you shot -->
 <section id="examples">
   <h2><span data-en>What you can make</span><span data-zh>能做出什么</span></h2>
-  <p class="kicker"><span data-en>Every example is a real clip, made by this skill. The shake goes; the bird's own movement stays.</span><span data-zh>下面都是这个技能做出来的真实短片。去掉手的抖动，留下鸟的动作。</span></p>
+  <p class="kicker"><span data-en>Real clips, made by this skill. The shake goes; the bird's movement stays.</span><span data-zh>都是这个技能做出的真实短片。去掉手的抖动，留下鸟的动作。</span></p>
 
   <div class="group">
     <h3><span data-en>A perched bird, on video</span><span data-zh>停栖的鸟 · 视频</span></h3>
     <div class="feature">
       <div>
         <h3><span data-en>Steady as a tripod</span><span data-zh>稳得像上了三脚架</span></h3>
-        <p><span data-en>Shot handheld on a long lens? The scene is held in place while the bird moves as it did.</span><span data-zh>长焦手持拍的？画面被固定住，鸟自己的动作照旧。</span></p>
+        <p><span data-en>The scene holds still; the bird moves as it did.</span><span data-zh>画面稳住，鸟的动作照旧。</span></p>
         <span class="proof"><span data-en>The frame moves less than 3 pixels in 12 seconds</span><span data-zh>12 秒内画面移动不到 3 个像素</span></span>
       </div>
       <div class="pair">
@@ -271,7 +278,7 @@ html[lang="zh"] [data-zh] { display: revert; }
     <div class="feature">
       <div>
         <h3><span data-en>Followed smoothly</span><span data-zh>平稳跟拍</span></h3>
-        <p><span data-en>A virtual camera glides along the bird's path, so the whole bird stays in frame and the background flows calmly instead of jerking with your hand.</span><span data-zh>虚拟镜头沿着鸟的路线平滑移动：整只鸟始终在画面里，背景平稳流过，不再跟着手抖。</span></p>
+        <p><span data-en>A virtual camera glides with the bird. The background stays calm.</span><span data-zh>虚拟镜头跟着鸟平滑移动，背景平稳不抖。</span></p>
         <span class="proof"><span data-en>The whole bird in every frame</span><span data-zh>每一帧都是整只鸟</span></span>
       </div>
       <div class="pair wide">
@@ -286,7 +293,7 @@ html[lang="zh"] [data-zh] { display: revert; }
     <div class="feature">
       <div>
         <h3><span data-en>Every burst at a glance</span><span data-zh>所有连拍，一眼看全</span></h3>
-        <p><span data-en>Claude finds each burst in the folder, crops the bird from it, names the species and says whether it flies or perches. You choose which to make.</span><span data-zh>Claude 找出文件夹里的每一组连拍，把鸟裁出来，说出鸟种、是飞还是停。你来决定做哪几组。</span></p>
+        <p><span data-en>Claude shows the bird from each burst and names the species. You pick.</span><span data-zh>Claude 把每组连拍里的鸟裁出来、说出鸟种，你来挑。</span></p>
         <span class="proof"><span data-en>71 bursts listed in about 12 seconds</span><span data-zh>71 组连拍，约 12 秒列完</span></span>
       </div>
       <figure><img src="bursts_sheet.jpg" alt=""><figcaption><span data-en>Two crops of the bird from each burst</span><span data-zh>每组连拍裁出两张鸟</span></figcaption></figure>
@@ -295,11 +302,10 @@ html[lang="zh"] [data-zh] { display: revert; }
       <div>
         <h3><span data-en>Developed from the RAW</span><span data-zh>从 RAW 冲洗</span></h3>
         <ul class="points">
-          <li><span data-en><b>AI denoise</b> on the sensor data, like Lightroom Denoise</span><span data-zh><b>AI 降噪</b>：直接在传感器数据上，类似 Lightroom 降噪</span></li>
-          <li><span data-en><b>Your camera's colours and tones</b>, one setting per burst, so nothing flickers</span><span data-zh><b>相机自己的色彩和影调</b>，整组一个设置，不会闪烁</span></li>
-          <li><span data-en><b>Feather detail kept</b> on the bird; the background stays smooth</span><span data-zh><b>保留羽毛细节</b>；背景依旧干净</span></li>
-          <li><span data-en><b>A dark bird opened up</b> with a soft radial filter that follows it</span><span data-zh><b>暗色的鸟提亮</b>：用跟随鸟的柔和径向滤镜</span></li>
-          <li><span data-en><b>Nothing painted in</b>; your RAWs are only read</span><span data-zh><b>不画、不添加</b>；RAW 只读不改</span></li>
+          <li><span data-en><b>AI denoise</b>, like Lightroom Denoise</span><span data-zh><b>AI 降噪</b>，类似 Lightroom 降噪</span></li>
+          <li><span data-en><b>Your camera's colours</b>, no flicker</span><span data-zh><b>相机自己的色彩</b>，不闪烁</span></li>
+          <li><span data-en><b>Feather detail</b> kept</span><span data-zh><b>羽毛细节</b>保留</span></li>
+          <li><span data-en><b>A dark bird</b> opened up</span><span data-zh><b>暗色的鸟</b>提亮</span></li>
         </ul>
       </div>
       <div>
@@ -317,7 +323,7 @@ html[lang="zh"] [data-zh] { display: revert; }
     <div class="feature">
       <div>
         <h3><span data-en>Slow motion without stutter</span><span data-zh>不卡顿的慢动作</span></h3>
-        <p><span data-en>Slowed to half speed, most apps show each frame twice and the wings step. Here new frames are made in between, and your real frames are kept exactly. Frames the camera missed are filled in too; where the camera slowed, the clip ends there, so nothing stutters.</span><span data-zh>放慢一半时，大多数 App 把每帧放两次，翅膀会一顿一顿。这里会在中间生成新帧，你拍的真实帧原样保留。相机漏拍的帧也会补上；相机变慢的地方，短片就在那里结束，不会卡顿。</span></p>
+        <p><span data-en>Most apps repeat each frame, so the wings step. Here new frames are made in between, and missed frames are filled.</span><span data-zh>多数 App 把每帧重复一次，翅膀一顿一顿。这里在中间生成新帧，漏拍的帧也会补上。</span></p>
         <span class="proof"><span data-en>Same moment: 62 real frames + 61 made</span><span data-zh>同一段：62 帧真实 + 61 帧生成</span></span>
       </div>
       <div class="pair">
@@ -381,33 +387,31 @@ html[lang="zh"] [data-zh] { display: revert; }
         <li><span data-en>Windows and Intel Macs</span><span data-zh>Windows 和 Intel 芯片的 Mac</span></li>
       </ul></div>
     <div class="card"><h3><span data-en>Tried another camera?</span><span data-zh>用了别的相机？</span></h3>
-      <p><span data-en>Tell us what worked and what didn't, on </span><span data-zh>欢迎告诉我们哪里好用、哪里不行：</span><a href="https://github.com/luozm/bird2clip/issues">GitHub Issues</a>.</p></div>
+      <p><span data-en>Tell us what worked and what didn't. Claude can write the report for you.</span><span data-zh>告诉我们哪里好用、哪里不行。Claude 可以帮你写好反馈。</span></p><p><a href="https://github.com/luozm/bird2clip/issues/new/choose"><span data-en>Send a report</span><span data-zh>提交反馈</span></a></p></div>
   </div>
 </section>
 
 <!-- 7. Get started -->
 <section id="start">
   <h2><span data-en>Get started</span><span data-zh>开始使用</span></h2>
-  <p class="kicker"><span data-en>You need an Apple Silicon Mac and a paid Claude plan (Pro or higher) with the Claude desktop app.</span><span data-zh>你需要一台 Apple 芯片的 Mac，以及付费的 Claude 套餐（Pro 或更高）和 Claude 桌面应用。</span>
+  <p class="kicker"><span data-en>You need an Apple Silicon Mac and a paid Claude plan (Pro or higher).</span><span data-zh>你需要一台 Apple 芯片的 Mac，以及付费的 Claude 套餐（Pro 或更高）。</span>
     <a href="https://claude.com/pricing"><span data-en>Plans</span><span data-zh>套餐</span></a> · <a href="https://claude.com/download"><span data-en>Download Claude</span><span data-zh>下载 Claude</span></a></p>
   <div class="get">
-    <ol class="install">
-      <li><h3><span data-en>Open Code, choose Local</span><span data-zh>打开 Code，选择 Local</span></h3>
-        <p class="note"><span data-en>In the Claude app, open the <b>Code</b> tab and choose <b>Local</b>. Chat, Cowork and claude.ai on the web can't reach your photos.</span><span data-zh>在 Claude 应用里打开 <b>Code</b> 标签页，选择 <b>Local</b>。Chat、Cowork 和网页版 claude.ai 无法读取你的照片。</span></p></li>
-      <li><h3><span data-en>Paste this</span><span data-zh>粘贴这句话</span></h3>
-        <div class="paste"><code id="install-line">Install Bird2Clip from https://github.com/luozm/bird2clip</code><button type="button" data-copy="install-line"><span data-en>Copy</span><span data-zh>复制</span></button></div></li>
-      <li><h3><span data-en>Say yes</span><span data-zh>同意安装</span></h3>
-        <p class="note"><span data-en>Claude lists what else it needs (about 2 GB, once) and installs it after you agree. If your Mac doesn't have Homebrew yet, Claude shows you how to install it yourself.</span><span data-zh>Claude 会列出还需要的工具（一次性约 2 GB），你同意后再安装。如果你的 Mac 还没有 Homebrew，Claude 会告诉你怎么自己安装。</span></p></li>
-      <li><h3><span data-en>Try it</span><span data-zh>试一试</span></h3>
-        <p class="note"><span data-en>"Steady this video", or "Make clips from the bursts in this folder".</span><span data-zh>"把这段视频稳住"，或者"把这个文件夹里的连拍做成短片"。</span></p></li>
-    </ol>
+    <div>
+      <ol class="install">
+        <li><h3><span data-en>Open Claude Code on your Mac</span><span data-zh>在 Mac 上打开 Claude Code</span></h3>
+          <p class="note"><span data-en>In the Claude desktop app: the <b>Code</b> tab, set to <b>Local</b>. Chat and Cowork can't reach your photos.</span><span data-zh>在 Claude 桌面应用里打开 <b>Code</b>，选择 <b>Local</b>。Chat 和 Cowork 读不到你的照片。</span></p></li>
+        <li><h3><span data-en>Send this message</span><span data-zh>发送这句话</span></h3>
+          <div class="paste"><code id="install-line">Install Bird2Clip from <span class="url">github.com/luozm/bird2clip</span></code><button type="button" data-copy="install-line"><span data-en>Copy</span><span data-zh>复制</span></button></div></li>
+      </ol>
+      <p class="ready-note"><span data-en>That's all. Claude installs it, asks before adding anything else it needs, and shows you what it can do.</span><span data-zh>就这样。Claude 会安装它，需要别的工具时先问你，然后告诉你它能做什么。</span></p>
+    </div>
     <div class="card"><h3><span data-en>How long it takes</span><span data-zh>要多久</span></h3>
       <ul>
         <li><span data-en>Listing a folder's bursts: seconds</span><span data-zh>列出文件夹里的连拍：几秒</span></li>
         <li><span data-en>A 12-second video held still: about a minute</span><span data-zh>一段 12 秒视频稳住：约 1 分钟</span></li>
         <li><span data-en>A 2-second burst developed and finished: about 5 minutes</span><span data-zh>一组 2 秒连拍冲洗加成片：约 5 分钟</span></li>
-      </ul>
-      <p class="note" style="margin-top: 10px"><span data-en>Developing Sony A7 V or Nikon Z50 II RAWs also needs the free Adobe DNG Converter; Claude will tell you.</span><span data-zh>冲洗索尼 A7 V 或尼康 Z50 II 的 RAW 还需要免费的 Adobe DNG Converter，Claude 会告诉你。</span></p></div>
+      </ul></div>
   </div>
 </section>
 
@@ -439,7 +443,7 @@ html[lang="zh"] [data-zh] { display: revert; }
 </section>
 
 <footer>
-  <p><span data-en>Photos and videos © 2026 Zhimeng Luo, all rights reserved; not covered by the software licence. Shot on a Sony A7 V, 600 mm. Numbers are measured on these clips.</span><span data-zh>照片和视频 © 2026 Zhimeng Luo，保留所有权利，不在软件许可范围内。使用索尼 A7 V、600 毫米拍摄。数字都是在这些素材上测得的。</span></p>
+  <p><span data-en>Photos and videos © 2026 Zhimeng Luo, all rights reserved; not covered by the software licence. Numbers are measured on these clips.</span><span data-zh>照片和视频 © 2026 Zhimeng Luo，保留所有权利，不在软件许可范围内。数字都是在这些素材上测得的。</span></p>
   <p><a href="https://github.com/luozm/bird2clip">github.com/luozm/bird2clip</a></p>
 </footer>
 

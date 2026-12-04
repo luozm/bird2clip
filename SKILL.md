@@ -10,8 +10,7 @@ Tools: `BC` = `${CLAUDE_SKILL_DIR}/scripts` (this skill's folder), run as each s
 
 Paths: `WORK` = the session scratchpad; `OUT` = `~/Movies/RedNote/<YYYY-MM-DD>-<place>-<species>/`
 (date and place from the source folder's name). Source folders are the photo library: read from
-them, write only to `WORK` and `OUT`. Every FS tool that writes puts its output beside its input
-unless given `-o`, so give `-o` on every call.
+them, write only to `WORK` and `OUT`. FS tools write beside their input without `-o`: always give it.
 
 ## Setup (Apple Silicon Mac)
 
@@ -39,8 +38,7 @@ clip: **4:3** for wide action (flight, a landing, spread wings), **3:4** for an 
 - **Not offered**: joining bursts into one clip (seconds apart, so a cut jumps: the user arranges
   clips in RedNote); filling pauses over about 0.1 s in flight.
 
-Name the species as your read; the user confirms it. Music goes in through RedNote's library: a
-copyrighted track in the file gets the post muted.
+Name the species as your read; the user confirms it. Music goes in through the app's library.
 
 ## 2. A video of a perched bird
 
@@ -94,7 +92,9 @@ copyrighted track in the file gets the post muted.
    fps), `Steps:`, `Check:`, `Look:`, `Notes:` and the lock line (`Lock: PASS, largest jump N px, drift
    M px`) or follow line (mode, bird whole, background jerk). Motion was measured: ask the user to watch once.
 
-## When something looks wrong
+## When something looks wrong, or the user wants to report
 
 Read [references/lessons.md](references/lessons.md) when a step fails, a result surprises you,
 or before changing a script: what was measured on real clips and why the scripts work as they do.
+To report a camera or a problem, draft it for https://github.com/luozm/bird2clip/issues/new/choose:
+camera, Mac, what was asked, what worked and didn't, the report lines; no file names, places or paths.

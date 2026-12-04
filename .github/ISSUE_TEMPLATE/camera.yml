@@ -1,0 +1,46 @@
+name: Camera report · 相机反馈
+description: You tried Bird2Clip with your camera. Tell us what worked and what didn't. · 用你的相机试过 Bird2Clip，告诉我们哪里好用、哪里不行。
+title: "Camera: "
+labels: ["camera"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying it! Easiest: ask Claude **"write a Bird2Clip camera report"** and paste what it writes below.
+        谢谢试用！最简单的办法：对 Claude 说 **"帮我写一份 Bird2Clip 相机反馈"**，把它写好的内容贴到下面。
+
+        Please leave out file names, places, dates and GPS. · 请不要写文件名、地点、日期和 GPS。
+  - type: input
+    id: camera
+    attributes:
+      label: Camera model · 相机型号
+      placeholder: e.g. Canon R5 · 例如 佳能 R5
+    validations:
+      required: true
+  - type: checkboxes
+    id: material
+    attributes:
+      label: What you gave it · 你给了它什么
+      options:
+        - label: Video · 视频
+        - label: RAW bursts · RAW 连拍
+        - label: JPEG or HEIF bursts · JPEG 或 HEIF 连拍
+  - type: input
+    id: mac
+    attributes:
+      label: Mac · 电脑
+      placeholder: e.g. MacBook Air M2 · 例如 MacBook Air M2
+  - type: textarea
+    id: worked
+    attributes:
+      label: What worked · 哪里好用
+  - type: textarea
+    id: didnt
+    attributes:
+      label: What didn't · 哪里不行
+  - type: textarea
+    id: report
+    attributes:
+      label: Claude's report (optional) · Claude 的报告（可选）
+      description: The "Done / Check / Notes" lines Claude showed at the end. · Claude 最后给出的 "Done / Check / Notes" 几行。
+      render: text

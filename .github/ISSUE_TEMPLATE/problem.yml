@@ -1,0 +1,35 @@
+name: Something went wrong · 出了问题
+description: A step failed, or a clip came out wrong. · 某一步失败了，或者做出来的短片不对。
+title: "Problem: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Easiest: ask Claude **"write a Bird2Clip problem report"** and paste what it writes below.
+        最简单的办法：对 Claude 说 **"帮我写一份 Bird2Clip 问题反馈"**，把它写好的内容贴到下面。
+
+        Please leave out file names, places, dates and GPS. · 请不要写文件名、地点、日期和 GPS。
+  - type: textarea
+    id: asked
+    attributes:
+      label: What you asked for · 你让它做什么
+      placeholder: e.g. "Make clips from the bursts in this folder", 4:3, slow motion
+    validations:
+      required: true
+  - type: textarea
+    id: happened
+    attributes:
+      label: What happened · 结果怎么样
+    validations:
+      required: true
+  - type: input
+    id: camera
+    attributes:
+      label: Camera and Mac · 相机和电脑
+      placeholder: e.g. Sony A7 V, MacBook Pro M3
+  - type: textarea
+    id: report
+    attributes:
+      label: Claude's message or error (optional) · Claude 的提示或报错（可选）
+      render: text
