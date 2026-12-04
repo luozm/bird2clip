@@ -1,0 +1,514 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.10"
+# dependencies = ["numpy>=1.26", "pillow>=10"]
+# ///
+"""One burst, or one video, to one finished clip: the whole chain in one command.
+
+  uv run make.py "SOURCE/FOLDER" --flying  -o OUT/1-landing-DSC00101.mp4 --work WORK/landing
+  uv run make.py "SOURCE/FOLDER" --perched --first DSC00201 --last DSC00210 -o OUT/2-perched-DSC00201.mp4 --work WORK/perched
+  uv run make.py SOURCE/C0001.MP4 --perched -o OUT/3-owl-C0001.mp4 --work WORK/owl
+
+A folder holding one burst needs no --first/--last. A burst is exported (developed from the RAW
+unless --jpeg), followed (--flying) or held still (--perched), its missed frames made with RIFE,
+a 5 fps perched burst smoothed to 30 fps, slowed (--slow 2), a dark bird opened (built into the
+development; --dark on a video or --jpeg), graded, muted (--sound keeps it), checked. A video is
+held still (--perched: the window centred on the bird the detector finds at --ref-time, or --at)
+or followed (--flying), then finished the same way. Every made frame is judged; a broken one is held.
+
+Prints only the report (Done, Steps, Check, Lock or Follow, Look, Notes) and writes one sheet,
+at most 1568 px on its long side: a row of small whole frames, then crops of the bird at the
+made frames where it moves fastest (real frames if none were made), each labelled. The steps'
+own output goes to WORK/make.log; on a failure it prints one line and exits 1.
+Reads the source only; writes only under --work and the one file -o (never replaced without --overwrite).
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+import numpy as np
+from PIL import Image, ImageDraw
+
+BC = Path(__file__).resolve().parent
+FS = BC.parent / "vendor/ffmpeg-skill/scripts"
+RAW = {".arw", ".cr3", ".nef"}
+SHAPES = {"4:3": (4, 3), "3:4": (3, 4), "9:16": (9, 16)}
+SHEET, ROW, CROPS = 1568, 8, 8                      # the sheet's width; whole frames in the top row; bird crops
+LOG: Path
+
+
+class Failed(Exception):
+    pass
+
+
+def stop(msg: str) -> None:
+    raise Failed(msg)
+
+
+def run(step: str, cmd: list, ok=(0,)) -> subprocess.CompletedProcess:
+    """Run one step, its output to the log; a failure stops with the step's own last error line."""
+    cmd = [str(c) for c in cmd]
+    t0 = time.time()
+    r = subprocess.run(cmd, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    with LOG.open("a") as f:
+        f.write(f"\n$ {' '.join(cmd)}\n{r.stdout}{r.stderr}[exit {r.returncode}, {time.time() - t0:.0f} s]\n")
+    if r.returncode not in ok:
+        lines = [l.strip() for l in (r.stderr + "\n" + r.stdout).splitlines() if l.strip()]
+        why = next((l for l in reversed(lines) if l.lower().startswith("error")), lines[-1] if lines else "no message")
+        stop(f"{step} failed: {why[:300]}")
+    return r
+
+
+def json_of(r: subprocess.CompletedProcess) -> dict:
+    s = r.stdout
+    return json.loads(s[s.index("{"):s.rindex("}") + 1])
+
+
+def probe(path: Path) -> dict:
+    r = run("ffprobe", ["ffprobe", "-v", "error", "-show_entries",
+                        "stream=codec_type,width,height,r_frame_rate,color_transfer,nb_frames:format=duration,size",
+                        "-of", "json", path])
+    d = json.loads(r.stdout)
+    v = next((s for s in d["streams"] if s["codec_type"] == "video"), None)
+    if v is None:
+        stop(f"{path.name} has no picture")
+    a, b = (int(x) for x in v["r_frame_rate"].split("/"))
+    return dict(w=int(v["width"]), h=int(v["height"]), fps=a / b, transfer=v.get("color_transfer"),
+                audio=any(s["codec_type"] == "audio" for s in d["streams"]),
+                seconds=float(d["format"].get("duration", 0)), bytes=int(d["format"].get("size", 0)))
+
+
+def size_of(shape: str, short: int) -> tuple[int, int]:
+    a, b = SHAPES[shape]
+    long_ = round(short * max(a, b) / min(a, b) / 2) * 2
+    return (long_, short) if a > b else (short, long_)
+
+
+def interp(step: str, clip: Path, out: Path, mode: list, kinds: list[str], scores: dict) -> tuple[list[str], dict, dict]:
+    """interp.py, then each output frame's kind (real, made, or held: a real frame in a broken made
+    one's place) and the judge's score of each made frame, by output frame."""
+    rep = json_of(run(step, [sys.executable, BC / "interp.py", clip, *mode[:2], "-o", out, "--overwrite", "--json"]))
+    j = rep.get("judged") or {}
+    if "error" in j:
+        stop(f"{step}: the judge did not run, so the made frames are unchecked (see the log)")
+    held = set(j.get("held", []))
+    new_scores = {int(i): v for i, v in j.get("scores", {}).items()}
+    if mode[0] == "--fill":
+        new = ["held" if i in held else ("made" if k == "missed" else k) for i, k in enumerate(kinds)]
+        new_scores = {**scores, **new_scores}
+    else:
+        k = int(mode[2])                                   # frames out per frame in
+        new = [kinds[i // k] if i % k == 0 else ("held" if i in held else "made") for i in range((len(kinds) - 1) * k + 1)]
+        new_scores.update({i * k: v for i, v in scores.items()})
+    if j.get("kept"):
+        a, b = j["kept"]
+        new = new[a:b + 1]
+        new_scores = {i - a: v for i, v in new_scores.items() if a <= i <= b}
+    if len(new) != rep["frames_out"]:
+        stop(f"{step}: counted {len(new)} frames, interp.py wrote {rep['frames_out']}")
+    return new, rep, new_scores
+
+
+def count(path: Path) -> int:
+    return int(run("counting frames", ["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries",
+                                       "stream=nb_read_packets", "-of", "csv=p=0", path]).stdout.strip().split(",")[0])
+
+
+def grid_of(ref: Path, dst: Path) -> Path:
+    """The reference frame, shrunk, with source pixel positions marked every 200 px: one look gives --bird."""
+    im = Image.open(ref).convert("RGB")
+    k = SHEET / max(im.size)
+    im = im.resize((round(im.width * k), round(im.height * k)))
+    d = ImageDraw.Draw(im)
+    for v in range(0, max(im.size) * 2, 200):
+        x = round(v * k)
+        if x < im.width:
+            d.line([(x, 0), (x, im.height)], fill=(255, 255, 0), width=1)
+            d.text((x + 2, 2), str(v), fill=(255, 255, 0), font_size=13)
+        if x < im.height:
+            d.line([(0, x), (im.width, x)], fill=(255, 255, 0), width=1)
+            d.text((2, x + 2), str(v), fill=(255, 255, 0), font_size=13)
+    im.save(dst, quality=88)
+    return dst
+
+
+def grey_frames(path: Path, w: int, h: int) -> np.ndarray:
+    r = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-i", path, "-map", "0:v:0", "-fps_mode", "passthrough",
+                        "-vf", f"scale={w}:{h}:flags=area", "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True)
+    return np.frombuffer(r.stdout, np.uint8).reshape(-1, h, w).astype(np.float32)
+
+
+def sheet(out: Path, work: Path, kinds: list[str], scores: dict, spot=None) -> tuple[Path, str, list[str]]:
+    """The one picture to look at: whole frames, then the bird where it moves fastest."""
+    info = probe(out)
+    W, H = info["w"], info["h"]
+    boxes = work / "final_boxes.json"
+    run("finding the bird in the clip", ["uv", "run", "-q", BC / "detect.py", out, "-o", boxes, "--overwrite"])
+    bx = json.loads(boxes.read_text())["boxes"]
+    n = len(bx)
+    if n != len(kinds):                                          # should not happen: the counts were checked
+        kinds = ["?"] * n
+    sw, sh = 240, round(240 * H / W / 2) * 2
+    g = grey_frames(out, sw, sh)[:n]
+
+    def box_px(i: int):
+        near = [j for j in (i, i - 1, i + 1, i - 2, i + 2) if 0 <= j < n and bx[j]]
+        if near:
+            return bx[near[0]]
+        if spot:                                               # a locked bird the detector cannot see stays put
+            r = min(W, H) / 6
+            return [spot[0] - r / W, spot[1] - r / H, spot[0] + r / W, spot[1] + r / H]
+        return None
+
+    motion = np.zeros(n)
+    for i in range(1, n - 1):
+        b = box_px(i)
+        if b is None:
+            continue
+        x0, y0, x1, y1 = int(b[0] * sw), int(b[1] * sh), int(np.ceil(b[2] * sw)), int(np.ceil(b[3] * sh))
+        motion[i] = float(np.abs(g[i + 1, y0:y1, x0:x1] - g[i - 1, y0:y1, x0:x1]).mean()) if x1 > x0 and y1 > y0 else 0
+    made = [i for i in range(n) if kinds[i] == "made"]
+    pool = made or list(range(n))
+    picks: list[int] = []
+    for i in sorted(pool, key=lambda i: -motion[i]):         # fastest first, at least 3 frames apart
+        if len(picks) < CROPS and all(abs(i - p) >= 3 for p in picks):
+            picks.append(i)
+    if len(picks) < min(CROPS, len(pool)):
+        picks += [i for i in sorted(pool, key=lambda i: -motion[i]) if i not in picks][:CROPS - len(picks)]
+    picks.sort()
+    row = sorted({round(k * (n - 1) / (ROW - 1)) for k in range(ROW)}) if n > 1 else [0]
+    want = sorted(set(row) | set(picks))
+    pics = work / "sheet_frames"
+    shutil.rmtree(pics, ignore_errors=True)
+    pics.mkdir()
+    sel = "+".join(f"eq(n\\,{i})" for i in want)
+    run("pulling frames for the sheet", ["ffmpeg", "-v", "error", "-nostdin", "-i", out, "-map", "0:v:0",
+                                          "-vf", f"select='{sel}'", "-fps_mode", "passthrough", pics / "%03d.png"])
+    frame = {i: Image.open(pics / f"{k + 1:03d}.png").convert("RGB") for k, i in enumerate(want)}
+
+    tw = SHEET // ROW
+    th = round((tw - 4) * H / W) + 4
+    cw = SHEET // 4
+    lab = 20
+    rows_c = -(-len(picks) // 4)
+    img = Image.new("RGB", (SHEET, th + lab + rows_c * (cw + lab)), "white")
+    d = ImageDraw.Draw(img)
+    for k, i in enumerate(row):
+        img.paste(frame[i].resize((tw - 4, th - 4)), (k * tw + 2, lab + 2))
+        d.text((k * tw + 4, 3), f"{i} {kinds[i]}", fill="black", font_size=13)
+    flags = []
+    for k, i in enumerate(picks):
+        b = box_px(i)
+        if b is None:
+            side, cx, cy = min(W, H), W / 2, H / 2
+            flags.append(f"no bird found near frame {i}")
+        else:
+            side = min(max(1.3 * max((b[2] - b[0]) * W, (b[3] - b[1]) * H), 320), W, H)
+            cx, cy = (b[0] + b[2]) / 2 * W, (b[1] + b[3]) / 2 * H
+        x0, y0 = min(max(cx - side / 2, 0), W - side), min(max(cy - side / 2, 0), H - side)
+        c = frame[i].crop((round(x0), round(y0), round(x0 + side), round(y0 + side))).resize((cw - 6, cw - 6))
+        x, y = k % 4 * cw, th + lab + k // 4 * (cw + lab)
+        img.paste(c, (x + 3, y + lab))
+        s = scores.get(i)
+        d.text((x + 4, y + 3), f"frame {i} {kinds[i]}" + (f", judge {s:.3f}" if s is not None else "")
+               + f", {round(side)} px", fill="black", font_size=13)
+    path = work / "sheet.jpg"
+    img.save(path, quality=88)
+    what = f"{len(row)} whole frames; the bird at {len(picks)} " + ("made frames" if made else "real frames (none made)")
+    return path, what, flags
+
+
+def main() -> None:
+    global LOG
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("source", help="a folder with one or more bursts (Sony, Canon, Nikon RAWs), or a video")
+    ap.add_argument("-o", "--output", required=True, help="the finished clip, OUT/<n>-<what>-<first frame>.mp4")
+    ap.add_argument("--work", required=True, help="this clip's work folder, under WORK")
+    how = ap.add_mutually_exclusive_group(required=True)
+    how.add_argument("--perched", action="store_true", help="hold the scene still (lock)")
+    how.add_argument("--flying", action="store_true", help="follow the bird with a smooth virtual camera")
+    ap.add_argument("--first", help="a burst's first file (without extension), when the folder holds more than one")
+    ap.add_argument("--last")
+    ap.add_argument("--shape", choices=list(SHAPES), help="default 4:3 flying, 3:4 perched")
+    ap.add_argument("--short", type=int, choices=[1080, 1440],
+                    help="short side (default 1440; a video falls back to 1080 when 1440 does not fit, or leaves a lock too little room)")
+    ap.add_argument("--slow", type=int, help="slow motion, 2 = half speed (RIFE)")
+    ap.add_argument("--jpeg", action="store_true", help="a burst from the camera's JPEGs instead of developing the RAWs")
+    ap.add_argument("--lift", type=float, default=1.0, help="developed burst: how far to open a dark bird, 0 to 1 (default 1)")
+    ap.add_argument("--dark", type=float, nargs="?", const=0.7,
+                    help="video or --jpeg: open a dark bird (shadows.py; 0.4 softer, default 0.7)")
+    ap.add_argument("--sound", action="store_true", help="keep a video's sound (default muted)")
+    ap.add_argument("--from", dest="t0", type=float, help="video: start, seconds")
+    ap.add_argument("--to", dest="t1", type=float, help="video: end, seconds")
+    ap.add_argument("--bird", help="perched video: the bird's centre X,Y in the source at --ref-time, when the detector finds none")
+    ap.add_argument("--at", help="perched video: the window's top-left X,Y in the source instead (default: centred on the bird)")
+    ap.add_argument("--ref-time", type=float, default=0.0, help="perched video: the frame whose framing is kept (default 0)")
+    ap.add_argument("--overwrite", action="store_true", help="replace -o if it exists")
+    a = ap.parse_args()
+
+    src = Path(a.source).expanduser().resolve()
+    out = Path(a.output).expanduser().resolve()
+    work = Path(a.work).expanduser().resolve()
+    home = src if src.is_dir() else src.parent
+    for p in (out, work):
+        if p == home or home in p.parents:
+            print(f"error: {p} is inside the source folder; write to WORK and OUT only")
+            sys.exit(1)
+    if out.exists() and not a.overwrite:
+        print(f"error: {out} exists; give another name, or --overwrite to replace it")
+        sys.exit(1)
+    if out.suffix.lower() != ".mp4":
+        print("error: -o must end in .mp4")
+        sys.exit(1)
+    work.mkdir(parents=True, exist_ok=True)
+    LOG = work / "make.log"
+    LOG.write_text(f"make.py {' '.join(sys.argv[1:])}\n")
+    t_start = time.time()
+    try:
+        report = make(a, src, out, work)
+    except Failed as e:
+        print(f"error: {e} (log: {LOG})")
+        sys.exit(1)
+    report.append(f"Time: {time.time() - t_start:.0f} s; log {LOG}")
+    print("\n".join(report))
+
+
+def make(a, src: Path, out: Path, work: Path) -> list[str]:
+    shape = a.shape or ("3:4" if a.perched else "4:3")
+    steps, notes, flags = [], [], []
+    scores: dict = {}
+    motion_line = ""
+    developed = False
+    spot = None                                                # where the bird sits in a locked video, as shares
+
+    if src.is_dir():                                           # a burst
+        if a.t0 is not None or a.t1 is not None or a.at or a.sound:
+            stop("--from, --to, --at and --sound are for a video")
+        first, last = a.first, a.last
+        if not (first and last):
+            rows = json.loads(run("listing the bursts", [sys.executable, BC / "bursts.py", "list", src, "--json",
+                                                          "--min-frames", "4"]).stdout)
+            if len(rows) != 1:
+                stop(f"the folder holds {len(rows)} bursts: give --first and --last (bursts.py list shows them)")
+            first, last = rows[0]["first"], rows[0]["last"]
+        developed = not a.jpeg
+        b = work / "burst"
+        cmd = [sys.executable, BC / "bursts.py", "export", src, "--first", first, "--last", last, "-o", b]
+        if developed:
+            cmd += ["--develop", "--lift", a.lift]
+        r = run("exporting the burst", cmd)
+        doc = json.loads((b / "burst.json").read_text())
+        fps, held = doc["fps"], doc["held"]
+        lift = next((l.split()[2] for l in r.stderr.splitlines() if l.startswith("bird lift")), None)
+        steps.append(f"developed from the RAW (bird lift {lift})" if developed and lift and a.lift > 0
+                     else "developed from the RAW" if developed else "camera JPEGs")
+        kinds = ["missed" if not f["real"] else "real" for f in doc["frames_detail"]]
+        notes.append(f"burst {first}..{last}: {doc['frames']} frames at {fps} fps, {len(held)} missed, "
+                     f"bird found in {doc['boxes']}/{doc['frames']}")
+        for s in doc["slowed"]:
+            notes.append(f"camera slowed to {s['fps']} fps for {s['seconds']} s at the {s['where']}")
+        W, H = size_of(shape, a.short or 1440)
+        framed = work / "framed.mp4"
+        fr = json_of(run("framing", ["uv", "run", "-q", BC / "follow.py", doc["clip"], "--boxes", b / "burst.json",
+                                     "--size", f"{W}x{H}", "--render", framed, "--overwrite", "--json"]
+                         + (["--mode", "lock"] if a.perched else [])))
+        if fr["status"] != "completed":
+            stop(f"framing failed: {fr.get('render', {}).get('error')}")
+        bj = fr.get("background_jerk_px")
+        motion_line = (f"Follow: {fr['mode']}, bird whole {fr['bird_whole_in_frame']}"
+                       + (f", background jerk {bj['median']}/{bj['max']} px" if bj else ""))
+        whole, total = (int(x) for x in fr["bird_whole_in_frame"].split("/"))
+        if whole < total:
+            flags.append(f"bird cut by the frame edge in {total - whole} of {total} frames")
+        if fr.get("upscaled"):
+            notes.append("the bird is small: the window was enlarged")
+        steps.append("held still" if a.perched else f"followed ({fr['mode']})")
+        clip = framed
+        if held:
+            clip_n = work / "filled.mp4"
+            kinds, rep, scores = interp("making the missed frames", clip, clip_n, ["--fill", b / "burst.json"], kinds, scores)
+            j = rep["judged"]
+            steps.append(f"{len(held)} missed frames made" + (f", {len(j['held'])} held" if j["held"] else ""))
+            if j.get("kept"):
+                notes.append(f"cut to frames {j['kept'][0]}..{j['kept'][1]}: the made frames broke where the camera slowed")
+            clip = clip_n
+        if a.perched and fps < 30:
+            to = 30 if 30 % fps == 0 else fps * -(-24 // fps)
+            clip_n = work / "smooth.mp4"
+            kinds, rep, scores = interp(f"smoothing to {to} fps", clip, clip_n, ["--to-fps", to, to // fps], kinds, scores)
+            j = rep["judged"]
+            steps.append(f"smoothed {fps} -> {to} fps" + (f", {len(j['held'])} made frames held" if j["held"] else ""))
+            clip = clip_n
+    else:                                                      # a video
+        if a.first or a.last or a.jpeg:
+            stop("--first, --last and --jpeg are for a burst folder")
+        info = probe(src)
+        if info["transfer"] not in (None, "bt709", "unknown", "bt601", "smpte170m"):
+            stop(f"the video is {info['transfer']} (HDR or log), which is not handled yet")
+        clip = src
+        if a.t0 is not None or a.t1 is not None:
+            t0, t1 = a.t0 or 0.0, a.t1 or info["seconds"]
+            clip = work / "cut.mp4"
+            run("trimming", ["ffmpeg", "-v", "error", "-nostdin", "-y", "-ss", t0, "-i", src, "-t", round(t1 - t0, 3),
+                             "-map", "0:v:0", "-map", "0:a?", "-c:v", "libx264", "-crf", "10", "-preset", "veryfast",
+                             "-c:a", "copy", clip])
+            steps.append(f"trimmed {t0:g}-{t1:g} s")
+        info = probe(clip)
+        sizes = [size_of(shape, v) for v in ([a.short] if a.short else [1440, 1080])]
+        sizes = [(w, h) for w, h in sizes if w <= info["w"] and h <= info["h"]]
+        if not sizes:
+            w, h = size_of(shape, a.short or 1080)
+            stop(f"a {shape} crop at {min(w, h)} needs {w}x{h} real pixels; the video is {info['w']}x{info['h']}")
+        if a.perched:
+            if a.at:
+                X, Y = (int(v) for v in a.at.split(","))
+                point = (X + sizes[0][0] / 2, Y + sizes[0][1] / 2)
+            elif a.bird:
+                point = tuple(float(v) for v in a.bird.split(","))
+            else:
+                ref = work / "ref.png"
+                run("reading the reference frame", ["ffmpeg", "-v", "error", "-nostdin", "-y", "-ss", a.ref_time, "-i", clip,
+                                                     "-frames:v", "1", ref])
+                rb = work / "ref_box.json"
+                run("finding the bird", ["uv", "run", "-q", BC / "detect.py", ref, "-o", rb, "--overwrite"])
+                bb = json.loads(rb.read_text())["boxes"][0]
+                if not bb:
+                    grid = grid_of(ref, work / "ref_grid.jpg")
+                    stop(f"the detector found no bird at {a.ref_time:g} s: look at {grid} (source pixels marked) "
+                         f"and give --bird X,Y, the bird's centre")
+                point = ((bb[0] + bb[2]) / 2 * info["w"], (bb[1] + bb[3]) / 2 * info["h"])
+            locked = work / "locked.mp4"
+            for k, (W, H) in enumerate(sizes):             # 1440 first; 1080 when the camera moved past 1440's room
+                X = int(min(max(point[0] - W / 2, 0), info["w"] - W)) // 2 * 2
+                Y = int(min(max(point[1] - H / 2, 0), info["h"] - H)) // 2 * 2
+                lr = json_of(run("holding still", ["uv", "run", "-q", BC / "lock.py", clip, "--size", f"{W}x{H}",
+                                                    "--at", f"{X},{Y}", "--ref-time", a.ref_time, "--render", locked,
+                                                    "--overwrite", "--json"], ok=(0, 1)))
+                if lr["status"] != "completed":
+                    stop(f"holding still failed: {(lr.get('render') or {}).get('error')}")
+                ck = json_of(run("checking the lock", ["uv", "run", "-q", BC / "checklock.py", locked, "--json"], ok=(0, 1)))
+                if (ck["status"] == "pass" and not lr["out_of_room_frames"]) or k == len(sizes) - 1:
+                    break
+                notes.append(f"{min(W, H)} left the camera too little room ({len(lr['out_of_room_frames'])} frames "
+                             f"past the edge, lock {ck['status']}): made at {min(sizes[k + 1])}")
+            motion_line = (f"Lock: {ck['status'].upper()}, largest jump {ck['largest_jump_px']} px, "
+                           f"drift {ck['largest_drift_px']} px")
+            if ck["status"] != "pass":
+                slips = ", ".join(f"{x['t']} s" for x in ck["jumps_over_limit"][:5])
+                stop(f"the lock slipped at {W}x{H} (largest jump {ck['largest_jump_px']} px"
+                     f"{', at ' + slips if slips else ''}; drift {ck['largest_drift_px']} px): try another --ref-time, "
+                     f"--from/--to around it, or --short 1080")
+            if lr["out_of_room_frames"]:
+                rr = lr["out_of_room_frames"]
+                flags.append(f"{len(rr)} frames out of room ({rr[0]['t']}-{rr[-1]['t']} s): the camera moved past the window's edge")
+            if lr["weak_match_frames"]:
+                flags.append(f"{len(lr['weak_match_frames'])} weak matches, first at {lr['weak_match_frames'][0]['t']} s")
+            spot = ((point[0] - X) / W, (point[1] - Y) / H)
+            notes.append(f"window {W}x{H} at {X},{Y} of {info['w']}x{info['h']}")
+            steps.append("held still")
+            clip = locked
+        else:
+            boxes = work / "boxes.json"
+            run("finding the bird", ["uv", "run", "-q", BC / "detect.py", clip, "-o", boxes, "--overwrite"])
+            framed = work / "framed.mp4"
+            W, H = sizes[0]
+            fr = json_of(run("following", ["uv", "run", "-q", BC / "follow.py", clip, "--boxes", boxes, "--size", f"{W}x{H}",
+                                           "--render", framed, "--overwrite", "--json"]))
+            bj = fr.get("background_jerk_px")
+            motion_line = (f"Follow: {fr['mode']}, bird whole {fr['bird_whole_in_frame']}"
+                           + (f", background jerk {bj['median']}/{bj['max']} px" if bj else ""))
+            whole, total = (int(x) for x in fr["bird_whole_in_frame"].split("/"))
+            if whole < total:
+                flags.append(f"bird cut by the frame edge in {total - whole} of {total} frames")
+            notes.append("follow on video is tested on burst frames only")
+            steps.append(f"followed ({fr['mode']})")
+            clip = framed
+        kinds = ["real"] * count(clip)
+
+    if a.slow:
+        clip_n = work / "slow.mp4"
+        kinds, rep, scores = interp(f"slowing {a.slow}x", clip, clip_n, ["--slow", a.slow, a.slow], kinds, scores)
+        j = rep["judged"]
+        steps.append(f"{a.slow}x slow motion" + (f", {len(j['held'])} made frames held" if j["held"] else ""))
+        if a.sound:
+            notes.append("slow motion has no sound")
+        clip = clip_n
+    if a.dark is not None:
+        if developed:
+            notes.append("--dark left out: a developed burst opens the dark bird itself (--lift)")
+        else:
+            opened = work / "open.mp4"
+            r = run("opening the dark bird", ["uv", "run", "-q", BC / "shadows.py", clip, "-o", opened, "--amount", a.dark,
+                                              "--overwrite"])
+            said = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else ""
+            notes.append("dark bird: " + re.sub(r"^bird found in [^;]*; |; [\d.]+ s -> .*$", "", said) if said else "dark bird opened")
+            steps.append(f"dark bird opened ({a.dark:g})")
+            clip = opened
+
+    g, graded = work / "g.mp4", work / "graded.mp4"
+    grade = ["--saturation", "1.15"] if developed else ["--contrast", "1.12", "--saturation", "1.15", "--lift", "-0.02"]
+    run("grading", [sys.executable, FS / "color.py", clip, "--correct", *grade, "--legalize", "bt709", "--quality", "14",
+                    "-o", g, "--overwrite"])
+    run("fixing the colour label", [sys.executable, FS / "color.py", g, "--retag", "bt709", "-o", graded, "--overwrite"])
+    steps.append("light grade")
+
+    out.parent.mkdir(parents=True, exist_ok=True)
+    has_audio = probe(graded)["audio"]
+    if has_audio and not a.sound:
+        run("muting", [sys.executable, FS / "audio.py", graded, "--mute", "-o", out] + (["--overwrite"] if a.overwrite else []))
+        steps.append("muted")
+    else:
+        if out.exists() and not a.overwrite:
+            stop(f"{out} exists")
+        shutil.copyfile(graded, out)
+        steps.append("sound kept" if has_audio else "no sound")
+
+    st = out.stat()
+    a_, b_ = SHAPES[shape]
+    ch = json_of(run("checking", [sys.executable, FS / "check.py", out, "--platform", "custom", "--aspect", f"{a_}:{b_}",
+                                  "--no-loudness", "--expect-identity", f"{st.st_size}:{st.st_mtime_ns}", "--json"], ok=(0, 1)))
+    rows = ch.get("checks", [])
+    fails = [r["check"] for r in rows if r["status"] == "FAIL"]
+    warns = [r["check"] for r in rows if r["status"] == "WARN"]
+    expected = {"subtitles", "audio"}
+    check = (f"{len(rows)} checks: {sum(r['status'] == 'PASS' for r in rows)} pass"
+             + (f", warn {', '.join(warns)}" + (" (expected)" if set(warns) <= expected else "") if warns else "")
+             + (f", FAIL {', '.join(fails)}" if fails else ""))
+
+    info = probe(out)
+    if count(out) != len(kinds):
+        flags.append(f"the clip has {count(out)} frames where {len(kinds)} were counted: real/made labels left out")
+    path, what, more = sheet(out, work, kinds, scores, spot)
+    flags += more
+    nreal = sum(k == "real" for k in kinds)
+    nmade = sum(k == "made" for k in kinds)
+    nheld = sum(k == "held" for k in kinds)
+    lines = [
+        f"Done: {out} — {info['seconds']:.1f} s, {info['w']}x{info['h']}, {info['fps']:.4g} fps, {info['bytes'] / 1e6:.1f} MB",
+        f"Steps: {' -> '.join(steps)}",
+        f"Check: {check}",
+    ]
+    if motion_line:
+        lines.append(motion_line)
+    lines.append(f"Look: {path} ({what})" + (f"; flagged: {'; '.join(flags)}" if flags else ""))
+    held_at = [str(i) for i, k in enumerate(kinds) if k == "held"]
+    lines.append(f"Notes: frames {nreal} real, {nmade} made"
+                 + (f", {nheld} held (made frames judged broken, a real frame in their place: frames {', '.join(held_at)})"
+                    if nheld else "")
+                 + "; " + "; ".join(notes) + ". Measured, not watched: ask the user to watch once.")
+    if fails:
+        lines.append("Failed checks: " + "; ".join(f"{r['check']}: {r['value']} (expected {r['expected']})"
+                                                     for r in rows if r["status"] == "FAIL"))
+    return lines
+
+
+if __name__ == "__main__":
+    main()

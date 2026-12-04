@@ -62,6 +62,17 @@ Add an entry when you make a choice the next person might undo without knowing w
   same file goes to any app, and the source is kept to remake it from.
 - **Chinese or English: whichever the user writes in, not asked.** A question that the first message
   already answers is one too many.
+- **One command per clip (`make.py`), the steps by hand in `references/chain.md`.** Each model call
+  re-reads the whole conversation, and every image looked at stays in it, so a Pro user could hit the
+  usage limit mid-job. `make.py` prints only the report, logs the rest, and makes one sheet to look at;
+  the same frames and checks as the steps by hand (TRIALS.md). The light way is a folder holding only
+  the bursts wanted; reviewing a whole card stays as the heavier option.
+- **The sheet shows the bird, not only whole frames.** Claude shrinks every image to about 1568 px,
+  so a small bird in a 4K frame arrives at about 150 px; a crop at the made frames where it moves
+  fastest is where a broken frame would show.
+- **A perched video's window is centred on the bird the detector finds,** and on a marked frame
+  read by eye (`--bird X,Y`) when it finds none (a camouflaged owl among moss). 1440 falls back to
+  1080 when the camera moved past a 1440 window's room in a 4K frame and the lock slipped.
 
 ## The front page (README and guide)
 

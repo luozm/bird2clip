@@ -19,7 +19,9 @@
 
 ## Next
 
-1. **One command per clip, and a lighter flow (fewer tokens).** Pro users must not hit their
+1. ~~**One command per clip, and a lighter flow (fewer tokens).**~~ Done: `scripts/make.py`, the
+   steps by hand moved to `references/chain.md`; one landing job 34 model calls and 9 images → 10 and 4
+   (TRIALS.md). Still to do: the clean-Mac test on this version, then tag v0.2.0. Pro users must not hit their
    usage limit mid-job. Each step is one model call that re-reads the whole conversation, and every
    image Claude looks at stays in it. Today a burst clip takes about 12-15 calls and 5-8 images
    (an estimate: measure it first with `dev/tokens.py`).

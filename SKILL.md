@@ -22,7 +22,8 @@ Check: `command -v brew ffmpeg exiftool uv; python3 -V; ls ~/.local/share/bird2c
 Use the language the user writes in (Chinese: [references/zh.md](references/zh.md)). A new user, or
 "what can you do": `open BC/../assets/guide/index.html` (examples, defaults, times). Before any
 work, say what this skill can do with what they gave and let them choose. Put what the request
-leaves open into one proposal in the same message ("developed, 4:3, 1440, muted: OK?"). Shape per
+leaves open into one proposal in the same message ("developed, 4:3, 1440, muted: OK?"); what it
+already answers, don't ask again. Shape per
 clip: **4:3** for wide action (flight, a landing, spread wings), **3:4** for an upright perched bird.
 
 - **A video**: hold a perched bird tripod-still, or follow a flying bird with a smooth virtual
@@ -40,57 +41,42 @@ clip: **4:3** for wide action (flight, a landing, spread wings), **3:4** for an 
 
 Name the species as your read; the user confirms it. Music goes in through the app's library.
 
-## 2. A video of a perched bird
+## 2. Make each clip
 
-1. `python3 FS/look.py SRC --tiles 4x3 -o WORK/sheet.png`, then a full-size frame
-   (`--at T --width 3840`): where the bird sits at the reference frame (default the first).
-2. Window: the delivery size at native pixels, bird near the centre; `--at X,Y` is its
-   top-left in the source. `uv run BC/lock.py SRC --size 1080x1440 --at X,Y --render WORK/locked.mp4`.
-   `out_of_room_frames`: move `--at` toward the centre or say which seconds stay unlocked;
-   `weak_match_frames`: look at them.
-3. `uv run BC/checklock.py WORK/locked.mp4`: done at PASS; a FAIL lists each slip with its
-   time: look, re-lock (another `--ref-time`, more room), run again. Then section 5.
+The light way: a folder holding only the bursts they want, one burst, or a video.
 
-## 3. A video of a flying bird
+1. **A burst folder:** `python3 BC/bursts.py list SRCFOLDER --sheet WORK/bursts`, one look at its
+   sheet (two crops of the bird per burst): species, and flying, perched or mixed. Then the proposal.
+2. **Each clip**, numbered in `OUT` in the order shot, one command (10-minute timeout; a
+   developed burst takes about 5 s a frame):
+   `uv run BC/make.py SRC --flying -o OUT/<n>-<what>-<first frame>.mp4 --work WORK/<n>`
+   - `--perched`: held still (a 5 fps burst smoothed to 30 fps). More than one burst in the
+     folder: `--first DSCa --last DSCb`.
+   - Choices: `--shape 3:4` or `9:16` (default 4:3 flying, 3:4 perched), `--short 1080` (default
+     1440), `--slow 2`, `--jpeg` (camera JPEG), `--lift 0.5` (developed: less opening of a dark
+     bird; 0 none), `--dark` (a video or `--jpeg`: open a dark bird), `--sound`, `--from S --to S`.
+3. It prints only the report and writes one sheet: whole frames, then the bird at the made frames
+   where it moves fastest. Look at the sheet once: each made frame should read as a photo (the judge
+   misses see-through wings). Open a frame at full size (`python3 FS/look.py OUT/... --at T --width
+   1920`, T = frame / fps) only where the sheet or a `flagged:` in the report points.
+4. A failure prints one `error:` line: do what it says; read `WORK/<n>/make.log` only if it
+   doesn't. A perched video where the detector sees no bird: look at the marked frame it names,
+   then `--bird X,Y`.
+5. Tell the user, per clip, in their language: the report's lines (`Done:` file, length, size,
+   fps; `Steps:`; `Check:`; the `Lock:` or `Follow:` line; `Notes:`, with what was held or cut).
+   Motion was measured: ask them to watch once.
 
-1. `uv run BC/detect.py SRC -o WORK/boxes.json`: the bird in each frame (offline). Look at a
-   sheet of frames where it found none.
-2. `uv run BC/follow.py SRC --boxes WORK/boxes.json --size 1080x1440 --render WORK/followed.mp4`.
-   Read its line: the mode it chose (`scene` when the camera measurement is confirmed,
-   `frame` against plain sky), `bird whole N/N`, background jerk. Then section 5.
+## 3. A whole card (the heavier way)
 
-## 4. Bursts
+`python3 BC/bursts.py list SRCFOLDER --sheet WORK/bursts`: look at every sheet and add species (your
+read) and flying, perched or mixed to each line. Show the list, only the species asked for if one
+was, and let the user pick; recommend from a look at the bird, never from the numbers alone. Then
+section 2 per pick, with `--first` and `--last`.
 
-1. `python3 BC/bursts.py list SRCFOLDER --sheet WORK/bursts`: look at every sheet (two crops of
-   the bird per burst) and add species (your read) and flying, perched or mixed to each line.
-   Show the list, only the species asked for if one was, and let the user pick. Recommend from
-   a contact sheet of each candidate's first export, never from the numbers alone.
-2. Each pick: `python3 BC/bursts.py export SRCFOLDER --first DSCa --last DSCb -o WORK/bA
-   --develop` (drop it if the user chose the camera's JPEG; compare a frame with `WORK/bA/jpg/`), then
-   `uv run BC/follow.py WORK/bA/clip.mp4 --boxes WORK/bA/burst.json --size 1920x1440 --render
-   WORK/bA.mp4` (`1440x1920` for 3:4), with `--mode lock` for a perched burst.
-3. A burst with missed frames: `python3 BC/interp.py WORK/bA.mp4 --fill WORK/bA/burst.json
-   -o WORK/bA_filled.mp4` (5 fps, perched: `--to-fps 30`). Each made frame is judged: a broken
-   one is held (a real one in its place), or cut off where the camera slowed. Say what it held or cut.
-4. Look at the RIFE frames where the bird moves fastest (`FS/look.py --at`, one each): each should read
-   as a photo (the judge misses see-through wings). Then section 5 per clip, numbered in `OUT` in order shot.
+## By hand
 
-## 5. Finish (every clip)
-
-1. **Slow motion**, if chosen: `python3 BC/interp.py CLIP --slow 2 -o WORK/slow.mp4` (picture
-   only; broken made frames held, as in 4.3); check its RIFE frames as in 4.4.
-2. **Dark bird** on a video or an undeveloped burst, if chosen: `uv run BC/shadows.py CLIP -o
-   WORK/open.mp4` (`--amount 0.4` softer); look at 3 frames for a halo or a wing left dark.
-3. **Grade**: `python3 FS/color.py CLIP --correct --contrast 1.12 --saturation 1.15 --lift -0.02
-   --legalize bt709 --quality 14 -o WORK/g.mp4` (a developed burst: `--saturation 1.15` alone, as the
-   contrast puts its opened bird back to black), then `FS/color.py WORK/g.mp4 --retag bt709 -o
-   WORK/graded.mp4` (the grade mislabels its file BT.601); show `FS/look.py CLIP --at T --compare WORK/graded.mp4`.
-4. **Sound**: muted → `python3 FS/audio.py WORK/graded.mp4 --mute -o OUT/<n>-<what>-<first frame>.mp4`;
-   no sound (bursts, slow motion) → copy it there; kept → copy it (ask about voices or handling noise).
-5. **Check**: `python3 FS/check.py OUT/... --platform custom --aspect 4:3 (3:4, 9:16) --no-loudness
-   --expect-identity S:M` and `FS/look.py OUT/... --tiles 6x2`. Report `Done:` (file, length, size,
-   fps), `Steps:`, `Check:`, `Look:`, `Notes:` and the lock line (`Lock: PASS, largest jump N px, drift
-   M px`) or follow line (mode, bird whole, background jerk). Motion was measured: ask the user to watch once.
+One step on its own, or what `make.py` does not do (a video locked only in some seconds, another
+window): [references/chain.md](references/chain.md), the same tools step by step.
 
 ## When something looks wrong, or the user wants to report
 

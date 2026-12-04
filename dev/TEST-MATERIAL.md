@@ -12,4 +12,5 @@ of the repo, in `local/` (git-ignored).
 | RAW development | Sony A7 V (via DNG) landing and plain sky; Nikon Z50 II (via DNG) | Canon R8; a pale bird; several birds |
 | Dark bird (shadows.py) | Sony and Canon clips, black birds | video, pale birds, several birds |
 | Shape | 3:4; 9:16 on Sony bursts | 9:16 on video |
+| One command (make.py) | Sony A7 V: flight with missed frames, perched 5 fps, dark bird developed and JPEG, 2x slow; 4K owl video | phone video, Nikon and Canon bursts, a flying-bird video |
 | Windows | — | everything |

@@ -130,3 +130,23 @@ No places, names or file paths.
 - The landing burst (against trees, 11 missed frames, camera slowed for its last 0.68 s): lift 1.7; the judge
   held none and kept the slowed end, as the eye did before. Checks pass.
   Watched by the photographer: "Good".
+
+## 2026-12 · make.py (one command per clip) · Sony A7 V · RAW bursts and 4K video: landing, perched 5 fps, flight, owl · "one burst job, fewer tokens"
+
+- The same burst job (a one-burst folder, the landing; developed, 4:3, 1440, muted) run headless twice
+  on the same model (Opus 5.5), the skill before and after: 34 model calls → 10, 9 images → 4, 13.6 → 6.2 min.
+  Read from the conversation 2.65 M → 0.52 M tokens, written 86 k → 45 k, output 13.7 k → 4.4 k
+  (API price equivalent $1.50 → $0.55).
+- Before, the most went on images (9 calls, 0.78 M read) and on commands outside the scripts (8 calls).
+  After: one bursts sheet, one make.py sheet, two frames opened at full size where the sheet showed a
+  smeared tail at touchdown (the same frames the old run pointed at).
+- Same frames as today's chain, decoded frame by frame, and the same check rows: landing (developed,
+  11 missed frames made, camera slowed at the end) 62/62, also against the old session's own clip;
+  perched 5 fps to 30 fps (camera JPEGs) 55/55; flight developed and slowed 2x 37/37, the judge held the
+  same 2 made frames; flight from camera JPEGs with the dark bird opened 22/22; owl video locked 720/720.
+- The owl: the detector found no bird in the first frame, even at full size and confidence 0.05 (a
+  camouflaged owl among moss). make.py now stops and writes the frame with source pixels marked; one look
+  gave `--bird`. At 1440x1920 the 4K frame left the lock 240 px of room up and down: 58 frames past the
+  edge, a 12 px slip at 1.7 s. make.py falls back to 1080x1440: PASS, largest jump 4.5 px, drift 4.0 px.
+- make.py takes as long as the steps it runs (landing 5.3 min, most of it developing); the sheet adds
+  about 15 s (the detector on the finished clip). Watched by the photographer: not yet.

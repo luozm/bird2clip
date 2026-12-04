@@ -134,6 +134,18 @@ Calibrated on 16 Snail Kite flight bursts (Sony A7 V, 600 mm, 30 fps).
   such bursts, the landing's eleven made frames looked right (scores 0.04 at most) and were
   kept; the other's eight broke (0.03 to 0.13) and the clip was cut to its frames on time.
 
+## Tokens (make.py)
+
+- Every model call re-reads the whole conversation, so the number of calls drives the total, and
+  each image stays in it for every later call. One burst job by the steps: 34 calls, 9 images,
+  2.65 M tokens read; with make.py: 10 calls, 4 images, 0.52 M. The skill itself (about 23 k) is read once.
+- In the old run, images were the largest share (0.78 M of 2.65 M), then commands outside the scripts
+  (listing, moving files, waiting on background jobs: 8 calls).
+- The sheet's crops at the made frames showed what the old run found by opening frames one at a time:
+  a smeared tail at touchdown, a blurred wing in a slowed flight (judge 0.067, kept).
+- A 4K perched video at 3:4 1440x1920 leaves the lock 240 px of vertical room; the owl clip's
+  handheld drift took 58 frames past it. 1080x1440 leaves 720 px and held.
+
 ## Delivery
 
 - The gentle grade (`--contrast 1.12 --saturation 1.15 --lift -0.02`) was approved on
