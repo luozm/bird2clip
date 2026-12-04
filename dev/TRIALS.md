@@ -179,3 +179,19 @@ No places, names or file paths.
   was refused, and answered with developer advice (copy the files, `/add-dir`), reading "Kites" as a
   toy. With the photos' folder as the work folder it went straight to the proposal. The guide now says
   to choose that folder; the skill's description has Chinese words for its jobs.
+
+## 2026-12 · a new user's whole path, reviewed · Sony A7 V · RAW bursts, landing and perched · "will a new user always know what to do?"
+
+- Walked from the guide to a posted clip. Gaps found and fixed: the guide told users to drag photos
+  into a new folder (on one disk that moves the originals); Homebrew's Terminal step had no steps (the
+  password that shows nothing, the developer-tools pop-up, its "Next steps"); the first check ran
+  `python3`, which pops up Apple's installer on a new Mac; the user never saw the sheet Claude chose
+  from; upright bursts fail with no warning on the guide; Canon was offered developed (untested).
+- Picking by one photo: `bursts.py list --with` found the two bursts of two photos among 2077 files in
+  3 s; make.py from one photo gave the same 55 frames as from the folder with --first/--last.
+- Headless on Sonnet: "I just installed Bird2Clip" gave the three ways to show bursts and the one
+  question about fewer pop-ups. Two photo paths, then "OK, camera JPEGs, no to the question": the sheet
+  opened in Preview, both clips made and reported in plain words, the folder opened. 10 model calls,
+  3 images. Its first bursts command had `mkdir &&` in front (asks once); the reports came together at
+  the end, not as each clip finished.
+

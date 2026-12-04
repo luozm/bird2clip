@@ -25,7 +25,10 @@ the outside tester's (section 2).
    - what Code asked for first (a folder to work in?), and what a photographer would choose there;
    - how many permission prompts, and macOS's own "access files in…" prompts, and whether their
      wording would stop someone;
-   - whether dragging a folder or a video into the message box gives Claude its path;
+   - whether dragging a folder or a video into the message box gives Claude its path, and whether
+     Option-Command-C on photos in Finder pastes their paths;
+   - with Homebrew missing (outside tester): did the Terminal steps work as written, and could Claude
+     carry on in the same conversation afterwards?
    - anything you had to guess, and every error.
 6. Make one clip from the burst (developed, 3:4) and one from the video, the light way: a folder
    holding only that burst.

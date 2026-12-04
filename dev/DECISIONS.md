@@ -89,6 +89,16 @@ Add an entry when you make a choice the next person might undo without knowing w
   each tool asked again. So the first setup offers four rules in `~/.claude/settings.json` (its
   scripts, and showing a clip in Finder), added only on a yes. The first check is a script
   (`setupcheck.py`), so even it asks nothing.
+- **A burst is picked by one of its photos.** Putting the wanted bursts in a folder meant dragging
+  photos in Finder, which on the same disk moves the originals out of their folder. One photo per
+  burst (Option-Command-C copies their paths) needs no copying and is how a photographer already
+  points at a picture; `bursts.py list --with` and `make.py PHOTO` find the burst around it.
+- **The user sees the sheet Claude reads** (opened in Preview with the proposal), so "these three
+  kites" means the same birds to both, and the species can be checked by eye.
+- **The first check is plain sh.** On a Mac without Apple's developer tools, `python3` pops up an
+  installer before anything is explained. After Homebrew, Claude adds its PATH line to `~/.zprofile`
+  (Homebrew's own "Next steps"), and make.py and bursts.py find `/opt/homebrew/bin` themselves, so
+  the same conversation can carry on.
 - **Claude Code's work folder: the one holding the photos.** Reading outside it asks each time, or
   is refused; the photos are only read, and make.py refuses to write inside a source folder.
 

@@ -18,7 +18,8 @@ For when you'd rather post today than spend the evening editing.
 
 ## Get started
 
-You need an **Apple Silicon Mac** and a **paid Claude plan** (Pro or higher).
+You need an **Apple Silicon Mac** (Apple menu → About This Mac shows "Apple M…") and a **paid
+Claude plan** (Pro or higher).
 
 1. **Open Claude Code on your Mac**: in the [Claude desktop app](https://claude.com/download), the
    **Code** tab, set to **Local**. Chat and Cowork can't reach your photos. If it asks which folder
@@ -29,13 +30,20 @@ You need an **Apple Silicon Mac** and a **paid Claude plan** (Pro or higher).
    Install Bird2Clip from github.com/luozm/bird2clip
    ```
 
-   Claude asks before installing what it needs: about 2 GB, once.
-3. **Make your first clip:** put the bursts you want in one folder (or pick one video), drag it into
-   the message box and send. Claude suggests the settings; say OK. A burst takes about 5 minutes, and
-   the clip lands in your Movies folder.
+   Claude asks before installing what it needs: about 2 GB, once. With no Homebrew on your Mac yet,
+   it walks you through pasting one line into Terminal (about 10 minutes).
+3. **Make your first clip:**
+   - **Pick:** in Finder, select one photo from each burst you want, press Option-Command-C, paste
+     into the message and send. Or drag in a folder or a video.
+   - **Say OK:** Claude shows the birds it found and suggests the settings. Change any you like.
+   - **Wait:** about 5 minutes a burst. The clip lands in your Movies folder.
 
-When your Mac or Claude asks to open a folder or run a Bird2Clip tool, choose **Allow**. If a job
-stops halfway (your plan's limit, say), send "continue" later: finished clips are kept.
+**Along the way:**
+
+- Claude asks before it runs anything on your Mac: choose **Allow**. It offers once to stop asking
+  for its own tools.
+- You can stop it any time.
+- If a job stops halfway (your plan's limit, say), send "continue" later. Finished clips are kept.
 
 **Which model** (the model menu under the message box):
 
@@ -47,7 +55,8 @@ stops halfway (your plan's limit, say), send "continue" later: finished clips ar
 
 - **Tested:** Sony A7 V (video, and RAW bursts developed), Nikon Z50 II (RAW bursts developed),
   Canon R8 (RAW bursts), on Apple Silicon Macs.
-- **Coming next:** more cameras and developing Canon RAWs; phone video, JPEG and HEIF bursts;
+- **Not yet:** bursts shot upright (portrait).
+- **Coming next:** upright bursts, more cameras and developing Canon RAWs; phone video, JPEG and HEIF bursts;
   Windows and Intel Macs.
 
 Tried another camera, or hit a problem? [Send a report](https://github.com/luozm/bird2clip/issues/new/choose).
@@ -73,8 +82,8 @@ Claude can write it for you: ask it to *"write a Bird2Clip camera report"*.
 mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/archive/refs/heads/main.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip
 ```
 
-Then read `~/.claude/skills/bird2clip/SKILL.md` and follow it: its setup check, then the menu for
-a new user. Run the same line again to update.
+Then read `~/.claude/skills/bird2clip/SKILL.md` and follow it: its setup check, then its first-time
+message (references/talk.md). Run the same line again to update.
 
 ## Credits and licence
 

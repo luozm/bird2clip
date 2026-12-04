@@ -6,13 +6,15 @@
 """One burst, or one video, to one finished clip: the whole chain in one command.
 
   uv run make.py "SOURCE/FOLDER" --flying  -o OUT/1-landing-DSC00101.mp4 --work WORK/landing
+  uv run make.py "SOURCE/FOLDER/DSC00120.ARW" --flying -o OUT/1-landing-DSC00101.mp4 --work WORK/landing
   uv run make.py "SOURCE/FOLDER" --perched --first DSC00201 --last DSC00210 -o OUT/2-perched-DSC00201.mp4 --work WORK/perched
   uv run make.py SOURCE/C0001.MP4 --perched -o OUT/3-owl-C0001.mp4 --work WORK/owl
 
-A folder holding one burst needs no --first/--last. A burst is exported (developed from the RAW
-unless --jpeg), followed (--flying) or held still (--perched), its missed frames made with RIFE,
-a 5 fps perched burst smoothed to 30 fps, slowed (--slow 2), a dark bird opened (built into the
-development; --dark on a video or --jpeg), graded, muted (--sound keeps it), checked. A video is
+A folder holding one burst needs no --first/--last, and one photo stands for the burst it belongs
+to. A burst is exported (developed from the RAW unless --jpeg), followed (--flying) or held still
+(--perched), its missed frames made with RIFE, a 5 fps perched burst smoothed to 30 fps, slowed
+(--slow 2), a dark bird opened (built into the development; --dark on a video or --jpeg), graded,
+muted (--sound keeps it), checked. A video is
 held still (--perched: the window centred on the bird the detector finds at --ref-time, or --at)
 or followed (--flying), then finished the same way. Every made frame is judged; a broken one is held.
 
@@ -38,6 +40,9 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 BC = Path(__file__).resolve().parent
+
+if os.path.isdir("/opt/homebrew/bin") and "/opt/homebrew/bin" not in os.environ.get("PATH", "").split(":"):
+    os.environ["PATH"] = os.environ.get("PATH", "") + ":/opt/homebrew/bin"    # Homebrew just installed, not yet on the PATH
 FS = BC.parent / "vendor/ffmpeg-skill/scripts"
 RAW = {".arw", ".cr3", ".nef"}
 SHAPES = {"4:3": (4, 3), "3:4": (3, 4), "9:16": (9, 16)}
@@ -229,7 +234,7 @@ def sheet(out: Path, work: Path, kinds: list[str], scores: dict, spot=None) -> t
 def main() -> None:
     global LOG
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("source", help="a folder with one or more bursts (Sony, Canon, Nikon RAWs), or a video")
+    ap.add_argument("source", help="a folder with one or more bursts (Sony, Canon, Nikon RAWs), one photo of the burst, or a video")
     ap.add_argument("-o", "--output", required=True, help="the finished clip, OUT/<n>-<what>-<first frame>.mp4")
     ap.add_argument("--work", required=True, help="this clip's work folder, under WORK")
     how = ap.add_mutually_exclusive_group(required=True)
@@ -289,6 +294,14 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
     developed = False
     spot = None                                                # where the bird sits in a locked video, as shares
 
+    if src.is_file() and src.suffix.lower() in RAW:          # one photo of the burst wanted
+        rows = json.loads(run("finding its burst", [sys.executable, BC / "bursts.py", "list", src.parent, "--json",
+                                                     "--with", src.name]).stdout)
+        if not rows:
+            stop(f"{src.name} is not part of a burst (4 or more frames in a row)")
+        if a.first or a.last:
+            stop("give one photo of the burst, or the folder with --first and --last, not both")
+        a.first, a.last, src = rows[0]["first"], rows[0]["last"], src.parent
     if src.is_dir():                                           # a burst
         if a.t0 is not None or a.t1 is not None or a.at or a.sound:
             stop("--from, --to, --at and --sound are for a video")

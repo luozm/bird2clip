@@ -2,6 +2,7 @@
 """List a folder's bursts, or export one as a clip, straight from the RAW files (read only).
 
   python3 bursts.py list "SOURCE/FOLDER" --sheet WORK/bursts
+  python3 bursts.py list "SOURCE/FOLDER" --with DSC00120.ARW DSC00377.ARW --sheet WORK/bursts
   python3 bursts.py export "SOURCE/FOLDER" --first DSC00101 --last DSC00151 -o WORK/b1
 
 A burst here is one unbroken run: frames chained at most 250 ms apart, split again wherever a
@@ -34,6 +35,9 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+
+if os.path.isdir("/opt/homebrew/bin") and "/opt/homebrew/bin" not in os.environ.get("PATH", "").split(":"):
+    os.environ["PATH"] = os.environ.get("PATH", "") + ":/opt/homebrew/bin"    # Homebrew just installed, not yet on the PATH
 FFMPEG_SKILL = Path(__file__).resolve().parents[1] / "vendor/ffmpeg-skill"
 RAW = {".arw", ".cr3", ".nef"}                             # Sony, Canon, Nikon
 
@@ -233,7 +237,13 @@ def cmd_list(a) -> None:
     folder = Path(a.folder).resolve()
     frames = frames_of(folder)
     pairs = [(describe(r), r) for r in runs_of(frames)]
-    pairs = [(d, r) for d, r in pairs if d["frames"] >= a.min_frames]
+    if a.with_:                                       # only the bursts these photos belong to
+        want = {Path(w).name for w in a.with_}
+        pairs = [(d, r) for d, r in pairs if any(f["name"] in want for f in r)]
+        for w in sorted(want - {f["name"] for _, r in pairs for f in r}):
+            print(f"note: {w} is not part of a burst (4 or more frames in a row)", file=sys.stderr)
+    else:
+        pairs = [(d, r) for d, r in pairs if d["frames"] >= a.min_frames]
     rows = [d for d, _ in pairs]
     cameras = len({d["camera"] for d in rows}) > 1
     pages: list[str] = []
@@ -334,6 +344,8 @@ def main() -> None:
     l = sub.add_parser("list"); l.add_argument("folder")
     l.add_argument("--sheet", help="a folder for sheets of each burst's bird (needs the bird detector)")
     l.add_argument("--min-frames", type=int, default=8); l.add_argument("--json", action="store_true")
+    l.add_argument("--with", dest="with_", nargs="+", metavar="PHOTO",
+                   help="only the bursts these photos belong to (one photo per burst the user wants)")
     e = sub.add_parser("export"); e.add_argument("folder"); e.add_argument("--first", required=True)
     e.add_argument("--last", required=True); e.add_argument("-o", "--output", required=True)
     e.add_argument("--develop", action="store_true", help="develop the RAWs (AI denoise, bird opened up) instead of their JPEGs: develop.py")
