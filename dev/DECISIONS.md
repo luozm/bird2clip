@@ -165,7 +165,7 @@ Add an entry when you make a choice the next person might undo without knowing w
 - **Users install the release branch, which moves only to a checked commit.** Install lines pointed
   at main and the guide page went out on every push to it, so a change reached users at once, and a
   check run after the push could only report what they already had. Release started where main
-  was when the change was made; v0.2.0 is the first through `dev/release.sh`.
+  was when the change was made; the next release is the first through `dev/release.sh`.
 - **The owner says when to release; the agent proposes it.** CI proves only what the code alone
   decides, and the release script can see that a run was logged, not whether it went well, nor
   whether a piece of work is finished. Proposing at the end of each piece means nobody has to
