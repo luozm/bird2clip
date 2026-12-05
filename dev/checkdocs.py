@@ -1,0 +1,85 @@
+"""Check the docs against CLAUDE.md's "Where things live": each thing is written once.
+
+  python3 dev/checkdocs.py [--base REF]
+
+1. No passage of 10 words (16 Chinese characters) or more is in two docs: a copy drifts.
+   Commands, code and TRIALS.md are left out. Copies older than this check are counted in KNOWN,
+   which only shrinks (dev/ROADMAP.md).
+2. TRIALS.md only grows: no line of an entry in the last commit's TRIALS.md (or --base's) is
+   changed or removed.
+Reads only. Exit 0 when both hold.
+"""
+import itertools
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DOCS = ["CLAUDE.md", "SKILL.md", "README.md", "README.zh-CN.md", "dev/PRODUCT.md", "dev/DECISIONS.md",
+        "dev/ROADMAP.md", "dev/TEST-MATERIAL.md", "dev/LAUNCH.md", "references/talk.md", "references/zh.md",
+        "references/chain.md", "references/lessons.md", "references/setup.md"]
+WORDS, HAN = 10, 16
+KNOWN = {                                # copies older than this check, per pair of docs: only shrinks
+    ("SKILL.md", "references/talk.md"): 1,
+    ("SKILL.md", "references/chain.md"): 2,
+    ("README.md", "dev/ROADMAP.md"): 1,
+    ("README.zh-CN.md", "references/zh.md"): 2,
+    ("dev/DECISIONS.md", "dev/ROADMAP.md"): 2,
+}
+
+
+def tokens(text: str) -> list[str]:
+    text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S)          # frontmatter
+    text = re.sub(r"```.*?```", " ", text, flags=re.S)                  # code blocks
+    text = re.sub(r"`[^`]*`|https?://\S+|\[|\]\([^)]*\)", " ", text)     # code, links
+    return re.findall(r"[\u4e00-\u9fff]|[a-z0-9'%]+(?:[.-][a-z0-9]+)*", text.lower())
+
+
+def passages(toks: list[str]) -> dict[str, int]:
+    out = {}
+    for i in range(len(toks)):
+        n = HAN if re.match(r"[\u4e00-\u9fff]", toks[i]) else WORDS
+        w = toks[i:i + n]
+        if len(w) == n:
+            out.setdefault(" ".join(w), i)
+    return out
+
+
+def copies() -> list[str]:
+    found, P = [], {f: passages(tokens((ROOT / f).read_text())) for f in DOCS}
+    for a, b in itertools.combinations(DOCS, 2):
+        shared = sorted((P[a][s], s) for s in set(P[a]) & set(P[b]))
+        runs, last = [], -99
+        for pos, s in shared:
+            if pos - last > WORDS:
+                runs.append(s)
+            last = pos
+        if len(runs) > KNOWN.get((a, b), 0):
+            found += [f"{a} and {b} both say: \"{s} ...\"" for s in runs]
+        elif len(runs) < KNOWN.get((a, b), 0):
+            found.append(f"{a} and {b} share {len(runs)} passage(s) now: lower KNOWN to match")
+    return found
+
+
+def trials_shrunk(base: str) -> list[str]:
+    old = subprocess.run(["git", "-C", ROOT, "show", f"{base}:dev/TRIALS.md"], capture_output=True, text=True)
+    if old.returncode:
+        return []
+    lines = old.stdout.splitlines()
+    first = next((i for i, line in enumerate(lines) if line.startswith("## ")), len(lines))   # the header may change
+    have = set((ROOT / "dev/TRIALS.md").read_text().splitlines())
+    return [f"TRIALS.md lost or changed: \"{line[:70]}\"" for line in lines[first:] if line.strip() and line not in have]
+
+
+def main() -> None:
+    base = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else "HEAD"
+    problems = copies() + trials_shrunk(base)
+    for p in problems:
+        print("error:", p)
+    print(f"docs: {'FAIL, ' + str(len(problems)) + ' problem(s)' if problems else 'PASS'}")
+    sys.exit(1 if problems else 0)
+
+
+if __name__ == "__main__":
+    main()

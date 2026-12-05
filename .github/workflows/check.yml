@@ -1,0 +1,29 @@
+# The light checks on every push and pull request, as dev/hooks/commit-msg runs them, for commits
+# made where the hook is off: copies between docs, TRIALS.md only growing, and the self-test.
+name: Check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Docs
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          git cat-file -e "$BASE^{commit}" 2>/dev/null || BASE=HEAD~1
+          python3 dev/checkdocs.py --base "$BASE"
+      - name: FFmpeg
+        run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - uses: astral-sh/setup-uv@v6
+      - name: Self-test
+        run: uv run scripts/selftest.py

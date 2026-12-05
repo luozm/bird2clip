@@ -95,4 +95,4 @@ window): [references/chain.md](references/chain.md), the same tools step by step
 Read [references/lessons.md](references/lessons.md) when a step fails, a result surprises you,
 or before changing a script: what was measured on real clips and why the scripts work as they do.
 To report a camera or a problem, draft it for https://github.com/luozm/bird2clip/issues/new/choose:
-camera, Mac, what was asked, what worked and didn't, the report lines; no file names, places or paths.
+version (the setup check's), camera, Mac, what was asked, what worked and didn't, the report lines; no file names, places or paths.

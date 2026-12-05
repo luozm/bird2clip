@@ -1,0 +1,2 @@
+# GitHub fills VERSION with the release tag when it packs the repo (git archive)
+VERSION export-subst

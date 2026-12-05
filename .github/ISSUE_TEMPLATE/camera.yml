@@ -30,6 +30,11 @@ body:
     attributes:
       label: Mac · Mac 型号
       placeholder: e.g. MacBook Air M2 · 比如：MacBook Air M2
+  - type: input
+    id: version
+    attributes:
+      label: Bird2Clip version (optional) · Bird2Clip 版本（选填）
+      placeholder: Ask Claude "which Bird2Clip version is this?" · 问 Claude：“Bird2Clip 是哪个版本？”
   - type: textarea
     id: worked
     attributes:

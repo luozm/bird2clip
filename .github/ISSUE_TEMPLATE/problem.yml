@@ -28,6 +28,11 @@ body:
     attributes:
       label: Camera and Mac · 相机和 Mac 型号
       placeholder: e.g. Sony A7 V, MacBook Pro M3 · 比如：索尼 A7 V，MacBook Pro M3
+  - type: input
+    id: version
+    attributes:
+      label: Bird2Clip version (optional) · Bird2Clip 版本（选填）
+      placeholder: Ask Claude "which Bird2Clip version is this?" · 问 Claude：“Bird2Clip 是哪个版本？”
   - type: textarea
     id: report
     attributes:

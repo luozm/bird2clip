@@ -1,0 +1,7 @@
+#!/bin/sh
+# Runs as each commit is recorded. Turn it on once per clone: git config core.hooksPath dev/hooks
+root=$(git rev-parse --show-toplevel)
+python3 "$root/dev/checkdocs.py" || exit 1
+if git diff --cached --name-only | grep -q '^scripts/'; then
+  uv run -q "$root/scripts/selftest.py" || exit 1
+fi

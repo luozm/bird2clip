@@ -45,7 +45,7 @@ variables in front.
 
 No `git` needed (on a new Mac it pops up a developer-tools install):
 
-    mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/archive/refs/heads/main.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip
+    mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/archive/refs/heads/release.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip
 
 Run the same line to update. It appears in Claude at once; if not, `/reload-skills`. Right after
 installing, carry on unasked: the setup check, then the install question or the first-time message.

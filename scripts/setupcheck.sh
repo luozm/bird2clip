@@ -37,6 +37,12 @@ fi
   || no "Adobe DNG Converter (only to develop Sony A7 V or Nikon Z50 II RAWs: the user installs it, talk.md Setup)"
 [ "$(uname -m)" = arm64 ] || no "an Apple Silicon Mac (untested on Intel)"
 
+here=$(cd "$(dirname "$0")/.." && pwd)
+version=$(cat "$here/VERSION" 2>/dev/null || true)
+case "$version" in
+  ''|'$Format'*) version=$(git -C "$here" describe --tags 2>/dev/null || echo "unknown") ;;
+esac
+echo "version: $version"
 echo "ready: $ready"
 echo "missing: ${missing:-nothing}"
 if grep -q 'skills/bird2clip/scripts/' "$HOME/.claude/settings.json" 2>/dev/null; then

@@ -94,7 +94,7 @@ Add an entry when you make a choice the next person might undo without knowing w
 
 - **The chat is the interface, so the skill guides in it** ([references/talk.md](../references/talk.md),
   [zh.md](../references/zh.md)): a first message saying how to hand over a folder or a video, how long
-  before each run, a plain report after each clip (no tool names or pixel counts), what to do next,
+  before a long run (the code's estimate), a plain report after each clip (no tool names or pixel counts), what to do next,
   and how to carry on after a stop. Until there is a page to click, this is all a new user sees.
 - **Bird2Clip's own tools run without a question once the user agrees.** The skill's `allowed-tools`
   covers its tools only in the turn it is called; the "OK" after the proposal is a new turn, where
@@ -142,3 +142,34 @@ Add an entry when you make a choice the next person might undo without knowing w
   pages name 小红书 and 视频号. Neither puts a platform in the title: the clips suit any app.
 - **Code tab, Local, is the only mode named.** Chat, claude.ai and Cowork can't reach the photos or
   run the tools (Cowork runs a Linux VM without the Mac's GPU).
+
+## Tests and docs
+
+- **Proof follows what a result depends on, not who reads it.** A made-up clip proves what the code
+  alone decides, but has no bird and copies no camera's ways: a Canon 40 fps burst was read as 30;
+  Fuji and OM carry no sub-second time. A made-up clip with a location tag found the tag reaching
+  the finished clip in one 20 s run.
+- **Docs are made right without copies.** Changing the docs with the code proves only that nothing
+  was forgotten; a doc that says what the code gives, or a command that is run, cannot be quietly wrong.
+- **Each thing is written once.** The colour defaults were in six files; changing one meant finding
+  the others. Ten-word copies between the docs were few (eight), so a check can hold the line.
+- **No timings in the docs.** Times measured on one Mac are wrong on another, and SKILL.md said both
+  5 and 6 s a frame; the progress page already corrects its estimate from the measured speed.
+- **Checks before text; every-time rules where they are always read.** Of 13 sessions that made
+  clips, 5 opened talk.md or zh.md, 1 lessons.md, none chain.md; the skill's text is about 4 % of a
+  burst job's tokens.
+- **Users install the release branch, which moves only to a checked commit.** Install lines pointed
+  at main and the guide page went out on every push to it, so a change reached users at once, and a
+  check run after the push could only report what they already had. Release started where main
+  was when the change was made; v0.2.0 is the first through `dev/release.sh`.
+- **Version numbers are chosen at release, not planned.** Users never choose one; a number serves
+  the trial log, a report and what changed between releases, and none of these needs the next number
+  early. A planned number is one more thing to keep in step with the ROADMAP, and holds a fix back
+  for a milestone. The installed copy reads its own from VERSION, which GitHub fills from the tag
+  as it packs the release, so nothing is kept in step by hand.
+- **CI runs the light checks on every push.** The commit hook is turned on per clone and can be
+  skipped: a commit from another Mac, a cloud session, GitHub's web editor or a contributor would
+  pass unchecked. The detector and real material stay off CI: too heavy there, or not possible.
+- **No blinded A/B/C trial of the instructions.** Three runs a condition show only a large
+  difference, and the rules that matter most guard rare accidents a few runs never meet: those are
+  made code instead.

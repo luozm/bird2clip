@@ -1,0 +1,37 @@
+#!/bin/sh
+# Release: tag this commit and move the release branch, which users install, to it.
+#
+#   sh dev/release.sh v0.2.0
+#
+# Refuses unless: on main with nothing uncommitted; main pushed, so CI ran on this commit, and CI
+# passed; when scripts or vendor changed since the last release, TRIALS.md gained a run in or after
+# the last commit that changed them; release moves forward only. Then republishes the guide page.
+# The number is chosen now (CLAUDE.md, A release).
+set -eu
+v=${1:-}
+echo "$v" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || { echo "error: give a version, like: sh dev/release.sh v0.2.0"; exit 1; }
+cd "$(git rev-parse --show-toplevel)"
+[ "$(git branch --show-current)" = main ] || { echo "error: release from main"; exit 1; }
+[ -z "$(git status --porcelain)" ] || { echo "error: commit or put away the changes first"; exit 1; }
+git fetch -q --tags origin
+sha=$(git rev-parse HEAD)
+[ "$sha" = "$(git rev-parse origin/main)" ] || { echo "error: push main first, so CI runs on this commit"; exit 1; }
+! git rev-parse -q --verify "refs/tags/$v" >/dev/null || { echo "error: $v exists"; exit 1; }
+ci=$(gh api "repos/{owner}/{repo}/commits/$sha/check-runs" --jq '[.check_runs[] | select(.name == "check") | .conclusion]
+  | if length == 0 then "not run" elif all(. == "success") then "passed" else "not passed (" + (map(tostring) | join(", ")) + ")" end')
+[ "$ci" = passed ] || { echo "error: CI on this commit: $ci; see the Actions tab"; exit 1; }
+last=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
+code=$(git log -1 --format=%H ${last:+"$last"..}HEAD -- scripts vendor)
+if [ -n "$code" ]; then
+  trial=$(git log -1 --format=%H "$code"^..HEAD -- dev/TRIALS.md)
+  [ -n "$trial" ] && git merge-base --is-ancestor "$code" "$trial" \
+    || { echo "error: scripts changed in ${code%"${code#???????}"} with no run logged since: try it on real material and log it in dev/TRIALS.md"; exit 1; }
+fi
+if git rev-parse -q --verify origin/release >/dev/null; then
+  git merge-base --is-ancestor origin/release HEAD || { echo "error: release has commits main lacks"; exit 1; }
+fi
+git tag -a "$v" -m "$v"
+git push -q origin "$v"
+git push -q origin "$sha:refs/heads/release"
+gh workflow run pages.yml --ref main
+echo "released $v ($sha): installs and updates now get it; the guide page is being republished"

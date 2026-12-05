@@ -21,7 +21,7 @@
 
 1. ~~**One command per clip, and a lighter flow (fewer tokens).**~~ Done: `scripts/make.py`, the
    steps by hand moved to `references/chain.md`; one landing job 34 model calls and 9 images → 10 and 4
-   (TRIALS.md). Still to do: the clean-Mac test on this version, then tag v0.2.0. Pro users must not hit their
+   (TRIALS.md). Still to do: the clean-Mac test on this version, then release v0.2.0 (`dev/release.sh`). Pro users must not hit their
    usage limit mid-job. Each step is one model call that re-reads the whole conversation, and every
    image Claude looks at stays in it. Today a burst clip takes about 12-15 calls and 5-8 images
    (an estimate: measure it first with `dev/tokens.py`).
@@ -46,22 +46,47 @@
      burst at 5 fps, a dark bird, 2x slow motion, a handheld video. Same frames and the same check
      results as today's chain. Measure one burst job the old way and the new way with
      `dev/tokens.py`; log in TRIALS.md, numbers in lessons.md, the choice in DECISIONS.md.
-   - Then the clean-Mac test in LAUNCH.md runs on this version; tag v0.2.0.
-2. **Launch:** the steps in [LAUNCH.md](LAUNCH.md) (v0.1.0 tagged).
-3. **Set and review page.** Each clip's settings (shape, slow motion, developed or JPEG) set on one
+   - Then the clean-Mac test in LAUNCH.md runs on this version; release v0.2.0, and check that the
+     installed copy's setup check says `version: v0.2.0` (GitHub fills VERSION when it packs).
+2. **Tests and docs in step** (DECISIONS.md, Tests and docs). In this order:
+   - Fix what was found: a source video's location tag reaches the finished clip (and check that no
+     output carries GPS: nests and rare birds); SKILL.md's full-size frame has no `-o`, so the image
+     lands in `OUT`; a video with no sound is reported as "a burst or slow motion has none".
+     Each fix gets a test on a made-up clip.
+   - The self-test grows: one made-up run of `make.py` with the user's needs checked on its result
+     (source untouched, writes only to `WORK` and `OUT`, no overwrite, muted by default, `--sound`
+     kept, every setting named and "off" when off, one `error:` line, 1440 falling back to 1080),
+     the progress page's English and Chinese matching, the commands the docs show run. Skipped,
+     with a word, where the detector is not installed; its name says it does not cover the picture.
+   - The commit hook and CI (`dev/hooks`, `.github/workflows/check.yml`: the self-test, and
+     `dev/checkdocs.py`, which now finds copies between docs and changed lines in TRIALS.md) grow to
+     check: names in the docs exist in the code; talk.md and zh.md, and the two READMEs, changed
+     together; a code change with no user-doc change says why in the commit message; SKILL.md's
+     length; no photo file names or paths.
+   - Docs: timings out (the code gives a long job's estimate before it starts, the setup check sums
+     what this Mac must download, Homebrew gets what "done" looks like); each number once, in the
+     code; the copies counted in checkdocs.py's KNOWN removed; the talk rules that must hold every
+     time into SKILL.md, talk.md and zh.md keeping the examples; lessons.md to `dev/`; a full-size
+     frame through Bird2Clip's own script, so the agent never calls ffmpeg-skill directly.
+   - Decide: talk.md and zh.md are almost line for line; rules once and zh.md only the Chinese words
+     and examples? One small side-by-side test on a Chinese session.
+   - A second of real footage per camera, location on (TEST-MATERIAL.md, Camera files), and a
+     script that reruns the real reference clips before a release and compares the reports.
+3. **Launch:** the steps in [LAUNCH.md](LAUNCH.md) (v0.1.0 tagged).
+4. **Set and review page.** Each clip's settings (shape, slow motion, developed or JPEG) set on one
    page before the work, and the finished clips side by side afterwards, each kept or redone.
    Copy one line back to Claude; the chat way stays. Builds on `make.py`.
-4. **Usable bursts of the same moment.** For one bird at about the same time: which bursts can be
+5. **Usable bursts of the same moment.** For one bird at about the same time: which bursts can be
    used, and where they join across missed frames or a change of speed.
-5. **Pick grid.** The burst sheet as moving previews: tick bursts, fix a species.
-6. **More ways to run it.** Claude's free plan as a plugin, and other agent apps besides Claude Code.
+6. **Pick grid.** The burst sheet as moving previews: tick bursts, fix a species.
+7. **More ways to run it.** Claude's free plan as a plugin, and other agent apps besides Claude Code.
    Needs: what each can run locally (the chain needs the Mac's GPU and the photo folders), how a
    skill or plugin is installed there, and the permission and progress-page flow in each.
-7. **More cameras and brands.** Fujifilm, OM System, Panasonic and others. The Fuji and OM samples
+8. **More cameras and brands.** Fujifilm, OM System, Panasonic and others. The Fuji and OM samples
    carried no sub-second time (TRIALS.md), so their bursts must be found another way (file order and a time step,
    or the maker notes); developing needs each RAW read (LibRaw or Adobe DNG Converter). Also Canon
    development, upright bursts, phone video, JPEG and HEIF bursts.
-8. **Test on an Intel Mac** (and keep the clean-Mac test in LAUNCH.md current). "Works with today"
+9. **Test on an Intel Mac** (and keep the clean-Mac test in LAUNCH.md current). "Works with today"
    says Apple Silicon until then.
 
 ## Later
@@ -84,4 +109,3 @@
   - a watermark or name card;
   - blur people or number plates;
   - a GIF preview.
-- **Location privacy:** check that no output carries GPS (nests and rare birds).

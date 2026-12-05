@@ -79,7 +79,7 @@
 ## 安装（Claude 来做）
 
 ```sh
-mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/archive/refs/heads/main.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip
+mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/archive/refs/heads/release.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip
 ```
 
 装好后不等用户问，在同一条回复里接着做：读 `~/.claude/skills/bird2clip/SKILL.md`，先检查缺什么，

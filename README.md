@@ -84,7 +84,7 @@ Claude can write either for you: ask it to *"write a Bird2Clip camera report"*.
 ## Installing (Claude does this)
 
 ```sh
-mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/archive/refs/heads/main.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip
+mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/archive/refs/heads/release.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip
 ```
 
 Then carry on in the same reply, without waiting to be asked: read

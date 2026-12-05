@@ -1,7 +1,8 @@
 # Trials
 
 Every real run, and everything noticed, including what turned out to be nothing. Never delete an
-entry; write a re-check beneath the entry it re-checks. Heading: `date · version · camera · material · asked`.
+entry; write a re-check beneath the entry it re-checks. Heading: `date · version · camera · material · asked`,
+the version being what the run builds on (`after v0.2.0`).
 No places, names or file paths.
 
 ## 2026-11 · first build · Sony A7 V · 4K 60p video, perched owl, handheld · steady, gentle colour, muted

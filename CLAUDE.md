@@ -1,12 +1,50 @@
 # Working on this skill
 
 [SKILL.md](SKILL.md) is what a photographer's agent reads. This file is for changing the skill.
+Write only to the scratchpad and the output folder, never beside a source file.
 
-- Boundaries: [dev/PRODUCT.md](dev/PRODUCT.md). Why things are as they are: [dev/DECISIONS.md](dev/DECISIONS.md).
-  Numbers behind them: [references/lessons.md](references/lessons.md). Plans: [dev/ROADMAP.md](dev/ROADMAP.md).
-- Prove a change on real material ([dev/TEST-MATERIAL.md](dev/TEST-MATERIAL.md)), then log the run in [dev/TRIALS.md](dev/TRIALS.md).
-- Before committing:
-  - the self-test passes (`uv run scripts/selftest.py`, 5 s);
-  - no names, places, dates, file names or paths from anyone's photos;
-  - SKILL.md stays under about 100 lines.
-- Write only to the scratchpad and the output folder, never beside a source file.
+## Where things live
+
+Each thing is written once, in its place: a copy drifts. `python3 dev/checkdocs.py` fails on a
+passage found in two docs, and on a change to an old line of TRIALS.md.
+
+- Here: what to do when changing the skill.
+- [dev/PRODUCT.md](dev/PRODUCT.md): the boundaries.
+- [dev/DECISIONS.md](dev/DECISIONS.md): why things are as they are, one choice and its reason per
+  entry, changed when the choice changes; no steps. The numbers behind them: [references/lessons.md](references/lessons.md).
+- [dev/TRIALS.md](dev/TRIALS.md): what happened on real runs; it only grows.
+- [dev/ROADMAP.md](dev/ROADMAP.md): what comes next. [dev/TEST-MATERIAL.md](dev/TEST-MATERIAL.md):
+  what needs real files, pictures or people.
+- The code: what it alone decides (numbers, names, the report), proven by `scripts/selftest.py`.
+- For the photographer's agent: SKILL.md what must hold every time, references/ the rest.
+
+A problem that comes back gets a test or a check, not more text. Text only for judgment.
+
+## A change, from request to commit
+
+1. Say what the photographer gets, in their words. If it moves a boundary in PRODUCT.md, record
+   the decision in DECISIONS.md first.
+2. Before coding, plan how each promise is proven, by what its result depends on:
+   - code logic only: a test on a made-up clip in `scripts/selftest.py`, named for the need it guards;
+   - how a camera stores files: a second of real footage per camera (TEST-MATERIAL.md);
+   - what is in the picture: real clips (TEST-MATERIAL.md); compare the report's numbers and the sheet;
+   - people and machines: a line in [dev/LAUNCH.md](dev/LAUNCH.md) for the next clean-Mac or outside test.
+3. Change the code. A number or name lives once, in the code; docs state no timings (the code
+   estimates them live); `vendor/` stays unchanged.
+4. In the same commit, update what users and their agent read: SKILL.md; references/talk.md and
+   zh.md together; both READMEs and the guide page when the feature shows. Changed is not right:
+   say what the code gives rather than copy it, run every command a doc shows, and read what a doc
+   describes against a real run's report (step 5).
+5. Prove kinds 2 and 3 on real material and log the run in TRIALS.md.
+6. Before committing: `uv run scripts/selftest.py` and `python3 dev/checkdocs.py` pass (the commit
+   hook runs both, once per clone: `git config core.hooksPath dev/hooks`; CI runs them on every
+   push); no names, places, dates, file names or paths from anyone's photos; SKILL.md stays under
+   about 100 lines.
+
+## A release
+
+Users install the release branch, never main, and the guide page shows release. `sh dev/release.sh
+v0.2.0` tags main and moves release to it. It refuses unless CI passed on that commit and, when
+scripts changed since the last release, TRIALS.md gained a run after the last such change. The
+number is chosen then, not planned: the second part up when users get something new (v0.3.0), the
+third for fixes and docs only (v0.2.1). Mark the ROADMAP items it ships with it.
