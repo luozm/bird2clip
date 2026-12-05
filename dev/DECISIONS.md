@@ -162,6 +162,10 @@ Add an entry when you make a choice the next person might undo without knowing w
   at main and the guide page went out on every push to it, so a change reached users at once, and a
   check run after the push could only report what they already had. Release started where main
   was when the change was made; v0.2.0 is the first through `dev/release.sh`.
+- **The owner says when to release; the agent proposes it.** CI proves only what the code alone
+  decides, and the release script can see that a run was logged, not whether it went well, nor
+  whether a piece of work is finished. Proposing at the end of each piece means nobody has to
+  remember, and a fix that hurts users waiting is seen.
 - **Version numbers are chosen at release, not planned.** Users never choose one; a number serves
   the trial log, a report and what changed between releases, and none of these needs the next number
   early. A planned number is one more thing to keep in step with the ROADMAP, and holds a fix back

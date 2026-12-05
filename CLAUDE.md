@@ -43,8 +43,13 @@ A problem that comes back gets a test or a check, not more text. Text only for j
 
 ## A release
 
-Users install the release branch, never main, and the guide page shows release. `sh dev/release.sh
-v0.2.0` tags main and moves release to it. It refuses unless CI passed on that commit and, when
-scripts changed since the last release, TRIALS.md gained a run after the last such change. The
-number is chosen then, not planned: the second part up when users get something new (v0.3.0), the
-third for fixes and docs only (v0.2.1). Mark the ROADMAP items it ships with it.
+Users install the release branch, never main, and the guide page shows release. The owner says when;
+at the end of each piece of work, propose one if it is due, with what it carries and its TRIALS run:
+- soon, as the third part up (v0.2.1): a fix for what hurts users (a location shown, no install,
+  a source written to or a clip overwritten);
+- as the second part up (v0.3.0): finished work users notice (a feature, a default, how Claude talks);
+- never for what users don't get (CLAUDE.md, dev/, CI, tests), nor halfway through a piece of work.
+
+On a yes, `sh dev/release.sh v0.2.1` tags main and moves release to it. It refuses unless CI passed
+on that commit and, when the scripts, vendor/, SKILL.md or references/ changed since the last
+release, TRIALS.md gained a run after the last such change. Mark the ROADMAP items it ships with it.

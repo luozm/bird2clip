@@ -48,6 +48,8 @@
      `dev/tokens.py`; log in TRIALS.md, numbers in lessons.md, the choice in DECISIONS.md.
    - Then the clean-Mac test in LAUNCH.md runs on this version; release v0.2.0, and check that the
      installed copy's setup check says `version: v0.2.0` (GitHub fills VERSION when it packs).
+     Then make release GitHub's default branch, so the README and the report forms people see are
+     the released ones, and point the guide page's README links at it.
 2. **Tests and docs in step** (DECISIONS.md, Tests and docs). In this order:
    - Fix what was found: a source video's location tag reaches the finished clip (and check that no
      output carries GPS: nests and rare birds); SKILL.md's full-size frame has no `-o`, so the image

@@ -4,8 +4,9 @@
 #   sh dev/release.sh v0.2.0
 #
 # Refuses unless: on main with nothing uncommitted; main pushed, so CI ran on this commit, and CI
-# passed; when scripts or vendor changed since the last release, TRIALS.md gained a run in or after
-# the last commit that changed them; release moves forward only. Then republishes the guide page.
+# passed; when what users install (scripts, vendor, SKILL.md, references) changed since the last
+# release, TRIALS.md gained a run in or after the last commit that changed it; release moves forward
+# only. Then republishes the guide page.
 # The number is chosen now (CLAUDE.md, A release).
 set -eu
 v=${1:-}
@@ -21,11 +22,11 @@ ci=$(gh api "repos/{owner}/{repo}/commits/$sha/check-runs" --jq '[.check_runs[] 
   | if length == 0 then "not run" elif all(. == "success") then "passed" else "not passed (" + (map(tostring) | join(", ")) + ")" end')
 [ "$ci" = passed ] || { echo "error: CI on this commit: $ci; see the Actions tab"; exit 1; }
 last=$(git describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true)
-code=$(git log -1 --format=%H ${last:+"$last"..}HEAD -- scripts vendor)
+code=$(git log -1 --format=%H ${last:+"$last"..}HEAD -- scripts vendor SKILL.md references)
 if [ -n "$code" ]; then
   trial=$(git log -1 --format=%H "$code"^..HEAD -- dev/TRIALS.md)
   [ -n "$trial" ] && git merge-base --is-ancestor "$code" "$trial" \
-    || { echo "error: scripts changed in ${code%"${code#???????}"} with no run logged since: try it on real material and log it in dev/TRIALS.md"; exit 1; }
+    || { echo "error: what users install changed in ${code%"${code#???????}"} with no run logged since: try it on real material and log it in dev/TRIALS.md"; exit 1; }
 fi
 if git rev-parse -q --verify origin/release >/dev/null; then
   git merge-base --is-ancestor origin/release HEAD || { echo "error: release has commits main lacks"; exit 1; }
