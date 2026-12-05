@@ -85,8 +85,8 @@ nothing is applied that isn't on this list:
 >   4:3 for flight, portrait 3:4 for the perched one, 1440 (or 9:16, or 1080).
 > - **Dark bird:** brightened, measured for each clip (or softer, or off). A bird that isn't dark is
 >   left as it is.
-> - **Colour:** a little more saturation (+15 %). No extra contrast, since it would darken the
->   brightened bird again; you can still add it (+12 %). Or no colour change at all.
+> - **Saturation:** +15 % (or none, or more).
+> - **Contrast:** none, because it would darken the bird again after brightening (or +12 %).
 > - **Skipped frames:** filled in by AI, and each one checked; a bad one is swapped for a real frame
 >   (or left as they are: a repeat of the frame before).
 > - **The perched burst:** smoothed from 5 to 30 frames a second by AI, each new frame checked (or as shot).
@@ -94,11 +94,10 @@ nothing is applied that isn't on this list:
 >
 > About 5 minutes a burst, 15 in all. OK?
 
-Say each setting as it applies to this clip, not as a rule ("no extra contrast, since it would darken
-the brightened bird", not "contrast only where the bird isn't brightened"); a bird that isn't
-brightened gets "a little more saturation (+15 %) and contrast (+12 %); either can be less or none".
-Every setting keeps its alternatives in the same line, also one that is off by default. Use the user's words, never
-a flag or an internal name. Leave out lines that don't apply (no skipped frames, no perched burst). When they change one, say
+One line per setting: what this clip gets, then its alternatives in brackets, also for one that is
+off. Never a rule about other clips. Contrast is the one that differs between clips: none when the
+bird is brightened (as above); otherwise "**Contrast:** +12 %, for a little more depth (or none)".
+Use the user's words, never a flag or an internal name. Leave out lines that don't apply (no skipped frames, no perched burst). When they change one, say
 what else it touches: camera JPEGs keep the dark-bird brightening.
 
 ## Before a long run
