@@ -18,27 +18,16 @@ For when you'd rather post today than spend the evening editing.
 
 ## Get started
 
-You need an **Apple Silicon Mac** ("Apple M…" in About This Mac) and a **paid Claude plan**.
+You need an **Apple Silicon Mac** and a **paid Claude plan**.
 
-1. **Open Claude Code:** [Claude app](https://claude.com/download) → **Code** → **Local** (not Chat or
-   Cowork: they can't reach your photos); pick your photo folder if asked. Model: **Sonnet** (same
-   clips as Opus, less of your plan); Opus for hard cases, Haiku for simple ones.
-2. **Send this:**
+1. **Open Claude Code:** in the [Claude app](https://claude.com/download), **Code** → **Local**. Model: **Sonnet**.
+2. **Send this** (choose **Allow** when it asks):
 
    ```
    Install Bird2Clip from github.com/luozm/bird2clip
    ```
 
-   Claude asks, then installs what it needs (about 2 GB, once). No Homebrew yet? It shows you one
-   line to paste in Terminal. Then it tells you what to do next.
-3. **Show it your bursts:** in Finder, select one photo per burst, press Option-Command-C, paste,
-   send. Or drag in a folder or a video.
-4. **Check the settings, say OK:** every setting is listed first (below); change or turn off any.
-5. **Wait about 5 minutes a burst:** a browser page shows progress; a notification says when it's
-   done. Clips go to Movies → RedNote, each with what was done.
-
-Choose **Allow** when Claude asks to run something (it offers once to stop asking for its own
-tools). Stop it any time; after a stop, send "continue".
+3. **Claude guides you from there.**
 
 ### Every setting, before anything runs
 
@@ -78,6 +67,8 @@ Claude can write it for you: ask it to *"write a Bird2Clip camera report"*.
   minute; a 2-second burst developed and finished, about 5 minutes.
 - **Limits:** it fills only short gaps (about 0.1 s), so it won't join bursts shot seconds apart into
   one clip; arrange those in the app. It doesn't put music in the file or post anything.
+- **Which model:** Sonnet for most clips (the same clips as Opus, on less of your plan); Opus for
+  hard cases (a bird that's hard to spot, a whole card of bursts); Haiku for simple ones.
 - **Why it works the way it does:** [dev/DECISIONS.md](dev/DECISIONS.md); measurements in
   [references/lessons.md](references/lessons.md).
 
