@@ -45,7 +45,7 @@ from functools import lru_cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _birdlight import K, ellipse, fade, focus, lift, tracked  # noqa: E402
+from _birdlight import AMOUNTS, FLOOR, TARGET, K, ellipse, fade, focus, lift, tracked  # noqa: E402
 from detect import SHARE, fail, find, load  # noqa: E402
 
 import cv2  # noqa: E402
@@ -58,8 +58,6 @@ URL = "https://github.com/darktable-org/darktable-ai/releases/download/release-5
 SHA256 = "d71b5f1e727c85a359e6f74dca9e2016c9d8fc3e2f7ac3e9b347d80ceca969af"
 TILE, EDGE = 512, 48                              # the model's fixed input (Bayer quads), and the overlap thrown away
 SATURATION, DETAIL = 1.25, .6                     # detail: how much of the camera JPEG's finest detail goes back
-TARGET, FLOOR = 45 / 255, .012                    # the bird's dark tones are lifted to TARGET; from FLOOR up, not only above .05
-AMOUNTS = (1.7, 2.2, 2.8, 3.4, 4.0, 4.5)          # 1.7: fitted to the photographer's Lightroom edit; 4.5: a backlit black wing
 XYZ = np.array([[.4124564, .3575761, .1804375], [.2126729, .7151522, .0721750], [.0193339, .1191920, .9503041]])
 
 

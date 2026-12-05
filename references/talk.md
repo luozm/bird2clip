@@ -82,6 +82,8 @@ Open the bursts sheet for them (`open WORK/bursts/sheet-1.jpg`), so they see the
 > perched one, no sound, a light colour touch. About 5 minutes each, 15 in all. OK?
 > Or change anything: 9:16 (full-screen phone), 2x slow motion, or the camera's JPEGs (quicker, a bit noisier).
 
+A dark bird is brightened either way, RAW or JPEG or video; if they switch to JPEGs, say it stays.
+
 ## Before a long run
 
 One line, before anything that takes over a minute: "This takes about 4 minutes. A page opens in

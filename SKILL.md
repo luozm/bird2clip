@@ -61,8 +61,9 @@ The light way: one photo from each burst they want, a folder holding only those 
    - SRC: the photo the user gave (it stands for its burst), the folder, or the video.
      `--perched`: held still (a 5 fps burst smoothed to 30 fps).
    - Choices: `--shape 3:4` or `9:16` (default 4:3 flying, 3:4 perched), `--short 1080` (default
-     1440), `--slow 2`, `--jpeg` (camera JPEG), `--lift 0.5` (developed: less opening of a dark
-     bird; 0 none), `--dark` (a video or `--jpeg`: open a dark bird), `--sound`, `--from S --to S`.
+     1440), `--slow 2`, `--jpeg` (camera JPEG), `--lift 0.5` (a dark bird opened less; 0 not at
+     all), `--sound`, `--from S --to S`. A dark bird is opened on every clip, RAW, JPEG or video, by
+     measurement; one that isn't dark is left alone. Switching to JPEGs keeps it: say so.
 3. It prints only the report and writes one sheet: whole frames, then the bird at the made frames
    where it moves fastest. Look at the sheet once: each made frame should read as a photo (the judge
    misses see-through wings). Open a frame at full size (`python3 FS/look.py OUT/... --at T --width

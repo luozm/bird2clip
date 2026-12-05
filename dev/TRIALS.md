@@ -211,3 +211,15 @@ No places, names or file paths.
 - Found on the way: a trimmed video could not be held still, since lock.py will not write beside its
   source and the cut lay in the same folder. The cut now has a folder of its own.
 
+## 2026-12 · dark bird on camera JPEGs · Sony A7 V · RAW bursts, landing and a flight against sky; 4K owl video · "the bird is too dark without lift, why?"
+
+- The clip came from a test where the user asked for camera JPEGs "so it's quick": the lift was part
+  of developing only, so it fell away without a word, and the proposal had promised a brightened bird.
+  The bird's darkest tenth: 1 of 255, crushed. And with the old `--dark`, shadows.py still used a fixed
+  amount and the gentle grade's contrast after it.
+- Now every clip that isn't developed goes through shadows.py, which measures the amount as develop.py
+  does, and an opened bird gets saturation alone in the grade. Landing from camera JPEGs: lift 1.7 (the
+  same develop.py chose), darkest tenth 1 → 37, against 35 developed; side by side the JPEG and the
+  developed bird look alike, feathers showing, no edge. Flight against sky: 48 → 64 against the old
+  fixed lift, no halo on the sky. The owl (not dark): left as it is, the same frames as before.
+

@@ -7,7 +7,10 @@
 
   uv run shadows.py WORK/landing.mp4 -o WORK/landing_open.mp4
 
-For a video, or a burst exported without --develop (which does this better, on the RAW). A soft
+For a video, or a burst exported without --develop (which does this better, on the RAW). How far is
+measured once per clip, by the same rule as develop.py: the smallest lift that brings the bird's
+dark tones to 45 of 255, more for a backlit wing; a bird whose dark tones are there already is left
+as it is (the clip is copied). --amount scales that lift (1 the default, 0.5 softer). A soft
 ellipse around the bird, as a radial filter is drawn, follows it smoothly; inside it the dark mids
 rise, blacks stay down and local contrast grows, on the bird and the dark tones just around it,
 so there is no edge around the bird. Light feathers, sky and the rest stay as they are. Where the
@@ -18,17 +21,40 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import subprocess
 import sys
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _birdlight import ellipse, fade, lift, tracked  # noqa: E402
+from _birdlight import AMOUNTS, FLOOR, TARGET, ellipse, fade, focus, lift, tracked  # noqa: E402
 from detect import fail, find, load  # noqa: E402
 
 import cv2  # noqa: E402  (comes with ultralytics)
 import numpy as np  # noqa: E402
+
+SAMPLES = 8                                       # frames measured to choose the lift
+
+
+def how_far(pics: list, size: float) -> tuple[float, float | None]:
+    """(the lift for the whole clip, the bird's dark tones before, 0..1): per sampled frame the
+    smallest amount that brings the bird's in-focus dark tones to TARGET, 0 where they are there
+    already; the median over the frames, so the clip cannot flicker."""
+    need, tones = [], []
+    for y, box in pics:
+        (y0, y1, x0, x1), m = ellipse(box, y.shape[1], y.shape[0])
+        p = y[y0:y1, x0:x1]
+        core = (m > .9) & (focus(p, size) > .5) & (p < .42)
+        if core.sum() < 200:
+            continue
+        base = float(np.median(p[core]))
+        tones.append(base)
+        p3 = np.repeat(p[..., None], 3, 2)
+        need.append(0.0 if base >= TARGET else next(
+            (a for a in AMOUNTS if np.median(lift(p3, m, amount=a, floor=FLOOR, scale=size)[..., 0][core]) >= TARGET),
+            AMOUNTS[-1]))
+    return (float(np.median(need)) if need else 0.0), (float(np.median(tones)) if tones else None)
 
 
 def frames(path: str, pix: str, size: int):
@@ -46,7 +72,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("input")
     ap.add_argument("-o", "--output", required=True)
-    ap.add_argument("--amount", type=float, default=0.7, help="0.4 gentle, 0.7 default, 1 as far as develop.py goes (more noise)")
+    ap.add_argument("--amount", type=float, default=1.0, help="how much of the measured lift: 1 (default), 0.5 softer")
     ap.add_argument("--quality", type=int, default=12, help="CRF of the encode (default 12: an intermediate for grading)")
     ap.add_argument("--overwrite", action="store_true")
     a = ap.parse_args()
@@ -66,7 +92,27 @@ def main() -> None:
     if W % 2 or H % 2:
         fail(f"{W}x{H} is not even in both directions")
 
+    size = 2.0 if W >= 2400 else 1.0 if W >= 1800 else .75      # a framed clip is already shrunk
     det = load()
+    n_all = int(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries",
+                                "stream=nb_read_packets", "-of", "csv=p=0", a.input], capture_output=True, text=True).stdout.split(",")[0])
+    pick = {round(k * (n_all - 1) / (SAMPLES - 1)) for k in range(SAMPLES)}
+    pics = []
+    for i, f in enumerate(frames(a.input, "bgr24", W * H * 3)):
+        if i in pick:
+            img = f.reshape(H, W, 3).copy()
+            x = find(det, img, None, 1024, 0.15)
+            if x:
+                b = x["box"]
+                y = (img[..., ::-1].astype(np.float32) / 255) @ np.array([.2126, .7152, .0722], np.float32)
+                pics.append((y, (b[0] * W, b[1] * H, b[2] * W, b[3] * H)))
+    amount, tone = how_far(pics, size)
+    if amount == 0:
+        shutil.copyfile(a.input, out)
+        said = f"its dark tones {255 * tone:.0f} of 255" if tone is not None else "not found clearly enough to judge"
+        print(f"the bird is not dark ({said}): left as it is; {time.time() - t0:.0f} s -> {out}")
+        return
+
     boxes, last = [], None
     for f in frames(a.input, "bgr24", W * H * 3):
         x = find(det, f.reshape(H, W, 3).copy(), last, 1024, 0.15)
@@ -91,7 +137,6 @@ def main() -> None:
                             "-c:v", "libx264", "-preset", "medium", "-crf", str(a.quality), "-pix_fmt", "yuv420p", "-color_range", "tv", *tags,
                             "-movflags", "+faststart", str(out)], stdin=subprocess.PIPE)
     before, after = [], []
-    size = 2.0 if W >= 2400 else 1.0 if W >= 1800 else .75      # a framed clip is already shrunk
     for i, f in enumerate(frames(a.input, "yuv420p", W * H * 3 // 2)):
         f = f.copy()
         if strength[i] > 0:
@@ -100,7 +145,8 @@ def main() -> None:
             (y0, y1, x0, x1), o = ellipse(boxes[i], W, H)
             new = y.copy()
             p = y[y0:y1, x0:x1]
-            new[y0:y1, x0:x1] = p + (lift(np.repeat(p[..., None], 3, 2), o, scale=size)[..., 0] - p) * a.amount * strength[i]
+            new[y0:y1, x0:x1] = p + (lift(np.repeat(p[..., None], 3, 2), o, amount=amount, floor=FLOOR, scale=size)[..., 0] - p) \
+                * a.amount * strength[i]
             core = np.zeros_like(y, bool)
             bx = [int(v) for v in boxes[i]]
             core[max(0, bx[1]):bx[3], max(0, bx[0]):bx[2]] = True
@@ -119,7 +165,7 @@ def main() -> None:
     enc.stdin.close()
     if enc.wait() != 0:
         fail("ffmpeg could not write the clip", 1)
-    print(f"bird found in {int(found.sum())}/{n} frames; the dark of its box, median tone {255 * np.mean(before):.0f} -> "
+    print(f"bird lift {amount:.1f}; bird found in {int(found.sum())}/{n} frames; the dark of its box, median tone {255 * np.mean(before):.0f} -> "
           f"{255 * np.mean(after):.0f} of 255; {time.time() - t0:.0f} s -> {out}")
 
 

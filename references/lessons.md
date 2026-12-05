@@ -134,6 +134,15 @@ Calibrated on 16 Snail Kite flight bursts (Sony A7 V, 600 mm, 30 fps).
   such bursts, the landing's eleven made frames looked right (scores 0.04 at most) and were
   kept; the other's eight broke (0.03 to 0.13) and the clip was cut to its frames on time.
 
+## Dark bird on every clip (shadows.py)
+
+- Camera JPEGs, landing, no lift: the bird's darkest 10 % at 1 of 255. With shadows.py measuring the
+  amount as develop.py does: lift 1.7, darkest 10 % at 37; developed from the RAW: 35.
+- The old shadows.py lift (1.7 at 0.7 strength, floor 0.05, then the contrast grade) on a flight against
+  sky: darkest 10 % at 48; measured, saturation-only grade: 64, with no halo on the sky.
+- A bird whose in-focus dark tones are already at 45 of 255 or more (the owl) gets no lift: the clip
+  is copied, so its frames stay exactly as before.
+
 ## Tokens (make.py)
 
 - Every model call re-reads the whole conversation, so the number of calls drives the total, and

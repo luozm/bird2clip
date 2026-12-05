@@ -6,6 +6,8 @@ import cv2
 import numpy as np
 
 K = np.array([.2126, .7152, .0722], np.float32)
+TARGET, FLOOR = 45 / 255, .012                    # a dark bird's dark tones are lifted to TARGET; from FLOOR up
+AMOUNTS = (1.7, 2.2, 2.8, 3.4, 4.0, 4.5)          # 1.7: fitted to the photographer's Lightroom edit; 4.5: a backlit black wing
 
 
 def guided(guide: np.ndarray, src: np.ndarray, r: int, eps: float) -> np.ndarray:

@@ -38,6 +38,11 @@ Add an entry when you make a choice the next person might undo without knowing w
   Lifting inside the outline left an edge around the bird against trees that the photographer saw at
   once; the ellipse lifts the dark tones just around the bird too, so there is none. It follows the bird
   smoothly (box steadied over five frames), so it cannot blink where the detector misses a wing.
+- **A dark bird is opened on every clip, by the same measure,** not only on developed bursts: camera
+  JPEGs and videos go through shadows.py, which chooses the amount as develop.py does (the bird's dark
+  tones to 45 of 255) and leaves a bird that is not dark alone; an opened bird is graded with
+  saturation alone. Before, switching to camera JPEGs dropped the lift without a word, and shadows.py
+  still used the old fixed amount: a delivered JPEG clip had the bird crushed to black.
 - **The lift's strength is set per burst, from how dark the bird is,** and a developed burst gets no
   contrast in the grade. A fixed lift left a backlit wing black, and the grade's contrast crushed what
   it opened. One amount per burst, so it cannot flicker.

@@ -13,7 +13,7 @@
 A folder holding one burst needs no --first/--last, and one photo stands for the burst it belongs
 to. A burst is exported (developed from the RAW unless --jpeg), followed (--flying) or held still
 (--perched), its missed frames made with RIFE, a 5 fps perched burst smoothed to 30 fps, slowed
-(--slow 2), a dark bird opened (built into the development; --dark on a video or --jpeg), graded,
+(--slow 2), a dark bird opened (measured per clip, on every kind; --lift 0 leaves it), graded,
 muted (--sound keeps it), checked. A video is
 held still (--perched: the window centred on the bird the detector finds at --ref-time, or --at)
 or followed (--flying), then finished the same way. Every made frame is judged; a broken one is held.
@@ -253,9 +253,8 @@ def main() -> None:
                     help="short side (default 1440; a video falls back to 1080 when 1440 does not fit, or leaves a lock too little room)")
     ap.add_argument("--slow", type=int, help="slow motion, 2 = half speed (RIFE)")
     ap.add_argument("--jpeg", action="store_true", help="a burst from the camera's JPEGs instead of developing the RAWs")
-    ap.add_argument("--lift", type=float, default=1.0, help="developed burst: how far to open a dark bird, 0 to 1 (default 1)")
-    ap.add_argument("--dark", type=float, nargs="?", const=0.7,
-                    help="video or --jpeg: open a dark bird (shadows.py; 0.4 softer, default 0.7)")
+    ap.add_argument("--lift", type=float, default=1.0,
+                    help="how far to open a dark bird, measured per clip: 1 (default), 0.5 softer, 0 none; a bird that is not dark is left alone")
     ap.add_argument("--sound", action="store_true", help="keep a video's sound (default muted)")
     ap.add_argument("--from", dest="t0", type=float, help="video: start, seconds")
     ap.add_argument("--to", dest="t1", type=float, help="video: end, seconds")
@@ -348,8 +347,8 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
                 ("frame", say(L, "hold" if a.perched else "follow"), 0.35 * (n_ + m_) + 6, None)]
         plan += [("fill", say(L, "fill", n=m_), 4 + 1.5 * m_, None)] if m_ else []
         plan += [("smooth", say(L, "smooth", fps=f_ * k_), 0.25 * made_ + 6, None)] if k_ > 1 else []
+        plan += [("dark", say(L, "dark"), 0.35 * made_ + 12, None)] if a.lift > 0 and not developed else []
         plan += [("slow", say(L, "slow"), 0.4 * final_ + 6, None)] if a.slow else []
-        plan += [("dark", say(L, "dark"), 0.35 * final_ + 12, None)] if a.dark is not None and not developed else []
         P.plan(plan + [("finish", say(L, "finish"), 0.08 * final_ + 5, None), ("check", say(L, "check"), 0.05 * final_ + 18, None)])
         cmd = [sys.executable, BC / "bursts.py", "export", src, "--first", first, "--last", last, "-o", b]
         if developed:
@@ -415,8 +414,8 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
             vplan += ([] if a.at or a.bird else [("bird", say(L, "bird"), 8, None)]) + [("hold", say(L, "hold"), 0.09 * span_ * info["fps"] + 5, None)]
         else:
             vplan += [("bird", say(L, "bird"), 0.06 * span_ * info["fps"] + 8, None), ("follow", say(L, "follow"), 0.05 * span_ * info["fps"] + 5, None)]
+        vplan += [("dark", say(L, "dark"), 0.3 * span_ * info["fps"] + 12, None)] if a.lift > 0 else []
         vplan += [("slow", say(L, "slow"), 0.4 * fr_ + 6, None)] if a.slow else []
-        vplan += [("dark", say(L, "dark"), 0.3 * fr_ + 12, None)] if a.dark is not None else []
         P.plan(vplan + [("finish", say(L, "finish"), 0.12 * fr_ + 5, None), ("check", say(L, "check"), 0.05 * fr_ + 15, None)])
         if a.t0 is not None or a.t1 is not None:
             t0, t1 = a.t0 or 0.0, a.t1 or info["seconds"]
@@ -503,6 +502,25 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
             clip = framed
         kinds = ["real"] * count(clip)
 
+    opened_bird = developed and a.lift > 0
+    if not developed and a.lift > 0:                          # a dark bird is opened on every clip, not only developed ones
+        opened = work / "open.mp4"
+        P.start("dark")
+        r = run("opening the dark bird", ["uv", "run", "-q", BC / "shadows.py", clip, "-o", opened, "--amount", a.lift,
+                                          "--overwrite"], ok=(0, 1, 2))
+        said = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else ""
+        m = re.match(r"bird lift ([\d.]+)", said)
+        if r.returncode != 0:                                  # e.g. the bird found in too few frames to follow it
+            flags.append("the dark bird could not be opened (see the log): it is as the camera took it")
+            opened = clip
+        elif m:
+            opened_bird = True
+            steps.append(f"dark bird opened (bird lift {m[1]})")
+            notes.append("dark bird: " + re.sub(r"^bird lift [\d.]+; bird found in [^;]*; |; [\d.]+ s -> .*$", "", said))
+        else:
+            steps.append("bird not dark: left as it is")
+        clip = opened
+
     if a.slow:
         clip_n = work / "slow.mp4"
         P.start("slow")
@@ -512,22 +530,10 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
         if a.sound:
             notes.append("slow motion has no sound")
         clip = clip_n
-    if a.dark is not None:
-        if developed:
-            notes.append("--dark left out: a developed burst opens the dark bird itself (--lift)")
-        else:
-            opened = work / "open.mp4"
-            P.start("dark")
-            r = run("opening the dark bird", ["uv", "run", "-q", BC / "shadows.py", clip, "-o", opened, "--amount", a.dark,
-                                              "--overwrite"])
-            said = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else ""
-            notes.append("dark bird: " + re.sub(r"^bird found in [^;]*; |; [\d.]+ s -> .*$", "", said) if said else "dark bird opened")
-            steps.append(f"dark bird opened ({a.dark:g})")
-            clip = opened
-
     g, graded = work / "g.mp4", work / "graded.mp4"
     P.start("finish")
-    grade = ["--saturation", "1.15"] if developed else ["--contrast", "1.12", "--saturation", "1.15", "--lift", "-0.02"]
+    # an opened bird gets saturation alone: the gentle grade's contrast puts its dark tones back to black
+    grade = ["--saturation", "1.15"] if developed or opened_bird else ["--contrast", "1.12", "--saturation", "1.15", "--lift", "-0.02"]
     run("grading", [sys.executable, FS / "color.py", clip, "--correct", *grade, "--legalize", "bt709", "--quality", "14",
                     "-o", g, "--overwrite"])
     run("fixing the colour label", [sys.executable, FS / "color.py", g, "--retag", "bt709", "-o", graded, "--overwrite"])
