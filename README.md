@@ -18,42 +18,43 @@ For when you'd rather post today than spend the evening editing.
 
 ## Get started
 
-You need an **Apple Silicon Mac** (Apple menu → About This Mac shows "Apple M…") and a **paid
-Claude plan** (Pro or higher).
+You need an **Apple Silicon Mac** ("Apple M…" in About This Mac) and a **paid Claude plan**.
 
-1. **Open Claude Code on your Mac**: in the [Claude desktop app](https://claude.com/download), the
-   **Code** tab, set to **Local**. Chat and Cowork can't reach your photos. If it asks which folder
-   to work in, choose the one that holds your bird photos (it is only read).
-2. **Send this message:**
+1. **Open Claude Code:** [Claude app](https://claude.com/download) → **Code** → **Local** (not Chat or
+   Cowork: they can't reach your photos); pick your photo folder if asked. Model: **Sonnet** (same
+   clips as Opus, less of your plan); Opus for hard cases, Haiku for simple ones.
+2. **Send this:**
 
    ```
    Install Bird2Clip from github.com/luozm/bird2clip
    ```
 
-   Claude asks before installing what it needs: about 2 GB, once. With no Homebrew on your Mac yet,
-   it walks you through pasting one line into Terminal (about 10 minutes). Then it tells you how to
-   start, without being asked.
-3. **Make your first clip:**
-   - **Pick:** in Finder, select one photo from each burst you want, press Option-Command-C, paste
-     into the message and send. Or drag in a folder or a video.
-   - **Say OK:** Claude shows the birds it found and lists every setting it suggests: noise
-     reduction, brightening a dark bird, colour, AI-filled frames, shape. Change or turn off any.
-   - **Wait:** about 5 minutes a burst. A page in your browser shows how it's going, and a
-     notification says when it's ready. The clip lands in your Movies folder.
+   Claude asks, then installs what it needs (about 2 GB, once). No Homebrew yet? It shows you one
+   line to paste in Terminal. Then it tells you what to do next.
+3. **Show it your bursts:** in Finder, select one photo per burst, press Option-Command-C, paste,
+   send. Or drag in a folder or a video.
+4. **Check the settings, say OK:** every setting is listed first (below); change or turn off any.
+5. **Wait about 5 minutes a burst:** a browser page shows progress; a notification says when it's
+   done. Clips go to Movies → RedNote, each with what was done.
 
-**Along the way:**
+Choose **Allow** when Claude asks to run something (it offers once to stop asking for its own
+tools). Stop it any time; after a stop, send "continue".
 
-- Claude asks before it runs anything on your Mac: choose **Allow**. It offers once to stop asking
-  for its own tools.
-- Nothing changes the picture without being on that list, and each clip's report says what was done.
-- You can stop it any time.
-- If a job stops halfway (your plan's limit, say), send "continue" later. Finished clips are kept.
+### Every setting, before anything runs
 
-**Which model** (the model menu under the message box):
+Claude lists these for each clip; change or turn off any. Nothing else changes the picture.
 
-- **Sonnet** for most clips: the same clips as Opus, on less of your plan.
-- **Opus** for hard cases: a bird that's hard to spot, a whole card of bursts to sort.
-- **Haiku** for easy ones: one burst or one video, with your choices already said.
+| | Default | Or |
+|---|---|---|
+| Picture | from the RAW, noise reduction | lighter or stronger; camera JPEGs (quick, no noise reduction) |
+| Shape | 4:3 flying, 3:4 perched; 1440 | 9:16; 1080 |
+| Dark bird | brightened, measured per clip | softer; off |
+| Saturation | +15 % | none; more |
+| Contrast | +12 %; none if the bird is brightened (it would darken it) | add; remove |
+| Skipped frames | filled by AI, each checked | left as shot |
+| Perched, 5 fps | smoothed to 30 fps by AI | as shot |
+| Slow motion | off | 2x |
+| Sound | off (music in the app) | kept |
 
 ## Works with today
 

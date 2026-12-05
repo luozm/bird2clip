@@ -133,6 +133,11 @@ figcaption b { color: var(--ink); font-weight: 600; }
 .card p, .card li { color: var(--dim); font-size: 16px; }
 .card ul { margin: 6px 0 0; padding-left: 20px; }
 .models { margin: 6px 0 0; padding-left: 20px; }
+.settings { border-collapse: collapse; width: 100%; max-width: 820px; font-size: 15px; }
+.settings th, .settings td { text-align: left; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+.settings th { color: var(--dim); font-weight: 600; }
+.settings td:first-child { font-weight: 600; white-space: nowrap; }
+.settings td:last-child { color: var(--dim); }
 .models li { margin: 2px 0; }
 .ready { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: start; }
 .install { list-style: none; padding: 0; margin: 0; counter-reset: n; }
@@ -241,10 +246,10 @@ html[lang="zh"] [data-zh] { display: revert; }
     <ol>
       <li><h3><span data-en>Tell Claude what you shot</span><span data-zh>告诉 Claude 你拍了什么</span></h3>
         <p><span data-en>Pick one photo from each burst you want, or a video, and give it to Claude.</span><span data-zh>每组想做的连拍挑一张，或者挑一段视频，交给 Claude。</span></p></li>
-      <li><h3><span data-en>Pick and say OK</span><span data-zh>挑好，说声“可以”</span></h3>
-        <p><span data-en>Claude shows what it found and suggests the settings. Say OK, or change any.</span><span data-zh>Claude 先把素材列出来，再给一套建议设置。没问题就回“可以”，想改哪项直接说。</span></p></li>
+      <li><h3><span data-en>Check the settings, say OK</span><span data-zh>看一眼设置，说声“可以”</span></h3>
+        <p><span data-en>Claude shows the birds it found and lists every setting. Say OK, or change any.</span><span data-zh>Claude 把找到的鸟给你看，再列出每项设置。回“可以”，或者说改哪项。</span></p></li>
       <li><h3><span data-en>Get clips ready to post</span><span data-zh>拿到成片</span></h3>
-        <p><span data-en>Saved in your Movies folder, each one checked. Posting is up to you.</span><span data-zh>成片存在“影片”文件夹里，每条都自动检查过，发不发由你。</span></p></li>
+        <p><span data-en>A page shows progress. Each clip lands in your Movies folder, checked, with what was done.</span><span data-zh>页面显示进度。成片存在“影片”文件夹里，每条都检查过，附上做了什么。</span></p></li>
     </ol>
     <div class="chat" aria-label="An example conversation">
       <div class="msg you"><span class="who"><span data-en>You</span><span data-zh>你</span></span>
@@ -253,11 +258,11 @@ html[lang="zh"] [data-zh] { display: revert; }
       <div class="msg claude"><span class="who">Claude</span>
         <span data-en>3 bursts, all snail kites in flight. Here is the bird from each:</span><span data-zh>一共 3 组连拍，都是飞着的蜗鸢，每组的鸟我都裁出来了：</span>
         <img src="bursts_pick.jpg" alt="">
-        <span data-en>I suggest: developed from the RAW, 4:3, sound off. About 5 minutes each. OK?</span><span data-zh>建议用 RAW 出片、4:3 横版、静音，每组大约 5 分钟。这样行吗？</span></div>
+        <span data-en>From the RAW · dark bird brightened · saturation +15 % · no contrast · 4:3 · sound off. About 5 minutes each. OK, or change any?</span><span data-zh>用 RAW 出片 · 深色的鸟提亮 · 饱和度 +15% · 不加对比度 · 4:3 · 静音。每组大约 5 分钟。可以吗，还是改哪项？</span></div>
       <div class="msg you"><span class="who"><span data-en>You</span><span data-zh>你</span></span>
         <span data-en>OK, and the last one in slow motion.</span><span data-zh>可以，最后一组做成慢动作。</span></div>
       <div class="msg claude"><span class="who">Claude</span>
-        <span data-en>Done: 3 clips in your Movies folder, and I've opened it. The whole bird is in every frame and nothing stutters. Have a look at them once.</span><span data-zh>做好了，3 条都在“影片”文件夹里，已经帮你打开了。鸟每一帧都不出框，也不卡。发之前你自己再过一遍。</span></div>
+        <span data-en>Done: 3 clips in your Movies folder (open). Each: from the RAW, bird brightened, saturation +15 %; the last one 2x slow. The whole bird in every frame, nothing stutters. Watch them once.</span><span data-zh>做好了，3 条都在“影片”文件夹里（已打开）。每条：用 RAW 出片，鸟提亮，饱和度 +15%；最后一条 2 倍慢动作。鸟每一帧都不出框，也不卡。发之前自己看一遍。</span></div>
     </div>
   </div>
 </section>
@@ -354,12 +359,29 @@ html[lang="zh"] [data-zh] { display: revert; }
         <figure><img src="shape_43.jpg" alt=""><figcaption><b>4:3</b> <span data-en>for flight and wide action</span><span data-zh>横版：飞行、大动作</span></figcaption></figure>
         <figure><img src="shape_34.jpg" alt=""><figcaption><b>3:4</b> <span data-en>for a perched bird</span><span data-zh>竖版：停着的鸟</span></figcaption></figure>
       </div>
-      <p class="note" style="margin-top: 14px"><span data-en>The shape is chosen for each shot (9:16 if you ask). Claude suggests all the settings at once; change any of them.</span><span data-zh>横版竖版按画面来定，想要 9:16 竖屏也行。Claude 会把设置一次列全，哪项不满意直接说。</span></p>
+      <p class="note" style="margin-top: 14px"><span data-en>The shape is chosen for each shot (9:16 if you ask).</span><span data-zh>横版竖版按画面来定，想要 9:16 竖屏也行。</span></p>
     </div>
   </div>
 </section>
 
 <!-- 5. Good to know -->
+<section id="settings">
+  <h2><span data-en>Every setting, before anything runs</span><span data-zh>每项设置，动手前都列给你</span></h2>
+  <p class="kicker"><span data-en>Claude lists these for each clip; change or turn off any. Nothing else changes the picture.</span><span data-zh>每条短片 Claude 都会先列出来，哪项都能改或关掉。不在单子上的，一概不做。</span></p>
+  <table class="settings">
+    <tr><th></th><th><span data-en>Default</span><span data-zh>默认</span></th><th><span data-en>Or</span><span data-zh>也可以</span></th></tr>
+    <tr><td><span data-en>Picture</span><span data-zh>出片</span></td><td><span data-en>from the RAW, noise reduction</span><span data-zh>用 RAW，降噪</span></td><td><span data-en>lighter or stronger; camera JPEGs (quick, no noise reduction)</span><span data-zh>降噪轻一点或重一点；相机直出（快，不降噪）</span></td></tr>
+    <tr><td><span data-en>Shape</span><span data-zh>画幅</span></td><td><span data-en>4:3 flying, 3:4 perched; 1440</span><span data-zh>飞着 4:3，停着 3:4；短边 1440</span></td><td>9:16; 1080</td></tr>
+    <tr><td><span data-en>Dark bird</span><span data-zh>深色的鸟</span></td><td><span data-en>brightened, measured per clip</span><span data-zh>提亮，每条单独测</span></td><td><span data-en>softer; off</span><span data-zh>轻一点；不提亮</span></td></tr>
+    <tr><td><span data-en>Saturation</span><span data-zh>饱和度</span></td><td>+15 %</td><td><span data-en>none; more</span><span data-zh>不加；多加</span></td></tr>
+    <tr><td><span data-en>Contrast</span><span data-zh>对比度</span></td><td><span data-en>+12 %; none if the bird is brightened (it would darken it)</span><span data-zh>+12%；鸟提亮了就不加（会压暗）</span></td><td><span data-en>add; remove</span><span data-zh>加上；去掉</span></td></tr>
+    <tr><td><span data-en>Skipped frames</span><span data-zh>漏拍的帧</span></td><td><span data-en>filled by AI, each checked</span><span data-zh>AI 补上，每帧检查</span></td><td><span data-en>left as shot</span><span data-zh>不补</span></td></tr>
+    <tr><td><span data-en>Perched, 5 fps</span><span data-zh>停着的，每秒 5 帧</span></td><td><span data-en>smoothed to 30 fps by AI</span><span data-zh>AI 补到每秒 30 帧</span></td><td><span data-en>as shot</span><span data-zh>保持原样</span></td></tr>
+    <tr><td><span data-en>Slow motion</span><span data-zh>慢动作</span></td><td><span data-en>off</span><span data-zh>不做</span></td><td>2x</td></tr>
+    <tr><td><span data-en>Sound</span><span data-zh>声音</span></td><td><span data-en>off (music in the app)</span><span data-zh>静音（配乐在 App 里加）</span></td><td><span data-en>kept</span><span data-zh>保留</span></td></tr>
+  </table>
+</section>
+
 <section id="know">
   <h2><span data-en>Good to know</span><span data-zh>几点说明</span></h2>
   <div class="cards" style="margin-top: 18px">
@@ -373,35 +395,22 @@ html[lang="zh"] [data-zh] { display: revert; }
 <!-- 6. Get started -->
 <section id="start">
   <h2><span data-en>Get started</span><span data-zh>开始使用</span></h2>
-  <p class="kicker"><span data-en>You need an Apple Silicon Mac (Apple menu → About This Mac shows "Apple M…") and a paid Claude plan (Pro or higher).</span><span data-zh>需要一台 Apple 芯片（M 系列）的 Mac（苹果菜单 →“关于本机”里写着 “Apple M…”），再加上 Claude 付费版（Pro 及以上）。</span>
+  <p class="kicker"><span data-en>You need an Apple Silicon Mac ("Apple M…" in About This Mac) and a paid Claude plan.</span><span data-zh>需要 Apple 芯片的 Mac（“关于本机”里写着 “Apple M…”）和 Claude 付费版。</span>
     <a href="https://claude.com/pricing"><span data-en>Plans</span><span data-zh>查看套餐</span></a> · <a href="https://claude.com/download"><span data-en>Download Claude</span><span data-zh>下载 Claude</span></a></p>
   <ol class="install">
-    <li><h3><span data-en>Open Claude Code on your Mac</span><span data-zh>在 Mac 上打开 Claude Code</span></h3>
-      <p class="note"><span data-en>In the Claude desktop app: the <b>Code</b> tab, set to <b>Local</b>. Chat and Cowork can't reach your photos. If it asks which folder to work in, choose the one that holds your bird photos (it is only read).</span><span data-zh>打开 Claude 桌面版，切到 <b>Code</b>，选 <b>Local</b>。Chat 和 Cowork 读不到你电脑里的照片，用不了。如果让你选一个工作文件夹，选放拍鸟照片的那个（只读，不会改动）。</span></p></li>
-    <li><h3><span data-en>Send this message</span><span data-zh>发送这句话</span></h3>
+    <li><h3><span data-en>Open Claude Code</span><span data-zh>打开 Claude Code</span></h3>
+      <p class="note"><span data-en>Claude app → <b>Code</b> → <b>Local</b> (not Chat or Cowork: they can't reach your photos); pick your photo folder if asked. Model: <b>Sonnet</b> (same clips as Opus, less of your plan); Opus for hard cases, Haiku for simple ones.</span><span data-zh>Claude 桌面版 → <b>Code</b> → <b>Local</b>（Chat 和 Cowork 读不到照片）；让选文件夹就选放照片的那个。模型选 <b>Sonnet</b>（片子和 Opus 一样，省额度）；难的用 Opus，简单的用 Haiku。</span></p></li>
+    <li><h3><span data-en>Send this</span><span data-zh>发送这句话</span></h3>
       <div class="paste"><code id="install-line"><span data-en>Install Bird2Clip from </span><span data-zh>帮我安装 Bird2Clip：</span><span class="url">github.com/luozm/bird2clip</span></code><button type="button" data-copy="install-line"><span data-en>Copy</span><span data-zh>复制</span></button></div>
-      <p class="note"><span data-en>Claude asks before installing what it needs: about 2 GB, once. With no Homebrew on your Mac yet, it walks you through pasting one line into Terminal (about 10 minutes). Then it tells you how to start, without being asked.</span><span data-zh>需要装的东西，Claude 会先问你：大约 2 GB，只装一次。Mac 上还没有 Homebrew 的话，它会一步步教你在“终端”里粘贴一行（大约 10 分钟）。装好后它会直接告诉你怎么开始，不用你问。</span></p></li>
-    <li><h3><span data-en>Make your first clip</span><span data-zh>做第一条短片</span></h3>
-      <ul class="note models">
-        <li><span data-en><b>Pick:</b> in Finder, select one photo from each burst you want, press <b>Option-Command-C</b>, paste into the message and send. Or drag in a folder or a video.</span><span data-zh><b>挑</b>：在访达里每组连拍选一张，按 <b>Option-Command-C</b>，粘贴到对话框，发送。也可以直接把文件夹或视频拖进来。</span></li>
-        <li><span data-en><b>Say OK:</b> Claude shows the birds it found and lists every setting it suggests: noise reduction, brightening a dark bird, colour, AI-filled frames, shape. Change or turn off any.</span><span data-zh><b>回“可以”</b>：Claude 会把找到的鸟给你看，再把每一项建议设置都列出来：降噪、深色的鸟提亮、调色、AI 补帧、画幅。哪项想改或者不要，直接说。</span></li>
-        <li><span data-en><b>Wait:</b> about 5 minutes a burst. A page in your browser shows how it's going, and a notification says when it's ready. The clip lands in your Movies folder.</span><span data-zh><b>等</b>：一组连拍大约 5 分钟。浏览器里有个页面显示做到哪一步，做好了会弹通知。成片在“影片”文件夹里。</span></li>
-      </ul></li>
+      <p class="note"><span data-en>Claude asks, then installs what it needs (about 2 GB, once). No Homebrew yet? It shows you one line to paste in Terminal. Then it tells you what to do next.</span><span data-zh>Claude 先问再装（大约 2 GB，只装一次）。没有 Homebrew 的话，会教你在“终端”里粘贴一行。装好后它会告诉你下一步。</span></p></li>
+    <li><h3><span data-en>Show it your bursts</span><span data-zh>告诉它做哪些</span></h3>
+      <p class="note"><span data-en>In Finder, select one photo per burst, press <b>Option-Command-C</b>, paste, send. Or drag in a folder or a video.</span><span data-zh>在访达里每组连拍选一张，按 <b>Option-Command-C</b>，粘贴，发送。也可以把文件夹或视频拖进来。</span></p></li>
+    <li><h3><span data-en>Check the settings, say OK</span><span data-zh>看一眼设置，回“可以”</span></h3>
+      <p class="note"><span data-en>Every setting is listed first; change or turn off any (<a href="#settings">see them</a>).</span><span data-zh>每一项设置都会先列出来，哪项都能改或关掉（<a href="#settings">都有哪些</a>）。</span></p></li>
+    <li><h3><span data-en>Wait about 5 minutes a burst</span><span data-zh>等一组大约 5 分钟</span></h3>
+      <p class="note"><span data-en>A browser page shows progress; a notification says when it's done. Clips go to Movies → RedNote, each with what was done.</span><span data-zh>浏览器里的页面显示进度，做好会弹通知。成片在“影片”→ RedNote 里，每条都附上做了什么。</span></p></li>
   </ol>
-  <p class="ready-note"><span data-en>Claude walks you through each step in the chat, in your language.</span><span data-zh>每一步 Claude 都会在对话里一步步告诉你，用你的语言。</span></p>
-  <p class="note" style="margin-top: 12px"><b><span data-en>Along the way</span><span data-zh>过程中</span></b></p>
-  <ul class="note models">
-    <li><span data-en>Claude asks before it runs anything on your Mac: choose <b>Allow</b>. It offers once to stop asking for its own tools.</span><span data-zh>Claude 在你的 Mac 上运行任何东西之前都会先问，选<b>允许</b>。它会问一次要不要以后不再为它自己的工具弹窗。</span></li>
-    <li><span data-en>Nothing changes the picture without being on that list, and each clip's report says what was done.</span><span data-zh>没列出来的处理一概不做，每条短片做好后都会告诉你具体做了什么。</span></li>
-    <li><span data-en>You can stop it any time.</span><span data-zh>随时可以叫停。</span></li>
-    <li><span data-en>If a job stops halfway (your plan's limit, say), send "continue" later. Finished clips are kept.</span><span data-zh>做到一半停了（比如额度用完），过后发“继续”就行，做好的短片都在。</span></li>
-  </ul>
-  <p class="note" style="margin-top: 12px"><b><span data-en>Which model</span><span data-zh>选哪个模型</span></b><span data-en> (the model menu under the message box):</span><span data-zh>（输入框下面的模型菜单）：</span></p>
-  <ul class="note models">
-    <li><span data-en><b>Sonnet</b> for most clips: the same clips as Opus, on less of your plan.</span><span data-zh><b>平时用 Sonnet</b>：片子和 Opus 一样，用掉的额度少很多。</span></li>
-    <li><span data-en><b>Opus</b> for hard cases: a bird that's hard to spot, a whole card of bursts to sort.</span><span data-zh><b>难一点的用 Opus</b>：鸟藏得深不好找，或者一整张卡的连拍要挑。</span></li>
-    <li><span data-en><b>Haiku</b> for easy ones: one burst or one video, with your choices already said.</span><span data-zh><b>简单的用 Haiku</b>：就一组连拍或一段视频，要求也说清楚了。</span></li>
-  </ul>
+  <p class="note"><span data-en>Choose <b>Allow</b> when Claude asks to run something (it offers once to stop asking for its own tools). Stop it any time; after a stop, send "continue".</span><span data-zh>Claude 要运行东西时会问，选<b>允许</b>（它会问一次，以后它自己的工具要不要不再问）。随时可以叫停；停了之后发“继续”。</span></p>
   <p class="note" style="margin-top: 18px"><span data-en>Early version: tested with Sony video and Sony, Nikon and Canon RAW bursts; not yet bursts shot upright. </span><span data-zh>目前是早期版本，已经测过索尼的视频，以及索尼、尼康、佳能的 RAW 连拍；竖着拍的连拍暂时还不行。</span><a data-en href="https://github.com/luozm/bird2clip#works-with-today">What's tested, what's next, and how to report →</a><a data-zh href="https://github.com/luozm/bird2clip/blob/main/README.zh-CN.md#支持哪些相机">支持哪些相机、接下来做什么、怎么反馈 →</a></p>
 </section>
 
