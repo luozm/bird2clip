@@ -86,7 +86,7 @@ nothing is applied that isn't on this list:
 > - **Dark bird:** brightened, measured for each clip (or softer, or off). A bird that isn't dark is
 >   left as it is.
 > - **Colour:** a little more saturation (+15 %). No extra contrast, since it would darken the
->   brightened bird again. Or: no colour change at all, or tell me how much.
+>   brightened bird again; you can still add it (+12 %). Or no colour change at all.
 > - **Skipped frames:** filled in by AI, and each one checked; a bad one is swapped for a real frame
 >   (or left as they are: a repeat of the frame before).
 > - **The perched burst:** smoothed from 5 to 30 frames a second by AI, each new frame checked (or as shot).
@@ -96,7 +96,8 @@ nothing is applied that isn't on this list:
 
 Say each setting as it applies to this clip, not as a rule ("no extra contrast, since it would darken
 the brightened bird", not "contrast only where the bird isn't brightened"); a bird that isn't
-brightened gets "a little more saturation (+15 %) and contrast (+12 %)". Use the user's words, never
+brightened gets "a little more saturation (+15 %) and contrast (+12 %); either can be less or none".
+Every setting keeps its alternatives in the same line, also one that is off by default. Use the user's words, never
 a flag or an internal name. Leave out lines that don't apply (no skipped frames, no perched burst). When they change one, say
 what else it touches: camera JPEGs keep the dark-bird brightening.
 
