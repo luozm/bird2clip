@@ -15,7 +15,7 @@ Changing one is a deliberate decision, recorded in [DECISIONS.md](DECISIONS.md).
 - **Source files are read-only.** Write only to the work folder and the output folder.
 - **Real frames are kept exactly.** Made frames fill only short gaps (about 0.1 s at most).
 - **No music or other copyrighted material in the file.** Music is added in the posting app.
-- **No location in the clip.** Nothing of the source's metadata goes with it: a nest or a rare bird stays unfindable.
+- **No location or time in the clip unless asked.** Nothing of the source's metadata goes with it by default: a nest or a rare bird stays unfindable.
 - **Measured, then watched.** Every result is checked by measurement; the photographer watches once before posting.
 - **Local only.** Nothing is uploaded.
 - **Standalone.** Needs only the open-source tools it installs, and no other app; one exception:

@@ -65,8 +65,9 @@ The light way: one photo from each burst they want, a folder holding only those 
      noise reduction) or `--denoise lighter|stronger`; `--lift 0.5|0` (dark bird, measured; one
      that isn't dark is left alone); `--saturation 1.15`, `--contrast` (default 1.12 with deeper
      blacks, none on a brightened bird) or `--colour off`; `--fill off`; `--smooth off`; `--judge
-     off` (AI frames kept as made); `--slow 2`; `--sound`; `--shape 3:4|9:16`; `--short 1080`;
-     a video's `--from S --to S`. The report's `Settings:` line names each as applied.
+     off` (AI frames kept as made); `--slow 2`; `--shape 3:4|9:16`; `--short 1080`; a video's
+     `--sound`, `--keep-metadata` (place and time filmed) and `--from S --to S`. The report's
+     `Settings:` line names each as applied.
 3. It prints only the report and writes one sheet: whole frames, then the bird at the made frames
    where it moves fastest. Look at the sheet once: each made frame should read as a photo (the judge
    misses see-through wings). Open a frame at full size only where the sheet or a `flagged:` in the

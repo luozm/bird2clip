@@ -19,7 +19,8 @@ Add an entry when you make a choice the next person might undo without knowing w
 - **Every clip ends with `finish.py`, which copies the picture with none of the source's metadata.**
   A made-up video's location tag reached the finished clip; a posted clip with one shows where a
   nest is. All metadata goes, not only locations, as each camera stores its own way; the colour
-  labels are part of the picture and stay.
+  labels are part of the picture and stay. As with every setting, the photographer can keep it
+  (`--keep-metadata`), and the proposal and the `Settings:` line say which.
 - **Every write goes to a named output.** One tool once wrote a 228 MB file beside the source.
 - **Standalone.** No dependence on any other app: bursts and bird detection come from the files.
 - **Burst rate is the mean of the ordinary gaps, and two real frames never share a place.** The
@@ -178,6 +179,10 @@ Add an entry when you make a choice the next person might undo without knowing w
 - **CI runs the light checks on every push.** The commit hook is turned on per clone and can be
   skipped: a commit from another Mac, a cloud session, GitHub's web editor or a contributor would
   pass unchecked. The detector and real material stay off CI: too heavy there, or not possible.
+- **A commit runs only the tests its change reaches; a release runs them all.** A change to the
+  docs or the guide had waited about 35 s for a clip to be made. What each group reaches is read
+  from the scripts every run, so no list goes stale; reading too much only runs more, and anything
+  a commit skipped runs before users get it.
 - **No blinded A/B/C trial of the instructions.** Three runs a condition show only a large
   difference, and the rules that matter most guard rare accidents a few runs never meet: those are
   made code instead.

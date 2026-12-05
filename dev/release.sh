@@ -6,7 +6,7 @@
 # Refuses unless: on main with nothing uncommitted; main pushed, so CI ran on this commit, and CI
 # passed; when what users install (scripts, vendor, SKILL.md, references) changed since the last
 # release, TRIALS.md gained a run in or after the last commit that changed it; release moves forward
-# only. Then republishes the guide page.
+# only; the whole self-test passes here, nothing skipped. Then republishes the guide page.
 # The number is chosen now (CLAUDE.md, A release).
 set -eu
 v=${1:-}
@@ -28,6 +28,8 @@ if [ -n "$code" ]; then
   [ -n "$trial" ] && git merge-base --is-ancestor "$code" "$trial" \
     || { echo "error: what users install changed in ${code%"${code#???????}"} with no run logged since: try it on real material and log it in dev/TRIALS.md"; exit 1; }
 fi
+test=$(uv run -q scripts/selftest.py 2>&1) || { echo "$test"; echo "error: the self-test failed"; exit 1; }
+! echo "$test" | grep -q '^SKIP' || { echo "$test" | grep '^SKIP'; echo "error: the self-test must run whole for a release (install the bird detector here)"; exit 1; }
 if git rev-parse -q --verify origin/release >/dev/null; then
   git merge-base --is-ancestor origin/release HEAD || { echo "error: release has commits main lacks"; exit 1; }
 fi

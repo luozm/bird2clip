@@ -270,6 +270,8 @@ def main() -> None:
     ap.add_argument("--judge", choices=["on", "off"], default="on",
                     help="AI-made frames checked, a broken one swapped for a real frame or cut where the camera slowed (on), or kept as made")
     ap.add_argument("--sound", action="store_true", help="keep a video's sound (default muted)")
+    ap.add_argument("--keep-metadata", action="store_true",
+                    help="keep where and when a video was filmed, with the rest of its metadata (default: removed)")
     ap.add_argument("--from", dest="t0", type=float, help="video: start, seconds")
     ap.add_argument("--to", dest="t1", type=float, help="video: end, seconds")
     ap.add_argument("--bird", help="perched video: the bird's centre X,Y in the source at --ref-time, when the detector finds none")
@@ -336,8 +338,8 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
         a.first, a.last, src, row = rows[0]["first"], rows[0]["last"], src.parent, rows[0]
     burst = src.is_dir()
     if burst:
-        if a.t0 is not None or a.t1 is not None or a.at or a.sound:
-            stop("--from, --to, --at and --sound are for a video")
+        if a.t0 is not None or a.t1 is not None or a.at or a.sound or a.keep_metadata:
+            stop("--from, --to, --at, --sound and --keep-metadata are for a video")
         first, last = a.first, a.last
         if row is None:
             P.start("find", say(L, "find"), 4)
@@ -607,7 +609,11 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
         stop(f"{out} exists")
     has_audio = probe(graded)["audio"]
     keep = has_audio and a.sound
-    run("finishing", [sys.executable, BC / "finish.py", graded, "-o", out, "--overwrite"] + (["--sound"] if a.sound else []))
+    run("finishing", [sys.executable, BC / "finish.py", graded, "-o", out, "--overwrite"] + (["--sound"] if a.sound else [])
+        + (["--keep-metadata", "--source", src] if a.keep_metadata else []))
+    settings.append("place and time filmed: none (made from photos)" if burst else
+                    "place and time filmed: kept (--keep-metadata)" if a.keep_metadata else
+                    "place and time filmed: removed (a nest stays hidden)")
     if has_audio:
         steps.append("sound kept" if keep else "muted")
         settings.append("sound: kept" if keep else "sound: muted (music goes in in the app)")

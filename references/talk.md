@@ -81,6 +81,7 @@ is applied.
 > About 15 minutes for the three. OK?
 
 Contrast differs by clip: a bird not brightened gets "**Contrast:** +12 %, more depth (or none)".
+A video gets one more line: "**Place and time filmed:** left out, so a nest stays hidden (or kept)".
 Leave out lines that don't apply. If they change one, say what else it touches (camera JPEGs still
 get the brightening).
 

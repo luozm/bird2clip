@@ -36,10 +36,10 @@ A problem that comes back gets a test or a check, not more text. Text only for j
    say what the code gives rather than copy it, run every command a doc shows, and read what a doc
    describes against a real run's report (step 5).
 5. Prove kinds 2 and 3 on real material and log the run in TRIALS.md.
-6. Before committing: `uv run scripts/selftest.py` and `python3 dev/checkdocs.py` pass (the commit
-   hook runs both, once per clone: `git config core.hooksPath dev/hooks`; CI runs them on every
-   push); no names, places, dates, file names or paths from anyone's photos; SKILL.md stays under
-   about 100 lines.
+6. Before committing: `python3 dev/checkdocs.py` and the self-test pass. The commit hook runs both,
+   the self-test only for the groups the change reaches (once per clone: `git config core.hooksPath
+   dev/hooks`); CI runs them on every push; a release runs the whole self-test. No names, places,
+   dates, file names or paths from anyone's photos; SKILL.md stays under about 100 lines.
 
 ## A release
 

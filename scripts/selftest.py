@@ -3,25 +3,34 @@
 # requires-python = ">=3.10"
 # dependencies = ["numpy>=1.26"]
 # ///
-"""Check what the code alone decides, on made-up clips: no photos, no network.
+"""Check what the code alone decides, on made-up clips: no photos, no network. Says nothing
+about the picture.
 
-  uv run selftest.py
+  uv run selftest.py                      # everything (CI, dev/release.sh)
+  uv run selftest.py --changed FILE ...   # only the groups those files reach (the commit hook)
 
-Lock, on a clip with a known shake:
-1. the unlocked clip must fail checklock.py (or the check itself is broken);
-2. lock.py's path must follow the known shake to within 3 px in every frame;
-3. the locked clip must pass checklock.py.
-The photographer's needs, on make.py's result for a made-up video (skipped where the bird
-detector is not installed, as on CI); this says nothing about the picture:
-4. a location in the source does not reach the clip;
-5. muted by default: the clip has no sound track;
-6. a video with no sound is reported as having none of its own.
-Writes only to a temporary folder. Exit 0 when all hold.
+A group reaches its scripts, every script they name or import, and vendor/ when one uses
+ffmpeg-skill: read from the scripts each run, so no list goes stale. Reaching too much only
+runs more.
+Lock (lock.py, checklock.py), on a clip with a known shake:
+ 1. the unlocked clip must fail checklock.py (or the check itself is broken);
+ 2. lock.py's path must follow the known shake to within 3 px in every frame;
+ 3. the locked clip must pass checklock.py.
+Finish (finish.py), on a made-up video:
+ 4. where and when it was filmed is not in the clip;
+ 5. it is, from the source, when asked (--keep-metadata).
+A whole clip (make.py), on a made-up video; skipped where the bird detector is not installed,
+as on CI, and dev/release.sh refuses a skip:
+ 6. where and when it was filmed does not reach the clip, and the report says so;
+ 7. muted by default: the clip has no sound track;
+ 8. a video with no sound is reported as having none of its own.
+Writes only to a temporary folder. Exit 0 when none fails.
 """
 from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -76,41 +85,59 @@ def run(script: str, *args: str) -> tuple[int, dict]:
         sys.exit(f"error: {script} gave no report: {r.stderr.strip()[-600:]}")
 
 
-def main() -> None:
-    moves = shake()
-    results = []
-    with tempfile.TemporaryDirectory(prefix="bird2clip-selftest-") as tmp:
-        src, locked = Path(tmp) / "src" / "shaking.mp4", Path(tmp) / "locked.mp4"
-        src.parent.mkdir()
-        make(src, moves)
-
-        code, rep = run("checklock.py", str(src))
-        results.append((code == 1 and rep["status"] == "fail", "unlocked clip fails the check",
-                        f"largest jump {rep['largest_jump_px']} px, drift {rep['largest_drift_px']} px"))
-
-        x0, y0 = (W - OW) // 2, (H - OH) // 2
-        code, rep = run("lock.py", str(src), "--size", f"{OW}x{OH}", "--render", str(locked))
-        if code != 0:
-            sys.exit(f"error: lock.py failed: {rep.get('render')}")
-        points, k, worst = json.loads(Path(rep["path"]).read_text())["points"], 0, 0.0
-        for i, (dx, dy) in enumerate(moves):       # a point holds until the next one
-            while k + 1 < len(points) and points[k + 1]["t"] <= i / FPS:
-                k += 1
-            worst = max(worst, abs(points[k]["x"] - (x0 - dx)), abs(points[k]["y"] - (y0 - dy)))
-        results.append((worst <= ERR_PX, "lock follows the known shake", f"worst {worst:g} px off, {ERR_PX} allowed"))
-
-        code, rep = run("checklock.py", str(locked))
-        results.append((code == 0, "locked clip passes the check",
-                        f"largest jump {rep['largest_jump_px']} px, drift {rep['largest_drift_px']} px"))
-    results += needs(moves)
-    for ok, what, detail in results:
-        print(f"{'SKIP' if ok is None else 'PASS' if ok else 'FAIL'}: {what} ({detail})")
-    sys.exit(0 if all(ok is not False for ok, _, _ in results) else 1)
-
-
 LOCATION = "+12.3456+065.4321/"                    # open sea
-NEEDS = ["a location in the source does not reach the clip", "muted by default: the clip has no sound track",
-         "a video with no sound is reported as having none of its own"]
+FILMED = ("-metadata", f"location={LOCATION}", "-metadata", f"com.apple.quicktime.location.ISO6709={LOCATION}",
+          "-metadata", "creation_time=2020-05-01T06:30:00Z", "-movflags", "use_metadata_tags")
+SOUND = ("-f", "lavfi", "-i", "sine=frequency=440:duration=2", "-shortest", "-c:a", "aac")
+
+
+def lock_checks(tmp: Path) -> list:
+    moves, results = shake(), []
+    src, locked = tmp / "src" / "shaking.mp4", tmp / "locked.mp4"
+    src.parent.mkdir()
+    make(src, moves)
+    code, rep = run("checklock.py", str(src))
+    results.append((code == 1 and rep["status"] == "fail", "unlocked clip fails the check",
+                    f"largest jump {rep['largest_jump_px']} px, drift {rep['largest_drift_px']} px"))
+    x0, y0 = (W - OW) // 2, (H - OH) // 2
+    code, rep = run("lock.py", str(src), "--size", f"{OW}x{OH}", "--render", str(locked))
+    if code != 0:
+        sys.exit(f"error: lock.py failed: {rep.get('render')}")
+    points, k, worst = json.loads(Path(rep["path"]).read_text())["points"], 0, 0.0
+    for i, (dx, dy) in enumerate(moves):       # a point holds until the next one
+        while k + 1 < len(points) and points[k + 1]["t"] <= i / FPS:
+            k += 1
+        worst = max(worst, abs(points[k]["x"] - (x0 - dx)), abs(points[k]["y"] - (y0 - dy)))
+    results.append((worst <= ERR_PX, "lock follows the known shake", f"worst {worst:g} px off, {ERR_PX} allowed"))
+    code, rep = run("checklock.py", str(locked))
+    results.append((code == 0, "locked clip passes the check",
+                    f"largest jump {rep['largest_jump_px']} px, drift {rep['largest_drift_px']} px"))
+    return results
+
+
+def filmed(path: Path) -> list[str]:
+    """The tags that say where or when a file was filmed."""
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format_tags", "-of", "json", str(path)],
+                       capture_output=True, text=True)
+    return [k for k in json.loads(r.stdout or "{}").get("format", {}).get("tags", {})
+            if "location" in k.lower() or k.lower() == "creation_time"]
+
+
+def finish_checks(tmp: Path) -> list:
+    src = tmp / "src" / "filmed.mp4"
+    src.parent.mkdir()
+    make(src, shake(), 320, 240, SOUND + FILMED)
+    results = []
+    for keep, what in ((False, "where and when it was filmed is not in the clip"),
+                       (True, "it is, from the source, when asked (--keep-metadata)")):
+        out = tmp / "out" / f"{keep}.mp4"
+        r = subprocess.run([sys.executable, str(HERE / "finish.py"), str(src), "-o", str(out)]
+                           + (["--keep-metadata", "--source", str(src)] if keep else []), capture_output=True, text=True)
+        if r.returncode:
+            sys.exit(f"error: finish.py failed: {r.stdout.strip()[-400:]}")
+        tags = filmed(out)
+        results.append((len(tags) == len(filmed(src)) if keep else not tags, what, f"in the clip: {', '.join(tags) or 'none'}"))
+    return results
 
 
 def made(tmp: Path, name: str, extra: tuple) -> tuple[Path, str]:
@@ -118,42 +145,74 @@ def made(tmp: Path, name: str, extra: tuple) -> tuple[Path, str]:
     src, out = tmp / name / "src" / "src.mp4", tmp / name / "out" / "clip.mp4"
     src.parent.mkdir(parents=True)
     make(src, shake(), 1920, 1440, extra)
-    r = subprocess.run(["uv", "run", "-q", str(HERE / "make.py"), str(src), "--perched", "--bird", "960,720", "--lift", "0", "--shape", "4:3",
-                        "--short", "1080", "-o", str(out), "--work", str(tmp / name / "work"), "--no-page"],
+    r = subprocess.run(["uv", "run", "-q", str(HERE / "make.py"), str(src), "--perched", "--bird", "960,720", "--lift", "0",
+                        "--shape", "4:3", "--short", "1080", "-o", str(out), "--work", str(tmp / name / "work"), "--no-page"],
                        capture_output=True, text=True)
-    return out, r.stdout + r.stderr
+    if not out.exists():
+        sys.exit(f"error: make.py made no clip: {(r.stdout + r.stderr).strip()[-600:]}")
+    return out, r.stdout
 
 
-def probe(path: Path) -> dict:
-    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format_tags:stream=codec_type", "-of", "json", str(path)],
-                       capture_output=True, text=True)
-    return json.loads(r.stdout or "{}")
+def setting(report: str, name: str) -> str:
+    line = next((x for x in report.splitlines() if x.startswith("Settings:")), "")
+    return next((s.strip() for s in line[len("Settings:"):].split(";") if s.strip().startswith(name)), f"no {name} setting")
 
 
-def needs(moves: np.ndarray) -> list:
-    """The photographer's needs on make.py's result; skipped without the bird detector."""
-    share = Path(os.environ.get("BIRD2CLIP_MODELS", Path.home() / ".local/share/bird2clip"))
-    if not (share / "yolo11l-seg.pt").exists():
-        return [(None, what, "no bird detector here") for what in NEEDS]
-    with tempfile.TemporaryDirectory(prefix="bird2clip-selftest-") as tmp:
-        tmp = Path(tmp)
-        out, report = made(tmp, "sound", ("-f", "lavfi", "-i", "sine=frequency=440:duration=2", "-shortest", "-c:a", "aac",
-                                          "-metadata", f"location={LOCATION}", "-metadata",
-                                          f"com.apple.quicktime.location.ISO6709={LOCATION}", "-movflags", "use_metadata_tags"))
-        if not out.exists():
-            sys.exit(f"error: make.py made no clip: {report.strip()[-600:]}")
-        info = probe(out)
-        tags = [k for k in info.get("format", {}).get("tags", {}) if "location" in k.lower()]
-        sounds = [s for s in info.get("streams", []) if s["codec_type"] == "audio"]
-        settings = next((line for line in report.splitlines() if line.startswith("Settings:")), "")
-        results = [(not tags, NEEDS[0], f"location tags in the clip: {', '.join(tags) or 'none'}"),
-                   (not sounds and "sound: muted" in settings, NEEDS[1],
-                    f"{len(sounds)} sound track(s); {settings.split('sound: ')[-1] if 'sound: ' in settings else 'no sound setting'}")]
-        out, report = made(tmp, "silent", ())
-        settings = next((line for line in report.splitlines() if line.startswith("Settings:")), "")
-        said = settings.split("sound: ")[-1] if "sound: " in settings else report.strip()[-200:]
-        results.append(("sound: none (the video has none)" in settings, NEEDS[2], f"said: {said}"))
+def clip_checks(tmp: Path) -> list:
+    out, report = made(tmp, "sound", SOUND + FILMED)
+    tags, said = filmed(out), setting(report, "place and time filmed")
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0",
+                        str(out)], capture_output=True, text=True)
+    results = [(not tags and "removed" in said, "where and when it was filmed does not reach the clip, and the report says so",
+                f"in the clip: {', '.join(tags) or 'none'}; said: {said}"),
+               (not r.stdout.strip() and "muted" in setting(report, "sound"), "muted by default: the clip has no sound track",
+                f"{len(r.stdout.split())} sound track(s); said: {setting(report, 'sound')}")]
+    out, report = made(tmp, "silent", ())
+    said = setting(report, "sound")
+    results.append((said == "sound: none (the video has none)", "a video with no sound is reported as having none of its own",
+                    f"said: {said}"))
     return results
+
+
+GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
+          ("finish", ["finish.py"], finish_checks, 2),
+          ("whole-clip", ["make.py"], clip_checks, 3)]
+
+
+def reach(entries: list[str]) -> set[str]:
+    """The repo paths a group's scripts reach: themselves, what they name or import, vendor/."""
+    seen, todo, paths = set(), list(entries), {"scripts/selftest.py"}
+    while todo:
+        name = todo.pop()
+        if name in seen or not (HERE / name).is_file():
+            continue
+        seen.add(name)
+        text = (HERE / name).read_text()
+        todo += re.findall(r"\b(\w+\.py)\b", text) + [m + ".py" for m in re.findall(r"^\s*(?:from|import)\s+(_\w+)", text, re.M)]
+        if "ffmpeg-skill" in text or "FS /" in text:
+            paths.add("vendor/")
+    return paths | {f"scripts/{n}" for n in seen}
+
+
+def detector() -> bool:
+    share = Path(os.environ.get("BIRD2CLIP_MODELS", Path.home() / ".local/share/bird2clip"))
+    return (share / "yolo11l-seg.pt").exists()
+
+
+def main() -> None:
+    changed = sys.argv[sys.argv.index("--changed") + 1:] if "--changed" in sys.argv else None
+    results = []
+    for name, entries, checks, n in GROUPS:
+        if changed is not None and not any(c.startswith(r) for c in changed for r in reach(entries)):
+            results.append((None, f"{n} {name} check(s)", "nothing they reach changed"))
+        elif checks is clip_checks and not detector():
+            results.append((None, f"{n} {name} check(s)", "no bird detector here"))
+        else:
+            with tempfile.TemporaryDirectory(prefix="bird2clip-selftest-") as tmp:
+                results += checks(Path(tmp))
+    for ok, what, detail in results:
+        print(f"{'SKIP' if ok is None else 'PASS' if ok else 'FAIL'}: {what} ({detail})")
+    sys.exit(0 if all(ok is not False for ok, _, _ in results) else 1)
 
 
 if __name__ == "__main__":

@@ -50,8 +50,8 @@ something `make.py` does not do; `BC`, `FS`, `WORK` and `OUT` as in SKILL.md.
    opened: `--saturation 1.15` alone, as the contrast puts the opened bird back to black), then `FS/color.py WORK/g.mp4 --retag bt709 -o
    WORK/graded.mp4` (the grade mislabels its file BT.601); show `FS/look.py CLIP --at T --compare WORK/graded.mp4 -o WORK/compare.png`.
 4. **Sound and metadata**: `python3 BC/finish.py WORK/graded.mp4 -o OUT/<n>-<what>-<first frame>.mp4`:
-   muted, and nothing of the source's metadata, such as a location; `--sound` keeps the sound (ask
-   about voices or handling noise).
+   muted, and nothing of the source's metadata, such as where and when it was filmed; `--sound`
+   keeps the sound (ask about voices or handling noise), `--keep-metadata --source SRC` the metadata.
 5. **Check**: `python3 FS/check.py OUT/... --platform custom --aspect 4:3 (3:4, 9:16) --no-loudness
    --expect-identity S:M` and `FS/look.py OUT/... --tiles 6x2 -o WORK/final_sheet.png`. Report `Done:` (file, length, size,
    fps), `Steps:`, `Check:`, `Look:`, `Notes:` and the lock line (`Lock: PASS, largest jump N px, drift
