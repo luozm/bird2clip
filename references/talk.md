@@ -85,8 +85,8 @@ nothing is applied that isn't on this list:
 >   4:3 for flight, portrait 3:4 for the perched one, 1440 (or 9:16, or 1080).
 > - **Dark bird:** brightened, measured for each clip (or softer, or off). A bird that isn't dark is
 >   left as it is.
-> - **Colour:** saturation +15 %; contrast +12 % only where the bird isn't brightened, since it would
->   darken it again (or no colour change, or your own amounts).
+> - **Colour:** a little more saturation (+15 %). No extra contrast, since it would darken the
+>   brightened bird again. Or: no colour change at all, or tell me how much.
 > - **Skipped frames:** filled in by AI, and each one checked; a bad one is swapped for a real frame
 >   (or left as they are: a repeat of the frame before).
 > - **The perched burst:** smoothed from 5 to 30 frames a second by AI, each new frame checked (or as shot).
@@ -94,7 +94,10 @@ nothing is applied that isn't on this list:
 >
 > About 5 minutes a burst, 15 in all. OK?
 
-Leave out lines that don't apply (no skipped frames, no perched burst). When they change one, say
+Say each setting as it applies to this clip, not as a rule ("no extra contrast, since it would darken
+the brightened bird", not "contrast only where the bird isn't brightened"); a bird that isn't
+brightened gets "a little more saturation (+15 %) and contrast (+12 %)". Use the user's words, never
+a flag or an internal name. Leave out lines that don't apply (no skipped frames, no perched burst). When they change one, say
 what else it touches: camera JPEGs keep the dark-bird brightening.
 
 ## Before a long run
