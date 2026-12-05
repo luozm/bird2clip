@@ -132,6 +132,10 @@ Add an entry when you make a choice the next person might undo without knowing w
   live in Lightroom; the page's job is to explain, not to edit photos.
 - **The hero is two tiles, one per aim** (a shaky video, a RAW burst), each one loop that plays the
   before, then the after: both aims seen in two seconds, no click, and it works as a README image.
+- **The hero is rebuilt whenever the look changes, from the masters, in one encode** (`dev/hero.py`):
+  the after is a clip make.py makes today, never an old delivery. Drawn for a 2x screen; each WebP
+  frame encoded whole (an animation encoder left 16 px blocks in the sky). The first hero showed a
+  kite from before the dark-bird lift, after four lossy encodes, at half the screen's pixels.
 - **The RAW before/after is a drag slider,** as photo tools show it: the same spot, before and
   after, under one finger.
 - **Platforms by language:** the English pages name Instagram, TikTok and YouTube Shorts; the Chinese

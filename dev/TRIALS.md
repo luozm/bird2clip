@@ -230,3 +230,16 @@ No places, names or file paths.
   detail on the bird (1-px band): stronger 2.80, normal 3.71, lighter 5.06; the background 0.15 in all
   three (camera JPEG: 0.52).
 
+
+## 2026-12 · front-page hero rebuilt · Sony A7 V · RAW flight burst against sky; 4K owl video · "why the clip shown in README is too low quality? ... I didn't notice the dark lift"
+
+- The old kite tile was a clip made from camera JPEGs before the lift existed: the bird's darkest tenth
+  6-14 of 255, middle 10-26 (seven frames). Rebuilt by make.py, developed: lift 3.4, darkest tenth
+  23-50, middle 37-82; orange tail and grey wings show. The owl: not dark, left as it is, now graded.
+- The old tiles went through four lossy encodes (540 px at CRF 27, joined at 24, © at 21, WebP q85 at
+  360x480, 12-15 fps) and are shown 360 px wide, so a 2x screen doubled them. Now one encode from the
+  masters: kite 720x960 at 30 fps, 2.6 MB (was 0.5); owl 540x720 at 12 fps, 9.4 MB (was 2.8; 720x960
+  at q80 came to 23 MB). Guide videos 720x960, CRF 24: 0.7 and 6.8 MB.
+- ffmpeg's and img2webp's animation encoders (even all key frames) left a patchwork of 16 px blocks
+  in the blurred sky; each frame by cwebp, joined by webpmux: none.
+- The guide's followed clip is the same burst, rebuilt too. Watched by the photographer: "good".
