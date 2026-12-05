@@ -62,6 +62,13 @@ def stop(msg: str) -> None:
     raise Failed(msg)
 
 
+def sound_setting(has_audio: bool, keep: bool, slow, burst: bool) -> str:
+    """The report's sound setting, with the reason when there is none."""
+    if has_audio:
+        return "sound: kept" if keep else "sound: muted (music goes in in the app)"
+    return "sound: none (" + ("slow motion has none" if slow else "a burst has none" if burst else "the video has none") + ")"
+
+
 def run(step: str, cmd: list, ok=(0,)) -> subprocess.CompletedProcess:
     """Run one step, its output to the log; a failure stops with the step's own last error line."""
     cmd = [str(c) for c in cmd]
@@ -614,13 +621,8 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
     settings.append("place and time filmed: none (made from photos)" if burst else
                     "place and time filmed: kept (--keep-metadata)" if a.keep_metadata else
                     "place and time filmed: removed (a nest stays hidden)")
-    if has_audio:
-        steps.append("sound kept" if keep else "muted")
-        settings.append("sound: kept" if keep else "sound: muted (music goes in in the app)")
-    else:
-        steps.append("no sound")
-        settings.append("sound: none (" + ("slow motion has none" if a.slow else "a burst has none" if burst
-                                           else "the video has none") + ")")
+    steps.append(("sound kept" if keep else "muted") if has_audio else "no sound")
+    settings.append(sound_setting(has_audio, keep, a.slow, burst))
 
     P.start("check")
     st = out.stat()

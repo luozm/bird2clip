@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["numpy>=1.26"]
+# dependencies = ["numpy>=1.26", "pillow>=10"]
 # ///
 """Check what the code alone decides, on made-up clips: no photos, no network. Says nothing
 about the picture.
@@ -19,11 +19,13 @@ Lock (lock.py, checklock.py), on a clip with a known shake:
 Finish (finish.py), on a made-up video:
  4. where and when it was filmed is not in the clip;
  5. it is, from the source, when asked (--keep-metadata).
-A whole clip (make.py), on a made-up video; skipped where the bird detector is not installed,
+The report's words (make.py), asked directly:
+ 6. no sound is put down to its cause: the video, a burst, or slow motion.
+A whole clip (make.py), one made-up second; skipped where the bird detector is not installed,
 as on CI, and dev/release.sh refuses a skip:
- 6. where and when it was filmed does not reach the clip, and the report says so;
- 7. muted by default: the clip has no sound track;
- 8. a video with no sound is reported as having none of its own.
+ 7. where and when it was filmed does not reach the clip, and the report says so;
+ 8. muted by default: the clip has no sound track, and the report says so.
+Each need is checked once, at the cheapest level that proves it.
 Writes only to a temporary folder. Exit 0 when none fails.
 """
 from __future__ import annotations
@@ -141,11 +143,11 @@ def finish_checks(tmp: Path) -> list:
 
 
 def made(tmp: Path, name: str, extra: tuple) -> tuple[Path, str]:
-    """make.py's clip and report for a made-up 1920x1440 video, held still."""
+    """make.py's clip and report for one made-up second of 1600x1200 video, held still."""
     src, out = tmp / name / "src" / "src.mp4", tmp / name / "out" / "clip.mp4"
     src.parent.mkdir(parents=True)
-    make(src, shake(), 1920, 1440, extra)
-    r = subprocess.run(["uv", "run", "-q", str(HERE / "make.py"), str(src), "--perched", "--bird", "960,720", "--lift", "0",
+    make(src, shake()[:FPS], 1600, 1200, extra)
+    r = subprocess.run(["uv", "run", "-q", str(HERE / "make.py"), str(src), "--perched", "--bird", "800,600", "--lift", "0",
                         "--shape", "4:3", "--short", "1080", "-o", str(out), "--work", str(tmp / name / "work"), "--no-page"],
                        capture_output=True, text=True)
     if not out.exists():
@@ -165,18 +167,28 @@ def clip_checks(tmp: Path) -> list:
                         str(out)], capture_output=True, text=True)
     results = [(not tags and "removed" in said, "where and when it was filmed does not reach the clip, and the report says so",
                 f"in the clip: {', '.join(tags) or 'none'}; said: {said}"),
-               (not r.stdout.strip() and "muted" in setting(report, "sound"), "muted by default: the clip has no sound track",
+               (not r.stdout.strip() and "muted" in setting(report, "sound"),
+                "muted by default: the clip has no sound track, and the report says so",
                 f"{len(r.stdout.split())} sound track(s); said: {setting(report, 'sound')}")]
-    out, report = made(tmp, "silent", ())
-    said = setting(report, "sound")
-    results.append((said == "sound: none (the video has none)", "a video with no sound is reported as having none of its own",
-                    f"said: {said}"))
     return results
+
+
+def words_checks(tmp: Path) -> list:
+    sys.path.insert(0, str(HERE))
+    what = "no sound is put down to its cause: the video, a burst, or slow motion"
+    try:
+        from make import sound_setting
+    except ImportError as e:
+        return [(False, what, str(e))]
+    said = [sound_setting(False, False, None, False), sound_setting(False, False, None, True), sound_setting(False, False, 2, False)]
+    want = ["sound: none (the video has none)", "sound: none (a burst has none)", "sound: none (slow motion has none)"]
+    return [(said == want, what, f"said: {'; '.join(said)}")]
 
 
 GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("finish", ["finish.py"], finish_checks, 2),
-          ("whole-clip", ["make.py"], clip_checks, 3)]
+          ("report-words", ["make.py"], words_checks, 1),
+          ("whole-clip", ["make.py"], clip_checks, 2)]
 
 
 def reach(entries: list[str]) -> set[str]:
