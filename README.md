@@ -50,11 +50,16 @@ Claude lists these for each clip; change or turn off any. Nothing else changes t
 - **Tested:** Sony A7 V (video, and RAW bursts developed), Nikon Z50 II (RAW bursts developed),
   Canon R8 (RAW bursts), on Apple Silicon Macs.
 - **Not yet:** bursts shot upright (portrait).
-- **Coming next:** upright bursts, more cameras and developing Canon RAWs; phone video, JPEG and HEIF bursts;
-  Windows and Intel Macs.
 
 Tried another camera, or hit a problem? [Send a report](https://github.com/luozm/bird2clip/issues/new/choose).
 Claude can write it for you: ask it to *"write a Bird2Clip camera report"*.
+
+## Coming next
+
+- **More ways to run it:** Claude's free plan (as a plugin), and other AI apps besides Claude Code.
+- **More cameras and brands:** Fujifilm, OM System, Panasonic and more; developing Canon RAWs;
+  bursts shot upright; phone video; JPEG and HEIF bursts.
+- **More computers:** Windows and Intel Macs.
 
 ## Details
 

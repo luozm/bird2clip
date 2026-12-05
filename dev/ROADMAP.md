@@ -54,7 +54,14 @@
 4. **Usable bursts of the same moment.** For one bird at about the same time: which bursts can be
    used, and where they join across missed frames or a change of speed.
 5. **Pick grid.** The burst sheet as moving previews: tick bursts, fix a species.
-6. **Test on an Intel Mac** (and keep the clean-Mac test in LAUNCH.md current). "Works with today"
+6. **More ways to run it.** Claude's free plan as a plugin, and other agent apps besides Claude Code.
+   Needs: what each can run locally (the chain needs the Mac's GPU and the photo folders), how a
+   skill or plugin is installed there, and the permission and progress-page flow in each.
+7. **More cameras and brands.** Fujifilm, OM System, Panasonic and others. The Fuji and OM samples
+   carried no sub-second time (TRIALS.md), so their bursts must be found another way (file order and a time step,
+   or the maker notes); developing needs each RAW read (LibRaw or Adobe DNG Converter). Also Canon
+   development, upright bursts, phone video, JPEG and HEIF bursts.
+8. **Test on an Intel Mac** (and keep the clean-Mac test in LAUNCH.md current). "Works with today"
    says Apple Silicon until then.
 
 ## Later

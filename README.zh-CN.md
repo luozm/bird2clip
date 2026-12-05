@@ -50,10 +50,15 @@
 - **已经测过**：索尼 A7 V（视频，以及用 RAW 出片）、尼康 Z50 II（用 RAW 出片）、佳能 R8（RAW 连拍，暂时还不能用 RAW 出片）。
   以上都在 Apple 芯片的 Mac 上测试。
 - **暂时不行**：竖着拍的连拍。
-- **计划支持**：竖拍的连拍，更多相机，佳能用 RAW 出片；手机视频、JPEG 和 HEIF 连拍；Windows 和 Intel 芯片的 Mac。
 
 用的是别的相机，或者遇到了问题？欢迎[提反馈](https://github.com/luozm/bird2clip/issues/new/choose)。
 不知道怎么写也没关系，跟 Claude 说“帮我写一份 Bird2Clip 相机反馈”，它会替你写好。
+
+## 接下来
+
+- **更多用法**：Claude 免费版（以插件形式），以及 Claude Code 以外的其他 AI 应用。
+- **更多相机和品牌**：富士、OM System、松下等；佳能用 RAW 出片；竖拍的连拍；手机视频；JPEG 和 HEIF 连拍。
+- **更多电脑**：Windows 和 Intel 芯片的 Mac。
 
 ## 详细说明
 
