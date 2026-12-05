@@ -10,7 +10,7 @@ every frame. Called by bursts.py export --develop.
 
   uv run develop.py WORK/b1/develop.json
 
-INPUT is a JSON {frames: [{raw, jpeg, out}], lift: 1.0}: each RAW, its embedded JPEG, and the
+INPUT is a JSON {frames: [{raw, jpeg, out}], lift: 1.0, detail: 0.6}: each RAW, its embedded JPEG, and the
 JPEG to write (same size and framing). The embedded JPEGs give the tone and colour to match, so
 the burst looks like the camera's pictures with less noise; nothing is fitted frame by frame, so
 nothing flickers. lift 0 leaves the bird alone.
@@ -260,6 +260,7 @@ def main() -> None:
     t0 = time.time()
     job = json.loads(Path(sys.argv[1]).read_text())
     todo, strength = job["frames"], float(job.get("lift", 1.0))
+    detail = float(job.get("detail", DETAIL))         # noise reduction: less detail back is smoother
 
     boxes: list = [None] * len(todo)
     if strength > 0:
@@ -311,7 +312,7 @@ def main() -> None:
             del a
             fine = lambda y: y - cv2.GaussianBlur(y, (0, 0), 2)   # noqa: E731
             yp = pic @ K                          # only where it is sharp: in the trees it is the JPEG's noise
-            pic = np.clip(pic + (DETAIL * focus(yp) * (fine(j @ K) - fine(yp)))[..., None], 0, 1)
+            pic = np.clip(pic + (detail * focus(yp) * (fine(j @ K) - fine(yp)))[..., None], 0, 1)
             del yp
             if boxes[i] is not None and weight[i] > 0:
                 (y0, y1, x0, x1), m = ellipse(boxes[i], W, H)

@@ -292,7 +292,7 @@ def cmd_export(a) -> None:
         dev = out / "dev"
         dev.mkdir(exist_ok=True)
         made = [dev / p.name for p in jpgs]
-        (out / "develop.json").write_text(json.dumps(dict(lift=a.lift, frames=[
+        (out / "develop.json").write_text(json.dumps(dict(lift=a.lift, detail=a.detail, frames=[
             dict(raw=f["path"], jpeg=str(p), out=str(m)) for f, p, m in zip(run, jpgs, made)])))
         if subprocess.run(["uv", "run", str(HERE / "develop.py"), str(out / "develop.json")]).returncode != 0:
             fail("developing the RAWs failed (the message is above); without --develop the camera's JPEGs are used")
@@ -350,6 +350,9 @@ def main() -> None:
     e.add_argument("--last", required=True); e.add_argument("-o", "--output", required=True)
     e.add_argument("--develop", action="store_true", help="develop the RAWs (AI denoise, bird opened up) instead of their JPEGs: develop.py")
     e.add_argument("--lift", type=float, default=1.0, help="with --develop: how far to open a dark bird, 0 to 1 (default 1)")
+    e.add_argument("--detail", type=float, default=0.6,
+                   help="with --develop: how much of the camera's fine detail goes back after the denoise: 0.6 (default), "
+                        "1 lighter noise reduction (more feather detail and grain), 0.3 stronger (smoother)")
     e.add_argument("--json", action="store_true")
     a = ap.parse_args()
     cmd_list(a) if a.cmd == "list" else cmd_export(a)

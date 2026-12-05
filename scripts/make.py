@@ -101,10 +101,12 @@ def size_of(shape: str, short: int) -> tuple[int, int]:
     return (long_, short) if a > b else (short, long_)
 
 
-def interp(step: str, clip: Path, out: Path, mode: list, kinds: list[str], scores: dict) -> tuple[list[str], dict, dict]:
+def interp(step: str, clip: Path, out: Path, mode: list, kinds: list[str], scores: dict,
+           judge: bool = True) -> tuple[list[str], dict, dict]:
     """interp.py, then each output frame's kind (real, made, or held: a real frame in a broken made
     one's place) and the judge's score of each made frame, by output frame."""
-    rep = json_of(run(step, [sys.executable, BC / "interp.py", clip, *mode[:2], "-o", out, "--overwrite", "--json"]))
+    rep = json_of(run(step, [sys.executable, BC / "interp.py", clip, *mode[:2], "-o", out, "--overwrite", "--json"]
+                      + ([] if judge else ["--no-judge"])))
     j = rep.get("judged") or {}
     if "error" in j:
         stop(f"{step}: the judge did not run, so the made frames are unchecked (see the log)")
@@ -255,6 +257,18 @@ def main() -> None:
     ap.add_argument("--jpeg", action="store_true", help="a burst from the camera's JPEGs instead of developing the RAWs")
     ap.add_argument("--lift", type=float, default=1.0,
                     help="how far to open a dark bird, measured per clip: 1 (default), 0.5 softer, 0 none; a bird that is not dark is left alone")
+    ap.add_argument("--denoise", choices=["normal", "lighter", "stronger"], default="normal",
+                    help="developed burst: noise reduction (lighter keeps more feather detail and grain; stronger is smoother)")
+    ap.add_argument("--saturation", type=float, default=1.15, help="colour: 1.15 (default, +15 %%), 1 none")
+    ap.add_argument("--contrast", type=float,
+                    help="colour: default 1.12 with slightly deeper blacks, or none where the bird was brightened; 1 none")
+    ap.add_argument("--colour", choices=["on", "off"], default="on", help="off: no colour change at all")
+    ap.add_argument("--fill", choices=["on", "off"], default="on",
+                    help="frames the camera skipped: filled by AI (on), or left as a repeat of the frame before (off)")
+    ap.add_argument("--smooth", choices=["on", "off"], default="on",
+                    help="perched burst under 30 fps: smoothed to 30 fps by AI (on), or as shot (off)")
+    ap.add_argument("--judge", choices=["on", "off"], default="on",
+                    help="AI-made frames checked, a broken one swapped for a real frame or cut where the camera slowed (on), or kept as made")
     ap.add_argument("--sound", action="store_true", help="keep a video's sound (default muted)")
     ap.add_argument("--from", dest="t0", type=float, help="video: start, seconds")
     ap.add_argument("--to", dest="t1", type=float, help="video: end, seconds")
@@ -303,6 +317,7 @@ def main() -> None:
 def make(a, src: Path, out: Path, work: Path) -> list[str]:
     shape = a.shape or ("3:4" if a.perched else "4:3")
     steps, notes, flags = [], [], []
+    settings: list[str] = []                                   # every look-changing step, as applied
     scores: dict = {}
     motion_line = ""
     developed = False
@@ -345,14 +360,17 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
         plan = [("export", say(L, "develop" if developed else "jpegs", n=n_), 5.2 * n_ + 25 if developed else 0.25 * n_ + 8,
                  (b / "dev", n_) if developed else None),
                 ("frame", say(L, "hold" if a.perched else "follow"), 0.35 * (n_ + m_) + 6, None)]
-        plan += [("fill", say(L, "fill", n=m_), 4 + 1.5 * m_, None)] if m_ else []
+        if a.smooth == "off":
+            k_, made_ = 1, n_ + m_
+            final_ = (made_ - 1) * (a.slow or 1) + 1
+        plan += [("fill", say(L, "fill", n=m_), 4 + 1.5 * m_, None)] if m_ and a.fill == "on" else []
         plan += [("smooth", say(L, "smooth", fps=f_ * k_), 0.25 * made_ + 6, None)] if k_ > 1 else []
         plan += [("dark", say(L, "dark"), 0.35 * made_ + 12, None)] if a.lift > 0 and not developed else []
         plan += [("slow", say(L, "slow"), 0.4 * final_ + 6, None)] if a.slow else []
         P.plan(plan + [("finish", say(L, "finish"), 0.08 * final_ + 5, None), ("check", say(L, "check"), 0.05 * final_ + 18, None)])
         cmd = [sys.executable, BC / "bursts.py", "export", src, "--first", first, "--last", last, "-o", b]
         if developed:
-            cmd += ["--develop", "--lift", a.lift]
+            cmd += ["--develop", "--lift", a.lift, "--detail", {"normal": 0.6, "lighter": 1.0, "stronger": 0.3}[a.denoise]]
         P.start("export")
         r = run("exporting the burst", cmd)
         doc = json.loads((b / "burst.json").read_text())
@@ -360,6 +378,11 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
         lift = next((l.split()[2] for l in r.stderr.splitlines() if l.startswith("bird lift")), None)
         steps.append(f"developed from the RAW (bird lift {lift})" if developed and lift and a.lift > 0
                      else "developed from the RAW" if developed else "camera JPEGs")
+        settings.append(f"picture: developed from the RAW, noise reduction {a.denoise}" if developed else
+                        "picture: the camera's own JPEGs (no noise reduction)")
+        if developed:
+            settings.append(f"dark bird: brightened, lift {lift}" + (f" at {a.lift:g}" if a.lift != 1 else "")
+                            if lift and a.lift > 0 else "dark bird: not brightened (--lift 0)")
         kinds = ["missed" if not f["real"] else "real" for f in doc["frames_detail"]]
         notes.append(f"burst {first}..{last}: {doc['frames']} frames at {fps} fps, {len(held)} missed, "
                      f"bird found in {doc['boxes']}/{doc['frames']}")
@@ -382,23 +405,36 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
         if fr.get("upscaled"):
             notes.append("the bird is small: the window was enlarged")
         steps.append("held still" if a.perched else f"followed ({fr['mode']})")
+        settings.append(f"framing: {'held steady, as if on a tripod' if a.perched else 'the camera follows the bird'}, "
+                        f"{shape} at {W}x{H}")
         clip = framed
-        if held:
+        if held and a.fill == "off":
+            kinds = ["repeat" if k == "missed" else k for k in kinds]
+            settings.append(f"skipped frames: {len(held)}, left as a repeat of the frame before (--fill off)")
+        elif held:
             clip_n = work / "filled.mp4"
             P.start("fill")
-            kinds, rep, scores = interp("making the missed frames", clip, clip_n, ["--fill", b / "burst.json"], kinds, scores)
-            j = rep["judged"]
+            kinds, rep, scores = interp("making the missed frames", clip, clip_n, ["--fill", b / "burst.json"], kinds, scores,
+                                        a.judge == "on")
+            j = rep.get("judged") or {"held": []}
             steps.append(f"{len(held)} missed frames made" + (f", {len(j['held'])} held" if j["held"] else ""))
+            settings.append(f"skipped frames: {len(held)}, filled by AI" + (
+                f", checked: {len(j['held'])} swapped for a real frame" if a.judge == "on" else ", not checked (--judge off)"))
             if j.get("kept"):
                 notes.append(f"cut to frames {j['kept'][0]}..{j['kept'][1]}: the made frames broke where the camera slowed")
             clip = clip_n
-        if a.perched and fps < 30:
+        if a.perched and fps < 30 and a.smooth == "off":
+            settings.append(f"smoothing: off, {fps} frames a second as shot")
+        elif a.perched and fps < 30:
             to = 30 if 30 % fps == 0 else fps * -(-24 // fps)
             clip_n = work / "smooth.mp4"
             P.start("smooth")
-            kinds, rep, scores = interp(f"smoothing to {to} fps", clip, clip_n, ["--to-fps", to, to // fps], kinds, scores)
-            j = rep["judged"]
+            kinds, rep, scores = interp(f"smoothing to {to} fps", clip, clip_n, ["--to-fps", to, to // fps], kinds, scores,
+                                        a.judge == "on")
+            j = rep.get("judged") or {"held": []}
             steps.append(f"smoothed {fps} -> {to} fps" + (f", {len(j['held'])} made frames held" if j["held"] else ""))
+            settings.append(f"smoothing: {fps} to {to} frames a second by AI" + (
+                f", checked: {len(j['held'])} swapped for a real frame" if a.judge == "on" else ", not checked (--judge off)"))
             clip = clip_n
     else:                                                      # a video
         if a.first or a.last or a.jpeg:
@@ -426,6 +462,7 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
                              "-map", "0:v:0", "-map", "0:a?", "-c:v", "libx264", "-crf", "10", "-preset", "veryfast",
                              "-c:a", "copy", clip])
             steps.append(f"trimmed {t0:g}-{t1:g} s")
+            settings.append(f"trimmed: {t0:g} to {t1:g} s")
         info = probe(clip)
         sizes = [size_of(shape, v) for v in ([a.short] if a.short else [1440, 1080])]
         sizes = [(w, h) for w, h in sizes if w <= info["w"] and h <= info["h"]]
@@ -481,6 +518,7 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
             spot = ((point[0] - X) / W, (point[1] - Y) / H)
             notes.append(f"window {W}x{H} at {X},{Y} of {info['w']}x{info['h']}")
             steps.append("held still")
+            settings.append(f"framing: held steady, as if on a tripod, {shape} at {W}x{H}")
             clip = locked
         else:
             boxes = work / "boxes.json"
@@ -499,6 +537,7 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
                 flags.append(f"bird cut by the frame edge in {total - whole} of {total} frames")
             notes.append("follow on video is tested on burst frames only")
             steps.append(f"followed ({fr['mode']})")
+            settings.append(f"framing: the camera follows the bird, {shape} at {W}x{H}")
             clip = framed
         kinds = ["real"] * count(clip)
 
@@ -512,43 +551,68 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
         m = re.match(r"bird lift ([\d.]+)", said)
         if r.returncode != 0:                                  # e.g. the bird found in too few frames to follow it
             flags.append("the dark bird could not be opened (see the log): it is as the camera took it")
+            settings.append("dark bird: not brightened (it could not be followed well enough)")
             opened = clip
         elif m:
             opened_bird = True
             steps.append(f"dark bird opened (bird lift {m[1]})")
             notes.append("dark bird: " + re.sub(r"^bird lift [\d.]+; bird found in [^;]*; |; [\d.]+ s -> .*$", "", said))
+            settings.append(f"dark bird: brightened, lift {m[1]}" + (f" at {a.lift:g}" if a.lift != 1 else ""))
         else:
             steps.append("bird not dark: left as it is")
+            settings.append("dark bird: the bird is not dark, left as it is")
         clip = opened
+    elif not developed:
+        settings.append("dark bird: not brightened (--lift 0)")
 
+    if not a.slow:
+        settings.append("slow motion: off")
     if a.slow:
         clip_n = work / "slow.mp4"
         P.start("slow")
-        kinds, rep, scores = interp(f"slowing {a.slow}x", clip, clip_n, ["--slow", a.slow, a.slow], kinds, scores)
-        j = rep["judged"]
+        kinds, rep, scores = interp(f"slowing {a.slow}x", clip, clip_n, ["--slow", a.slow, a.slow], kinds, scores,
+                                    a.judge == "on")
+        j = rep.get("judged") or {"held": []}
         steps.append(f"{a.slow}x slow motion" + (f", {len(j['held'])} made frames held" if j["held"] else ""))
+        settings.append(f"slow motion: {a.slow}x, new frames made by AI" + (
+            f", checked: {len(j['held'])} swapped for a real frame" if a.judge == "on" else ", not checked (--judge off)"))
         if a.sound:
             notes.append("slow motion has no sound")
         clip = clip_n
     g, graded = work / "g.mp4", work / "graded.mp4"
     P.start("finish")
-    # an opened bird gets saturation alone: the gentle grade's contrast puts its dark tones back to black
-    grade = ["--saturation", "1.15"] if developed or opened_bird else ["--contrast", "1.12", "--saturation", "1.15", "--lift", "-0.02"]
-    run("grading", [sys.executable, FS / "color.py", clip, "--correct", *grade, "--legalize", "bt709", "--quality", "14",
-                    "-o", g, "--overwrite"])
-    run("fixing the colour label", [sys.executable, FS / "color.py", g, "--retag", "bt709", "-o", graded, "--overwrite"])
-    steps.append("light grade")
+    sat = a.saturation if a.colour == "on" else 1.0
+    con = 1.0 if a.colour == "off" else a.contrast if a.contrast is not None else 1.0 if opened_bird else 1.12
+    deep = a.colour == "on" and a.contrast is None and not opened_bird        # the gentle grade's slightly deeper blacks
+    grade = ([] if sat == 1 else ["--saturation", f"{sat:g}"]) + ([] if con == 1 else ["--contrast", f"{con:g}"]) \
+        + (["--lift", "-0.02"] if deep else [])
+    if grade:
+        run("grading", [sys.executable, FS / "color.py", clip, "--correct", *grade, "--legalize", "bt709", "--quality", "14",
+                        "-o", g, "--overwrite"])
+        run("fixing the colour label", [sys.executable, FS / "color.py", g, "--retag", "bt709", "-o", graded, "--overwrite"])
+        steps.append("light grade")
+    else:
+        run("labelling the colour", [sys.executable, FS / "color.py", clip, "--retag", "bt709", "-o", graded, "--overwrite"])
+        steps.append("no colour change")
+    pct = lambda v: f"{(v - 1) * 100:+.0f} %"  # noqa: E731
+    settings.append("colour: off" if not grade else "colour: " + ", ".join(
+        ([f"saturation {pct(sat)}"] if sat != 1 else [])
+        + ([f"contrast {pct(con)}" + (" with slightly deeper blacks" if deep else "")] if con != 1 else
+           ["no added contrast" + (" (the bird was brightened, and contrast would darken it again)"
+                                   if opened_bird and a.contrast is None else "")])))
 
     out.parent.mkdir(parents=True, exist_ok=True)
     has_audio = probe(graded)["audio"]
     if has_audio and not a.sound:
         run("muting", [sys.executable, FS / "audio.py", graded, "--mute", "-o", out] + (["--overwrite"] if a.overwrite else []))
         steps.append("muted")
+        settings.append("sound: muted (music goes in in the app)")
     else:
         if out.exists() and not a.overwrite:
             stop(f"{out} exists")
         shutil.copyfile(graded, out)
         steps.append("sound kept" if has_audio else "no sound")
+        settings.append("sound: kept" if has_audio else "sound: none (a burst or slow motion has none)")
 
     P.start("check")
     st = out.stat()
@@ -572,16 +636,18 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
     nreal = sum(k == "real" for k in kinds)
     nmade = sum(k == "made" for k in kinds)
     nheld = sum(k == "held" for k in kinds)
+    nrep = sum(k == "repeat" for k in kinds)
     lines = [
         f"Done: {out} — {info['seconds']:.1f} s, {info['w']}x{info['h']}, {info['fps']:.4g} fps, {info['bytes'] / 1e6:.1f} MB",
         f"Steps: {' -> '.join(steps)}",
+        "Settings: " + "; ".join(settings),
         f"Check: {check}",
     ]
     if motion_line:
         lines.append(motion_line)
     lines.append(f"Look: {path} ({what})" + (f"; flagged: {'; '.join(flags)}" if flags else ""))
     held_at = [str(i) for i, k in enumerate(kinds) if k == "held"]
-    lines.append(f"Notes: frames {nreal} real, {nmade} made"
+    lines.append(f"Notes: frames {nreal} real, {nmade} made" + (f", {nrep} repeated (skipped, not filled)" if nrep else "")
                  + (f", {nheld} held (made frames judged broken, a real frame in their place: frames {', '.join(held_at)})"
                     if nheld else "")
                  + "; " + "; ".join(notes) + ". Measured, not watched: ask the user to watch once.")

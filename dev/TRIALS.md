@@ -222,4 +222,11 @@ No places, names or file paths.
   same develop.py chose), darkest tenth 1 → 37, against 35 developed; side by side the JPEG and the
   developed bird look alike, feathers showing, no edge. Flight against sky: 48 → 64 against the old
   fixed lift, no halo on the sky. The owl (not dark): left as it is, the same frames as before.
+- Re-checked (the photographer: "make user feel control of everything at every step... explicitly say
+  so and user can turn it off"): every look-changing step is now a setting listed in the proposal and
+  named in the report's `Settings:` line, each switchable (`--denoise`, `--lift`, `--saturation`,
+  `--contrast`, `--colour off`, `--fill off`, `--smooth off`, `--judge off`). Defaults give the same
+  frames as before (landing from camera JPEGs, owl video). Noise reduction on a perched burst, fine
+  detail on the bird (1-px band): stronger 2.80, normal 3.71, lighter 5.06; the background 0.15 in all
+  three (camera JPEG: 0.52).
 

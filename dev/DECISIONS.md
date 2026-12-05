@@ -38,7 +38,12 @@ Add an entry when you make a choice the next person might undo without knowing w
   Lifting inside the outline left an edge around the bird against trees that the photographer saw at
   once; the ellipse lifts the dark tones just around the bird too, so there is none. It follows the bird
   smoothly (box steadied over five frames), so it cannot blink where the detector misses a wing.
-- **A dark bird is opened on every clip, by the same measure,** not only on developed bursts: camera
+- **Every step that changes the picture is a setting the user sees and can turn off.** The proposal
+  lists each with its default (noise reduction, dark-bird brightening, colour, AI-filled frames,
+  smoothing, checking of made frames, slow motion, sound, shape), and the report's `Settings:` line
+  names each as applied. A default nobody was told about takes the photographer's control away,
+  even when it looks better.
+- **A dark bird is opened on every clip by default, by the same measure,** not only on developed bursts: camera
   JPEGs and videos go through shadows.py, which chooses the amount as develop.py does (the bird's dark
   tones to 45 of 255) and leaves a bird that is not dark alone; an opened bird is graded with
   saturation alone. Before, switching to camera JPEGs dropped the lift without a word, and shadows.py

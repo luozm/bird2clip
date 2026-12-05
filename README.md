@@ -36,7 +36,8 @@ Claude plan** (Pro or higher).
 3. **Make your first clip:**
    - **Pick:** in Finder, select one photo from each burst you want, press Option-Command-C, paste
      into the message and send. Or drag in a folder or a video.
-   - **Say OK:** Claude shows the birds it found and suggests the settings. Change any you like.
+   - **Say OK:** Claude shows the birds it found and lists every setting it suggests: noise
+     reduction, brightening a dark bird, colour, AI-filled frames, shape. Change or turn off any.
    - **Wait:** about 5 minutes a burst. A page in your browser shows how it's going, and a
      notification says when it's ready. The clip lands in your Movies folder.
 
@@ -44,6 +45,7 @@ Claude plan** (Pro or higher).
 
 - Claude asks before it runs anything on your Mac: choose **Allow**. It offers once to stop asking
   for its own tools.
+- Nothing changes the picture without being on that list, and each clip's report says what was done.
 - You can stop it any time.
 - If a job stops halfway (your plan's limit, say), send "continue" later. Finished clips are kept.
 

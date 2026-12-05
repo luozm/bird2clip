@@ -73,16 +73,29 @@ page (`open` it) only if they want to see examples first.
 
 ## The proposal
 
-Open the bursts sheet for them (`open WORK/bursts/sheet-1.jpg`), so they see the birds you mean. Then:
+Open the bursts sheet for them (`open WORK/bursts/sheet-1.jpg`), so they see the birds you mean.
+Every step that changes the picture is listed with what you'd do and how to change or turn it off;
+nothing is applied that isn't on this list:
 
 > I see 3 bursts (they're open in Preview): snail kites, I think. Right? Two in flight, one perched.
-> Each becomes its own clip: the camera glides with the flying ones, the perched one is held steady
-> and smoothed. Frames the camera skipped are filled in by AI.
-> I suggest: developed from the RAW, landscape 4:3 for the flying ones and portrait 3:4 for the
-> perched one, no sound, a light colour touch. About 5 minutes each, 15 in all. OK?
-> Or change anything: 9:16 (full-screen phone), 2x slow motion, or the camera's JPEGs (quicker, a bit noisier).
+> Each becomes its own clip. Here's what I'd do; change or turn off anything:
+> - **Picture:** developed from the RAW, with normal noise reduction (or lighter for more feather
+>   detail, or stronger for smoother; or the camera's own JPEGs: quicker, no noise reduction).
+> - **Framing:** the camera glides with the flying ones; the perched one is held steady. Landscape
+>   4:3 for flight, portrait 3:4 for the perched one, 1440 (or 9:16, or 1080).
+> - **Dark bird:** brightened, measured for each clip (or softer, or off). A bird that isn't dark is
+>   left as it is.
+> - **Colour:** saturation +15 %; contrast +12 % only where the bird isn't brightened, since it would
+>   darken it again (or no colour change, or your own amounts).
+> - **Skipped frames:** filled in by AI, and each one checked; a bad one is swapped for a real frame
+>   (or left as they are: a repeat of the frame before).
+> - **The perched burst:** smoothed from 5 to 30 frames a second by AI, each new frame checked (or as shot).
+> - **Slow motion:** off (or 2x). **Sound:** off, add music in the app (or keep it).
+>
+> About 5 minutes a burst, 15 in all. OK?
 
-A dark bird is brightened either way, RAW or JPEG or video; if they switch to JPEGs, say it stays.
+Leave out lines that don't apply (no skipped frames, no perched burst). When they change one, say
+what else it touches: camera JPEGs keep the dark-bird brightening.
 
 ## Before a long run
 
@@ -96,14 +109,17 @@ camera JPEGs, 20 s per second of 4K video.
 As each clip finishes, before starting the next:
 
 > **Clip 1 is ready:** 1-landing.mp4, 2 seconds, landscape 4:3. I've opened its folder.
+> - What was done: developed from the RAW (normal noise reduction); the camera follows the bird;
+>   11 skipped frames filled in by AI, each checked, none swapped; the dark bird brightened;
+>   saturation +15 %, no added contrast; no sound.
 > - Steady and smooth: the whole bird is in every frame, and the background barely moves.
-> - The camera skipped 11 frames as it landed; they were filled in by AI and each one checked.
 > - Worth a look: the tail at touchdown, about 1.4 s in, is a little soft.
 >
 > Please watch it once before posting. To post from your phone, AirDrop it and add music in the app.
 > Next: another burst? Or this one in 3:4, or in slow motion?
 
-Say what was swapped or cut, if anything. After the first clip, `open -R` it.
+"What was done" is the report's `Settings:` line in plain words, every item of it. Say what was
+swapped or cut, if anything. After the first clip, `open -R` it.
 
 ## If something goes wrong
 
