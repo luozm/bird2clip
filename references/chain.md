@@ -35,7 +35,7 @@ something `make.py` does not do; `BC`, `FS`, `WORK` and `OUT` as in SKILL.md.
 3. A burst with missed frames: `python3 BC/interp.py WORK/bA.mp4 --fill WORK/bA/burst.json
    -o WORK/bA_filled.mp4` (5 fps, perched: `--to-fps 30`). Each made frame is judged: a broken
    one is held (a real one in its place), or cut off where the camera slowed. Say what it held or cut.
-4. Look at the RIFE frames where the bird moves fastest (`FS/look.py --at`, one each): each should read
+4. Look at the RIFE frames where the bird moves fastest (`python3 FS/look.py CLIP --at T -o WORK/at_T.png`, one each): each should read
    as a photo (the judge misses see-through wings). Then "Finish" per clip, numbered in `OUT` in order shot.
 
 ## Finish (every clip)
@@ -48,11 +48,12 @@ something `make.py` does not do; `BC`, `FS`, `WORK` and `OUT` as in SKILL.md.
 3. **Grade**: `python3 FS/color.py CLIP --correct --contrast 1.12 --saturation 1.15 --lift -0.02
    --legalize bt709 --quality 14 -o WORK/g.mp4` (a developed burst, or any clip whose bird was
    opened: `--saturation 1.15` alone, as the contrast puts the opened bird back to black), then `FS/color.py WORK/g.mp4 --retag bt709 -o
-   WORK/graded.mp4` (the grade mislabels its file BT.601); show `FS/look.py CLIP --at T --compare WORK/graded.mp4`.
-4. **Sound**: muted → `python3 FS/audio.py WORK/graded.mp4 --mute -o OUT/<n>-<what>-<first frame>.mp4`;
-   no sound (bursts, slow motion) → copy it there; kept → copy it (ask about voices or handling noise).
+   WORK/graded.mp4` (the grade mislabels its file BT.601); show `FS/look.py CLIP --at T --compare WORK/graded.mp4 -o WORK/compare.png`.
+4. **Sound and metadata**: `python3 BC/finish.py WORK/graded.mp4 -o OUT/<n>-<what>-<first frame>.mp4`:
+   muted, and nothing of the source's metadata, such as a location; `--sound` keeps the sound (ask
+   about voices or handling noise).
 5. **Check**: `python3 FS/check.py OUT/... --platform custom --aspect 4:3 (3:4, 9:16) --no-loudness
-   --expect-identity S:M` and `FS/look.py OUT/... --tiles 6x2`. Report `Done:` (file, length, size,
+   --expect-identity S:M` and `FS/look.py OUT/... --tiles 6x2 -o WORK/final_sheet.png`. Report `Done:` (file, length, size,
    fps), `Steps:`, `Check:`, `Look:`, `Notes:` and the lock line (`Lock: PASS, largest jump N px, drift
    M px`) or follow line (mode, bird whole, background jerk). Motion was measured: ask the user to watch once.
 

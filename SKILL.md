@@ -69,8 +69,8 @@ The light way: one photo from each burst they want, a folder holding only those 
      a video's `--from S --to S`. The report's `Settings:` line names each as applied.
 3. It prints only the report and writes one sheet: whole frames, then the bird at the made frames
    where it moves fastest. Look at the sheet once: each made frame should read as a photo (the judge
-   misses see-through wings). Open a frame at full size (`python3 FS/look.py OUT/... --at T --width
-   1920`, T = frame / fps) only where the sheet or a `flagged:` in the report points.
+   misses see-through wings). Open a frame at full size only where the sheet or a `flagged:` in the
+   report points: `python3 FS/look.py OUT/... --at T --width 1920 -o WORK/<n>/at_T.png` (T = frame / fps).
 4. A failure prints one `error:` line: do what it says; read `WORK/<n>/make.log` only if it
    doesn't. A perched video where the detector sees no bird: look at the marked frame it names,
    then `--bird X,Y`.

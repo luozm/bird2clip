@@ -16,6 +16,10 @@ Add an entry when you make a choice the next person might undo without knowing w
 - **Bursts: frames at most 250 ms apart, split where a pause is over 3.5x the usual interval.**
   A longer pause is another moment.
 - **Muted by default.** A copyrighted track in the file gets the post muted or held back.
+- **Every clip ends with `finish.py`, which copies the picture with none of the source's metadata.**
+  A made-up video's location tag reached the finished clip; a posted clip with one shows where a
+  nest is. All metadata goes, not only locations, as each camera stores its own way; the colour
+  labels are part of the picture and stay.
 - **Every write goes to a named output.** One tool once wrote a 228 MB file beside the source.
 - **Standalone.** No dependence on any other app: bursts and bird detection come from the files.
 - **Burst rate is the mean of the ordinary gaps, and two real frames never share a place.** The

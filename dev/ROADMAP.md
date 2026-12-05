@@ -51,10 +51,10 @@
      Then make release GitHub's default branch, so the README and the report forms people see are
      the released ones, and point the guide page's README links at it.
 2. **Tests and docs in step** (DECISIONS.md, Tests and docs). In this order:
-   - Fix what was found: a source video's location tag reaches the finished clip (and check that no
-     output carries GPS: nests and rare birds); SKILL.md's full-size frame has no `-o`, so the image
-     lands in `OUT`; a video with no sound is reported as "a burst or slow motion has none".
-     Each fix gets a test on a made-up clip.
+   - ~~Fix what was found~~ Done: a source video's location tag reached the finished clip (now
+     `finish.py`); SKILL.md's full-size frame had no `-o`, so the image landed in `OUT` (checkdocs.py
+     now finds any); a video with no sound was reported as "a burst or slow motion has none". Each
+     has a self-test on a made-up video. Still to do: the cameras' own location (Camera files).
    - The self-test grows: one made-up run of `make.py` with the user's needs checked on its result
      (source untouched, writes only to `WORK` and `OUT`, no overwrite, muted by default, `--sound`
      kept, every setting named and "off" when off, one `error:` line, 1440 falling back to 1080),

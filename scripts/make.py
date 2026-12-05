@@ -334,7 +334,8 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
         if a.first or a.last:
             stop("give one photo of the burst, or the folder with --first and --last, not both")
         a.first, a.last, src, row = rows[0]["first"], rows[0]["last"], src.parent, rows[0]
-    if src.is_dir():                                           # a burst
+    burst = src.is_dir()
+    if burst:
         if a.t0 is not None or a.t1 is not None or a.at or a.sound:
             stop("--from, --to, --at and --sound are for a video")
         first, last = a.first, a.last
@@ -602,17 +603,18 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
                                    if opened_bird and a.contrast is None else "")])))
 
     out.parent.mkdir(parents=True, exist_ok=True)
+    if out.exists() and not a.overwrite:
+        stop(f"{out} exists")
     has_audio = probe(graded)["audio"]
-    if has_audio and not a.sound:
-        run("muting", [sys.executable, FS / "audio.py", graded, "--mute", "-o", out] + (["--overwrite"] if a.overwrite else []))
-        steps.append("muted")
-        settings.append("sound: muted (music goes in in the app)")
+    keep = has_audio and a.sound
+    run("finishing", [sys.executable, BC / "finish.py", graded, "-o", out, "--overwrite"] + (["--sound"] if a.sound else []))
+    if has_audio:
+        steps.append("sound kept" if keep else "muted")
+        settings.append("sound: kept" if keep else "sound: muted (music goes in in the app)")
     else:
-        if out.exists() and not a.overwrite:
-            stop(f"{out} exists")
-        shutil.copyfile(graded, out)
-        steps.append("sound kept" if has_audio else "no sound")
-        settings.append("sound: kept" if has_audio else "sound: none (a burst or slow motion has none)")
+        steps.append("no sound")
+        settings.append("sound: none (" + ("slow motion has none" if a.slow else "a burst has none" if burst
+                                           else "the video has none") + ")")
 
     P.start("check")
     st = out.stat()

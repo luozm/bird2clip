@@ -72,7 +72,7 @@
   完整清单见 [references/setup.md](references/setup.md)。
 - **要多久**：列出一个文件夹的连拍，十几秒；稳定一段 12 秒的视频，1 分钟左右；一组 2 秒的连拍从 RAW 到成片，5 分钟左右。
 - **做不了什么**：只能补很短的空隙（0.1 秒左右），所以隔了几秒的两组连拍接不成一条，请在 App 里自己拼接。
-  成片里不放音乐，也不会替你发布。
+  成片里不放音乐，不带相机记录的位置（鸟巢不会被找到），也不会替你发布。
 - **选哪个模型**：平时用 Sonnet（片子和 Opus 一样，省额度）；难的用 Opus（鸟藏得深、一整张卡要挑）；简单的用 Haiku。
 - **为什么这么设计**：见 [dev/DECISIONS.md](dev/DECISIONS.md)，实测数据在 [references/lessons.md](references/lessons.md)。
 

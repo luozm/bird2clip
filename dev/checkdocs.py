@@ -5,9 +5,11 @@
 1. No passage of 10 words (16 Chinese characters) or more is in two docs: a copy drifts.
    Commands, code and TRIALS.md are left out. Copies older than this check are counted in KNOWN,
    which only shrinks (dev/ROADMAP.md).
-2. TRIALS.md only grows: no line of an entry in the last commit's TRIALS.md (or --base's) is
+2. Every ffmpeg-skill command SKILL.md and references/ show names its output (-o): without it,
+   the tool writes beside its input, in the photo library or OUT. check.py only reads.
+3. TRIALS.md only grows: no line of an entry in the last commit's TRIALS.md (or --base's) is
    changed or removed.
-Reads only. Exit 0 when both hold.
+Reads only. Exit 0 when all hold.
 """
 import itertools
 import re
@@ -62,6 +64,16 @@ def copies() -> list[str]:
     return found
 
 
+def unnamed_outputs() -> list[str]:
+    found = []
+    for f in ["SKILL.md", *sorted(str(p.relative_to(ROOT)) for p in (ROOT / "references").glob("*.md"))]:
+        for span in re.findall(r"`([^`]*)`", (ROOT / f).read_text()):
+            m = re.search(r"FS/(\w+)\.py", span)
+            if m and m.group(1) != "check" and not re.search(r"(^|\s)-o\s", span + " "):
+                found.append(f"{f}: an ffmpeg-skill command with no -o writes beside its input: `{' '.join(span.split())[:90]}`")
+    return found
+
+
 def trials_shrunk(base: str) -> list[str]:
     old = subprocess.run(["git", "-C", ROOT, "show", f"{base}:dev/TRIALS.md"], capture_output=True, text=True)
     if old.returncode:
@@ -74,7 +86,7 @@ def trials_shrunk(base: str) -> list[str]:
 
 def main() -> None:
     base = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else "HEAD"
-    problems = copies() + trials_shrunk(base)
+    problems = copies() + unnamed_outputs() + trials_shrunk(base)
     for p in problems:
         print("error:", p)
     print(f"docs: {'FAIL, ' + str(len(problems)) + ' problem(s)' if problems else 'PASS'}")

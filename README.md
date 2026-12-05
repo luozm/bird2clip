@@ -75,7 +75,7 @@ Claude can write either for you: ask it to *"write a Bird2Clip camera report"*.
 - **How long it takes:** listing a folder's bursts, seconds; a 12-second video held still, about a
   minute; a 2-second burst developed and finished, about 5 minutes.
 - **Limits:** it fills only short gaps (about 0.1 s), so it won't join bursts shot seconds apart into
-  one clip; arrange those in the app. It doesn't put music in the file or post anything.
+  one clip; arrange those in the app. It doesn't put music in the file, carry your camera's location (a nest stays hidden) or post anything.
 - **Which model:** Sonnet for most clips (the same clips as Opus, on less of your plan); Opus for
   hard cases (a bird that's hard to spot, a whole card of bursts); Haiku for simple ones.
 - **Why it works the way it does:** [dev/DECISIONS.md](dev/DECISIONS.md); measurements in
