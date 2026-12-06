@@ -61,11 +61,12 @@ when; at the end of each piece of work, propose one if it is due, with what it c
 - as the second part up (v0.3.0): finished work users notice (a feature, a default, how Claude talks);
 - never for what users don't get (CLAUDE.md, dev/, CI, tests), nor halfway through a piece of work.
 
-With the proposal, show the notes it would publish (`python3 dev/changelog.py notes`, after the
-move below) and the two summary lines you drafted: what the release is about, English then Chinese.
-On a yes: in CHANGELOG.md, move Unreleased's entries under `## v0.2.1 · YYYY-MM-DD` with the summary,
-leaving Unreleased empty; commit (`release: v0.2.1`), push, and when CI passes run `sh dev/release.sh
-v0.2.1`. It tags main and publishes the release, the notes and the install bundle, and refuses
+With the proposal, show the notes as they would go out: `python3 dev/changelog.py cut v0.2.1
+"summary" "摘要"` moves Unreleased's entries, as they are, under the version, after one summary
+sentence in each language saying what matters most in it; then put New and Fixed in order of
+importance, words untouched, and print `python3 dev/changelog.py notes v0.2.1`. On a yes: commit
+(`release: v0.2.1`), push, and when CI passes run `sh dev/release.sh v0.2.1`; it checks the entries
+are word for word the ones Unreleased held, none added, changed or dropped. It tags main and publishes the release, the notes and the install bundle, and refuses
 unless CI passed and, when the scripts, vendor/, SKILL.md or references/ changed since the last
 release, TRIALS.md gained a run after the last such change. Strike shipped ROADMAP items; what
 shipped when lives in CHANGELOG.md.

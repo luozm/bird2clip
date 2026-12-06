@@ -7,7 +7,7 @@ Each model call re-reads the whole conversation (cache_read), so the number of c
 image or long output early in a session, drive the total. Run it on a test session (dev/LAUNCH.md)."""
 import json, re, sys, collections, os
 
-SCRIPTS = r'(bursts\.py\s+\w+|lock\.py|checklock\.py|follow\.py|detect\.py|interp\.py|judge\.py|develop\.py|shadows\.py|look\.py|color\.py|audio\.py|check\.py|fit\.py|sequence\.py|selftest\.py|install_rife\.sh)'
+SCRIPTS = r'(make\.py|finish\.py|setupcheck\.sh|bursts\.py\s+\w+|lock\.py|checklock\.py|follow\.py|detect\.py|interp\.py|judge\.py|develop\.py|shadows\.py|look\.py|color\.py|audio\.py|check\.py|fit\.py|sequence\.py|selftest\.py|install_rife\.sh)'
 
 def label(tool):
     name, inp = tool.get('name'), tool.get('input', {})

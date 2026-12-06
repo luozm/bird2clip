@@ -80,21 +80,37 @@
      and examples? One small side-by-side test on a Chinese session.
    - A second of real footage per camera, location on (TEST-MATERIAL.md, Camera files), and a
      script that reruns the real reference clips before a release and compares the reports.
-3. **Launch:** the steps in [LAUNCH.md](LAUNCH.md) (v0.1.0 tagged).
-4. **Set and review page.** Each clip's settings (shape, slow motion, developed or JPEG) set on one
+3. **Install with no password and no Homebrew.** The outside tester's install (TRIALS.md) stalled on
+   a Homebrew another account owned, and every password asked during setup is one we don't want.
+   - Everything into `~/.local/share/bird2clip`, pinned and checked like RIFE: uv's own binary,
+     Python through uv (every script run with `uv run`, so the system's python3 and its developer-tools
+     prompt never come up), ExifTool's archive on the system's perl, and a static ffmpeg and ffprobe.
+     Candidate: Martin Riedl's build server, release 9.1 for Apple Silicon: SHA256 published and
+     matched, signed (Developer ID), links only macOS frameworks, configured with libx264 and
+     freetype; whether it runs and draws text here is not yet tried.
+   - One script, `setup.sh`: on its own it only checks and prints a fixed-form plan (ready,
+     to install with sizes, what only the user can do, the one question); `--install` downloads
+     what is missing after the yes. It replaces setupcheck.sh, most of setup.md and talk.md's
+     Terminal steps; the guide's copy box runs the download and the check in one line.
+   - The only password left: Adobe DNG Converter, optional, for developing Sony A7 V or Nikon Z50 II
+     RAWs; camera JPEGs need none. The offer to add permission rules goes.
+   - Our scripts put our tools first on their PATH; the agent stops calling ffmpeg-skill directly.
+   - A self-test group on made-up downloads; then a fresh account with no Homebrew, start to clip.
+4. **Launch:** the steps in [LAUNCH.md](LAUNCH.md) (v0.1.0 tagged).
+5. **Set and review page.** Each clip's settings (shape, slow motion, developed or JPEG) set on one
    page before the work, and the finished clips side by side afterwards, each kept or redone.
    Copy one line back to Claude; the chat way stays. Builds on `make.py`.
-5. **Usable bursts of the same moment.** For one bird at about the same time: which bursts can be
+6. **Usable bursts of the same moment.** For one bird at about the same time: which bursts can be
    used, and where they join across missed frames or a change of speed.
-6. **Pick grid.** The burst sheet as moving previews: tick bursts, fix a species.
-7. **More ways to run it.** Claude's free plan as a plugin, and other agent apps besides Claude Code.
+7. **Pick grid.** The burst sheet as moving previews: tick bursts, fix a species.
+8. **More ways to run it.** Claude's free plan as a plugin, and other agent apps besides Claude Code.
    Needs: what each can run locally (the chain needs the Mac's GPU and the photo folders), how a
    skill or plugin is installed there, and the permission and progress-page flow in each.
-8. **More cameras and brands.** Fujifilm, OM System, Panasonic and others. The Fuji and OM samples
+9. **More cameras and brands.** Fujifilm, OM System, Panasonic and others. The Fuji and OM samples
    carried no sub-second time (TRIALS.md), so their bursts must be found another way (file order and a time step,
    or the maker notes); developing needs each RAW read (LibRaw or Adobe DNG Converter). Also Canon
    development, upright bursts, phone video, JPEG and HEIF bursts.
-9. **Test on an Intel Mac** (and keep the clean-Mac test in LAUNCH.md current). "Works with today"
+10. **Test on an Intel Mac** (and keep the clean-Mac test in LAUNCH.md current). "Works with today"
    says Apple Silicon until then.
 
 ## Later

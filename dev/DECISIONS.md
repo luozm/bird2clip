@@ -130,8 +130,9 @@ Add an entry when you make a choice the next person might undo without knowing w
   (鸟片短视频) read awkwardly.
 - **Written for a hobbyist bird photographer who knows Claude but not code.** Photographers' words
   first; tool names only in the README's credits; measured numbers kept, in plain terms.
-- **The guide shows what it can do; the README holds the details** (install, what's tested, limits,
-  reports, credits) and links to the deeper docs. Neither repeats the other beyond getting started.
+- **The guide is for photographers; the READMEs are for developers** (and an agent installing),
+  as said at their top. Until the photographer's details (what's tested, limits, which model) move
+  into the guide (ROADMAP.md), the READMEs still hold them. Neither repeats the other.
 - **Every photo and video shown carries a visible "© 2026 Zhimeng Luo"** and copyright metadata.
 - **The guide is light, dark only when the device is.** Dark reads as a pro tool to people who don't
   live in Lightroom; the page's job is to explain, not to edit photos.
@@ -181,7 +182,9 @@ Add an entry when you make a choice the next person might undo without knowing w
   From itemeval: an entry in the same commit, and a release that only takes what was recorded.
   itemeval keeps an exhaustive changelog and writes curated highlights at release; here the
   curation happens as each entry is written (New, Fixed, or Small, which only counts), so the
-  notes are the entries word for word and only the two summary lines are new at release.
+  notes are the entries word for word. At release a one-sentence summary says what matters most,
+  and New and Fixed are put in order of importance, as the order written is not the order that
+  matters; the release script checks the entries are unchanged.
 - **Version numbers are chosen at release, not planned.** Users never choose one; a number serves
   the trial log, a report and what changed between releases, and none of these needs the next number
   early. A planned number is one more thing to keep in step with the ROADMAP, and holds a fix back

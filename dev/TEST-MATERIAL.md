@@ -38,5 +38,5 @@ The steps are in [LAUNCH.md](LAUNCH.md); each run goes in [TRIALS.md](TRIALS.md)
 | What | Done | Still needs |
 |---|---|---|
 | Install to first clip on a Mac without the tools | — | the clean-Mac test |
-| A photographer who doesn't code, on their own Mac | — | the outside tester |
+| A photographer who doesn't code | once, v0.2.0: a second account on a Mac whose Homebrew another account owns (TRIALS.md) | on their own Mac |
 | Windows | — | everything |

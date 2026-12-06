@@ -1,8 +1,12 @@
 """CHANGELOG.md: read it, check its form, and make a release's notes from it.
 
-  python3 dev/changelog.py notes v0.2.0    # the notes dev/release.sh publishes
-  python3 dev/changelog.py ready v0.2.1    # Unreleased moved under v0.2.1, as a release needs
-  python3 dev/changelog.py check           # its form (checkdocs.py runs it)
+  python3 dev/changelog.py cut v0.2.1 "English summary" "中文摘要"   # Unreleased moved under v0.2.1
+  python3 dev/changelog.py ready v0.2.1    # what dev/release.sh asks before it releases
+  python3 dev/changelog.py notes v0.2.0    # the notes it publishes
+  python3 dev/changelog.py check           # the form (checkdocs.py runs it)
+
+After `cut`, New and Fixed entries may be put in order of importance by hand; `ready` checks that
+they are, word for word, the entries Unreleased last held, none added, changed or dropped.
 
 Form: `## Unreleased` first, then `## vX.Y.Z · YYYY-MM-DD` sections, newest first. A version opens
 with two summary lines, English then Chinese. Entries sit under `### New`, `### Fixed` or
@@ -11,7 +15,9 @@ notes give both. Small entries stay out of the notes but for their count.
 """
 from __future__ import annotations
 
+import datetime
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -69,12 +75,45 @@ def section(version: str) -> tuple[dict, list[dict]]:
     return sec, secs
 
 
+def entries(sec: dict) -> list:
+    return sorted((g, en, zh or "") for g, es in sec["groups"].items() for en, zh in es)
+
+
+def last_unreleased() -> list | None:
+    """Unreleased's entries in the newest commit that had any: what the release carries."""
+    revs = subprocess.run(["git", "-C", ROOT, "log", "--format=%H", "--", "CHANGELOG.md"],
+                          capture_output=True, text=True).stdout.split()
+    for rev in revs:
+        secs = parse(subprocess.run(["git", "-C", ROOT, "show", f"{rev}:CHANGELOG.md"],
+                                    capture_output=True, text=True).stdout)[0]
+        if secs and secs[0]["title"] == "Unreleased" and any(secs[0]["groups"].values()):
+            return entries(secs[0])
+    return None
+
+
 def ready(version: str) -> None:
     sec, secs = section(version)
     if any(secs[0]["groups"].values()):
         sys.exit("error: CHANGELOG.md: Unreleased still has entries; move them under the version first")
     if secs[1] is not sec:
         sys.exit(f"error: CHANGELOG.md: {version} is not the newest section, right under Unreleased")
+    want = last_unreleased()
+    if want is not None and entries(sec) != want:
+        sys.exit(f"error: CHANGELOG.md: {version}'s entries are not the ones Unreleased held: "
+                 "a release may reorder them, not add, change or drop one")
+
+
+def cut(version: str, en: str, zh: str) -> None:
+    """Move Unreleased's entries, as they are, under a new section for this version."""
+    p = ROOT / "CHANGELOG.md"
+    text = p.read_text()
+    start = text.index("## Unreleased\n") + len("## Unreleased\n")
+    end = text.find("\n## ", start)
+    body = text[start:end if end >= 0 else len(text)].strip("\n")
+    if not body:
+        sys.exit("error: CHANGELOG.md: Unreleased is empty; nothing to release")
+    head = f"## {version} · {datetime.date.today():%Y-%m-%d}\n\n{en}\n{zh}\n\n{body}\n"
+    p.write_text(text[:start] + "\n" + head + (text[end:] if end >= 0 else ""))
 
 
 def notes(version: str) -> str:
@@ -100,6 +139,8 @@ if __name__ == "__main__":
         print(notes(sys.argv[2]), end="")
     elif sys.argv[1:2] == ["ready"] and len(sys.argv) == 3:
         ready(sys.argv[2])
+    elif sys.argv[1:2] == ["cut"] and len(sys.argv) == 5:
+        cut(*sys.argv[2:5])
     elif sys.argv[1:2] == ["check"]:
         problems = parse((ROOT / "CHANGELOG.md").read_text())[1]
         print("\n".join(f"error: CHANGELOG.md: {p}" for p in problems) or "changelog: PASS")
