@@ -46,7 +46,7 @@ plan() {
   echo "ready: ${ready:-nothing yet}"
   if [ -n "$todo" ]; then
     echo "install: $todo; $(size "$total") in all, once, into $share"
-    echo "ask: Bird2Clip needs a few free tools: $(size "$total"), once, into its own folder, and nothing asks for a password. Choose Allow on the next prompt to install them."
+    echo "ask: Bird2Clip needs a few free tools: $(size "$total"), once, into its own folder. Choose Allow on the next prompt to install them."
   fi
   [ -d "/Applications/Adobe DNG Converter.app" ] || echo "optional: Adobe DNG Converter, only to develop Sony A7 V or Nikon Z50 II RAWs (their camera JPEGs need nothing): the user installs it from helpx.adobe.com/camera-raw/using/adobe-dng-converter.html, and Adobe's installer asks for their Mac password"
   if [ -n "$todo" ]; then echo "next: sh $here/setup.sh --install"

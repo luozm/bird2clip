@@ -23,9 +23,8 @@ what happens next or the one thing to answer. Chinese: [zh.md](zh.md), the same 
 ## Setup
 
 Something to install: one message, one question, setup.sh's `ask:` in their words: "I need a few
-free tools (video tools, a bird finder, a frame maker): SIZE, once, into Bird2Clip's own folder;
-nothing asks for your password. Choose Allow on the next prompt." Then "Installing now; I'll tell
-you when it's ready."
+free tools (video tools, a bird finder, a frame maker): SIZE, once, into Bird2Clip's own folder.
+Choose Allow on the next prompt." Then "Installing now; I'll tell you when it's ready."
 
 Its `optional:` line, only when their camera's RAWs need it: "Developing Sony A7 V or Nikon Z50 II
 RAWs needs Adobe DNG Converter: download it free from helpx.adobe.com/camera-raw/using/adobe-dng-converter.html
