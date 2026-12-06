@@ -1,9 +1,13 @@
 #!/bin/sh
 # Runs as each commit is recorded. Turn it on once per clone: git config core.hooksPath dev/hooks
-# The self-test runs only the groups this change reaches; dev/release.sh runs them all.
+# Checks what is being committed, not the working folder: the docs from the index, and the
+# self-test on a copy of the committed scripts, only the groups this change reaches.
 root=$(git rev-parse --show-toplevel)
-python3 "$root/dev/checkdocs.py" || exit 1
+python3 "$root/dev/checkdocs.py" --staged || exit 1
 changed=$(git diff --cached --name-only)
 if echo "$changed" | grep -q '^scripts/\|^vendor/'; then
-  uv run -q "$root/scripts/selftest.py" --changed $changed || exit 1
+  snap=$(mktemp -d "${TMPDIR:-/tmp}/bird2clip-commit.XXXXXX")
+  trap 'rm -rf "$snap"' EXIT
+  git ls-files -z -- scripts vendor | xargs -0 git checkout-index --prefix="$snap/" --
+  uv run -q "$snap/scripts/selftest.py" --changed $changed || exit 1
 fi

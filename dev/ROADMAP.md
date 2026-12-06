@@ -60,6 +60,8 @@
      kept, every setting named and "off" when off, one `error:` line, 1440 falling back to 1080),
      the progress page's English and Chinese matching, the commands the docs show run. Skipped,
      with a word, where the detector is not installed; its name says it does not cover the picture.
+     And a made-up burst (a few small JPEGs with sub-second times): today no test runs the burst
+     path at all, so a change to it is proven only on real material.
    - The commit hook and CI (`dev/hooks`, `.github/workflows/check.yml`: the self-test, and
      `dev/checkdocs.py`, which now finds copies between docs and changed lines in TRIALS.md) grow to
      check: names in the docs exist in the code; talk.md and zh.md, and the two READMEs, changed

@@ -179,10 +179,13 @@ Add an entry when you make a choice the next person might undo without knowing w
 - **CI runs the light checks on every push.** The commit hook is turned on per clone and can be
   skipped: a commit from another Mac, a cloud session, GitHub's web editor or a contributor would
   pass unchecked. The detector and real material stay off CI: too heavy there, or not possible.
-- **A commit runs only the tests its change reaches; a release runs them all.** A change to the
-  docs or the guide had waited about 35 s for a clip to be made. What each group reaches is read
-  from the scripts every run, so no list goes stale; reading too much only runs more, and anything
-  a commit skipped runs before users get it.
+- **A commit runs only the tests its change reaches, on what it commits; a release runs them all.**
+  A change to the docs or the guide had waited about 35 s for a clip to be made. What each group
+  reaches is read from the scripts every run, so no list goes stale; the whole clip reaches what
+  its last run actually ran, as a change to a burst script had made a video clip that never runs
+  it. The hook tests a copy of the committed files, as the folder can hold changes not committed,
+  and does not repeat a pass for the same bytes, as the agent tests before it commits. Testing at
+  push instead would leave the commits between untested, and one of them may be reverted to.
 - **No blinded A/B/C trial of the instructions.** Three runs a condition show only a large
   difference, and the rules that matter most guard rare accidents a few runs never meet: those are
   made code instead.

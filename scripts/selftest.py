@@ -6,12 +6,15 @@
 """Check what the code alone decides, on made-up clips: no photos, no network. Says nothing
 about the picture.
 
-  uv run selftest.py                      # everything (CI, dev/release.sh)
+  uv run selftest.py                      # everything, run afresh (CI, dev/release.sh)
   uv run selftest.py --changed FILE ...   # only the groups those files reach (the commit hook)
 
 A group reaches its scripts, every script they name or import, and vendor/ when one uses
 ffmpeg-skill: read from the scripts each run, so no list goes stale. Reaching too much only
-runs more.
+runs more. The whole clip reaches what its last run of make.py ran, and the scripts those
+import: a change that makes it run another script changes one it ran, so it runs and learns.
+With --changed, a group whose files are byte for byte those of an earlier pass (with the same
+FFmpeg) is not run again. Passes and what the whole clip ran are kept in ~/.cache/bird2clip.
 Lock (lock.py, checklock.py), on a clip with a known shake:
  1. the unlocked clip must fail checklock.py (or the check itself is broken);
  2. lock.py's path must follow the known shake to within 3 px in every frame;
@@ -30,9 +33,11 @@ Writes only to a temporary folder. Exit 0 when none fails.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
+import time
 import subprocess
 import sys
 import tempfile
@@ -41,6 +46,8 @@ from pathlib import Path
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+CACHE = Path(os.environ.get("XDG_CACHE_HOME") or Path.home() / ".cache") / "bird2clip" / "selftest"
 W, H, N, FPS, MARGIN = 1280, 960, 60, 30, 60
 OW, OH = 480, 640
 ERR_PX = 3                                        # lock's path moves in 2-pixel steps
@@ -160,8 +167,31 @@ def setting(report: str, name: str) -> str:
     return next((s.strip() for s in line[len("Settings:"):].split(";") if s.strip().startswith(name)), f"no {name} setting")
 
 
+def imports(names: set[str]) -> set[str]:
+    seen, todo = set(), list(names)
+    while todo:
+        name = todo.pop()
+        if name in seen or not (HERE / name).is_file():
+            continue
+        seen.add(name)
+        todo += [m + ".py" for m in re.findall(r"^\s*(?:from|import)\s+(_\w+)", (HERE / name).read_text(), re.M)]
+    return seen
+
+
+def learn(log: Path) -> None:
+    """Keep what this run of make.py ran: the whole clip's reach next time."""
+    text = log.read_text()
+    ran = set(re.findall(re.escape(str(HERE)) + r"/(\w+\.py)", text)) | {"make.py"}
+    paths = {"scripts/selftest.py"} | {f"scripts/{n}" for n in imports(ran)}
+    if str(ROOT / "vendor") in text:
+        paths.add("vendor/")
+    CACHE.mkdir(parents=True, exist_ok=True)
+    (CACHE / "reach-whole-clip.json").write_text(json.dumps(sorted(paths)))
+
+
 def clip_checks(tmp: Path) -> list:
     out, report = made(tmp, "sound", SOUND + FILMED)
+    learn(tmp / "sound" / "work" / "make.log")
     tags, said = filmed(out), setting(report, "place and time filmed")
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0",
                         str(out)], capture_output=True, text=True)
@@ -206,6 +236,22 @@ def reach(entries: list[str]) -> set[str]:
     return paths | {f"scripts/{n}" for n in seen}
 
 
+def measured(name: str) -> set[str] | None:
+    f = CACHE / f"reach-{name}.json"
+    return set(json.loads(f.read_text())) if f.exists() else None
+
+
+def fingerprint(name: str, paths: set[str]) -> str:
+    """The group, FFmpeg's version and every byte of the files it reaches."""
+    h = hashlib.sha256(name.encode())
+    h.update(subprocess.run(["ffmpeg", "-version"], capture_output=True, text=True).stdout.split("\n")[0].encode())
+    files = sorted(str(f.relative_to(ROOT)) for p in paths for f in ([ROOT / p] if not p.endswith("/") else
+                   (ROOT / p).rglob("*")) if f.is_file() and "__pycache__" not in f.parts)
+    for f in files:
+        h.update(f.encode() + b"\0" + (ROOT / f).read_bytes())
+    return h.hexdigest()
+
+
 def detector() -> bool:
     share = Path(os.environ.get("BIRD2CLIP_MODELS", Path.home() / ".local/share/bird2clip"))
     return (share / "yolo11l-seg.pt").exists()
@@ -215,13 +261,23 @@ def main() -> None:
     changed = sys.argv[sys.argv.index("--changed") + 1:] if "--changed" in sys.argv else None
     results = []
     for name, entries, checks, n in GROUPS:
-        if changed is not None and not any(c.startswith(r) for c in changed for r in reach(entries)):
+        paths = measured(name) or reach(entries)
+        if changed is not None and not any(c.startswith(r) for c in changed for r in paths):
             results.append((None, f"{n} {name} check(s)", "nothing they reach changed"))
-        elif checks is clip_checks and not detector():
+            continue
+        if checks is clip_checks and not detector():
             results.append((None, f"{n} {name} check(s)", "no bird detector here"))
-        else:
-            with tempfile.TemporaryDirectory(prefix="bird2clip-selftest-") as tmp:
-                results += checks(Path(tmp))
+            continue
+        passed = CACHE / f"pass-{fingerprint(name, paths)}"
+        if changed is not None and passed.exists():
+            results.append((True, f"{n} {name} check(s)", f"these files passed at {passed.read_text()}; not run again"))
+            continue
+        with tempfile.TemporaryDirectory(prefix="bird2clip-selftest-") as tmp:
+            group = checks(Path(tmp))
+        results += group
+        if all(ok for ok, _, _ in group):            # under what it reaches now: a first run has just learned it
+            CACHE.mkdir(parents=True, exist_ok=True)
+            (CACHE / f"pass-{fingerprint(name, measured(name) or reach(entries))}").write_text(time.strftime("%Y-%m-%d %H:%M"))
     for ok, what, detail in results:
         print(f"{'SKIP' if ok is None else 'PASS' if ok else 'FAIL'}: {what} ({detail})")
     sys.exit(0 if all(ok is not False for ok, _, _ in results) else 1)

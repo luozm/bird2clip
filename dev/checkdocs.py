@@ -1,6 +1,8 @@
 """Check the docs against CLAUDE.md's "Where things live": each thing is written once.
 
-  python3 dev/checkdocs.py [--base REF]
+  python3 dev/checkdocs.py [--base REF] [--staged]
+
+--staged reads the docs as they are about to be committed (the commit hook), not the folder.
 
 1. No passage of 10 words (16 Chinese characters) or more is in two docs: a copy drifts.
    Commands, code and TRIALS.md are left out. Copies older than this check are counted in KNOWN,
@@ -31,6 +33,23 @@ KNOWN = {                                # copies older than this check, per pai
 }
 
 
+STAGED = "--staged" in sys.argv
+
+
+def read(f: str) -> str:
+    if STAGED:
+        r = subprocess.run(["git", "-C", ROOT, "show", f":{f}"], capture_output=True, text=True)
+        return r.stdout if r.returncode == 0 else ""
+    return (ROOT / f).read_text() if (ROOT / f).exists() else ""
+
+
+def listed(folder: str) -> list[str]:
+    if STAGED:
+        r = subprocess.run(["git", "-C", ROOT, "ls-files", "--", folder], capture_output=True, text=True)
+        return sorted(r.stdout.split())
+    return sorted(str(p.relative_to(ROOT)) for p in (ROOT / folder).glob("*"))
+
+
 def tokens(text: str) -> list[str]:
     text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S)          # frontmatter
     text = re.sub(r"```.*?```", " ", text, flags=re.S)                  # code blocks
@@ -49,7 +68,7 @@ def passages(toks: list[str]) -> dict[str, int]:
 
 
 def copies() -> list[str]:
-    found, P = [], {f: passages(tokens((ROOT / f).read_text())) for f in DOCS}
+    found, P = [], {f: passages(tokens(read(f))) for f in DOCS}
     for a, b in itertools.combinations(DOCS, 2):
         shared = sorted((P[a][s], s) for s in set(P[a]) & set(P[b]))
         runs, last = [], -99
@@ -66,8 +85,8 @@ def copies() -> list[str]:
 
 def unnamed_outputs() -> list[str]:
     found = []
-    for f in ["SKILL.md", *sorted(str(p.relative_to(ROOT)) for p in (ROOT / "references").glob("*.md"))]:
-        for span in re.findall(r"`([^`]*)`", (ROOT / f).read_text()):
+    for f in ["SKILL.md", *(f for f in listed("references") if f.endswith(".md"))]:
+        for span in re.findall(r"`([^`]*)`", read(f)):
             m = re.search(r"FS/(\w+)\.py", span)
             if m and m.group(1) != "check" and not re.search(r"(^|\s)-o\s", span + " "):
                 found.append(f"{f}: an ffmpeg-skill command with no -o writes beside its input: `{' '.join(span.split())[:90]}`")
@@ -80,7 +99,7 @@ def trials_shrunk(base: str) -> list[str]:
         return []
     lines = old.stdout.splitlines()
     first = next((i for i, line in enumerate(lines) if line.startswith("## ")), len(lines))   # the header may change
-    have = set((ROOT / "dev/TRIALS.md").read_text().splitlines())
+    have = set(read("dev/TRIALS.md").splitlines())
     return [f"TRIALS.md lost or changed: \"{line[:70]}\"" for line in lines[first:] if line.strip() and line not in have]
 
 
