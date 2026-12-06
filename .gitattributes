@@ -1,2 +1,6 @@
 # GitHub fills VERSION with the release tag when it packs the repo (git archive)
 VERSION export-subst
+# The install bundle (dev/release.sh, git archive) holds only what the skill runs
+assets/ export-ignore
+dev/ export-ignore
+.github/ export-ignore

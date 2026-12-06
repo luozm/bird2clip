@@ -1,19 +1,18 @@
 #!/bin/sh
-# Release: tag this commit, move the release branch, which users install, to it, and publish the
-# notes for users on GitHub's Releases page (English, then Chinese, as earlier releases read).
+# Release: tag main, publish the release on GitHub with its notes and the install bundle, which
+# the install line fetches as "the latest release", and republish the guide page from the tag.
 #
-#   sh dev/release.sh v0.2.1 NOTES.md
+#   sh dev/release.sh v0.2.1
 #
-# Refuses unless: on main with nothing uncommitted; main pushed, so CI ran on this commit, and CI
-# passed; when what users install (scripts, vendor, SKILL.md, references) changed since the last
-# release, TRIALS.md gained a run in or after the last commit that changed it; release moves forward
-# only; the whole self-test passes here, nothing skipped. Then republishes the guide page.
-# The number is chosen now (CLAUDE.md, A release).
+# First commit and push the release commit: in CHANGELOG.md, Unreleased moved under
+# "## v0.2.1 · YYYY-MM-DD" with its two summary lines (CLAUDE.md, A release).
+# Refuses unless: on main with nothing uncommitted; main pushed and CI passed on it; CHANGELOG.md
+# ready for this version; when what users install (scripts, vendor, SKILL.md, references) changed
+# since the last release, TRIALS.md gained a run in or after the last commit that changed it; the
+# whole self-test passes here, nothing skipped.
 set -eu
 v=${1:-}
-notes=${2:-}
-echo "$v" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || { echo "error: give a version and the notes, like: sh dev/release.sh v0.2.1 NOTES.md"; exit 1; }
-[ -s "$notes" ] || { echo "error: give the notes for users, a file in English then Chinese: sh dev/release.sh $v NOTES.md"; exit 1; }
+echo "$v" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || { echo "error: give a version, like: sh dev/release.sh v0.2.1"; exit 1; }
 cd "$(git rev-parse --show-toplevel)"
 [ "$(git branch --show-current)" = main ] || { echo "error: release from main"; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "error: commit or put away the changes first"; exit 1; }
@@ -21,6 +20,7 @@ git fetch -q --tags origin
 sha=$(git rev-parse HEAD)
 [ "$sha" = "$(git rev-parse origin/main)" ] || { echo "error: push main first, so CI runs on this commit"; exit 1; }
 ! git rev-parse -q --verify "refs/tags/$v" >/dev/null || { echo "error: $v exists"; exit 1; }
+python3 dev/changelog.py ready "$v"
 ci=$(gh api "repos/{owner}/{repo}/commits/$sha/check-runs" --jq '[.check_runs[] | select(.name == "check") | .conclusion]
   | if length == 0 then "not run" elif all(. == "success") then "passed" else "not passed (" + (map(tostring) | join(", ")) + ")" end')
 [ "$ci" = passed ] || { echo "error: CI on this commit: $ci; see the Actions tab"; exit 1; }
@@ -33,12 +33,14 @@ if [ -n "$code" ]; then
 fi
 test=$(uv run -q scripts/selftest.py 2>&1) || { echo "$test"; echo "error: the self-test failed"; exit 1; }
 ! echo "$test" | grep -q '^SKIP' || { echo "$test" | grep '^SKIP'; echo "error: the self-test must run whole for a release (install the bird detector here)"; exit 1; }
-if git rev-parse -q --verify origin/release >/dev/null; then
-  git merge-base --is-ancestor origin/release HEAD || { echo "error: release has commits main lacks"; exit 1; }
-fi
+
+tmp=$(mktemp -d "${TMPDIR:-/tmp}/bird2clip-release.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+python3 dev/changelog.py notes "$v" > "$tmp/notes.md"
 git tag -a "$v" -m "$v"
+git archive --format=tar.gz --prefix=bird2clip/ -o "$tmp/bird2clip.tar.gz" "$v"
+[ "$(tar -xzOf "$tmp/bird2clip.tar.gz" bird2clip/VERSION)" = "$v" ] || { git tag -d "$v"; echo "error: the bundle's VERSION is not $v"; exit 1; }
 git push -q origin "$v"
-git push -q origin "$sha:refs/heads/release"
-gh release create "$v" --title "Bird2Clip ${v#v}" --notes-file "$notes" --latest
-gh workflow run pages.yml --ref main
-echo "released $v ($sha): installs and updates now get it; Releases shows it as Latest; the guide page is being republished"
+gh release create "$v" --title "Bird2Clip ${v#v}" --notes-file "$tmp/notes.md" --latest "$tmp/bird2clip.tar.gz"
+gh workflow run pages.yml --ref main -f tag="$v"
+echo "released $v ($sha): the install line now gets it; Releases shows it as Latest; the guide page is being republished"

@@ -1,6 +1,6 @@
 """Check the docs against CLAUDE.md's "Where things live": each thing is written once.
 
-  python3 dev/checkdocs.py [--base REF] [--staged]
+  python3 dev/checkdocs.py [--base REF] [--staged [--message FILE]]
 
 --staged reads the docs as they are about to be committed (the commit hook), not the folder.
 
@@ -10,7 +10,11 @@
 2. Every ffmpeg-skill command SKILL.md and references/ show names its output (-o): without it,
    the tool writes beside its input, in the photo library or OUT. check.py only reads.
 3. TRIALS.md only grows: no line of an entry in the last commit's TRIALS.md (or --base's) is
-   changed or removed.
+   changed or removed; nor a line of a released version in CHANGELOG.md.
+4. CHANGELOG.md has its form (dev/changelog.py).
+5. With --message (the commit hook): a commit that changes what users install (the scripts
+   but the self-test, vendor/, SKILL.md, references/) adds to CHANGELOG.md, or its message says
+   why not on a line `Changelog: none (why)`.
 Reads only. Exit 0 when all hold.
 """
 import itertools
@@ -93,19 +97,42 @@ def unnamed_outputs() -> list[str]:
     return found
 
 
-def trials_shrunk(base: str) -> list[str]:
-    old = subprocess.run(["git", "-C", ROOT, "show", f"{base}:dev/TRIALS.md"], capture_output=True, text=True)
+def shrunk(base: str, f: str, start: str) -> list[str]:
+    """Lines of f, from its first line starting with start, that base had and f no longer has."""
+    old = subprocess.run(["git", "-C", ROOT, "show", f"{base}:{f}"], capture_output=True, text=True)
     if old.returncode:
         return []
     lines = old.stdout.splitlines()
-    first = next((i for i, line in enumerate(lines) if line.startswith("## ")), len(lines))   # the header may change
-    have = set(read("dev/TRIALS.md").splitlines())
-    return [f"TRIALS.md lost or changed: \"{line[:70]}\"" for line in lines[first:] if line.strip() and line not in have]
+    first = next((i for i, line in enumerate(lines) if line.startswith(start)), len(lines))   # what is above may change
+    have = set(read(f).splitlines())
+    return [f"{Path(f).name} lost or changed: \"{line[:70]}\"" for line in lines[first:] if line.strip() and line not in have]
+
+
+def changelog_form() -> list[str]:
+    sys.path.insert(0, str(ROOT / "dev"))
+    from changelog import parse
+    return [f"CHANGELOG.md: {p}" for p in parse(read("CHANGELOG.md"))[1]]
+
+
+INSTALLED = ("scripts/", "vendor/", "references/", "SKILL.md")
+
+
+def unexplained(message: str) -> list[str]:
+    files = subprocess.run(["git", "-C", ROOT, "diff", "--cached", "--name-only"], capture_output=True, text=True).stdout.split()
+    users = [f for f in files if f.startswith(INSTALLED) and f != "scripts/selftest.py"]
+    said = re.search(r"^Changelog: none \(.+\)", Path(message).read_text(), re.M)
+    if users and "CHANGELOG.md" not in files and not said:
+        return [f"this commit changes what users install ({', '.join(users[:3])}{' ...' if len(users) > 3 else ''}): "
+                "add an entry under Unreleased in CHANGELOG.md (New, Fixed or Small), or say why not in the "
+                "message on a line `Changelog: none (why)`"]
+    return []
 
 
 def main() -> None:
     base = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else "HEAD"
-    problems = copies() + unnamed_outputs() + trials_shrunk(base)
+    message = sys.argv[sys.argv.index("--message") + 1] if "--message" in sys.argv else None
+    problems = (copies() + unnamed_outputs() + shrunk(base, "dev/TRIALS.md", "## ") + shrunk(base, "CHANGELOG.md", "## v")
+                + changelog_form() + (unexplained(message) if message else []))
     for p in problems:
         print("error:", p)
     print(f"docs: {'FAIL, ' + str(len(problems)) + ' problem(s)' if problems else 'PASS'}")

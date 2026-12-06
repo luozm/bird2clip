@@ -6,13 +6,17 @@ Write only to the scratchpad and the output folder, never beside a source file.
 ## Where things live
 
 Each thing is written once, in its place: a copy drifts. `python3 dev/checkdocs.py` fails on a
-passage found in two docs, and on a change to an old line of TRIALS.md.
+passage found in two docs, and on a change to an old line of TRIALS.md or of a released version
+in CHANGELOG.md.
 
 - Here: what to do when changing the skill.
 - [dev/PRODUCT.md](dev/PRODUCT.md): the boundaries.
 - [dev/DECISIONS.md](dev/DECISIONS.md): why things are as they are, one choice and its reason per
   entry, changed when the choice changes; no steps. The numbers behind them: [references/lessons.md](references/lessons.md).
 - [dev/TRIALS.md](dev/TRIALS.md): what happened on real runs; it only grows.
+- [CHANGELOG.md](CHANGELOG.md): what each release changed for users; the release notes come from it.
+- GitHub (the READMEs) is for developers; photographers start at the guide page, which shows the
+  latest release.
 - [dev/ROADMAP.md](dev/ROADMAP.md): what comes next. [dev/TEST-MATERIAL.md](dev/TEST-MATERIAL.md):
   what needs real files, pictures or people.
 - The code: what it alone decides (numbers, names, the report), proven by `scripts/selftest.py`.
@@ -32,7 +36,12 @@ A problem that comes back gets a test or a check, not more text. Text only for j
 3. Change the code. A number or name lives once, in the code; docs state no timings (the code
    estimates them live); `vendor/` stays unchanged.
 4. In the same commit, update what users and their agent read: SKILL.md; references/talk.md and
-   zh.md together; both READMEs and the guide page when the feature shows. Changed is not right:
+   zh.md together; both READMEs and the guide page when the feature shows. Add an entry under
+   Unreleased in CHANGELOG.md, chosen by what users notice: **New** (something they can now do, or
+   a default that changed) or **Fixed** (a problem they could have hit), each an English line and
+   a Chinese one under it; **Small** (they may notice, need not be told), English only. A change
+   users don't get at all (tests, CI, dev/, a refactor) says `Changelog: none (why)` in the commit
+   message instead; the hook asks for one or the other. Changed is not right:
    say what the code gives rather than copy it, run every command a doc shows, and read what a doc
    describes against a real run's report (step 5).
 5. Prove kinds 2 and 3 on real material and log the run in TRIALS.md.
@@ -45,15 +54,18 @@ A problem that comes back gets a test or a check, not more text. Text only for j
 
 ## A release
 
-Users install the release branch, never main, and the guide page shows release. The owner says when;
-at the end of each piece of work, propose one if it is due, with what it carries and its TRIALS run:
+Users install the latest GitHub Release, never main, and the guide page shows it. The owner says
+when; at the end of each piece of work, propose one if it is due, with what it carries and its TRIALS run:
 - soon, as the third part up (v0.2.1): a fix for what hurts users (a location shown, no install,
   a source written to or a clip overwritten);
 - as the second part up (v0.3.0): finished work users notice (a feature, a default, how Claude talks);
 - never for what users don't get (CLAUDE.md, dev/, CI, tests), nor halfway through a piece of work.
 
-With the proposal, draft the notes for users as earlier releases on GitHub read (what they get, in
-their words, English then Chinese), into the scratchpad. On a yes, `sh dev/release.sh v0.2.1 NOTES`
-tags main, moves release to it and publishes the notes as the Latest release. It refuses unless CI passed
-on that commit and, when the scripts, vendor/, SKILL.md or references/ changed since the last
-release, TRIALS.md gained a run after the last such change. Mark the ROADMAP items it ships with it.
+With the proposal, show the notes it would publish (`python3 dev/changelog.py notes`, after the
+move below) and the two summary lines you drafted: what the release is about, English then Chinese.
+On a yes: in CHANGELOG.md, move Unreleased's entries under `## v0.2.1 · YYYY-MM-DD` with the summary,
+leaving Unreleased empty; commit (`release: v0.2.1`), push, and when CI passes run `sh dev/release.sh
+v0.2.1`. It tags main and publishes the release, the notes and the install bundle, and refuses
+unless CI passed and, when the scripts, vendor/, SKILL.md or references/ changed since the last
+release, TRIALS.md gained a run after the last such change. Strike shipped ROADMAP items; what
+shipped when lives in CHANGELOG.md.

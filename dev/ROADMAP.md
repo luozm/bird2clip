@@ -47,9 +47,11 @@
      results as today's chain. Measure one burst job the old way and the new way with
      `dev/tokens.py`; log in TRIALS.md, numbers in lessons.md, the choice in DECISIONS.md.
    - Then the clean-Mac test in LAUNCH.md runs on this version.
-   - ~~Release, check VERSION, make release the default branch~~ Done: v0.2.0 downloads with
-     `version: v0.2.0`; release is GitHub's default branch; the guide's README links follow it
-     (`blob/HEAD`, live with the next release).
+   - ~~Release, check VERSION~~ Done: v0.2.0 downloads with `version: v0.2.0`, from the latest
+     release's bundle. Main is the default branch again (DECISIONS.md). Delete the `release` branch
+     once the outside tester is done: the copy installed from it updates through it until then.
+   - The READMEs are for developers now: move what a photographer needs and the guide lacks (what
+     is tested, limits, which model) into the guide, and keep the READMEs to developers' matters.
    - A panned shot (a flock, the camera moving along it) slips the lock, and the error offers
      another reference time or span, not following, which worked (TRIALS.md).
 2. **Tests and docs in step** (DECISIONS.md, Tests and docs). In this order:

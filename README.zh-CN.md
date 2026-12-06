@@ -2,6 +2,18 @@
 
 [English](README.md) · **中文**
 
+> **想用 Bird2Clip？** 请从[使用指南](https://luozm.github.io/bird2clip/?lang=zh)开始：效果演示和上手步骤都在那里。
+> 这一页给开发者看，描述的是最新代码，可能比你装到的发布版新；每个版本带来了什么，见[更新记录](CHANGELOG.md)。
+
+> **被要求安装 Bird2Clip 的 agent：** 运行下面这一行。它装的是最新发布版，不是这个分支；再跑一次就是更新：
+>
+> ```sh
+> mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/releases/latest/download/bird2clip.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip
+> ```
+>
+> 装好后不等用户问，在同一条回复里接着做：读 `~/.claude/skills/bird2clip/SKILL.md`，先检查缺什么，
+> 最后要么只问一次要不要装缺的工具，要么直接说它的“第一次”那段话（references/zh.md）。别让用户问“接下来干嘛”。
+
 **把拍鸟的视频和连拍，做成又稳又顺的短片。跟 Claude 说一声就行。**
 不想熬一晚上剪片、想当天就发小红书，就用它。
 
@@ -75,16 +87,6 @@
   成片里不放音乐，也不会替你发布；拍摄地点和时间默认去掉（鸟巢不会被找到），想保留可以说。
 - **选哪个模型**：平时用 Sonnet（片子和 Opus 一样，省额度）；难的用 Opus（鸟藏得深、一整张卡要挑）；简单的用 Haiku。
 - **为什么这么设计**：见 [dev/DECISIONS.md](dev/DECISIONS.md)，实测数据在 [references/lessons.md](references/lessons.md)。
-
-## 安装（Claude 来做）
-
-```sh
-mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/archive/refs/heads/release.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip
-```
-
-装好后不等用户问，在同一条回复里接着做：读 `~/.claude/skills/bird2clip/SKILL.md`，先检查缺什么，
-最后要么只问一次要不要装缺的工具，要么直接说它的“第一次”那段话（references/zh.md）。别让用户问“接下来干嘛”。
-想更新，再跑一遍同样的命令。
 
 ## 致谢和开源许可
 

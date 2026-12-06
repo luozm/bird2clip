@@ -163,17 +163,25 @@ Add an entry when you make a choice the next person might undo without knowing w
 - **Checks before text; every-time rules where they are always read.** Of 13 sessions that made
   clips, 5 opened talk.md or zh.md, 1 lessons.md, none chain.md; the skill's text is about 4 % of a
   burst job's tokens.
-- **Users install the release branch, which moves only to a checked commit.** Install lines pointed
-  at main and the guide page went out on every push to it, so a change reached users at once, and a
-  check run after the push could only report what they already had. Release started where main
-  was when the change was made; the next release is the first through `dev/release.sh`.
+- **Users install the latest GitHub Release; main is the default branch and GitHub is for
+  developers.** Install lines had pointed at main, so every push reached users at once. A release
+  branch as GitHub's default kept the front page equal to what users get, but made the working
+  branch a side one, unusual, with a pull-request prompt after every push and a merge button that
+  would bypass the release checks. Photographers come through the guide page, published from each
+  release, and the READMEs say so at the top, with the install line for an agent.
+  `releases/latest/download/` is a fixed address that always serves the newest release.
 - **The owner says when to release; the agent proposes it.** CI proves only what the code alone
   decides, and the release script can see that a run was logged, not whether it went well, nor
   whether a piece of work is finished. Proposing at the end of each piece means nobody has to
   remember, and a fix that hurts users waiting is seen.
 - **Each release is published on GitHub's Releases page, with notes for users.** v0.2.0 went out
   as a tag alone, and the page still showed 0.1.0 as Latest: a visitor would take that as the
-  version they get. The notes are written at release, in users' words, and live only there.
+  version they get.
+- **The notes come from CHANGELOG.md, whose entries are written with the change and ranked then.**
+  From itemeval: an entry in the same commit, and a release that only takes what was recorded.
+  itemeval keeps an exhaustive changelog and writes curated highlights at release; here the
+  curation happens as each entry is written (New, Fixed, or Small, which only counts), so the
+  notes are the entries word for word and only the two summary lines are new at release.
 - **Version numbers are chosen at release, not planned.** Users never choose one; a number serves
   the trial log, a report and what changed between releases, and none of these needs the next number
   early. A planned number is one more thing to keep in step with the ROADMAP, and holds a fix back

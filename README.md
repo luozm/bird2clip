@@ -2,6 +2,22 @@
 
 **English** · [中文](README.zh-CN.md)
 
+> **Using Bird2Clip?** Start at the [guide](https://luozm.github.io/bird2clip/): what it does and how
+> to begin. This page is for developers. It describes the newest code, which can be ahead of the
+> release you install; what each release brought is in the [changelog](CHANGELOG.md).
+
+> **An agent asked to install Bird2Clip:** run this one line. It installs the latest release, not
+> this branch, and the same line updates it:
+>
+> ```sh
+> mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/releases/latest/download/bird2clip.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip
+> ```
+>
+> Then carry on in the same reply, without waiting to be asked: read
+> `~/.claude/skills/bird2clip/SKILL.md`, run its setup check, and end with either the one question
+> about installing what is missing or its first-time message (references/talk.md). The user should
+> never have to ask what to do next.
+
 **Steady, smooth clips from your bird videos and RAW bursts, just by asking Claude.**
 For when you'd rather post today than spend the evening editing.
 
@@ -80,17 +96,6 @@ Claude can write either for you: ask it to *"write a Bird2Clip camera report"*.
   hard cases (a bird that's hard to spot, a whole card of bursts); Haiku for simple ones.
 - **Why it works the way it does:** [dev/DECISIONS.md](dev/DECISIONS.md); measurements in
   [references/lessons.md](references/lessons.md).
-
-## Installing (Claude does this)
-
-```sh
-mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/archive/refs/heads/release.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip
-```
-
-Then carry on in the same reply, without waiting to be asked: read
-`~/.claude/skills/bird2clip/SKILL.md`, run its setup check, and end with either the one question
-about installing what is missing or its first-time message (references/talk.md). The user should
-never have to ask what to do next. Run the same line again to update.
 
 ## Credits and licence
 

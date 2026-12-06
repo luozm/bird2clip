@@ -1,0 +1,47 @@
+# Changelog
+
+What each release changed for photographers: the notes on GitHub's Releases page are made from it.
+A change users get adds an entry under Unreleased in the same commit (CLAUDE.md says how).
+
+## Unreleased
+
+### Small
+- Installs and updates come from the latest release, and the download leaves out what only developers use.
+
+## v0.2.0 · 2026-12-05
+
+Fewer steps, and Claude guides you through each clip.
+步骤更少，Claude 一路带你做完每条短片。
+
+### New
+- One command per clip: Claude takes far fewer steps, so a job uses much less of your plan (one burst: 34 steps down to 10).
+  每条短片一条命令：Claude 的步骤少了很多，用的额度也少很多（一组连拍从 34 步降到 10 步）。
+- A progress page in your browser while a clip is made, and a notification when it's ready.
+  做片时浏览器里有进度页，做好了会弹通知。
+- Claude guides you in the chat from the install on: what to send, one proposal with every setting, a plain report after each clip.
+  从安装开始，Claude 在对话里一路带着你：给什么素材、一条方案列出所有设置、每条做完用大白话汇报。
+- Every step that changes the picture is a setting you see and can turn off; a dark bird is brightened on every clip, by measurement.
+  每一项会改变画面的处理，都是你看得到、关得掉的设置；深色的鸟每条都按测量提亮。
+- Where and when you filmed is left out of the clip, so a nest stays hidden, unless you ask to keep it.
+  成片里默认不带拍摄地点和时间，鸟巢不会被找到；想保留可以说。
+- Pick a burst by giving one of its photos.
+  选连拍时，给其中一张照片就行。
+
+### Small
+- A video with no sound is reported as having none of its own, not as a burst or slow motion.
+- A full-size frame Claude opens to check a clip is kept with the work files, not beside the clip.
+
+## v0.1.0 · 2026-12-04
+
+First public version.
+第一个公开版本。
+
+### New
+- A perched bird on video, held still as if on a tripod.
+  停着的鸟（视频）：像架了三脚架一样稳。
+- A bird in flight, followed by a smooth virtual camera.
+  飞着的鸟：镜头稳稳跟着鸟。
+- RAW bursts (Sony, Nikon, Canon) made into clips: developed from the RAW, missed frames filled, slow motion without stutter.
+  RAW 连拍（索尼、尼康、佳能）做成短片：用 RAW 出片，补上漏拍的帧，慢动作不卡。
+- One file per clip, 4:3 or 3:4, sound off for music added in the app.
+  每条一个文件，4:3 或 3:4，默认静音，配乐在 App 里加。

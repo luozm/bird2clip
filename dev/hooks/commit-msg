@@ -3,7 +3,7 @@
 # Checks what is being committed, not the working folder: the docs from the index, and the
 # self-test on a copy of the committed scripts, only the groups this change reaches.
 root=$(git rev-parse --show-toplevel)
-python3 "$root/dev/checkdocs.py" --staged || exit 1
+python3 "$root/dev/checkdocs.py" --staged --message "$1" || exit 1
 changed=$(git diff --cached --name-only)
 if echo "$changed" | grep -q '^scripts/\|^vendor/'; then
   snap=$(mktemp -d "${TMPDIR:-/tmp}/bird2clip-commit.XXXXXX")

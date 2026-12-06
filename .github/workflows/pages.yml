@@ -1,10 +1,14 @@
-# Publish the guide page (assets/guide) to GitHub Pages as it is on the release branch: what users
-# install. dev/release.sh starts it after each release. It runs on main, the only branch the
-# github-pages environment lets deploy, and checks out release.
+# Publish the guide page (assets/guide) to GitHub Pages as it is in a release: what users install.
+# dev/release.sh starts it after each release with the tag. It runs on main, the only branch the
+# github-pages environment lets deploy, and checks out the tag.
 name: Guide page
 
 on:
   workflow_dispatch:
+    inputs:
+      tag:
+        description: "the release to publish the guide from, as vX.Y.Z"
+        required: true
 
 permissions:
   contents: read
@@ -24,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: release
+          ref: ${{ inputs.tag }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
