@@ -11,7 +11,7 @@ How a camera stores its files. The picture does not matter: a second of anything
 | Camera | Read and proven | Not yet checked |
 |---|---|---|
 | Sony A7 V | ARW bursts (via DNG); 4K 60p video, whose data track an .mp4 cannot hold | location in its video and photos; log and HDR video |
-| Nikon Z50 II | NEF bursts (via DNG) | video; location |
+| Nikon Z50 II | NEF bursts (via DNG) | video (4K HEVC .MOV, full range: read, never made into a clip); location |
 | Canon R8 | CR3 bursts at 40 fps (once read as 30) | developing its RAWs; video; location |
 | Fujifilm, OM System | samples carry no sub-second time, so their bursts cannot be listed | everything else |
 | None yet | — | JPEG and HEIF bursts, phone video, 1080p video |
@@ -23,13 +23,14 @@ What is in the picture: the photographer's own clips.
 | Feature | Proven on | Still needs |
 |---|---|---|
 | Lock (perched video) | Sony A7 V, 4K 60p, handheld | a phone video |
-| Follow (flight) | Sony A7 V RAW bursts, 30 fps | real flight video |
+| Follow (flight) | Sony A7 V RAW bursts, 30 fps | real flight video; a take-off; a flight burst at about 20 fps (where choppy begins); a big bird over plain sky held steady (the 10 fps osprey) |
+| A flock, the camera panning (video) | Sony A7 V 4K: the lock slipped, follow ran with its crops hopping between birds | the smoothed pan, on that clip and the Nikon Z50 II one |
 | Bursts | Sony A7 V ARW, Nikon Z50 II NEF, Canon R8 CR3 | vertical frames |
 | RIFE fill and 30 fps | Sony A7 V bursts, 12 and 5 fps | — |
 | RAW development | Sony A7 V (via DNG) landing and plain sky; Nikon Z50 II (via DNG) | Canon R8; a pale bird; several birds |
 | Dark bird (shadows.py) | Sony and Canon clips, black birds | video, pale birds, several birds |
 | Shape | 3:4; 9:16 on Sony bursts | 9:16 on video |
-| One command (make.py) | Sony A7 V: flight with missed frames, perched 5 fps, dark bird developed and JPEG, 2x slow; 4K owl video | phone video, Nikon and Canon bursts, a flying-bird video |
+| One command (make.py) | Sony A7 V: flight with missed frames, perched 5 fps, dark bird developed and JPEG, 2x slow; 4K owl video. Nikon Z50 II: a 10 fps flight, developed (outside test) | phone video, Canon bursts, a flying-bird video |
 
 ## People and machines
 
@@ -39,4 +40,5 @@ The steps are in [LAUNCH.md](LAUNCH.md); each run goes in [TRIALS.md](TRIALS.md)
 |---|---|---|
 | Install to first clip on a Mac without the tools | — | the clean-Mac test |
 | A photographer who doesn't code | once, v0.2.0: a second account on a Mac whose Homebrew another account owns (TRIALS.md) | on their own Mac |
+| What the user sees while a clip is made | phone app: no output of a running command, in the foreground or the background (TRIALS.md) | desktop Code tab and VS Code: live output in the chat and the background-tasks pane; whether the desktop shows the question dialog; whether a new conversation opens Bird2Clip from a photo alone |
 | Windows | — | everything |

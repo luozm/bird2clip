@@ -52,6 +52,8 @@ A birder who doesn't code, ideally on Pro and with a camera other than a Sony A7
   pop-ups and the hint to stop them asking again, the proposal (did they understand every choice?), the
   wait (did they know it was working?), the report after each clip, finding the clip, and getting
   it to the phone. Note every word they didn't understand.
+- Afterwards, ask whether they remember being shown settings they could change, and which. The
+  first outside tester did not: the list read as a suggestion.
 
 ## 3. Before posting
 

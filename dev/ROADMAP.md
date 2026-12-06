@@ -85,21 +85,73 @@
    - a fresh account from the guide's install line on (LAUNCH.md 1), which also tries uv downloaded
      on a Mac with none, and developing a RAW with our ExifTool;
    - the denoiser's 58 MB still comes by itself on first use, outside tools.txt and its sizes.
-4. **Launch:** the steps in [LAUNCH.md](LAUNCH.md) (v0.1.0 tagged).
-5. **Set and review page.** Each clip's settings (shape, slow motion, developed or JPEG) set on one
+4. **What the outside test asks for** (TRIALS.md, v0.2.0's outside tester; decided with the owner
+   2026-12-06). Bird2Clip should work like a video editing tool that keeps the photographer in
+   control, not like a chat. Before building, the choices go into DECISIONS.md, first the defaults
+   that can cut a wing tip or drop photos.
+   - **Check before making.** Before the settings, one quick pass with no developing (the camera's
+     embedded JPEGs, small frames) finds: a flight burst under 15 fps (choppy; flight gets no AI
+     fill; "these may work better as stills"); from one search for the bird in every frame, the bird
+     cut by the photo's edge, the bird crossing more of the photo than the window can follow, frames
+     with no bird (a video sampled through its length), spread wings wider than the window; a flock
+     or a panning camera; whether 1440 leaves the lock room. The same pass estimates the time step
+     by step, tuned by this Mac's own times from earlier runs; the docs give no timings. Problems
+     found: stop and show them with the settings. None found and the request says what it wants:
+     "checked, nothing found", and go. None found and nothing asked: stop at the settings.
+   - **What a problem offers.** The bird runs too far: by default a smaller window that holds the
+     body steady (as large as keeps the body in the middle), saying first about how many frames lose
+     a wing tip; or the whole bird, moving. A cut or missing bird at the start or end of a burst:
+     drop those photos (start and end only, never the middle); in the middle: go on and say where.
+     A perched video the bird leaves: keep the part with the bird; or all of it; or follow. A flock
+     or a panning camera: by default the camera's own pan smoothed (shake out, pan kept, a little
+     cropped); or as shot; or follow one bird. Under 15 fps in flight: as shot, or not at all. The
+     report's "bird whole" no longer counts a bird cut short by the photo's edge.
+   - **Follow the body or the whole box?** Measure first, on the osprey and the landing, how far each
+     centre jumps from frame to frame; change only if the body is clearly steadier and the landing
+     no worse.
+   - **Take-off**, never run: a made-up burst in the self-test (a long perched start, then spread
+     wings: the whole bird in every frame), and the landing clip played backward to watch the
+     window move ahead of the bird. Until a real one is run, say take-offs are untested.
+   - **Settings as a menu:** Claude Code's question dialog, titled "Bird2Clip · settings for this
+     clip": problems first, then the two or three settings most likely changed, the rest listed as
+     defaults. Several bursts at once: shared settings asked once, a burst with a problem on its own.
+     Where the dialog does not show, a numbered table. Settings the user changed are kept on the Mac
+     and offered next time as "your last choice".
+   - **Three messages per clip, always alike:** settings; start (about how long, a notification when
+     done); result (the file, where it is in Finder's words with the folder opened, what was done,
+     what to watch).
+   - **One preview per clip,** cropped to what it shows, opened with a line on what it is, and the
+     user asked to look and confirm it is the bird they meant.
+   - **Folders and versions:** clips go to Movies/Bird2Clip; a remake keeps its number and adds -v2,
+     -v3; nothing is overwritten.
+   - **No command needed,** said after install and after each clip. Install in one conversation,
+     clips in a new one. After 3 clips, when new material comes, offer once to start a new
+     conversation ("use Bird2Clip to make a clip", then drag the files in).
+   - **What Bird2Clip cannot do:** say so, say exactly how Claude would do it by hand and that the
+     checks will not run; only on a yes; the file marked unchecked; offer to report the need.
+   - **Still open, tests first:** does a running command's output show live in the desktop app's Code
+     tab and in VS Code, in the chat and in the background-tasks pane (the phone shows neither,
+     TRIALS.md)? Does the desktop app show the question dialog? Then choose between the progress page
+     as a setting, off by default, and progress printed as it runs. Before the docs give the
+     new-conversation line, try a new conversation with a photo alone and with that sentence.
+   - Prove: made-up clips for each check and for dropping photos (the self-test has no burst yet);
+     the osprey, the landing and both flock clips for the window; LAUNCH.md asks the next tester
+     about the settings.
+5. **Launch:** the steps in [LAUNCH.md](LAUNCH.md) (v0.1.0 tagged).
+6. **Set and review page.** Each clip's settings (shape, slow motion, developed or JPEG) set on one
    page before the work, and the finished clips side by side afterwards, each kept or redone.
    Copy one line back to Claude; the chat way stays. Builds on `make.py`.
-6. **Usable bursts of the same moment.** For one bird at about the same time: which bursts can be
+7. **Usable bursts of the same moment.** For one bird at about the same time: which bursts can be
    used, and where they join across missed frames or a change of speed.
-7. **Pick grid.** The burst sheet as moving previews: tick bursts, fix a species.
-8. **More ways to run it.** Claude's free plan as a plugin, and other agent apps besides Claude Code.
+8. **Pick grid.** The burst sheet as moving previews: tick bursts, fix a species.
+9. **More ways to run it.** Claude's free plan as a plugin, and other agent apps besides Claude Code.
    Needs: what each can run locally (the chain needs the Mac's GPU and the photo folders), how a
    skill or plugin is installed there, and the permission and progress-page flow in each.
-9. **More cameras and brands.** Fujifilm, OM System, Panasonic and others. The Fuji and OM samples
+10. **More cameras and brands.** Fujifilm, OM System, Panasonic and others. The Fuji and OM samples
    carried no sub-second time (TRIALS.md), so their bursts must be found another way (file order and a time step,
    or the maker notes); developing needs each RAW read (LibRaw or Adobe DNG Converter). Also Canon
    development, upright bursts, phone video, JPEG and HEIF bursts.
-10. **Test on an Intel Mac** (and keep the clean-Mac test in LAUNCH.md current). "Works with today"
+11. **Test on an Intel Mac** (and keep the clean-Mac test in LAUNCH.md current). "Works with today"
    says Apple Silicon until then.
 
 ## Later

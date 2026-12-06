@@ -281,6 +281,27 @@ No places, names or file paths.
   whether to call the skill again for each clip; could not find the changed versions in the folder;
   and saw previews open without being told why.
 - About 10.6 M tokens read over 89 model calls for the six clips.
+- Re-checked with the owner from the session and run logs:
+  - Osprey: follow.py measured the failure, and the report's one line hid it. The window, at its
+    largest (3960x2970 of 5568x3712), sat at the photo's edge in 9 of 17 frames; the bird was 363 px
+    off centre (median), against the landing's 67 px and 0 frames. The head crossed about 65 % of the
+    photo's width and 53 % of its height; the window could move 29 % and 20 %. The photo's edge, not
+    the plain sky, kept the bird from being held in place.
+  - "Bird whole" asks whether the box is inside the window; a box cut short by the photo's edge counts.
+  - Landing: the see-through tail is made frames 41 and 42, judged 0.043 and 0.033 (the two highest
+    of the eleven, under the 0.06 floor).
+  - Osprey smoothed to 30 fps: the made frames' median was 0.085, so three times it held nothing;
+    the 0.12 line held the 6.
+  - Time: developing ran 6.0 s a frame, as the rule says; the estimate left out the rest (export
+    31 s, follow 21 s, fill 54 s, check 13 s). The owl spent 1:45 on 1440 before 1080, and 1:25 checking.
+  - A burst sheet with one burst is 1530x168: two 150 px crops, the rest white. That is what opened.
+  - Read per call: 43 k before anything, 90 k once installed (what Claude read to vet the install),
+    then 15-25 k more per clip, 183 k by the fourth; 8-12 calls and 2-4 images a clip. SKILL.md was
+    loaded four times: the user typed /bird2clip three times.
+  - Asked later, the user did not remember being shown settings: "Here's what I suggest", the
+    choices in brackets, did not read as something to change.
+- Re-checked on the phone app (Remote Control), a command printing a line a second for 20 s: in the
+  foreground only the command showed; run in the background, its task opened with no output.
 
 ## 2026-12 · after v0.2.0 · Sony A7 V · a 4K video and RAW folders · the tools setup.sh installs, against Homebrew's
 
