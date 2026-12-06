@@ -314,3 +314,10 @@ No places, names or file paths.
   and 12 frames at 30 fps, none missed.
 - Not tried: a Mac with no uv (uv from the tools folder), developing a RAW with this ExifTool, a
   fresh account from the install line on.
+
+## 2026-12 · after v0.2.0 · Sony A7 V · 4K video · setup.sh as it will ship, then a clip from cold
+
+- setup.sh into an empty tools folder (RIFE and the detector already there): the plan asked for
+  62 MB with one question; --install took 4 s and then said all was ready.
+- With uv's cached environments cleared, as on a first run: the 2 s Sony clip followed the same way
+  (bird whole 120/120, background jerk 1.7/4.8 px), with place and time removed, in 85 s.
