@@ -72,6 +72,18 @@ Add an entry when you make a choice the next person might undo without knowing w
   and the question's "Choose Allow on the next prompt" pointed at nothing: in the app's own mode no
   prompt came, and had the agent taken the Allow for a yes, 1.8 GB would have come unasked. So the
   ask says size and folder and asks; `next:` runs on the yes.
+- **Scripts run on Bird2Clip's own Python, pinned in tools.txt.** A PATH trace after v0.3.0 showed
+  uv running macOS's `python3` to see what it is, and `install_name_tool` when it installs a Python
+  of its own: on a Mac without Apple's developer tools each is a stub that pops up their installer,
+  and a second account on a Mac that has them cannot show it. A standalone Python (python-build-
+  standalone, checked against its published SHA-256) given to uv, with its own downloads and any
+  building from source off, runs none of them; the self-test runs scripts with stand-ins for those
+  stubs first on the PATH, and fails if one is called.
+- **Everything Bird2Clip installs stays in one folder, so it can be removed whole.** uv's downloads
+  (the bird finder's 1.4 GB of packages) went to uv's shared cache, mixed with other programs'; they
+  now go to Bird2Clip's folder (run.sh). `setup.sh --uninstall` says what goes and what stays, asks,
+  and removes that folder and the installed skill, never a developer's checkout. The user's clips
+  stay, and so does Adobe DNG Converter, which they installed from Adobe.
 - **Adobe DNG Converter comes up when a burst needs it, not at setup.** Said at setup it named
   cameras the user may not have, gave no steps, and was said even with the converter there. Which
   RAWs need it is LibRaw's answer, so `bursts.py list` asks LibRaw (one RAW per camera) and the

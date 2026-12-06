@@ -71,8 +71,9 @@
 
 ## 详细说明
 
-- **会装哪些东西**（装之前会先问你）：ffmpeg、ExifTool、uv、识别鸟的模型和 AI 插帧工具，只装一次，
-  都装在它自己的文件夹里：不用输密码，也不用 Homebrew。每个下载都固定版本、核对校验值，清单和大小见
+- **会装哪些东西**（装之前会先问你）：它自己的 Python、uv、ffmpeg、ExifTool、识别鸟的模型和 AI 插帧工具，
+  只装一次，都装在它自己的文件夹里：不用输密码，不用 Homebrew，也不会弹出 Apple 开发者工具的安装窗口。
+  跟 Claude 说“卸载 Bird2Clip”，就全部删干净，你的片子留着。每个下载都固定版本、核对校验值，清单和大小见
   [scripts/tools.txt](scripts/tools.txt)。LibRaw 读不了的 RAW（目前是索尼 A7 V 和尼康 Z50 II）要经过免费的
   [Adobe DNG Converter](https://helpx.adobe.com/camera-raw/using/adobe-dng-converter.html) 才能用 RAW 出片：
   某组连拍用得上时，Claude 会提起，并说清怎么装。它的安装程序会要密码；用相机直出就不用。

@@ -36,10 +36,12 @@ with stand-ins first on the PATH that log what is called (TRIALS.md, v0.3.0).
    (`~/.claude/projects/<folder>/<session>.jsonl`) to `/Users/Shared` and make it readable there
    (`chmod a+r`: it is copied private to the test user); from the owner's user, run
    `python3 dev/tokens.py` on it.
-8. Clean up: delete the test user with its home folder (the skill, models, RIFE, denoiser, uv cache,
-   clips and the Claude sign-in go with it), then `/Users/Shared/bird2clip-test` and the transcript.
-   Nothing was installed for the whole Mac.
-9. Fix what broke, push, tag a patch release, run again until it goes through untouched.
+8. Say "uninstall Bird2Clip". Does it say what goes and what stays, ask once, and then leave
+   neither `~/.claude/skills/bird2clip` nor `~/.local/share/bird2clip`, with the clips still in
+   Movies? In Terminal, `ls -a ~ ~/.local/share ~/.cache` should show nothing of Bird2Clip's.
+9. Clean up: delete the test user with its home folder (the Claude sign-in and the clips go with it),
+   then `/Users/Shared/bird2clip-test` and the transcript. Nothing was installed for the whole Mac.
+10. Fix what broke, push, tag a patch release, run again until it goes through untouched.
 
 ## 2. Outside tester
 

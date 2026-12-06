@@ -5,7 +5,13 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+### New
+- Ask Claude to uninstall Bird2Clip: it removes the skill and everything it installed, after telling you what goes. Your clips stay.
+  跟 Claude 说“卸载 Bird2Clip”：先告诉你会删掉什么，再删掉技能和它装的所有东西。你的片子留着。
+
 ### Fixed
+- No window asking to install Apple's developer tools: Bird2Clip brings its own Python and never builds anything on your Mac.
+  不会再弹窗要你安装 Apple 的开发者工具：Bird2Clip 自带 Python，也从不在你的 Mac 上现场编译。
 - Before installing, Claude asks one plain question: how much, into which folder, and whether to go ahead. Nothing is installed until you say yes.
   安装前 Claude 只问一句：装多大、装在哪个文件夹、现在装不装。你说装才开始。
 - Adobe DNG Converter comes up only when a burst's RAWs need it, with the steps to install it and a check that it is found. When it is installed already, Claude says so.

@@ -21,7 +21,7 @@ them, write only to `WORK` and `OUT`. ffmpeg-skill's tools write beside their in
 `sh BC/setup.sh` checks and prints its plan, one line each; only its `ask:` is for the user. Say it
 in their words, nothing added, and run its `next:` on their yes. `stop:` means this Mac can't run
 Bird2Clip. Right after the skill is installed, and when the tools are in, go straight on to the
-first-time message: the user never asks "what now?".
+first-time message: the user never asks "what now?". To remove Bird2Clip: `--uninstall`, the same way.
 
 ## 1. Offer the menu first
 

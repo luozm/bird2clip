@@ -2,15 +2,18 @@
 # Bird2Clip's setup: what this Mac has, and what Bird2Clip installs into its own folder. Nothing
 # here needs a password, Homebrew or Apple's developer tools.
 #
-#   sh setup.sh              # checks only, and prints the plan
-#   sh setup.sh --install    # after the user's go: installs what is missing, then the plan again
+#   sh setup.sh                    # checks only, and prints the plan
+#   sh setup.sh --install          # after the user's yes: installs what is missing, then the plan again
+#   sh setup.sh --uninstall        # what removing Bird2Clip takes away and what stays, and the question
+#   sh setup.sh --uninstall --yes  # after the user's yes: removes the skill and everything it installed
 #
 # The plan, one line each: version; stop (this Mac cannot run it); ready (with Adobe DNG Converter
 # when it is there); install (with sizes); ask (the one question for the user, and all they are told
 # about it); next (the command to run on their yes, or the first-time message). --install also
 # prints installing / installed / error lines.
 # What is installed, from where, how big: tools.txt beside this file. Each download is checked
-# against the SHA-256 its maker publishes before anything is put in place.
+# against the SHA-256 its maker publishes before anything is put in place. All of it, and uv's
+# downloads (run.sh), stays in one folder, so removing Bird2Clip leaves nothing else behind.
 # Plain sh, not python3: on a Mac without Apple's developer tools, python3 pops up an installer.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
@@ -18,8 +21,13 @@ share="${BIRD2CLIP_MODELS:-$HOME/.local/share/bird2clip}"
 list="${BIRD2CLIP_TOOLS:-$here/tools.txt}"
 bin="$share/bin"
 dng="${BIRD2CLIP_DNG:-/Applications/Adobe DNG Converter.app/Contents/MacOS/Adobe DNG Converter}"
-case "$share" in "$HOME"/*) where="~${share#"$HOME"}" ;; *) where=$share ;; esac
 TAB=$(printf '\t')
+copy=$(cd "$here/.." && pwd -P)
+case "$copy" in */.claude/skills/bird2clip) skill=$copy ;; *) skill="" ;; esac    # an installed copy, never a developer's checkout
+
+home=$(cd "$HOME" 2>/dev/null && pwd -P || echo "$HOME")
+tilde() { case "$1" in "$HOME"/*) echo "~${1#"$HOME"}" ;; "$home"/*) echo "~${1#"$home"}" ;; *) echo "$1" ;; esac; }
+where=$(tilde "$share")
 
 version=$(cat "$here/../VERSION" 2>/dev/null || true)
 case "$version" in ''|'$Format'*) version=$(git -C "$here/.." describe --tags 2>/dev/null || echo unknown) ;; esac
@@ -88,9 +96,7 @@ install() {
       https://*|file://*) fetch "$name" "$dest" "$src" "$sum" ;;
       "sh "*) BIRD2CLIP_RIFE="$share/rife-ncnn-vulkan" sh "$here/${src#sh }" </dev/null >"$tmp/log" 2>&1 \
                 || { echo "error: $name: $(tail -1 "$tmp/log")"; false; } ;;
-      "run "*) uv="$bin/uv"; [ -x "$uv" ] || uv=$(command -v uv)
-               script=${src#run }; args=${script#* }; script=${script%% *}
-               BIRD2CLIP_MODELS="$share" "$uv" run -q "$here/$script" $args </dev/null >"$tmp/log" 2>&1 \
+      "run "*) BIRD2CLIP_MODELS="$share" sh "$here/run.sh" ${src#run } </dev/null >"$tmp/log" 2>&1 \
                 || { echo "error: $name: $(tail -1 "$tmp/log")"; false; } ;;
     esac && echo "installed: $name" || failed=1
   done < "$list"
@@ -98,8 +104,39 @@ install() {
   [ "$failed" = 0 ]
 }
 
-case "${1:-}" in
-  "") plan ;;
-  --install) install ;;
-  *) echo "usage: sh setup.sh [--install]"; exit 2 ;;
+kb() { du -sk "$1" 2>/dev/null | cut -f1; }
+
+uninstall_plan() {
+  gone=""; kb=0
+  [ -n "$skill" ] && { gone="the skill ($(tilde "$skill"))"; kb=$((kb + $(kb "$skill"))); }
+  [ -d "$share" ] && { gone="$gone${gone:+; }its tools and downloads ($where)"; kb=$((kb + $(kb "$share"))); }
+  keep="the user's clips (~/Movies/RedNote); Claude Code's own settings"
+  [ -x "$dng" ] && keep="$keep; Adobe DNG Converter, which the user installed from Adobe (they can drag it from Applications to the Trash)"
+  [ -n "$skill" ] || keep="$keep; this copy of Bird2Clip, which is not an installed skill ($(tilde "$copy"))"
+  [ -d "$HOME/.cache/uv" ] && keep="$keep; uv's shared downloads (~/.cache/uv), which other programs use too, and older versions of Bird2Clip did"
+  echo "version: $version"
+  echo "remove: ${gone:-nothing, as Bird2Clip installed nothing here}${gone:+; $(size $((kb * 1024))) in all}"
+  echo "keep: $keep"
+  [ -n "$gone" ] || return 0
+  echo "ask: Remove Bird2Clip and everything it installed, $(size $((kb * 1024)))? Your clips stay."
+  echo "next: sh $here/setup.sh --uninstall --yes"
+}
+
+uninstall() {
+  case "$share" in */bird2clip) ;; *) echo "error: $share is not Bird2Clip's own folder; nothing was removed"; exit 1 ;; esac
+  failed=0
+  for d in "$share" ${skill:+"$skill"}; do
+    [ -d "$d" ] || continue
+    rm -rf "$d" && echo "removed: $(tilde "$d")" || { echo "error: could not remove all of $(tilde "$d")"; failed=1; }
+  done
+  echo "next: tell the user Bird2Clip and everything it installed are gone, and their clips stay in Movies, in RedNote"
+  [ "$failed" = 0 ]
+}
+
+case "${1:-} ${2:-}" in
+  " ") plan ;;
+  "--install ") install ;;
+  "--uninstall ") uninstall_plan ;;
+  "--uninstall --yes") uninstall ;;
+  *) echo "usage: sh setup.sh [--install | --uninstall [--yes]]"; exit 2 ;;
 esac

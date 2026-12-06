@@ -30,14 +30,25 @@ as on CI, and dev/release.sh refuses a skip:
  8. muted by default: the clip has no sound track, and the report says so.
 Setup (setup.sh), on made-up downloads into a made-up tools folder, no network:
  9. on its own it only reads, and plans what is missing, with sizes and one question;
-10. --install puts each tool in place, checked, and then says all is ready;
-11. a download that does not match its published SHA-256 is not installed.
+10. the question asks, with the size and the folder, and points at no prompt; a converter that
+    is not there is not brought up;
+11. Adobe DNG Converter, when there, is named as ready;
+12. --install puts each tool in place, checked, and then says all is ready;
+13. a download that does not match its published SHA-256 is not installed.
+Uninstall (setup.sh --uninstall), in a made-up home folder:
+14. on its own it removes nothing, and says what goes, what stays, and asks;
+15. with --yes it removes the installed skill and its tools folder, and nothing beside them;
+16. a developer's checkout is never removed.
+Own Python (run.sh), with logging stand-ins for the developer-tools stubs first on the PATH;
+skipped where Bird2Clip's Python is not installed, as on CI, and dev/release.sh refuses a skip:
+17. scripts run on Bird2Clip's own Python and run none of them.
 Each need is checked once, at the cheapest level that proves it.
 Writes only to a temporary folder. Exit 0 when none fails.
 """
 from __future__ import annotations
 
 import hashlib
+import shutil
 import io
 import json
 import os
@@ -277,8 +288,71 @@ def setup_checks(tmp: Path) -> list:
     return results
 
 
+def uninstall_checks(tmp: Path) -> list:
+    home = tmp / "home"
+    skill, share = home / ".claude/skills/bird2clip", home / ".local/share/bird2clip"
+    keep = [home / "Movies/RedNote/2026-01-01-place-kite/1-landing.mp4", home / ".claude/skills/other/SKILL.md",
+            home / ".local/share/other/file", home / ".cache/uv/file"]
+    for f in [skill / "VERSION", share / "bin/ffmpeg", share / "uv-cache/file", *keep]:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text("made up\n")
+    shutil.copytree(HERE, skill / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
+
+    def remove(setup: Path, *args: str) -> tuple[int, dict]:
+        r = subprocess.run(["sh", str(setup), "--uninstall", *args], capture_output=True, text=True,
+                           env={k: v for k, v in os.environ.items() if not k.startswith("BIRD2CLIP_")} | {"HOME": str(home)})
+        said: dict = {}
+        for x in r.stdout.splitlines():
+            key, _, rest = x.partition(": ")
+            said.setdefault(key, []).append(rest)
+        return r.returncode, said
+
+    code, said = remove(skill / "scripts/setup.sh")
+    results = [(code == 0 and skill.exists() and share.exists() and "clips" in " ".join(said.get("keep", []))
+                and len(said.get("ask", [])) == 1 and "--yes" in " ".join(said.get("next", [])),
+                "on its own it removes nothing, and says what goes, what stays, and asks", f"remove: {said.get('remove')}")]
+    code, said = remove(skill / "scripts/setup.sh", "--yes")
+    left = [str(f.relative_to(home)) for f in keep if not f.exists()]
+    results.append((code == 0 and not skill.exists() and not share.exists() and not left,
+                    "with --yes it removes the installed skill and its tools folder, and nothing beside them",
+                    f"removed: {said.get('removed')}; lost: {left or 'nothing else'}"))
+    share.mkdir(parents=True)
+    code, said = remove(HERE / "setup.sh", "--yes")
+    results.append(((HERE / "setup.sh").exists() and not share.exists(),
+                    "a developer's checkout is never removed", f"removed: {said.get('removed')}"))
+    return results
+
+
+STUBS = ["python3", "python", "install_name_tool", "xcrun", "cc", "clang", "git", "make"]
+
+
+def python_checks(tmp: Path) -> list:
+    from _tools import SHARE
+    what = "scripts run on Bird2Clip's own Python and run none of the developer-tools stubs"
+    if not (SHARE / "bin/python").exists():
+        return [(None, what, "Bird2Clip's Python is not installed here: sh scripts/setup.sh --install")]
+    stubs, log, share = tmp / "stubs", tmp / "called.log", tmp / "share"
+    stubs.mkdir()
+    for name in STUBS:                                # on a Mac without the developer tools, each pops up their installer
+        (stubs / name).write_text(f"#!/bin/sh\necho \"{name} $*\" >> {log}\nexit 1\n")
+        (stubs / name).chmod(0o755)
+    (share / "bin").mkdir(parents=True)               # its tools folder, but nothing uv has cached or installed before
+    (share / "bin/python").symlink_to(SHARE / "bin/python")
+    uv = SHARE / "bin/uv" if (SHARE / "bin/uv").exists() else Path(shutil.which("uv") or "uv")
+    env = {k: v for k, v in os.environ.items() if k in ("HOME", "TMPDIR")}     # as on a clean Mac: no conda, no venv
+    env |= {"BIRD2CLIP_MODELS": str(share), "UV_PYTHON_INSTALL_DIR": str(tmp / "no-pythons"),
+            "PATH": os.pathsep.join([str(stubs), str(uv.parent), "/usr/bin", "/bin", "/usr/sbin", "/sbin"])}
+    runs = [subprocess.run(["sh", str(HERE / "run.sh"), *s, "--help"], capture_output=True, text=True, env=env)
+            for s in (["finish.py"], ["fs.py", "look"])]   # no packages to fetch: no network
+    called = log.read_text().splitlines() if log.exists() else []
+    return [(all(r.returncode == 0 for r in runs) and not called, what,
+             f"exit {[r.returncode for r in runs]}; called: {[c[:40] for c in called] or 'none'}")]
+
+
 GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("setup", ["setup.sh"], setup_checks, 5),
+          ("uninstall", ["setup.sh"], uninstall_checks, 3),
+          ("own-python", ["run.sh"], python_checks, 1),
           ("finish", ["finish.py"], finish_checks, 2),
           ("report-words", ["make.py"], words_checks, 1),
           ("whole-clip", ["make.py"], clip_checks, 2)]

@@ -82,8 +82,9 @@
    in Bird2Clip's own folder, every script through `run.sh` (DECISIONS.md; TRIALS.md). ~~A fresh
    account from the install message on, uv downloaded on a Mac with none, a RAW developed with our
    ExifTool~~ done in v0.3.0 (TRIALS.md). What that run and a PATH trace found:
-   - uv runs `python3` and `install_name_tool`, which pop up Apple's developer-tools installer on a
-     Mac without them: a pinned Python in tools.txt, given to uv, with its downloads off;
+   - ~~uv runs `python3` and `install_name_tool`, which pop up Apple's developer-tools installer on
+     a Mac without them~~ done: a pinned Python given to uv, its downloads and builds off; its
+     packages in Bird2Clip's folder, which `setup.sh --uninstall` removes whole;
    - ~~the ask points at an Allow prompt that may never come~~ done: it asks, with size and folder,
      `next:` runs on the yes, and nothing else is said;
    - ~~install.txt sends Claude to SKILL.md's Setup, so it misses the paths above it~~ done: from the top;

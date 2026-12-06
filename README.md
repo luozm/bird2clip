@@ -74,8 +74,10 @@ Claude can write either for you: ask it to *"write a Bird2Clip camera report"*.
 
 ## Details
 
-- **What it installs** (after asking): ffmpeg, ExifTool and uv, the bird detector and the
-  in-between frame maker, once, into its own folder: no password and no Homebrew. Each download is
+- **What it installs** (after asking): its own Python, uv, ffmpeg and ExifTool, the bird detector
+  and the in-between frame maker, once, into its own folder: no password, no Homebrew, and nothing
+  that pops up Apple's developer tools. Ask Claude to uninstall Bird2Clip, and all of it goes; your
+  clips stay. Each download is
   pinned and checked; the list, with sizes: [scripts/tools.txt](scripts/tools.txt). RAWs that
   LibRaw can't read (so far Sony A7 V and Nikon Z50 II) are developed through the free
   [Adobe DNG Converter](https://helpx.adobe.com/camera-raw/using/adobe-dng-converter.html): Claude
