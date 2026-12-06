@@ -70,8 +70,11 @@ setup.sh 的 `ready:` 里有 Adobe DNG Converter 时，最后加一句：“你�
 ## Adobe DNG Converter
 
 有些相机的 RAW，要经过 Adobe 的免费工具 DNG Converter 才能用 RAW 出片。`bursts.py list` 说到时（`develop:`），方案第一行是：
-“**出片**：相机直出，快（也可以用 RAW 出片，要先装 Adobe 的免费工具 DNG Converter：想装就说）”。用户要装时：
+“**出片**：相机直出，快（也可以用 RAW 出片：Bird2Clip 读 RAW 用的开源工具还不认识这台相机的 RAW 格式，要先装 Adobe 的免费工具
+DNG Converter；想装就说）”。用户要装时：
 
+> 它会把每张 RAW 的副本转成通用的 DNG 格式，那个工具就能读了；你的原片不动。
+>
 > 1. 打开 helpx.adobe.com/camera-raw/using/adobe-dng-converter.html，下载 macOS 版。
 > 2. 打开下载的文件，按提示一步步装好，它会装进“应用程序”。中间会要 Mac 开机密码，那是 Adobe 的安装程序要的。
 > 3. 装好回来说“好了”，我检查一下能不能认到。
