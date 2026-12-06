@@ -86,7 +86,7 @@
      Mac without them: a pinned Python in tools.txt, given to uv, with its downloads off;
    - ~~the ask points at an Allow prompt that may never come~~ done: it asks, with size and folder,
      `next:` runs on the yes, and nothing else is said;
-   - install.txt sends Claude to SKILL.md's Setup, so it misses the paths above it: read it whole;
+   - ~~install.txt sends Claude to SKILL.md's Setup, so it misses the paths above it~~ done: from the top;
    - ~~Adobe DNG Converter, said at setup though found, by camera name, with no steps~~ done: setup's
      `ready:` names it; the burst list says when a camera's RAWs need it, the proposal offers it;
    - the denoiser's 58 MB still comes by itself on first use, outside tools.txt and its sizes.
