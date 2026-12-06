@@ -19,6 +19,9 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 - When installing, Claude reads Bird2Clip's instructions from the top, so its working files go to its own folder, not the one you opened.
   安装时 Claude 会从头读 Bird2Clip 的说明，工作文件放进它自己的文件夹，不会放进你打开的文件夹。
 
+### Small
+- The size given before installing is the space the tools take on your Mac, about 1.1 GB, where it said 1.9 GB.
+
 ## v0.3.0 · 2026-12-06
 
 Installing is simpler: one short message, no password and no Homebrew.

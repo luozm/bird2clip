@@ -1,11 +1,12 @@
 # What setup.sh installs into Bird2Clip's tools folder (scripts/_tools.py), in this order, one line
 # each, tab-separated: name; what it becomes in the folder; where it comes from (an address, or one
-# of our scripts); the SHA-256 its maker publishes (- for a script, which checks its own); its size
-# in bytes, for the question to the user. Pinned: a new version is a new line, tried on real clips.
-uv	bin/uv	https://github.com/astral-sh/uv/releases/download/0.13.13/uv-aarch64-apple-darwin.tar.gz	9e859ab62a9ad9a37ad8f33bb6982fd1529f1d6cd166355b77eb30fec703a5e5	14775736
-python3.13	bin/python	https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.13.18%2B20261201-aarch64-apple-darwin-install_only_stripped.tar.gz	268742d897c489ab565f7d6d00079ddf27cf5960abae4901dfb9abe51a774474	25542879
-ffmpeg	bin/ffmpeg	https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip	1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1	28623086
-ffprobe	bin/ffprobe	https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffprobe.zip	6ef2df5f575042923a28537ab37adf936f28bf3e7b85de23a1447ed447ec1dbd	28541295
-exiftool	bin/exiftool	https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.65.tar.gz/download	bf3b7b3ab7da81a22245f53b77929cddcb1c5d22aeb9d77bb55905e265338b01	8032274
-frame maker (RIFE)	rife-ncnn-vulkan/rife-ncnn-vulkan	sh install_rife.sh	-	458000000
-bird finder (YOLO11)	uv-cache	run detect.py --fetch	-	1450000000
+# of our scripts); the SHA-256 its maker publishes (- for a script, which checks its own); the space
+# it takes once installed, in bytes, for the question to the user. Pinned: a new version is a new
+# line, tried on real clips.
+uv	bin/uv	https://github.com/astral-sh/uv/releases/download/0.13.13/uv-aarch64-apple-darwin.tar.gz	9e859ab62a9ad9a37ad8f33bb6982fd1529f1d6cd166355b77eb30fec703a5e5	29089792
+python3.13	bin/python	https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.13.18%2B20261201-aarch64-apple-darwin-install_only_stripped.tar.gz	268742d897c489ab565f7d6d00079ddf27cf5960abae4901dfb9abe51a774474	75403264
+ffmpeg	bin/ffmpeg	https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffmpeg.zip	1f66e9a690a7f1c9e60b012379f8869c11818d1797f45b21dbb2f2564ba61ae1	66850816
+ffprobe	bin/ffprobe	https://ffmpeg.martin-riedl.de/download/macos/arm64/1795207104_9.1/ffprobe.zip	6ef2df5f575042923a28537ab37adf936f28bf3e7b85de23a1447ed447ec1dbd	66658304
+exiftool	bin/exiftool	https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.65.tar.gz/download	bf3b7b3ab7da81a22245f53b77929cddcb1c5d22aeb9d77bb55905e265338b01	36139008
+frame maker (RIFE)	rife-ncnn-vulkan/rife-ncnn-vulkan	sh install_rife.sh	-	36491264
+bird finder (YOLO11)	uv-cache	run detect.py --fetch	-	804401152

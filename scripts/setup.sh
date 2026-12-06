@@ -104,7 +104,11 @@ install() {
   [ "$failed" = 0 ]
 }
 
-kb() { du -sk "$1" 2>/dev/null | cut -f1; }
+kb() {      # a folder's space; uv's environments are clones of its downloads, so they take almost none of their own
+  all=$(du -sk "$1" 2>/dev/null | cut -f1)
+  for e in "$1"/uv-cache/environments-v*; do [ -d "$e" ] && all=$((all - $(du -sk "$e" | cut -f1))); done
+  echo "${all:-0}"
+}
 
 uninstall_plan() {
   gone=""; kb=0
