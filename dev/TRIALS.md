@@ -244,3 +244,12 @@ No places, names or file paths.
 - ffmpeg's and img2webp's animation encoders (even all key frames) left a patchwork of 16 px blocks
   in the blurred sky; each frame by cwebp, joined by webpmux: none.
 - The guide's followed clip is the same burst, rebuilt too. Watched by the photographer: "good".
+
+## 2026-12 · after v0.1.0 · Sony A7 V · 4K 60p video, a flock of sanderlings, the camera panning along it · place and time removed, muted
+
+- The source carried 17 date fields and no location; the clip carries neither (exiftool, embedded
+  data included), keeps its BT.709 labels and has no sound track.
+- Held still, the lock slipped (jumps up to 380 px): the camera pans along the flock. The error
+  offered another reference time or a shorter span, not following. Followed instead: scene mode,
+  bird whole 120/120, background jerk 1.7/4.8 px; 2 s in 63 s.
+- On the sheet the crops pass from one bird to another as the camera pans.
