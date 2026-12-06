@@ -253,3 +253,31 @@ No places, names or file paths.
   offered another reference time or a shorter span, not following. Followed instead: scene mode,
   bird whole 120/120, background jerk 1.7/4.8 px; 2 s in 63 s.
 - On the sheet the crops pass from one bird to another as the camera pans.
+
+## 2026-12 · v0.2.0 · Sony A7 V, Nikon Z50 II · outside tester's first install, a second account on a Mac; 2 RAW bursts, 2 videos · six clips
+
+- Install message to ready: 9 min, plus 4 min for the Adobe DNG Converter. Her Claude read the
+  GitHub pages through a helper; the harness marked setup.md's text on permission rules as
+  instruction-shaped, and a plain look-around command was then refused by the safety classifier.
+  It did not run the README's line: it downloaded to a temporary folder, read SKILL.md, setup.md
+  and both install scripts, searched every script for network calls, then copied the files in.
+- Homebrew belonged to the other account. The setup check still said it was ready; installing
+  failed (not writable), then Homebrew was too old for the macOS version and git refused its
+  folder. Fixed with an ownership change the user typed, a git safe-directory entry and an update.
+  The other account's name, shown in the chat, confused the user.
+- Homebrew's current ffmpeg has no drawtext: look.py sheets carry no time stamps.
+- Landing burst, Sony RAW: "it looks good"; the tail is soft and see-through at about 1.4 s and the
+  judge held nothing. Said about 6 min, took 7.2.
+- Owl video: no bird found against moss at 0 s; a marked point worked; 1440 fell back to 1080.
+  Said about 4 min, took 5.3.
+- Osprey flight burst, Nikon RAW, 10 fps: followed in frame mode over plain sky, "jerky", "the
+  moving trajectory is nonsense". By hand, outside what the skill offers: smoothing to 30 fps
+  dissolved the wings, and the judge held 6 of 32 made frames, letting broken ones through; a
+  hand-marked, head-centred version still shifts near the photo's edges. The report said the bird
+  was whole in 17/17 frames though the photo's edge cuts it in some. Leaving out one photo needed a
+  copied folder.
+- Sanderlings video, a panned flock: neither held nor followed fits; made by hand.
+- The user closed the progress page after the first clip and never saw the later ones; was unsure
+  whether to call the skill again for each clip; could not find the changed versions in the folder;
+  and saw previews open without being told why.
+- About 10.6 M tokens read over 89 model calls for the six clips.
