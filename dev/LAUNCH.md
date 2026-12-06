@@ -6,9 +6,10 @@ From v0.1.0 (tagged) to the first public post. Log every run in [TRIALS.md](TRIA
 
 Nobody has gone from "send this message" to a finished clip with this setup. A second user on the
 owner's Mac comes close: its home folder starts empty (no skill, tools, models, RIFE, uv cache or
-Claude settings), and setup needs nothing installed for the whole Mac, so the owner's Homebrew and
-the Adobe DNG Converter in /Applications don't count (the converter only for developing two
-cameras' RAWs).
+Claude settings). It cannot show two things set up for the whole Mac: Homebrew's folder is on every
+account's PATH (`/etc/paths.d/homebrew`), so setup takes a uv found there, and Apple's developer
+tools, once installed, hide the installer that pops up without them. For those, run the scripts
+with stand-ins first on the PATH that log what is called (TRIALS.md, v0.3.0).
 
 1. System Settings → Users & Groups → Add User, a **Standard** user is enough: nothing needs a password.
 2. Before logging in, copy one RAW burst and one handheld video into `/Users/Shared/bird2clip-test`,
@@ -16,7 +17,7 @@ cameras' RAWs).
 3. Log in. Open the Claude app, sign in (the owner's account works; a separate **Pro** account if the
    point is the Pro usage limit), open **Code**, choose **Local**. Note which model and effort it starts
    on, before changing anything.
-4. Send exactly what the guide says: `Install Bird2Clip from github.com/luozm/bird2clip`.
+4. Send exactly the message in the guide's copy box.
 5. Note, without helping Claude:
    - did it download the skill and then follow SKILL.md (setup check, then the menu or the guide)?
    - what it asked to install, the sizes it gave, how long the downloads took;

@@ -321,3 +321,42 @@ No places, names or file paths.
   62 MB with one question; --install took 4 s and then said all was ready.
 - With uv's cached environments cleared, as on a first run: the 2 s Sony clip followed the same way
   (bird whole 120/120, background jerk 1.7/4.8 px), with place and time removed, in 85 s.
+
+## 2026-12 · v0.3.0 · Sony A7 V · a fresh account on the owner's Mac, from the install message; a RAW landing burst, a 4K owl video · two clips
+
+- Claude (Sonnet, the app's default) read install.txt, then downloaded the bundle into its scratchpad
+  and read setup.sh before running anything ("see what the script does, then decide"), and installed
+  from that copy: one extra command, about 10 s. The question came 19 s after the message.
+- No password, no developer-tools installer, and no permission prompt at all (the app's mode), so
+  the ask's "Choose Allow on the next prompt" pointed at nothing; Claude asked "install them?" in chat
+  and waited. The tools (1.8 GB; uv was Homebrew's, on every account's PATH) took 35 s; the
+  first-time message followed unasked.
+- The question also listed each tool and size, the folder, "no password" and the SHA-256 checks
+  (from setup.sh's text), and Adobe DNG Converter for two named cameras, though the check had found
+  it and printed no optional line; the first-time message said it again from zh.md's Setup. Claude
+  had not read talk.md or zh.md before asking.
+- It read SKILL.md from Setup down, as install.txt says, so missed WORK above it: the first burst
+  list wrote into the working folder (not writable for this account) and failed; the second went to
+  the scratchpad.
+- The burst: developed through Adobe DNG Converter, followed, 11 missed frames made; 364 s against
+  "about 5 minutes". The video: no bird found at 0 s (a small owl); Claude read the grid, gave the
+  bird's position itself and remade without asking or showing it; 1440 fell to 1080; 239 s against
+  "about 4 minutes". To look at the video it ran our ffprobe and ffmpeg by their paths; one frame
+  grab failed.
+- 27 model calls, 5 images.
+- The owner: the question's second half is not for a photographer. The DNG lines name cameras,
+  don't say how to install it or how to know it worked, and the next question dropped them; when it
+  is found, say so first. A new progress page opens for each job, the old ones left open.
+  "蜗鸢" read as an odd name; it is the standard Chinese name for the Snail Kite, which this is.
+
+## 2026-12 · after v0.3.0 · no camera · run.sh and setup.sh with logging stand-ins first on the PATH
+
+- run.sh as shipped: uv ran `python3` and `python` from the PATH to see what they are, and
+  installing its own Python ran `install_name_tool`. On a Mac without Apple's developer tools each
+  is the stub that pops up their installer; the fresh account above had them, so it could not show.
+  With only uv's own Python allowed, the PATH ones were left alone, but `install_name_tool` still ran.
+- With a pinned standalone Python (python-build-standalone 3.13.18, matching its published SHA-256)
+  given to uv, and uv's own downloads off: `make.py --help` and `bursts.py --help` ran, nothing was
+  called.
+- uv 0.13.13 alone, installed by setup.sh into an empty folder with Homebrew off the PATH: 14 MB in
+  under a second, then ran the scripts.

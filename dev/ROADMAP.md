@@ -79,9 +79,17 @@
    - A second of real footage per camera, location on (TEST-MATERIAL.md, Camera files), and a
      script that reruns the real reference clips before a release and compares the reports.
 3. **Install with no password and no Homebrew.** Built: `setup.sh` with `scripts/tools.txt`, tools
-   in Bird2Clip's own folder, every script through `run.sh` (DECISIONS.md; TRIALS.md). Left:
-   - a fresh account from the guide's install line on (LAUNCH.md 1), which also tries uv downloaded
-     on a Mac with none, and developing a RAW with our ExifTool;
+   in Bird2Clip's own folder, every script through `run.sh` (DECISIONS.md; TRIALS.md). ~~A fresh
+   account from the install message on, uv downloaded on a Mac with none, a RAW developed with our
+   ExifTool~~ done in v0.3.0 (TRIALS.md). What that run and a PATH trace found:
+   - uv runs `python3` and `install_name_tool`, which pop up Apple's developer-tools installer on a
+     Mac without them: a pinned Python in tools.txt, given to uv, with its downloads off;
+   - the ask points at an Allow prompt that may never come (no prompt in the app's mode): ask
+     "install them?" and run `next:` on the yes; say only the ask, not the tools, folder or checks;
+   - install.txt sends Claude to SKILL.md's Setup, so it misses the paths above it: read it whole;
+   - Adobe DNG Converter, said at setup though found, by camera name, with no steps: ready when
+     found; when a burst's RAWs need it and it is missing, the burst list says so and the proposal
+     offers the camera's JPEGs or installing it, step by step, checked after "done";
    - the denoiser's 58 MB still comes by itself on first use, outside tools.txt and its sizes.
 4. **Review the READMEs, on their own.** They are meant for developers now (DECISIONS.md), but they
    still read as the photographer's page (getting started, settings, what is tested, limits, timings)
