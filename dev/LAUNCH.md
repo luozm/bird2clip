@@ -32,7 +32,8 @@ cameras' RAWs).
 6. Make one clip from the burst (developed, 3:4) and one from the video, the light way: a folder
    holding only that burst.
 7. Plan usage: Settings → Usage before and after. Before logging out, copy the session's transcript
-   (`~/.claude/projects/<folder>/<session>.jsonl`) to `/Users/Shared`; from the owner's user, run
+   (`~/.claude/projects/<folder>/<session>.jsonl`) to `/Users/Shared` and make it readable there
+   (`chmod a+r`: it is copied private to the test user); from the owner's user, run
    `python3 dev/tokens.py` on it.
 8. Clean up: delete the test user with its home folder (the skill, models, RIFE, denoiser, uv cache,
    clips and the Claude sign-in go with it), then `/Users/Shared/bird2clip-test` and the transcript.
