@@ -1,7 +1,8 @@
 #!/bin/sh
-# Release: tag this commit and move the release branch, which users install, to it.
+# Release: tag this commit, move the release branch, which users install, to it, and publish the
+# notes for users on GitHub's Releases page (English, then Chinese, as earlier releases read).
 #
-#   sh dev/release.sh v0.2.0
+#   sh dev/release.sh v0.2.1 NOTES.md
 #
 # Refuses unless: on main with nothing uncommitted; main pushed, so CI ran on this commit, and CI
 # passed; when what users install (scripts, vendor, SKILL.md, references) changed since the last
@@ -10,7 +11,9 @@
 # The number is chosen now (CLAUDE.md, A release).
 set -eu
 v=${1:-}
-echo "$v" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || { echo "error: give a version, like: sh dev/release.sh v0.2.0"; exit 1; }
+notes=${2:-}
+echo "$v" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || { echo "error: give a version and the notes, like: sh dev/release.sh v0.2.1 NOTES.md"; exit 1; }
+[ -s "$notes" ] || { echo "error: give the notes for users, a file in English then Chinese: sh dev/release.sh $v NOTES.md"; exit 1; }
 cd "$(git rev-parse --show-toplevel)"
 [ "$(git branch --show-current)" = main ] || { echo "error: release from main"; exit 1; }
 [ -z "$(git status --porcelain)" ] || { echo "error: commit or put away the changes first"; exit 1; }
@@ -36,5 +39,6 @@ fi
 git tag -a "$v" -m "$v"
 git push -q origin "$v"
 git push -q origin "$sha:refs/heads/release"
+gh release create "$v" --title "Bird2Clip ${v#v}" --notes-file "$notes" --latest
 gh workflow run pages.yml --ref main
-echo "released $v ($sha): installs and updates now get it; the guide page is being republished"
+echo "released $v ($sha): installs and updates now get it; Releases shows it as Latest; the guide page is being republished"

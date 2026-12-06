@@ -171,6 +171,9 @@ Add an entry when you make a choice the next person might undo without knowing w
   decides, and the release script can see that a run was logged, not whether it went well, nor
   whether a piece of work is finished. Proposing at the end of each piece means nobody has to
   remember, and a fix that hurts users waiting is seen.
+- **Each release is published on GitHub's Releases page, with notes for users.** v0.2.0 went out
+  as a tag alone, and the page still showed 0.1.0 as Latest: a visitor would take that as the
+  version they get. The notes are written at release, in users' words, and live only there.
 - **Version numbers are chosen at release, not planned.** Users never choose one; a number serves
   the trial log, a report and what changed between releases, and none of these needs the next number
   early. A planned number is one more thing to keep in step with the ROADMAP, and holds a fix back

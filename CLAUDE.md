@@ -52,6 +52,8 @@ at the end of each piece of work, propose one if it is due, with what it carries
 - as the second part up (v0.3.0): finished work users notice (a feature, a default, how Claude talks);
 - never for what users don't get (CLAUDE.md, dev/, CI, tests), nor halfway through a piece of work.
 
-On a yes, `sh dev/release.sh v0.2.1` tags main and moves release to it. It refuses unless CI passed
+With the proposal, draft the notes for users as earlier releases on GitHub read (what they get, in
+their words, English then Chinese), into the scratchpad. On a yes, `sh dev/release.sh v0.2.1 NOTES`
+tags main, moves release to it and publishes the notes as the Latest release. It refuses unless CI passed
 on that commit and, when the scripts, vendor/, SKILL.md or references/ changed since the last
 release, TRIALS.md gained a run after the last such change. Mark the ROADMAP items it ships with it.
