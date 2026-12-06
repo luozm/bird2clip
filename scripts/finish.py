@@ -16,6 +16,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _tools  # noqa: F401,E402  (our ffmpeg and ExifTool first on the PATH)
+
 
 def fail(msg: str) -> None:
     print(f"error: {msg}")

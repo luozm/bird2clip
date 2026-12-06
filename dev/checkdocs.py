@@ -7,8 +7,10 @@
 1. No passage of 10 words (16 Chinese characters) or more is in two docs: a copy drifts.
    Commands, code and TRIALS.md are left out. Copies older than this check are counted in KNOWN,
    which only shrinks (dev/ROADMAP.md).
-2. Every ffmpeg-skill command SKILL.md and references/ show names its output (-o): without it,
-   the tool writes beside its input, in the photo library or OUT. check.py only reads.
+2. The commands SKILL.md and references/ show: scripts run with `uv run`, never `python3` (on a
+   Mac without Apple's developer tools that pops up an installer); ffmpeg-skill only through
+   `BC/fs.py`, which puts our ffmpeg first; and each of its tools but check names its output
+   (-o), as without it the tool writes beside its input, in the photo library or OUT.
 3. TRIALS.md only grows: no line of an entry in the last commit's TRIALS.md (or --base's) is
    changed or removed; nor a line of a released version in CHANGELOG.md.
 4. CHANGELOG.md has its form (dev/changelog.py).
@@ -87,13 +89,18 @@ def copies() -> list[str]:
     return found
 
 
-def unnamed_outputs() -> list[str]:
+def agent_commands() -> list[str]:
     found = []
     for f in ["SKILL.md", *(f for f in listed("references") if f.endswith(".md"))]:
         for span in re.findall(r"`([^`]*)`", read(f)):
-            m = re.search(r"FS/(\w+)\.py", span)
+            cmd = " ".join(span.split())[:90]
+            if re.search(r"(^|\s)python3\s", span):
+                found.append(f"{f}: run it with uv run, not python3: `{cmd}`")
+            if "FS/" in span:
+                found.append(f"{f}: ffmpeg-skill only through BC/fs.py: `{cmd}`")
+            m = re.search(r"fs\.py ([a-z]+)\b", span)
             if m and m.group(1) != "check" and not re.search(r"(^|\s)-o\s", span + " "):
-                found.append(f"{f}: an ffmpeg-skill command with no -o writes beside its input: `{' '.join(span.split())[:90]}`")
+                found.append(f"{f}: an ffmpeg-skill command with no -o writes beside its input: `{cmd}`")
     return found
 
 
@@ -131,7 +138,7 @@ def unexplained(message: str) -> list[str]:
 def main() -> None:
     base = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else "HEAD"
     message = sys.argv[sys.argv.index("--message") + 1] if "--message" in sys.argv else None
-    problems = (copies() + unnamed_outputs() + shrunk(base, "dev/TRIALS.md", "## ") + shrunk(base, "CHANGELOG.md", "## v")
+    problems = (copies() + agent_commands() + shrunk(base, "dev/TRIALS.md", "## ") + shrunk(base, "CHANGELOG.md", "## v")
                 + changelog_form() + (unexplained(message) if message else []))
     for p in problems:
         print("error:", p)

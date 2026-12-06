@@ -36,13 +36,14 @@ import sys
 import time
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _tools  # noqa: F401,E402  (our ffmpeg and ExifTool first on the PATH)
+
 import numpy as np
 from PIL import Image, ImageDraw
 
 BC = Path(__file__).resolve().parent
 
-if os.path.isdir("/opt/homebrew/bin") and "/opt/homebrew/bin" not in os.environ.get("PATH", "").split(":"):
-    os.environ["PATH"] = os.environ.get("PATH", "") + ":/opt/homebrew/bin"    # Homebrew just installed, not yet on the PATH
 FS = BC.parent / "vendor/ffmpeg-skill/scripts"
 RAW = {".arw", ".cr3", ".nef"}
 SHAPES = {"4:3": (4, 3), "3:4": (3, 4), "9:16": (9, 16)}

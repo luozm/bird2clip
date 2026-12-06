@@ -28,6 +28,8 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _tools  # noqa: F401,E402  (our ffmpeg and ExifTool first on the PATH)
+
 from _birdlight import AMOUNTS, FLOOR, TARGET, ellipse, fade, focus, lift, tracked  # noqa: E402
 from detect import fail, find, load  # noqa: E402
 

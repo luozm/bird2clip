@@ -8,6 +8,7 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 ### Small
 - Installs and updates come from the latest release, and the download leaves out what only developers use.
 - Claude no longer offers to change your permission settings; when Claude Code asks to run a Bird2Clip tool, you can choose not to be asked again.
+- Claude runs Bird2Clip's tools through uv and never with python3, so a Mac without Apple's developer tools no longer pops up their installer.
 
 ## v0.2.0 · 2026-12-05
 

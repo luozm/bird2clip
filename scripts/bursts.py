@@ -34,10 +34,11 @@ from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _tools  # noqa: F401,E402  (our ffmpeg and ExifTool first on the PATH)
+
 HERE = Path(__file__).resolve().parent
 
-if os.path.isdir("/opt/homebrew/bin") and "/opt/homebrew/bin" not in os.environ.get("PATH", "").split(":"):
-    os.environ["PATH"] = os.environ.get("PATH", "") + ":/opt/homebrew/bin"    # Homebrew just installed, not yet on the PATH
 FFMPEG_SKILL = Path(__file__).resolve().parents[1] / "vendor/ffmpeg-skill"
 RAW = {".arw", ".cr3", ".nef"}                             # Sony, Canon, Nikon
 

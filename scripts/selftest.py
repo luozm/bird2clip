@@ -43,6 +43,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _tools  # noqa: F401,E402  (our ffmpeg and ExifTool first on the PATH)
+
 import numpy as np
 
 HERE = Path(__file__).resolve().parent
@@ -253,8 +256,7 @@ def fingerprint(name: str, paths: set[str]) -> str:
 
 
 def detector() -> bool:
-    share = Path(os.environ.get("BIRD2CLIP_MODELS", Path.home() / ".local/share/bird2clip"))
-    return (share / "yolo11l-seg.pt").exists()
+    return (_tools.SHARE / "yolo11l-seg.pt").exists()
 
 
 def main() -> None:

@@ -35,7 +35,10 @@ import time
 from fractions import Fraction
 from pathlib import Path
 
-RIFE = Path(os.environ.get("BIRD2CLIP_RIFE", Path.home() / ".local/share/bird2clip/rife-ncnn-vulkan"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _tools  # noqa: F401,E402  (our ffmpeg and ExifTool first on the PATH)
+
+RIFE = Path(os.environ.get("BIRD2CLIP_RIFE") or _tools.SHARE / "rife-ncnn-vulkan")
 FFMPEG_SKILL = Path(__file__).resolve().parents[1] / "vendor/ffmpeg-skill"
 
 

@@ -28,6 +28,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _tools  # noqa: F401,E402  (our ffmpeg and ExifTool first on the PATH)
+
 WIDTH, DIFF, ABOVE, TIMES, FLOOR, USUAL = 960, 40, 0.12, 3.0, 0.06, 0.024
 
 

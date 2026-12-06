@@ -45,6 +45,8 @@ from functools import lru_cache
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _tools  # noqa: F401,E402  (our ffmpeg and ExifTool first on the PATH)
+
 from _birdlight import AMOUNTS, FLOOR, TARGET, K, ellipse, fade, focus, lift, tracked  # noqa: E402
 from detect import SHARE, fail, find, load  # noqa: E402
 

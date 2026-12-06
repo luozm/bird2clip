@@ -28,6 +28,8 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _tools  # noqa: F401,E402  (our ffmpeg and ExifTool first on the PATH)
+
 from _frames import Matcher, detail, fail, frames, probe  # noqa: E402
 
 import numpy as np  # noqa: E402

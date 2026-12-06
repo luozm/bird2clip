@@ -32,7 +32,10 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-SHARE = Path(os.environ.get("BIRD2CLIP_MODELS", Path.home() / ".local/share/bird2clip"))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import _tools  # noqa: F401,E402  (our ffmpeg and ExifTool first on the PATH)
+
+from _tools import SHARE  # noqa: E402
 MODEL = SHARE / "yolo11l-seg.pt"
 URL = "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11l-seg.pt"
 SHA256 = "cabe90049795dfc9a370b7934d6dec7f6b9e44a20e573b0ff81b7e205512c872"

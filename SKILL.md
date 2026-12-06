@@ -1,19 +1,19 @@
 ---
 name: bird2clip
-allowed-tools: Bash(uv run */.claude/skills/bird2clip/scripts/*), Bash(sh */.claude/skills/bird2clip/scripts/*), Bash(python3 */.claude/skills/bird2clip/scripts/*), Bash(python3 */.claude/skills/bird2clip/vendor/ffmpeg-skill/scripts/*), Bash(open -R *), Bash(open *sheet*.jpg)
+allowed-tools: Bash(uv run */.claude/skills/bird2clip/scripts/*), Bash(sh */.claude/skills/bird2clip/scripts/*), Bash(open -R *), Bash(open *sheet*.jpg)
 description: Make RedNote-ready clips from bird videos and RAW bursts — hold a perched bird tripod-still, follow a flying one smoothly, turn bursts into clips with RIFE in-between frames, slow motion, light grade, mute for in-app music, prove the result by measurement. Use when a birding or wildlife video or photo burst is to be edited, steadied, turned into a clip or posted, or a clip is headed for RedNote (Xiaohongshu, 小红书). 拍鸟视频、连拍做成短片。
 ---
 
 # Bird2Clip
 
-Tools: `BC` = `${CLAUDE_SKILL_DIR}/scripts` (this skill's folder), run as each step shows; `FS` =
-`${CLAUDE_SKILL_DIR}/vendor/ffmpeg-skill/scripts` (ffmpeg-skill, copied in). `--help` lists the flags.
-Run each tool as one plain command with its full path (no `cd`, `&&`, `;` or variables in front),
-so the user's permission for Bird2Clip's tools covers it and nothing else is asked.
+Tools: `BC` = `${CLAUDE_SKILL_DIR}/scripts` (this skill's folder), each run with `uv run` (never
+`python3`), and ffmpeg-skill's tools only through `uv run BC/fs.py TOOL` (copied in; they use
+Bird2Clip's own ffmpeg). `--help` lists the flags. Run each tool as one plain command with its full
+path (no `cd`, `&&`, `;` or variables in front), so the user's permission covers it.
 
 Paths: `WORK` = the session scratchpad; `OUT` = `~/Movies/RedNote/<YYYY-MM-DD>-<place>-<species>/`
 (date and place from the source folder's name). Source folders are the photo library: read from
-them, write only to `WORK` and `OUT`. FS tools write beside their input without `-o`: always give it.
+them, write only to `WORK` and `OUT`. ffmpeg-skill's tools write beside their input without `-o`: always give it.
 
 ## Setup (Apple Silicon Mac)
 
@@ -50,7 +50,7 @@ Name the species as your read; the user confirms it. Music goes in through the a
 
 The light way: one photo from each burst they want, a folder holding only those bursts, or a video.
 
-1. **Bursts:** `python3 BC/bursts.py list FOLDER --sheet WORK/bursts` (photos: `--with` their names,
+1. **Bursts:** `uv run BC/bursts.py list FOLDER --sheet WORK/bursts` (photos: `--with` their names,
    per folder; it makes the folder), one look at its sheet (two crops of the bird per burst):
    species, and flying, perched or mixed. Then the proposal. Canon RAWs: camera JPEGs (developing
    them is untested).
@@ -71,7 +71,7 @@ The light way: one photo from each burst they want, a folder holding only those 
 3. It prints only the report and writes one sheet: whole frames, then the bird at the made frames
    where it moves fastest. Look at the sheet once: each made frame should read as a photo (the judge
    misses see-through wings). Open a frame at full size only where the sheet or a `flagged:` in the
-   report points: `python3 FS/look.py OUT/... --at T --width 1920 -o WORK/<n>/at_T.png` (T = frame / fps).
+   report points: `uv run BC/fs.py look OUT/... --at T --width 1920 -o WORK/<n>/at_T.png` (T = frame / fps).
 4. A failure prints one `error:` line: do what it says; read `WORK/<n>/make.log` only if it
    doesn't. A perched video where the detector sees no bird: look at the marked frame it names,
    then `--bird X,Y`.
@@ -81,7 +81,7 @@ The light way: one photo from each burst they want, a folder holding only those 
 
 ## 3. A whole card (the heavier way)
 
-`python3 BC/bursts.py list SRCFOLDER --sheet WORK/bursts`: look at every sheet and add species (your
+`uv run BC/bursts.py list SRCFOLDER --sheet WORK/bursts`: look at every sheet and add species (your
 read) and flying, perched or mixed to each line. Show the list, only the species asked for if one
 was, and let the user pick; recommend from a look at the bird, never from the numbers alone. Then
 section 2 per pick, with `--first` and `--last`.
