@@ -93,7 +93,7 @@
      what is missing after the yes. It replaces setupcheck.sh, most of setup.md and talk.md's
      Terminal steps; the guide's copy box runs the download and the check in one line.
    - The only password left: Adobe DNG Converter, optional, for developing Sony A7 V or Nikon Z50 II
-     RAWs; camera JPEGs need none. The offer to add permission rules goes.
+     RAWs; camera JPEGs need none. ~~The offer to add permission rules goes~~ Done.
    - Our scripts put our tools first on their PATH; the agent stops calling ffmpeg-skill directly.
    - A self-test group on made-up downloads; then a fresh account with no Homebrew, start to clip.
 4. **Launch:** the steps in [LAUNCH.md](LAUNCH.md) (v0.1.0 tagged).

@@ -101,11 +101,12 @@ Add an entry when you make a choice the next person might undo without knowing w
   [zh.md](../references/zh.md)): a first message saying how to hand over a folder or a video, how long
   before a long run (the code's estimate), a plain report after each clip (no tool names or pixel counts), what to do next,
   and how to carry on after a stop. Until there is a page to click, this is all a new user sees.
-- **Bird2Clip's own tools run without a question once the user agrees.** The skill's `allowed-tools`
-  covers its tools only in the turn it is called; the "OK" after the proposal is a new turn, where
-  each tool asked again. So the first setup offers four rules in `~/.claude/settings.json` (its
-  scripts, and showing a clip in Finder), added only on a yes. The first check is a script
-  (`setupcheck.py`), so even it asks nothing.
+- **Bird2Clip never edits the user's permission settings.** The skill's `allowed-tools` covers its
+  tools only in the turn it is called; the "OK" after the proposal is a new turn, where each tool
+  asks again. Setup once offered to add rules to `~/.claude/settings.json`: that text is what the
+  outside tester's install had flagged as instruction-shaped, changing permissions is what safety
+  checks distrust, and she declined it. Claude Code's own prompt can stop asking, and the
+  first-time message says so: at most one more allow per photo folder.
 - **A burst is picked by one of its photos.** Putting the wanted bursts in a folder meant dragging
   photos in Finder, which on the same disk moves the originals out of their folder. One photo per
   burst (Option-Command-C copies their paths) needs no copying and is how a photographer already

@@ -16,31 +16,6 @@ Install only what is missing and this job needs, all in one go after the user's 
 - **Developing Sony A7 V or Nikon Z50 II RAWs:** the user installs the free Adobe DNG Converter
   (helpx.adobe.com/camera-raw/using/adobe-dng-converter.html; talk.md's Setup). The denoiser (RawNIND, GPL-3.0, 58 MB) comes by itself.
 
-## Fewer questions (offer once, after setup)
-
-Claude asks before running each tool, and asks again after every message of theirs. Ask once, in
-the first-time message (talk.md). Only on a yes, add six rules to `~/.claude/settings.json` (its
-tools, and showing a clip or a sheet), keeping what is there; they can take them out any time:
-
-    python3 - <<'EOF'
-    import json, pathlib
-    p = pathlib.Path.home() / ".claude/settings.json"
-    d = json.loads(p.read_text()) if p.exists() else {}
-    allow = d.setdefault("permissions", {}).setdefault("allow", [])
-    for r in ["Bash(uv run */.claude/skills/bird2clip/scripts/*)",
-              "Bash(sh */.claude/skills/bird2clip/scripts/*)",
-              "Bash(python3 */.claude/skills/bird2clip/scripts/*)",
-              "Bash(python3 */.claude/skills/bird2clip/vendor/ffmpeg-skill/scripts/*)",
-              "Bash(open -R *)", "Bash(open *sheet*.jpg)"]:
-        if r not in allow:
-            allow.append(r)
-    p.parent.mkdir(exist_ok=True)
-    p.write_text(json.dumps(d, indent=2) + "\n")
-    EOF
-
-The rules match only commands written plainly, with the tool's full path: no `cd`, `&&`, `;` or
-variables in front.
-
 ## Installing or updating the skill itself
 
 No `git` needed (on a new Mac it pops up a developer-tools install):

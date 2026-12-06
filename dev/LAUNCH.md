@@ -52,7 +52,7 @@ A birder who doesn't code, ideally on Pro and with a camera other than a Sony A7
 - Have them send it through the camera report form (this tests the form too).
 - Watch, or ask afterwards, at each point Claude guides them in the chat: the first message after
   install (did they know what to do next?), giving a folder (did dragging work?), the permission
-  pop-ups and the "fewer questions" offer, the proposal (did they understand every choice?), the
+  pop-ups and the hint to stop them asking again, the proposal (did they understand every choice?), the
   wait (did they know it was working?), the report after each clip, finding the clip, and getting
   it to the phone. Note every word they didn't understand.
 

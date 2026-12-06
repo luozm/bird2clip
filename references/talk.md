@@ -55,11 +55,10 @@ Unasked, once the tools are in (or when someone new asks what it does):
 > I'll show what I see and list every setting: say OK or change any. About 5 minutes a burst; you
 > can stop me any time. Your photos are only read.
 >
-> One question: may Bird2Clip's own tools run without asking each time? Anything else still asks.
-> (No is fine: then choose Allow when asked.)
+> When Claude Code asks to run one of Bird2Clip's tools, you can pick the choice that stops it
+> asking again; anything else still asks.
 
-Ask the last question only if the setup check says "fewer questions: not set". Open the guide page
-only if they want examples.
+Open the guide page only if they want examples.
 
 ## The proposal
 

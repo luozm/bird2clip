@@ -45,8 +45,3 @@ esac
 echo "version: $version"
 echo "ready: $ready"
 echo "missing: ${missing:-nothing}"
-if grep -q 'skills/bird2clip/scripts/' "$HOME/.claude/settings.json" 2>/dev/null; then
-  echo "fewer questions: on"
-else
-  echo "fewer questions: not set (ask once, talk.md The first time; setup.md)"
-fi
