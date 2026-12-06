@@ -21,7 +21,7 @@
 
 1. ~~**One command per clip, and a lighter flow (fewer tokens).**~~ Done: `scripts/make.py`, the
    steps by hand moved to `references/chain.md`; one landing job 34 model calls and 9 images → 10 and 4
-   (TRIALS.md). Still to do: the clean-Mac test on this version, then a release (`dev/release.sh`). Pro users must not hit their
+   (TRIALS.md); in v0.2.0. Still to do: the clean-Mac test on this version. Pro users must not hit their
    usage limit mid-job. Each step is one model call that re-reads the whole conversation, and every
    image Claude looks at stays in it. Today a burst clip takes about 12-15 calls and 5-8 images
    (an estimate: measure it first with `dev/tokens.py`).
@@ -46,12 +46,14 @@
      burst at 5 fps, a dark bird, 2x slow motion, a handheld video. Same frames and the same check
      results as today's chain. Measure one burst job the old way and the new way with
      `dev/tokens.py`; log in TRIALS.md, numbers in lessons.md, the choice in DECISIONS.md.
-   - Then the clean-Mac test in LAUNCH.md runs on this version; release, and check that the
-     installed copy's setup check says that version (GitHub fills VERSION when it packs).
-     Then make release GitHub's default branch, so the README and the report forms people see are
-     the released ones, and point the guide page's README links at it.
+   - Then the clean-Mac test in LAUNCH.md runs on this version.
+   - ~~Release, check VERSION, make release the default branch~~ Done: v0.2.0 downloads with
+     `version: v0.2.0`; release is GitHub's default branch; the guide's README links follow it
+     (`blob/HEAD`, live with the next release).
+   - A panned shot (a flock, the camera moving along it) slips the lock, and the error offers
+     another reference time or span, not following, which worked (TRIALS.md).
 2. **Tests and docs in step** (DECISIONS.md, Tests and docs). In this order:
-   - ~~Fix what was found~~ Done: a source video's location tag reached the finished clip (now
+   - ~~Fix what was found~~ Done in v0.2.0: a source video's location tag reached the finished clip (now
      `finish.py`); SKILL.md's full-size frame had no `-o`, so the image landed in `OUT` (checkdocs.py
      now finds any); a video with no sound was reported as "a burst or slow motion has none". Each
      has a self-test on a made-up video. Still to do: the cameras' own location (Camera files).
