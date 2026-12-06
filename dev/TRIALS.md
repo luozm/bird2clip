@@ -281,3 +281,15 @@ No places, names or file paths.
   whether to call the skill again for each clip; could not find the changed versions in the folder;
   and saw previews open without being told why.
 - About 10.6 M tokens read over 89 model calls for the six clips.
+
+## 2026-12 · after v0.2.0 · Sony A7 V · a 4K video and RAW folders · the tools setup.sh installs, against Homebrew's
+
+- setup.sh --install into an empty tools folder (RIFE and the detector borrowed from this Mac): ffmpeg
+  9.1, ffprobe and ExifTool 13.65 in 20 s, each matching the SHA-256 its maker publishes; nothing
+  asked for a password. The self-test passed with them first on the PATH.
+- The 2 s Sony clip made with them is pixel for pixel the one made with Homebrew's ffmpeg 9.1 (PSNR
+  infinite): the same follow, bird whole 120/120, background jerk 1.7/4.8 px, in 62 s.
+- bursts.py with this ExifTool listed a Sony folder of 124 RAWs as with Homebrew's: bursts of 18, 17
+  and 12 frames at 30 fps, none missed.
+- Not tried: a Mac with no uv (uv from the tools folder), developing a RAW with this ExifTool, a
+  fresh account from the install line on.

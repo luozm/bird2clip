@@ -176,14 +176,21 @@ def sheets(a) -> list[Path]:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("input")
-    ap.add_argument("-o", "--output", required=True)
+    ap.add_argument("input", nargs="?")
+    ap.add_argument("-o", "--output")
+    ap.add_argument("--fetch", action="store_true", help="only install the model and what runs it (setup.sh)")
     ap.add_argument("--sheet", action="store_true", help="INPUT is bursts.py's list of pictures: crop the birds onto sheets")
     ap.add_argument("--width", type=int, default=1600, help="frames are shrunk to this width first (default 1600)")
     ap.add_argument("--imgsz", type=int, help="the size the model looks at (default 1024; 640 for a sheet)")
     ap.add_argument("--conf", type=float, default=0.15)
     ap.add_argument("--overwrite", action="store_true")
     a = ap.parse_args()
+    if a.fetch:
+        load()
+        print(f"bird finder ready in {SHARE}")
+        return
+    if not a.input or not a.output:
+        ap.error("give INPUT and -o")
     a.imgsz = a.imgsz or (640 if a.sheet else 1024)
     out = Path(a.output)
     if out.exists() and not a.overwrite:

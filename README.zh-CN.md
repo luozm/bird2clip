@@ -5,14 +5,15 @@
 > **想用 Bird2Clip？** 请从[使用指南](https://luozm.github.io/bird2clip/?lang=zh)开始：效果演示和上手步骤都在那里。
 > 这一页给开发者看，描述的是最新代码，可能比你装到的发布版新；每个版本带来了什么，见[更新记录](CHANGELOG.md)。
 
-> **被要求安装 Bird2Clip 的 agent：** 运行下面这一行。它装的是最新发布版，不是这个分支；再跑一次就是更新：
+> **被要求安装 Bird2Clip 的 agent：** 运行下面这一行。它装的是最新发布版，不是这个分支（再跑一次就是更新），
+> 并运行只读的安装检查：
 >
 > ```sh
-> mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/releases/latest/download/bird2clip.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip
+> mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/releases/latest/download/bird2clip.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip && sh ~/.claude/skills/bird2clip/scripts/setup.sh
 > ```
 >
-> 装好后不等用户问，在同一条回复里接着做：读 `~/.claude/skills/bird2clip/SKILL.md`，先检查缺什么，
-> 最后要么只问一次要不要装缺的工具，要么直接说它的“第一次”那段话（references/zh.md）。别让用户问“接下来干嘛”。
+> 然后在同一条回复里，按 `~/.claude/skills/bird2clip/SKILL.md` 照检查打印的 `next:` 做：要么只问一次要不要装缺的
+> 工具，要么直接说“第一次”那段话（references/zh.md）。别让用户问“接下来干嘛”。
 
 **把拍鸟的视频和连拍，做成又稳又顺的短片。跟 Claude 说一声就行。**
 不想熬一晚上剪片、想当天就发小红书，就用它。
@@ -77,11 +78,11 @@
 
 ## 详细说明
 
-- **会装哪些东西**（装之前会先问你）：通过 Homebrew 装 ffmpeg、ExifTool、uv 和 Python，
-  再加上识别鸟的模型和 AI 插帧工具，一共约 2 GB，只装一次。还没装 Homebrew 的话，Claude 会告诉你怎么自己装。
-  索尼 A7 V 和尼康 Z50 II 的 RAW 还要装一个免费的
-  [Adobe DNG Converter](https://helpx.adobe.com/camera-raw/using/adobe-dng-converter.html)。
-  完整清单见 [references/setup.md](references/setup.md)。
+- **会装哪些东西**（装之前会先问你）：ffmpeg、ExifTool、uv、识别鸟的模型和 AI 插帧工具，只装一次，
+  都装在它自己的文件夹里：不用输密码，也不用 Homebrew。每个下载都固定版本、核对校验值，清单和大小见
+  [scripts/tools.txt](scripts/tools.txt)。索尼 A7 V 和尼康 Z50 II 的 RAW 要用 RAW 出片，还要装免费的
+  [Adobe DNG Converter](https://helpx.adobe.com/camera-raw/using/adobe-dng-converter.html)，它的安装程序会要密码；
+  用相机直出就不用。
 - **要多久**：列出一个文件夹的连拍，十几秒；稳定一段 12 秒的视频，1 分钟左右；一组 2 秒的连拍从 RAW 到成片，5 分钟左右。
 - **做不了什么**：只能补很短的空隙（0.1 秒左右），所以隔了几秒的两组连拍接不成一条，请在 App 里自己拼接。
   成片里不放音乐，也不会替你发布；拍摄地点和时间默认去掉（鸟巢不会被找到），想保留可以说。

@@ -28,19 +28,26 @@ A whole clip (make.py), one made-up second; skipped where the bird detector is n
 as on CI, and dev/release.sh refuses a skip:
  7. where and when it was filmed does not reach the clip, and the report says so;
  8. muted by default: the clip has no sound track, and the report says so.
+Setup (setup.sh), on made-up downloads into a made-up tools folder, no network:
+ 9. on its own it only reads, and plans what is missing, with sizes and one question;
+10. --install puts each tool in place, checked, and then says all is ready;
+11. a download that does not match its published SHA-256 is not installed.
 Each need is checked once, at the cheapest level that proves it.
 Writes only to a temporary folder. Exit 0 when none fails.
 """
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import os
 import re
 import time
 import subprocess
 import sys
+import tarfile
 import tempfile
+import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -218,7 +225,50 @@ def words_checks(tmp: Path) -> list:
     return [(said == want, what, f"said: {'; '.join(said)}")]
 
 
+def setup_checks(tmp: Path) -> list:
+    src, share = tmp / "src", tmp / "share"
+    src.mkdir()
+    exe = b"#!/bin/sh\necho made-up tool\n"
+    with zipfile.ZipFile(src / "ffmpeg.zip", "w") as z:          # as the ffmpeg build ships: the program alone
+        info = zipfile.ZipInfo("ffmpeg")
+        info.external_attr = 0o755 << 16
+        z.writestr(info, exe)
+    with tarfile.open(src / "exiftool.tar.gz", "w:gz") as tf:    # as ExifTool ships: a folder with the script
+        ti = tarfile.TarInfo("Image-ExifTool-0/exiftool")
+        ti.size, ti.mode = len(exe), 0o755
+        tf.addfile(ti, io.BytesIO(exe))
+
+    def line(name: str, f: Path, sha: str = "") -> str:
+        return f"{name}\tbin/{name}\tfile://{f}\t{sha or hashlib.sha256(f.read_bytes()).hexdigest()}\t{f.stat().st_size}\n"
+
+    def setup(tools: str, *args: str) -> tuple[int, dict]:
+        (tmp / "tools.txt").write_text("# made up\n" + tools)
+        r = subprocess.run(["sh", str(HERE / "setup.sh"), *args], capture_output=True, text=True,
+                           env={**os.environ, "BIRD2CLIP_MODELS": str(share), "BIRD2CLIP_TOOLS": str(tmp / "tools.txt")})
+        said: dict = {}
+        for x in r.stdout.splitlines():
+            key, _, rest = x.partition(": ")
+            said.setdefault(key, []).append(rest)
+        return r.returncode, said
+
+    tools = line("ffmpeg", src / "ffmpeg.zip") + line("exiftool", src / "exiftool.tar.gz")
+    _, said = setup(tools)
+    plan = " ".join(said.get("install", []))
+    results = [("ffmpeg" in plan and "exiftool" in plan and " MB" in plan and bool(said.get("ask"))
+                and "--install" in " ".join(said.get("next", [])) and not share.exists(),
+                "the check only reads, and plans what is missing, with sizes and one question", f"install: {plan}")]
+    code, said = setup(tools, "--install")
+    ran = subprocess.run([str(share / "bin/ffmpeg")], capture_output=True, text=True).stdout if (share / "bin/ffmpeg").exists() else ""
+    results.append((code == 0 and "made-up tool" in ran and (share / "bin/exiftool").exists() and not said.get("install"),
+                    "--install puts each tool in place, checked, and then says all is ready", f"exit {code}; ready: {said.get('ready')}"))
+    code, said = setup(line("ffprobe", src / "ffmpeg.zip", "0" * 64), "--install")
+    results.append((code != 0 and not (share / "bin/ffprobe").exists() and "SHA-256" in " ".join(said.get("error", [])),
+                    "a download that does not match its published SHA-256 is not installed", f"exit {code}; error: {said.get('error')}"))
+    return results
+
+
 GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
+          ("setup", ["setup.sh"], setup_checks, 3),
           ("finish", ["finish.py"], finish_checks, 2),
           ("report-words", ["make.py"], words_checks, 1),
           ("whole-clip", ["make.py"], clip_checks, 2)]
@@ -233,7 +283,7 @@ def reach(entries: list[str]) -> set[str]:
             continue
         seen.add(name)
         text = (HERE / name).read_text()
-        todo += re.findall(r"\b(\w+\.py)\b", text) + [m + ".py" for m in re.findall(r"^\s*(?:from|import)\s+(_\w+)", text, re.M)]
+        todo += re.findall(r"\b(\w+\.(?:py|sh|txt))\b", text) + [m + ".py" for m in re.findall(r"^\s*(?:from|import)\s+(_\w+)", text, re.M)]
         if "ffmpeg-skill" in text or "FS /" in text:
             paths.add("vendor/")
     return paths | {f"scripts/{n}" for n in seen}

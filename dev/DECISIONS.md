@@ -59,8 +59,19 @@ Add an entry when you make a choice the next person might undo without knowing w
 - **The camera JPEG's finest detail goes back after the denoise** (0.6 of it, everywhere). The denoiser
   left 30 % of a pale wing's fine detail; the photographer found the bird less clear than the burst.
 - **Sony, Canon and Nikon RAWs only, for now.** They are what it has been proven on.
-- **Setup is three commands in SKILL.md, not an installer.** The agent runs only what is missing. It
-  never asks for or handles a password: with no Homebrew, the user runs its installer in Terminal.
+- **Setup is one script, `setup.sh`, with a pinned list (`scripts/tools.txt`), and asks no password.**
+  The outside tester's install stalled on a Homebrew another account owned, and Homebrew's installer,
+  a folder's owner and Apple's developer tools all ask for a password. So nothing comes from Homebrew:
+  uv, ffmpeg, ffprobe and ExifTool are downloaded into Bird2Clip's own folder, each checked against
+  the SHA-256 its maker publishes, beside RIFE and the bird detector as before. On its own setup.sh
+  only checks and prints a plan in fixed lines (ready, install, ask, optional, next), so the agent
+  reads one script's output, not instructions to interpret. The one password left is Adobe's, for
+  developing two cameras' RAWs, which their JPEGs do without.
+- **ffmpeg is Martin Riedl's static build for Apple Silicon** (9.1, signed, only macOS's own
+  libraries, libx264 and text drawing), as FFmpeg publishes none for the Mac; on a real clip it made
+  the same pixels as Homebrew's 9.1. ExifTool is its own archive, run by macOS's perl; it listed real
+  bursts as Homebrew's did. uv brings its own Python, so every script runs through `run.sh` with uv
+  and the system's python3, with its developer-tools prompt, never comes up.
 - **A burst with files gone from the folder is not exported.** A hole in the file numbers is a frame
   the camera took; RIFE only makes frames the camera missed.
 - **ffmpeg-skill is copied in (MIT, with credit),** not required as a separate install. Only the six
@@ -113,10 +124,10 @@ Add an entry when you make a choice the next person might undo without knowing w
   points at a picture; `bursts.py list --with` and `make.py PHOTO` find the burst around it.
 - **The user sees the sheet Claude reads** (opened in Preview with the proposal), so "these three
   kites" means the same birds to both, and the species can be checked by eye.
-- **The first check is plain sh.** On a Mac without Apple's developer tools, `python3` pops up an
-  installer before anything is explained. After Homebrew, Claude adds its PATH line to `~/.zprofile`
-  (Homebrew's own "Next steps"), and make.py and bursts.py find `/opt/homebrew/bin` themselves, so
-  the same conversation can carry on.
+- **setup.sh and run.sh are plain sh.** On a Mac without Apple's developer tools, `python3` pops up
+  an installer before anything is explained. run.sh finds the uv setup.sh installed, so the
+  conversation that installed it carries on, and every script puts Bird2Clip's bin first on its
+  PATH (`_tools.py`), so the ffmpeg it uses is ours whatever else the Mac has.
 - **A progress page, not progress messages.** A burst takes minutes, and the app shows only a
   running command. Claude cannot speak while a command runs, and checking on it would cost a model
   call each time, so make.py itself keeps a page up to date (each step, a bar, about how long is

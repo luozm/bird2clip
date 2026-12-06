@@ -4,15 +4,13 @@ From v0.1.0 (tagged) to the first public post. Log every run in [TRIALS.md](TRIA
 
 ## 1. Clean-Mac test (the owner)
 
-Nobody has gone from "send this message" to a finished clip on a Mac without the tools installed.
-A second user on the owner's Mac comes close: its home folder starts empty (no skill, models, RIFE,
-uv cache or Claude settings). It shares what is installed for the whole Mac: Homebrew in
-`/opt/homebrew` (owned by the owner, not on the new user's PATH), the Claude app and Adobe DNG
-Converter. So Claude will see ffmpeg and friends as missing, find Homebrew, and may fail to install
-into a folder it doesn't own: note it, but it is not what a fresh Mac does. The no-Homebrew path is
-the outside tester's (section 2).
+Nobody has gone from "send this message" to a finished clip with this setup. A second user on the
+owner's Mac comes close: its home folder starts empty (no skill, tools, models, RIFE, uv cache or
+Claude settings), and setup needs nothing installed for the whole Mac, so the owner's Homebrew and
+the Adobe DNG Converter in /Applications don't count (the converter only for developing two
+cameras' RAWs).
 
-1. System Settings → Users & Groups → Add User, as an **Administrator** (Homebrew needs one).
+1. System Settings → Users & Groups → Add User, a **Standard** user is enough: nothing needs a password.
 2. Before logging in, copy one RAW burst and one handheld video into `/Users/Shared/bird2clip-test`,
    so the test user never opens the photo library.
 3. Log in. Open the Claude app, sign in (the owner's account works; a separate **Pro** account if the
@@ -27,8 +25,7 @@ the outside tester's (section 2).
      wording would stop someone;
    - whether dragging a folder or a video into the message box gives Claude its path, and whether
      Option-Command-C on photos in Finder pastes their paths;
-   - with Homebrew missing (outside tester): did the Terminal steps work as written, and could Claude
-     carry on in the same conversation afterwards?
+   - did anything ask for a password, or pop up Apple's developer-tools installer? Neither should.
    - did the progress page open in the browser and keep moving, and did the "ready" notification
      appear (macOS may first ask whether to allow notifications)?
    - anything you had to guess, and every error.
@@ -39,7 +36,7 @@ the outside tester's (section 2).
    `python3 dev/tokens.py` on it.
 8. Clean up: delete the test user with its home folder (the skill, models, RIFE, denoiser, uv cache,
    clips and the Claude sign-in go with it), then `/Users/Shared/bird2clip-test` and the transcript.
-   Anything installed for the whole Mac stays (Homebrew packages, developer tools).
+   Nothing was installed for the whole Mac.
 9. Fix what broke, push, tag a patch release, run again until it goes through untouched.
 
 ## 2. Outside tester

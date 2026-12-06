@@ -96,6 +96,8 @@ def agent_commands() -> list[str]:
             cmd = " ".join(span.split())[:90]
             if re.search(r"(^|\s)python3\s", span):
                 found.append(f"{f}: run it with uv run, not python3: `{cmd}`")
+            if re.search(r"uv run BC/", span):
+                found.append(f"{f}: run it as sh BC/run.sh, which finds the uv setup.sh installed: `{cmd}`")
             if "FS/" in span:
                 found.append(f"{f}: ffmpeg-skill only through BC/fs.py: `{cmd}`")
             m = re.search(r"fs\.py ([a-z]+)\b", span)

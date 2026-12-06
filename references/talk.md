@@ -22,22 +22,14 @@ what happens next or the one thing to answer. Chinese: [zh.md](zh.md), the same 
 
 ## Setup
 
-Right after install, unasked: the setup check. Anything missing, one message, one question:
-"I need a few free tools (video tools, a bird finder, a frame maker): about 2 GB, once, about 10
-minutes. OK to install?" Then "Installing now;
-I'll tell you when it's ready", install everything, and go on to the first-time message.
+Something to install: one message, one question, setup.sh's `ask:` in their words: "I need a few
+free tools (video tools, a bird finder, a frame maker): SIZE, once, into Bird2Clip's own folder;
+nothing asks for your password. Choose Allow on the next prompt." Then "Installing now; I'll tell
+you when it's ready."
 
-No Homebrew: the user runs one line in Terminal (it needs their password; never ask for it):
-
-> 1. Press Command-Space, type **Terminal**, press Return.
-> 2. Paste this, press Return: `/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`
-> 3. Type your Mac password, press Return. Nothing shows while you type; that's normal.
-> 4. Press Return to continue. If your Mac offers "command line developer tools", click Install.
->    5 to 15 minutes.
-> 5. At "Installation successful", come back and say **done**. Ignore its "Next steps"; I'll do them.
-
-Developing Sony A7 V or Nikon Z50 II RAWs needs Adobe DNG Converter: "Download it free from
-helpx.adobe.com/camera-raw/using/adobe-dng-converter.html, install it, say done. Or use the
+Its `optional:` line, only when their camera's RAWs need it: "Developing Sony A7 V or Nikon Z50 II
+RAWs needs Adobe DNG Converter: download it free from helpx.adobe.com/camera-raw/using/adobe-dng-converter.html
+and install it (Adobe's installer asks for your Mac password, not Bird2Clip), then say done. Or use the
 camera's JPEGs now." Canon RAWs: camera JPEGs; developing them is untested.
 
 ## The first time

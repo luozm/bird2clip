@@ -146,7 +146,7 @@ figcaption b { color: var(--ink); font-weight: 600; }
   background: var(--accent); color: var(--accent-ink); font-weight: 700; font-size: 15px; display: grid; place-items: center; }
 .paste { display: flex; align-items: stretch; margin-top: 8px; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--card); }
 .paste code { flex: 1; padding: 10px 14px; font: 15px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
-.paste .url { display: inline-block; }
+.paste code { overflow-wrap: anywhere; }
 .feature > *, .ready > *, .how > * { min-width: 0; }
 .paste code { min-width: 0; }
 .ready-note { margin: 4px 0 0 44px; color: var(--ink); }
@@ -401,7 +401,7 @@ html[lang="zh"] [data-zh] { display: revert; }
     <li><h3><span data-en>Open Claude Code</span><span data-zh>打开 Claude Code</span></h3>
       <p class="note"><span data-en>In the Claude app: <b>Code</b> → <b>Local</b>. Model: <b>Sonnet</b>.</span><span data-zh>在 Claude 桌面版里：<b>Code</b> → <b>Local</b>。模型选 <b>Sonnet</b>。</span></p></li>
     <li><h3><span data-en>Send this</span><span data-zh>发送这句话</span></h3>
-      <div class="paste"><code id="install-line"><span data-en>Install Bird2Clip from </span><span data-zh>帮我安装 Bird2Clip：</span><span class="url">github.com/luozm/bird2clip</span></code><button type="button" data-copy="install-line"><span data-en>Copy</span><span data-zh>复制</span></button></div>
+      <div class="paste"><code id="install-line"><span data-en>Install Bird2Clip: run </span><span data-zh>帮我安装 Bird2Clip：运行 </span>`mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/releases/latest/download/bird2clip.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip && sh ~/.claude/skills/bird2clip/scripts/setup.sh`<span data-en>, then do what it prints.</span><span data-zh>，然后照它打印的做。</span></code><button type="button" data-copy="install-line"><span data-en>Copy</span><span data-zh>复制</span></button></div>
       <p class="note"><span data-en>Choose <b>Allow</b> when it asks.</span><span data-zh>弹窗时选<b>允许</b>。</span></p></li>
     <li><h3><span data-en>Claude guides you from there</span><span data-zh>接下来 Claude 会一步步带你</span></h3></li>
   </ol>

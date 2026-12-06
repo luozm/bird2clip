@@ -25,20 +25,12 @@
 
 ## 安装
 
-技能一装好，不等用户问，就做安装检查。缺什么，一条消息、只问一次：“要先装几个免费工具（视频工具、找鸟的模型、补帧工具）：大约 2 GB，
-只装一次，10 分钟左右。现在装吗？”同意后说“正在装，好了告诉你”，一次装完，接着说“第一次”那段。
+要装东西时：一条消息、只问一次，用用户的话说 setup.sh 的 `ask:`：“要先装几个免费工具（视频工具、找鸟的模型、补帧工具）：
+大小，只装一次，装在 Bird2Clip 自己的文件夹里，不用输密码。下一个弹窗点‘允许’就开始。”然后说“正在装，好了告诉你”。
 
-没有 Homebrew：用户要自己在“终端”里粘贴一行（要输开机密码，你不能问）：
-
-> 1. 按 Command-空格，输入 **终端**，按回车。
-> 2. 粘贴这一行，按回车：`/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"`
-> 3. 输入 Mac 开机密码，按回车。输入时什么都不显示，正常。
-> 4. 提示继续时按回车。弹窗问要不要装“命令行开发者工具”，点“安装”。5 到 15 分钟。
-> 5. 看到 “Installation successful” 就回来说“好了”。最后的 “Next steps” 不用管，我来弄。
-
-索尼 A7 V、尼康 Z50 II 用 RAW 出片要装 Adobe DNG Converter：“去
-helpx.adobe.com/camera-raw/using/adobe-dng-converter.html 免费下载，装好回来说‘好了’。也可以先用相机直出。”
-佳能的 RAW：用相机直出，用 RAW 出片还没测过。
+它的 `optional:` 那一行，只在用户相机的 RAW 用得上时说：“索尼 A7 V、尼康 Z50 II 用 RAW 出片要装 Adobe DNG Converter：去
+helpx.adobe.com/camera-raw/using/adobe-dng-converter.html 免费下载安装（会要 Mac 开机密码，是 Adobe 的安装程序要的，不是
+Bird2Clip），装好回来说‘好了’。也可以先用相机直出。”佳能的 RAW：用相机直出，用 RAW 出片还没测过。
 
 ## 第一次
 

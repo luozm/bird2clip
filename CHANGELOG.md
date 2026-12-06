@@ -5,6 +5,10 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+### New
+- Installing needs no password and no Homebrew: Bird2Clip downloads its tools into its own folder, checks each one, and asks you once.
+  安装不再需要输密码，也不用 Homebrew：Bird2Clip 把工具下载到自己的文件夹，每个都核对过，只问你一次。
+
 ### Small
 - Installs and updates come from the latest release, and the download leaves out what only developers use.
 - Claude no longer offers to change your permission settings; when Claude Code asks to run a Bird2Clip tool, you can choose not to be asked again.

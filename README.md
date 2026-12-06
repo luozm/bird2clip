@@ -7,16 +7,15 @@
 > release you install; what each release brought is in the [changelog](CHANGELOG.md).
 
 > **An agent asked to install Bird2Clip:** run this one line. It installs the latest release, not
-> this branch, and the same line updates it:
+> this branch (the same line updates it), and its setup check, which only reads:
 >
 > ```sh
-> mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/releases/latest/download/bird2clip.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip
+> mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/releases/latest/download/bird2clip.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip && sh ~/.claude/skills/bird2clip/scripts/setup.sh
 > ```
 >
-> Then carry on in the same reply, without waiting to be asked: read
-> `~/.claude/skills/bird2clip/SKILL.md`, run its setup check, and end with either the one question
-> about installing what is missing or its first-time message (references/talk.md). The user should
-> never have to ask what to do next.
+> Then do what the check prints (`next:`), following `~/.claude/skills/bird2clip/SKILL.md`, in the
+> same reply: the one question about installing what is missing, or the first-time message. The
+> user should never have to ask what to do next.
 
 **Steady, smooth clips from your bird videos and RAW bursts, just by asking Claude.**
 For when you'd rather post today than spend the evening editing.
@@ -83,11 +82,12 @@ Claude can write either for you: ask it to *"write a Bird2Clip camera report"*.
 
 ## Details
 
-- **What it installs** (after asking): ffmpeg, ExifTool, uv and Python through Homebrew, the bird
-  detector and the in-between frame maker; about 2 GB, once. No Homebrew yet? Claude shows you how
-  to install it yourself. Sony A7 V and Nikon Z50 II RAWs also need the free
-  [Adobe DNG Converter](https://helpx.adobe.com/camera-raw/using/adobe-dng-converter.html).
-  Full list: [references/setup.md](references/setup.md).
+- **What it installs** (after asking): ffmpeg, ExifTool and uv, the bird detector and the
+  in-between frame maker, once, into its own folder: no password and no Homebrew. Each download is
+  pinned and checked; the list, with sizes: [scripts/tools.txt](scripts/tools.txt). Developing
+  Sony A7 V and Nikon Z50 II RAWs also needs the free
+  [Adobe DNG Converter](https://helpx.adobe.com/camera-raw/using/adobe-dng-converter.html), whose
+  installer asks for your password; their camera JPEGs need nothing.
 - **How long it takes:** listing a folder's bursts, seconds; a 12-second video held still, about a
   minute; a 2-second burst developed and finished, about 5 minutes.
 - **Limits:** it fills only short gaps (about 0.1 s), so it won't join bursts shot seconds apart into

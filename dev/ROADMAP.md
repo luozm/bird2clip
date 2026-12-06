@@ -74,28 +74,17 @@
    - Docs: timings out (the code gives a long job's estimate before it starts, the setup check sums
      what this Mac must download, Homebrew gets what "done" looks like); each number once, in the
      code; the copies counted in checkdocs.py's KNOWN removed; the talk rules that must hold every
-     time into SKILL.md, talk.md and zh.md keeping the examples; lessons.md to `dev/`; a full-size
-     frame through Bird2Clip's own script, so the agent never calls ffmpeg-skill directly.
+     time into SKILL.md, talk.md and zh.md keeping the examples; lessons.md to `dev/`. (Done: the
+     agent runs ffmpeg-skill only through `run.sh fs.py`.)
    - Decide: talk.md and zh.md are almost line for line; rules once and zh.md only the Chinese words
      and examples? One small side-by-side test on a Chinese session.
    - A second of real footage per camera, location on (TEST-MATERIAL.md, Camera files), and a
      script that reruns the real reference clips before a release and compares the reports.
-3. **Install with no password and no Homebrew.** The outside tester's install (TRIALS.md) stalled on
-   a Homebrew another account owned, and every password asked during setup is one we don't want.
-   - Everything into `~/.local/share/bird2clip`, pinned and checked like RIFE: uv's own binary,
-     Python through uv (every script run with `uv run`, so the system's python3 and its developer-tools
-     prompt never come up), ExifTool's archive on the system's perl, and a static ffmpeg and ffprobe.
-     Candidate: Martin Riedl's build server, release 9.1 for Apple Silicon: SHA256 published and
-     matched, signed (Developer ID), links only macOS frameworks, configured with libx264 and
-     freetype; whether it runs and draws text here is not yet tried.
-   - One script, `setup.sh`: on its own it only checks and prints a fixed-form plan (ready,
-     to install with sizes, what only the user can do, the one question); `--install` downloads
-     what is missing after the yes. It replaces setupcheck.sh, most of setup.md and talk.md's
-     Terminal steps; the guide's copy box runs the download and the check in one line.
-   - The only password left: Adobe DNG Converter, optional, for developing Sony A7 V or Nikon Z50 II
-     RAWs; camera JPEGs need none. ~~The offer to add permission rules goes~~ Done.
-   - Our scripts put our tools first on their PATH; the agent stops calling ffmpeg-skill directly.
-   - A self-test group on made-up downloads; then a fresh account with no Homebrew, start to clip.
+3. **Install with no password and no Homebrew.** Built: `setup.sh` with `scripts/tools.txt`, tools
+   in Bird2Clip's own folder, every script through `run.sh` (DECISIONS.md; TRIALS.md). Left:
+   - a fresh account from the guide's install line on (LAUNCH.md 1), which also tries uv downloaded
+     on a Mac with none, and developing a RAW with our ExifTool;
+   - the denoiser's 58 MB still comes by itself on first use, outside tools.txt and its sizes.
 4. **Launch:** the steps in [LAUNCH.md](LAUNCH.md) (v0.1.0 tagged).
 5. **Set and review page.** Each clip's settings (shape, slow motion, developed or JPEG) set on one
    page before the work, and the finished clips side by side afterwards, each kept or redone.
