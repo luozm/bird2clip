@@ -50,8 +50,6 @@
    - ~~Release, check VERSION~~ Done: v0.2.0 downloads with `version: v0.2.0`, from the latest
      release's bundle. Main is the default branch again (DECISIONS.md); the `release` branch is
      deleted, after the outside test.
-   - The READMEs are for developers now: move what a photographer needs and the guide lacks (what
-     is tested, limits, which model) into the guide, and keep the READMEs to developers' matters.
    - A panned shot (a flock, the camera moving along it) slips the lock, and the error offers
      another reference time or span, not following, which worked (TRIALS.md).
 2. **Tests and docs in step** (DECISIONS.md, Tests and docs). In this order:
@@ -85,7 +83,20 @@
    - a fresh account from the guide's install line on (LAUNCH.md 1), which also tries uv downloaded
      on a Mac with none, and developing a RAW with our ExifTool;
    - the denoiser's 58 MB still comes by itself on first use, outside tools.txt and its sizes.
-4. **What the outside test asks for** (TRIALS.md, v0.2.0's outside tester; decided with the owner
+4. **Review the READMEs, on their own.** They are meant for developers now (DECISIONS.md), but they
+   still read as the photographer's page (getting started, settings, what is tested, limits, timings)
+   and say nothing a developer needs that the repo doesn't show at once: how it is laid out, the
+   self-test and the commit hook, how a release is made, where decisions and trials live. The notice
+   at the top, "Using Bird2Clip? Start at the guide", is a quote under the title that a photographer
+   landing there does not notice. Before rewriting, settle who arrives and what each needs first:
+   - a photographer: the guide links here for "what's coming, and help us test your camera" and for
+     the details and source;
+   - the agent installing (the READMEs' agent note) and the photographer's agent, which opened the
+     installed README to answer which cameras are tested (TRIALS.md, the outside test);
+   - a developer.
+   What a photographer needs and the guide lacks (what is tested, limits, which model) moves into
+   the guide or references/; then the READMEs can leave the install bundle (`.gitattributes`).
+5. **What the outside test asks for** (TRIALS.md, v0.2.0's outside tester; decided with the owner
    2026-12-06). Bird2Clip should work like a video editing tool that keeps the photographer in
    control, not like a chat. Before building, the choices go into DECISIONS.md, first the defaults
    that can cut a wing tip or drop photos.
@@ -137,21 +148,21 @@
    - Prove: made-up clips for each check and for dropping photos (the self-test has no burst yet);
      the osprey, the landing and both flock clips for the window; LAUNCH.md asks the next tester
      about the settings.
-5. **Launch:** the steps in [LAUNCH.md](LAUNCH.md) (v0.1.0 tagged).
-6. **Set and review page.** Each clip's settings (shape, slow motion, developed or JPEG) set on one
+6. **Launch:** the steps in [LAUNCH.md](LAUNCH.md) (v0.1.0 tagged).
+7. **Set and review page.** Each clip's settings (shape, slow motion, developed or JPEG) set on one
    page before the work, and the finished clips side by side afterwards, each kept or redone.
    Copy one line back to Claude; the chat way stays. Builds on `make.py`.
-7. **Usable bursts of the same moment.** For one bird at about the same time: which bursts can be
+8. **Usable bursts of the same moment.** For one bird at about the same time: which bursts can be
    used, and where they join across missed frames or a change of speed.
-8. **Pick grid.** The burst sheet as moving previews: tick bursts, fix a species.
-9. **More ways to run it.** Claude's free plan as a plugin, and other agent apps besides Claude Code.
+9. **Pick grid.** The burst sheet as moving previews: tick bursts, fix a species.
+10. **More ways to run it.** Claude's free plan as a plugin, and other agent apps besides Claude Code.
    Needs: what each can run locally (the chain needs the Mac's GPU and the photo folders), how a
    skill or plugin is installed there, and the permission and progress-page flow in each.
-10. **More cameras and brands.** Fujifilm, OM System, Panasonic and others. The Fuji and OM samples
+11. **More cameras and brands.** Fujifilm, OM System, Panasonic and others. The Fuji and OM samples
    carried no sub-second time (TRIALS.md), so their bursts must be found another way (file order and a time step,
    or the maker notes); developing needs each RAW read (LibRaw or Adobe DNG Converter). Also Canon
    development, upright bursts, phone video, JPEG and HEIF bursts.
-11. **Test on an Intel Mac** (and keep the clean-Mac test in LAUNCH.md current). "Works with today"
+12. **Test on an Intel Mac** (and keep the clean-Mac test in LAUNCH.md current). "Works with today"
    says Apple Silicon until then.
 
 ## Later
