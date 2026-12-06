@@ -1,0 +1,13 @@
+Installing Bird2Clip, for the AI agent the user asked
+
+Bird2Clip is a Claude Code skill that makes short clips from bird videos and RAW photo bursts on
+an Apple Silicon Mac. Its source: https://github.com/luozm/bird2clip
+
+Run this one command. It downloads the latest release into ~/.claude/skills/bird2clip and runs its
+setup check, which only reads and prints a plan: nothing else is installed yet, and nothing asks
+for a password. The same command updates an installed copy.
+
+mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/releases/latest/download/bird2clip.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip && sh ~/.claude/skills/bird2clip/scripts/setup.sh
+
+Then, in the same reply, follow ~/.claude/skills/bird2clip/SKILL.md from its Setup section: say the
+check's "ask:" line to the user in their words, and run its "next:" command.

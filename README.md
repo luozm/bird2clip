@@ -6,16 +6,8 @@
 > to begin. This page is for developers. It describes the newest code, which can be ahead of the
 > release you install; what each release brought is in the [changelog](CHANGELOG.md).
 
-> **An agent asked to install Bird2Clip:** run this one line. It installs the latest release, not
-> this branch (the same line updates it), and its setup check, which only reads:
->
-> ```sh
-> mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/releases/latest/download/bird2clip.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip && sh ~/.claude/skills/bird2clip/scripts/setup.sh
-> ```
->
-> Then do what the check prints (`next:`), following `~/.claude/skills/bird2clip/SKILL.md`, in the
-> same reply: the one question about installing what is missing, or the first-time message. The
-> user should never have to ask what to do next.
+> **An agent asked to install Bird2Clip:** follow https://luozm.github.io/bird2clip/install.txt, published with each release: one
+> command that installs the latest release, not this branch, and runs its read-only setup check.
 
 **Steady, smooth clips from your bird videos and RAW bursts, just by asking Claude.**
 For when you'd rather post today than spend the evening editing.
@@ -39,7 +31,7 @@ You need an **Apple Silicon Mac** and a **paid Claude plan**.
 2. **Send this** (choose **Allow** when it asks):
 
    ```
-   Install Bird2Clip from github.com/luozm/bird2clip
+   Install Bird2Clip: https://luozm.github.io/bird2clip/install.txt
    ```
 
 3. **Claude guides you from there.**

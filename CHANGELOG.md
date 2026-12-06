@@ -10,6 +10,7 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
   安装不再需要输密码，也不用 Homebrew：Bird2Clip 把工具下载到自己的文件夹，每个都核对过，只问你一次。
 
 ### Small
+- The message to send Claude is short: Bird2Clip and a link to its install page.
 - Installs and updates come from the latest release, and the download leaves out what only developers use.
 - Claude no longer offers to change your permission settings; when Claude Code asks to run a Bird2Clip tool, you can choose not to be asked again.
 - Claude runs Bird2Clip's tools through uv and never with python3, so a Mac without Apple's developer tools no longer pops up their installer.

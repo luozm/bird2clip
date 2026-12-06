@@ -28,7 +28,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ["CLAUDE.md", "SKILL.md", "README.md", "README.zh-CN.md", "dev/PRODUCT.md", "dev/DECISIONS.md",
         "dev/ROADMAP.md", "dev/TEST-MATERIAL.md", "dev/LAUNCH.md", "references/talk.md", "references/zh.md",
-        "references/chain.md", "references/lessons.md", "references/setup.md"]
+        "references/chain.md", "references/lessons.md", "assets/guide/install.txt"]
 WORDS, HAN = 10, 16
 KNOWN = {                                # copies older than this check, per pair of docs: only shrinks
     ("SKILL.md", "references/talk.md"): 1,

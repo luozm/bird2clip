@@ -5,15 +5,8 @@
 > **想用 Bird2Clip？** 请从[使用指南](https://luozm.github.io/bird2clip/?lang=zh)开始：效果演示和上手步骤都在那里。
 > 这一页给开发者看，描述的是最新代码，可能比你装到的发布版新；每个版本带来了什么，见[更新记录](CHANGELOG.md)。
 
-> **被要求安装 Bird2Clip 的 agent：** 运行下面这一行。它装的是最新发布版，不是这个分支（再跑一次就是更新），
-> 并运行只读的安装检查：
->
-> ```sh
-> mkdir -p ~/.claude/skills/bird2clip && curl -fsSL https://github.com/luozm/bird2clip/releases/latest/download/bird2clip.tar.gz | tar -xz --strip-components=1 -C ~/.claude/skills/bird2clip && sh ~/.claude/skills/bird2clip/scripts/setup.sh
-> ```
->
-> 然后在同一条回复里，按 `~/.claude/skills/bird2clip/SKILL.md` 照检查打印的 `next:` 做：要么只问一次要不要装缺的
-> 工具，要么直接说“第一次”那段话（references/zh.md）。别让用户问“接下来干嘛”。
+> **被要求安装 Bird2Clip 的 agent：** 照 https://luozm.github.io/bird2clip/install.txt 做。它随每个发布版一起发布：一条命令，装最新发布版（不是这个分支），
+> 并运行只读的安装检查。
 
 **把拍鸟的视频和连拍，做成又稳又顺的短片。跟 Claude 说一声就行。**
 不想熬一晚上剪片、想当天就发小红书，就用它。
@@ -37,7 +30,7 @@
 2. **发送这句话**（弹窗时选**允许**）：
 
    ```
-   帮我安装 Bird2Clip：github.com/luozm/bird2clip
+   帮我安装 Bird2Clip：https://luozm.github.io/bird2clip/install.txt
    ```
 
 3. **接下来 Claude 会一步步带你。**

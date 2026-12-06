@@ -86,6 +86,10 @@ Add an entry when you make a choice the next person might undo without knowing w
   judge decides by measurement; the photographer is told what was held and cut.
 - **One file per clip.** No version per platform and no separate master: the
   same file goes to any app, and the source is kept to remake it from.
+- **The install message is short: Bird2Clip and a link to install.txt,** a plain page published
+  with each release that holds the one command. The full command in the guide's box was code a
+  photographer could not judge, and could make them wary; a GitHub page read through a fetch had
+  come back summarized and flagged, where a few plain lines are read whole.
 - **The install line is in the page's language** (帮我安装 Bird2Clip：… on the Chinese pages), so
   Claude's very first reply, and all after it, come in that language.
 - **Chinese or English: whichever the user writes in, not asked.** A question that the first message
