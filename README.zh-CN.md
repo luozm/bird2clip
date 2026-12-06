@@ -27,7 +27,7 @@
 需要 **Apple 芯片的 Mac** 和 **Claude 付费版**。
 
 1. **打开 Claude Code**：在 [Claude 桌面版](https://claude.com/download) 里，**Code** → **Local**。模型选 **Sonnet**。
-2. **发送这句话**（弹窗时选**允许**）：
+2. **发送这句话**：
 
    ```
    帮我安装 Bird2Clip：https://luozm.github.io/bird2clip/install.txt

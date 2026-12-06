@@ -28,7 +28,7 @@ For when you'd rather post today than spend the evening editing.
 You need an **Apple Silicon Mac** and a **paid Claude plan**.
 
 1. **Open Claude Code:** in the [Claude app](https://claude.com/download), **Code** → **Local**. Model: **Sonnet**.
-2. **Send this** (choose **Allow** when it asks):
+2. **Send this:**
 
    ```
    Install Bird2Clip: https://luozm.github.io/bird2clip/install.txt
