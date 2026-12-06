@@ -5,6 +5,11 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+## v0.3.0 · 2026-12-06
+
+Installing is simpler: one short message, no password and no Homebrew.
+安装更简单：发一句话就行，不用密码，也不用 Homebrew。
+
 ### New
 - Installing needs no password and no Homebrew: Bird2Clip downloads its tools into its own folder, checks each one, and asks you once.
   安装不再需要输密码，也不用 Homebrew：Bird2Clip 把工具下载到自己的文件夹，每个都核对过，只问你一次。
