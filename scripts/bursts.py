@@ -1,4 +1,8 @@
 #!/usr/bin/env python3
+# /// script
+# requires-python = ">=3.10,<3.14"
+# dependencies = ["rawpy==0.27.0"]
+# ///
 """List a folder's bursts, or export one as a clip, straight from the RAW files (read only).
 
   python3 bursts.py list "SOURCE/FOLDER" --sheet WORK/bursts
@@ -41,6 +45,7 @@ HERE = Path(__file__).resolve().parent
 
 FFMPEG_SKILL = Path(__file__).resolve().parents[1] / "vendor/ffmpeg-skill"
 RAW = {".arw", ".cr3", ".nef"}                             # Sony, Canon, Nikon
+ADOBE = Path(os.environ.get("BIRD2CLIP_DNG", "/Applications/Adobe DNG Converter.app/Contents/MacOS/Adobe DNG Converter"))
 
 
 def fail(msg: str) -> None:
@@ -106,6 +111,16 @@ def frames_of(folder: Path) -> list[dict]:
     if len(out) < len(files):
         print(f"note: {len(files) - len(out)} of {len(files)} files have no sub-second time and are left out", file=sys.stderr)
     return sorted(out, key=lambda f: (f["camera"], f["t"], f["name"]))    # two cameras in one folder never mix
+
+
+def libraw_knows(path: str) -> bool:
+    """Whether LibRaw reads this camera's RAWs, colour and all; if not, they go through Adobe DNG Converter."""
+    import rawpy
+    try:
+        with rawpy.imread(path) as r:
+            return bool(r.rgb_xyz_matrix.any())      # all zero: LibRaw opens it but does not know the camera's colour
+    except rawpy.LibRawError:
+        return False
 
 
 def gaps_of(run: list[dict]) -> list[float]:
@@ -247,6 +262,12 @@ def cmd_list(a) -> None:
         pairs = [(d, r) for d, r in pairs if d["frames"] >= a.min_frames]
     rows = [d for d, _ in pairs]
     cameras = len({d["camera"] for d in rows}) > 1
+    first = {}                                        # one RAW per camera, to ask LibRaw
+    for d, r in pairs:
+        first.setdefault(d["camera"], r[0]["path"])
+    need = set() if ADOBE.exists() else {c for c, f in first.items() if not libraw_knows(f)}
+    for d in rows:
+        d["needs_converter"] = d["camera"] in need
     pages: list[str] = []
     if a.sheet and pairs:
         sheet = outside(Path(a.sheet), folder)
@@ -271,6 +292,9 @@ def cmd_list(a) -> None:
               + (f"  {r['removed']} files gone: not exportable" if r["removed"] else "")
               + (f"  {r['camera']}" if cameras else ""))
     print(f"{len(rows)} bursts")
+    for c in sorted(need):
+        print(f"develop: {c or 'this camera'}'s RAWs need Adobe DNG Converter, not installed: camera JPEGs, "
+              "or the user installs it (talk.md)")
     for p in pages:
         print(f"sheet: {p}")
 

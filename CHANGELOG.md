@@ -5,6 +5,12 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+### Fixed
+- Before installing, Claude asks one plain question: how much, into which folder, and whether to go ahead. Nothing is installed until you say yes.
+  安装前 Claude 只问一句：装多大、装在哪个文件夹、现在装不装。你说装才开始。
+- Adobe DNG Converter comes up only when a burst's RAWs need it, with the steps to install it and a check that it is found. When it is installed already, Claude says so.
+  Adobe DNG Converter 只在某组 RAW 需要它时才提，说清怎么装，装好后检查能不能认到。已经装了的话，Claude 会先说一声。
+
 ## v0.3.0 · 2026-12-06
 
 Installing is simpler: one short message, no password and no Homebrew.

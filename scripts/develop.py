@@ -49,12 +49,12 @@ import _tools  # noqa: F401,E402  (our ffmpeg and ExifTool first on the PATH)
 
 from _birdlight import AMOUNTS, FLOOR, TARGET, K, ellipse, fade, focus, lift, tracked  # noqa: E402
 from detect import SHARE, fail, find, load  # noqa: E402
+from bursts import ADOBE, libraw_knows  # noqa: E402
 
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 import rawpy  # noqa: E402
 
-ADOBE = Path(os.environ.get("BIRD2CLIP_DNG", "/Applications/Adobe DNG Converter.app/Contents/MacOS/Adobe DNG Converter"))
 MODEL = SHARE / "rawnind-bayer.onnx"
 URL = "https://github.com/darktable-org/darktable-ai/releases/download/release-5.6.0/rawdenoise-nind.dtmodel"
 SHA256 = "d71b5f1e727c85a359e6f74dca9e2016c9d8fc3e2f7ac3e9b347d80ceca969af"
@@ -106,12 +106,8 @@ class Denoiser:
 
 def readable(raws: list[str], tmp: Path) -> list[str]:
     """Paths LibRaw can read: the RAWs themselves, or DNGs made from them by Adobe DNG Converter."""
-    try:
-        with rawpy.imread(raws[0]) as r:
-            if np.any(r.rgb_xyz_matrix):          # all zero: LibRaw opens it but does not know the camera's colour
-                return raws
-    except rawpy.LibRawError:
-        pass
+    if libraw_knows(raws[0]):
+        return raws
     if not ADOBE.exists():
         fail(f"LibRaw does not know this camera ({Path(raws[0]).suffix}); install Adobe DNG Converter (free) and run this again")
     src = tmp / "raw"                             # a copy: the converter never sees the photo folder

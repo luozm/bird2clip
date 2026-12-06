@@ -25,12 +25,7 @@
 
 ## 安装
 
-要装东西时：一条消息、只问一次，用用户的话说 setup.sh 的 `ask:`：“要先装几个免费工具（视频工具、找鸟的模型、补帧工具）：
-大小，只装一次，装在 Bird2Clip 自己的文件夹里。下一个弹窗点‘允许’就开始。”然后说“正在装，好了告诉你”。
-
-它的 `optional:` 那一行，只在用户相机的 RAW 用得上时说：“索尼 A7 V、尼康 Z50 II 用 RAW 出片要装 Adobe DNG Converter：去
-helpx.adobe.com/camera-raw/using/adobe-dng-converter.html 免费下载安装（会要 Mac 开机密码，是 Adobe 的安装程序要的，不是
-Bird2Clip），装好回来说‘好了’。也可以先用相机直出。”佳能的 RAW：用相机直出，用 RAW 出片还没测过。
+setup.sh 的 `ask:` 就是安装时跟用户说的全部：用用户的话说出来，不加别的。
 
 ## 第一次
 
@@ -46,6 +41,8 @@ Bird2Clip），装好回来说‘好了’。也可以先用相机直出。”�
 > 照片只读，不会改动。
 >
 > Claude Code 弹窗问能不能运行 Bird2Clip 的工具时，可以选“以后不再询问”的那一项；别的操作照样会问。
+
+setup.sh 的 `ready:` 里有 Adobe DNG Converter 时，最后加一句：“你装了 Adobe DNG Converter，需要它的相机的 RAW 也能用 RAW 出片。”
 
 用户想看效果才打开介绍页。
 
@@ -69,6 +66,18 @@ Bird2Clip），装好回来说‘好了’。也可以先用相机直出。”�
 
 对比度因片子而不同：鸟没提亮就说“**对比度**：+12%，更有层次（也可以不加）”。视频多一行：“**拍摄地点和时间**：不放进成片，鸟巢不会被找到（也可以保留）”。用不上的就不列。用户改了一项，
 说明会不会影响别的（改成相机直出，深色的鸟照样提亮）。整张卡要先挑：列出来（见图），用户选几组，再照上面做。
+
+## Adobe DNG Converter
+
+有些相机的 RAW，要经过 Adobe 的免费工具 DNG Converter 才能用 RAW 出片。`bursts.py list` 说到时（`develop:`），方案第一行是：
+“**出片**：相机直出，快（也可以用 RAW 出片，要先装 Adobe 的免费工具 DNG Converter：想装就说）”。用户要装时：
+
+> 1. 打开 helpx.adobe.com/camera-raw/using/adobe-dng-converter.html，下载 macOS 版。
+> 2. 打开下载的文件，按提示一步步装好，它会装进“应用程序”。中间会要 Mac 开机密码，那是 Adobe 的安装程序要的。
+> 3. 装好回来说“好了”，我检查一下能不能认到。
+
+用户说“好了”，就运行 setup.sh：`ready:` 里有 Adobe DNG Converter，就说“认到了，这组用 RAW 出片”，接着做；
+没有，就问它是不是在“应用程序”里。
 
 ## 开始跑之前
 

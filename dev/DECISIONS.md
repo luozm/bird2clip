@@ -64,9 +64,18 @@ Add an entry when you make a choice the next person might undo without knowing w
   a folder's owner and Apple's developer tools all ask for a password. So nothing comes from Homebrew:
   uv, ffmpeg, ffprobe and ExifTool are downloaded into Bird2Clip's own folder, each checked against
   the SHA-256 its maker publishes, beside RIFE and the bird detector as before. On its own setup.sh
-  only checks and prints a plan in fixed lines (ready, install, ask, optional, next), so the agent
-  reads one script's output, not instructions to interpret. The one password left is Adobe's, for
-  developing two cameras' RAWs, which their JPEGs do without.
+  only checks and prints a plan in fixed lines (ready, install, ask, next), so the agent reads one
+  script's output, not instructions to interpret. The one password left is Adobe's installer's, for
+  RAWs only its converter reads, which their camera JPEGs do without.
+- **Setup's question is the whole message, answered in the chat.** In v0.3.0 the agent read
+  setup.sh before running it and passed on what it read (each tool, "no password", the checksums),
+  and the question's "Choose Allow on the next prompt" pointed at nothing: in the app's own mode no
+  prompt came, and had the agent taken the Allow for a yes, 1.8 GB would have come unasked. So the
+  ask says size and folder and asks; `next:` runs on the yes.
+- **Adobe DNG Converter comes up when a burst needs it, not at setup.** Said at setup it named
+  cameras the user may not have, gave no steps, and was said even with the converter there. Which
+  RAWs need it is LibRaw's answer, so `bursts.py list` asks LibRaw (one RAW per camera) and the
+  proposal offers camera JPEGs or installing it; setup's `ready:` names it once it is there.
 - **ffmpeg is Martin Riedl's static build for Apple Silicon** (9.1, signed, only macOS's own
   libraries, libx264 and text drawing), as FFmpeg publishes none for the Mac; on a real clip it made
   the same pixels as Homebrew's 9.1. ExifTool is its own archive, run by macOS's perl; it listed real

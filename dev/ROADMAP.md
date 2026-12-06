@@ -84,12 +84,11 @@
    ExifTool~~ done in v0.3.0 (TRIALS.md). What that run and a PATH trace found:
    - uv runs `python3` and `install_name_tool`, which pop up Apple's developer-tools installer on a
      Mac without them: a pinned Python in tools.txt, given to uv, with its downloads off;
-   - the ask points at an Allow prompt that may never come (no prompt in the app's mode): ask
-     "install them?" and run `next:` on the yes; say only the ask, not the tools, folder or checks;
+   - ~~the ask points at an Allow prompt that may never come~~ done: it asks, with size and folder,
+     `next:` runs on the yes, and nothing else is said;
    - install.txt sends Claude to SKILL.md's Setup, so it misses the paths above it: read it whole;
-   - Adobe DNG Converter, said at setup though found, by camera name, with no steps: ready when
-     found; when a burst's RAWs need it and it is missing, the burst list says so and the proposal
-     offers the camera's JPEGs or installing it, step by step, checked after "done";
+   - ~~Adobe DNG Converter, said at setup though found, by camera name, with no steps~~ done: setup's
+     `ready:` names it; the burst list says when a camera's RAWs need it, the proposal offers it;
    - the denoiser's 58 MB still comes by itself on first use, outside tools.txt and its sizes.
 4. **Review the READMEs, on their own.** They are meant for developers now (DECISIONS.md), but they
    still read as the photographer's page (getting started, settings, what is tested, limits, timings)

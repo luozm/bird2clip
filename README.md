@@ -76,10 +76,11 @@ Claude can write either for you: ask it to *"write a Bird2Clip camera report"*.
 
 - **What it installs** (after asking): ffmpeg, ExifTool and uv, the bird detector and the
   in-between frame maker, once, into its own folder: no password and no Homebrew. Each download is
-  pinned and checked; the list, with sizes: [scripts/tools.txt](scripts/tools.txt). Developing
-  Sony A7 V and Nikon Z50 II RAWs also needs the free
-  [Adobe DNG Converter](https://helpx.adobe.com/camera-raw/using/adobe-dng-converter.html), whose
-  installer asks for your password; their camera JPEGs need nothing.
+  pinned and checked; the list, with sizes: [scripts/tools.txt](scripts/tools.txt). RAWs that
+  LibRaw can't read (so far Sony A7 V and Nikon Z50 II) are developed through the free
+  [Adobe DNG Converter](https://helpx.adobe.com/camera-raw/using/adobe-dng-converter.html): Claude
+  brings it up when a burst needs it, with the steps. Its installer asks for your password; camera
+  JPEGs need nothing.
 - **How long it takes:** listing a folder's bursts, seconds; a 12-second video held still, about a
   minute; a 2-second burst developed and finished, about 5 minutes.
 - **Limits:** it fills only short gaps (about 0.1 s), so it won't join bursts shot seconds apart into

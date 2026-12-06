@@ -241,10 +241,11 @@ def setup_checks(tmp: Path) -> list:
     def line(name: str, f: Path, sha: str = "") -> str:
         return f"{name}\tbin/{name}\tfile://{f}\t{sha or hashlib.sha256(f.read_bytes()).hexdigest()}\t{f.stat().st_size}\n"
 
-    def setup(tools: str, *args: str) -> tuple[int, dict]:
+    def setup(tools: str, *args: str, dng: Path = tmp / "no-converter") -> tuple[int, dict]:
         (tmp / "tools.txt").write_text("# made up\n" + tools)
         r = subprocess.run(["sh", str(HERE / "setup.sh"), *args], capture_output=True, text=True,
-                           env={**os.environ, "BIRD2CLIP_MODELS": str(share), "BIRD2CLIP_TOOLS": str(tmp / "tools.txt")})
+                           env={**os.environ, "BIRD2CLIP_MODELS": str(share), "BIRD2CLIP_TOOLS": str(tmp / "tools.txt"),
+                                "BIRD2CLIP_DNG": str(dng)})
         said: dict = {}
         for x in r.stdout.splitlines():
             key, _, rest = x.partition(": ")
@@ -253,10 +254,19 @@ def setup_checks(tmp: Path) -> list:
 
     tools = line("ffmpeg", src / "ffmpeg.zip") + line("exiftool", src / "exiftool.tar.gz")
     _, said = setup(tools)
-    plan = " ".join(said.get("install", []))
-    results = [("ffmpeg" in plan and "exiftool" in plan and " MB" in plan and bool(said.get("ask"))
+    plan, ask = " ".join(said.get("install", [])), " ".join(said.get("ask", []))
+    results = [("ffmpeg" in plan and "exiftool" in plan and " MB" in plan and len(said.get("ask", [])) == 1
                 and "--install" in " ".join(said.get("next", [])) and not share.exists(),
-                "the check only reads, and plans what is missing, with sizes and one question", f"install: {plan}")]
+                "the check only reads, and plans what is missing, with sizes and one question", f"install: {plan}"),
+               (ask.endswith("?") and str(share) in ask and " MB" in ask and "Allow" not in ask
+                and not any("Adobe" in x for v in said.values() for x in v),
+                "the question asks, with the size and the folder, and points at no prompt; a converter not there is not brought up",
+                f"ask: {ask}")]
+    (src / "converter").write_bytes(exe)                        # stands in for Adobe DNG Converter
+    (src / "converter").chmod(0o755)
+    _, said = setup(tools, dng=src / "converter")
+    results.append(("Adobe DNG Converter" in " ".join(said.get("ready", [])),
+                    "Adobe DNG Converter, when there, is named as ready", f"ready: {said.get('ready')}"))
     code, said = setup(tools, "--install")
     ran = subprocess.run([str(share / "bin/ffmpeg")], capture_output=True, text=True).stdout if (share / "bin/ffmpeg").exists() else ""
     results.append((code == 0 and "made-up tool" in ran and (share / "bin/exiftool").exists() and not said.get("install"),
@@ -268,7 +278,7 @@ def setup_checks(tmp: Path) -> list:
 
 
 GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
-          ("setup", ["setup.sh"], setup_checks, 3),
+          ("setup", ["setup.sh"], setup_checks, 5),
           ("finish", ["finish.py"], finish_checks, 2),
           ("report-words", ["make.py"], words_checks, 1),
           ("whole-clip", ["make.py"], clip_checks, 2)]

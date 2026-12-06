@@ -18,11 +18,10 @@ them, write only to `WORK` and `OUT`. ffmpeg-skill's tools write beside their in
 
 ## Setup (Apple Silicon Mac)
 
-`sh BC/setup.sh` checks and prints its plan, one line each. Say its `ask:` in the user's words
-(talk.md's Setup) and run its `next:` command: their Allow on that prompt is the yes. Pass on an
-`optional:` line only when it applies; `stop:` means this Mac can't run Bird2Clip. Right after the
-skill is installed, and when the tools are in, go straight on to the first-time message: the user
-never asks "what now?".
+`sh BC/setup.sh` checks and prints its plan, one line each; only its `ask:` is for the user. Say it
+in their words, nothing added, and run its `next:` on their yes. `stop:` means this Mac can't run
+Bird2Clip. Right after the skill is installed, and when the tools are in, go straight on to the
+first-time message: the user never asks "what now?".
 
 ## 1. Offer the menu first
 
@@ -55,8 +54,8 @@ The light way: one photo from each burst they want, a folder holding only those 
 
 1. **Bursts:** `sh BC/run.sh bursts.py list FOLDER --sheet WORK/bursts` (photos: `--with` their names,
    per folder; it makes the folder), one look at its sheet (two crops of the bird per burst):
-   species, and flying, perched or mixed. Then the proposal. Canon RAWs: camera JPEGs (developing
-   them is untested).
+   species, and flying, perched or mixed. Then the proposal. A `develop:` line: those RAWs as camera
+   JPEGs, the converter offered (talk.md). Canon RAWs: camera JPEGs (developing them is untested).
 2. **Each clip**, numbered in `OUT` in the order shot, one command (10-minute timeout; a
    developed burst takes about 6 s a frame: say how long first):
    `sh BC/run.sh make.py SRC --flying -o OUT/<n>-<what>-<first frame>.mp4 --work WORK/<n>`. It makes

@@ -73,9 +73,9 @@
 
 - **会装哪些东西**（装之前会先问你）：ffmpeg、ExifTool、uv、识别鸟的模型和 AI 插帧工具，只装一次，
   都装在它自己的文件夹里：不用输密码，也不用 Homebrew。每个下载都固定版本、核对校验值，清单和大小见
-  [scripts/tools.txt](scripts/tools.txt)。索尼 A7 V 和尼康 Z50 II 的 RAW 要用 RAW 出片，还要装免费的
-  [Adobe DNG Converter](https://helpx.adobe.com/camera-raw/using/adobe-dng-converter.html)，它的安装程序会要密码；
-  用相机直出就不用。
+  [scripts/tools.txt](scripts/tools.txt)。LibRaw 读不了的 RAW（目前是索尼 A7 V 和尼康 Z50 II）要经过免费的
+  [Adobe DNG Converter](https://helpx.adobe.com/camera-raw/using/adobe-dng-converter.html) 才能用 RAW 出片：
+  某组连拍用得上时，Claude 会提起，并说清怎么装。它的安装程序会要密码；用相机直出就不用。
 - **要多久**：列出一个文件夹的连拍，十几秒；稳定一段 12 秒的视频，1 分钟左右；一组 2 秒的连拍从 RAW 到成片，5 分钟左右。
 - **做不了什么**：只能补很短的空隙（0.1 秒左右），所以隔了几秒的两组连拍接不成一条，请在 App 里自己拼接。
   成片里不放音乐，也不会替你发布；拍摄地点和时间默认去掉（鸟巢不会被找到），想保留可以说。

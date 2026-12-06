@@ -22,14 +22,7 @@ what happens next or the one thing to answer. Chinese: [zh.md](zh.md), the same 
 
 ## Setup
 
-Something to install: one message, one question, setup.sh's `ask:` in their words: "I need a few
-free tools (video tools, a bird finder, a frame maker): SIZE, once, into Bird2Clip's own folder.
-Choose Allow on the next prompt." Then "Installing now; I'll tell you when it's ready."
-
-Its `optional:` line, only when their camera's RAWs need it: "Developing Sony A7 V or Nikon Z50 II
-RAWs needs Adobe DNG Converter: download it free from helpx.adobe.com/camera-raw/using/adobe-dng-converter.html
-and install it (Adobe's installer asks for your Mac password, not Bird2Clip), then say done. Or use the
-camera's JPEGs now." Canon RAWs: camera JPEGs; developing them is untested.
+setup.sh's `ask:` is all the user hears about installing: say it in their words, nothing added.
 
 ## The first time
 
@@ -48,6 +41,9 @@ Unasked, once the tools are in (or when someone new asks what it does):
 >
 > When Claude Code asks to run one of Bird2Clip's tools, you can pick the choice that stops it
 > asking again; anything else still asks.
+
+When setup's `ready:` names Adobe DNG Converter, end it with: "Your Adobe DNG Converter is there,
+so RAWs that need it can be developed too."
 
 Open the guide page only if they want examples.
 
@@ -74,6 +70,20 @@ Contrast differs by clip: a bird not brightened gets "**Contrast:** +12 %, more 
 A video gets one more line: "**Place and time filmed:** left out, so a nest stays hidden (or kept)".
 Leave out lines that don't apply. If they change one, say what else it touches (camera JPEGs still
 get the brightening).
+
+## Adobe DNG Converter
+
+Some cameras' RAWs can be developed only through Adobe's free DNG Converter. When `bursts.py list`
+says so (`develop:`), the proposal's first line is "**Picture:** camera JPEGs, quick (or from the RAW,
+once you install Adobe's free DNG Converter: say if you want it)". If they do:
+
+> 1. Open helpx.adobe.com/camera-raw/using/adobe-dng-converter.html and download it for macOS.
+> 2. Open the downloaded file and follow its steps; it goes into Applications. It asks for your
+>    Mac password: that is Adobe's installer.
+> 3. Say "done", and I'll check that I can see it.
+
+On "done", run setup.sh: when its `ready:` names Adobe DNG Converter, say "Found it: this one will
+be developed from the RAW" and go on; if not, ask whether it is in Applications.
 
 ## Before a long run
 

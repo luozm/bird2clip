@@ -5,9 +5,10 @@
 #   sh setup.sh              # checks only, and prints the plan
 #   sh setup.sh --install    # after the user's go: installs what is missing, then the plan again
 #
-# The plan, one line each: version; stop (this Mac cannot run it); ready; install (with sizes);
-# ask (the one question for the user); optional (what only the user can add); next (the command
-# to run, or the first-time message). --install also prints installing / installed / error lines.
+# The plan, one line each: version; stop (this Mac cannot run it); ready (with Adobe DNG Converter
+# when it is there); install (with sizes); ask (the one question for the user, and all they are told
+# about it); next (the command to run on their yes, or the first-time message). --install also
+# prints installing / installed / error lines.
 # What is installed, from where, how big: tools.txt beside this file. Each download is checked
 # against the SHA-256 its maker publishes before anything is put in place.
 # Plain sh, not python3: on a Mac without Apple's developer tools, python3 pops up an installer.
@@ -16,6 +17,8 @@ here=$(cd "$(dirname "$0")" && pwd)
 share="${BIRD2CLIP_MODELS:-$HOME/.local/share/bird2clip}"
 list="${BIRD2CLIP_TOOLS:-$here/tools.txt}"
 bin="$share/bin"
+dng="${BIRD2CLIP_DNG:-/Applications/Adobe DNG Converter.app/Contents/MacOS/Adobe DNG Converter}"
+case "$share" in "$HOME"/*) where="~${share#"$HOME"}" ;; *) where=$share ;; esac
 TAB=$(printf '\t')
 
 version=$(cat "$here/../VERSION" 2>/dev/null || true)
@@ -39,6 +42,7 @@ plan() {
     if have "$name" "$dest"; then ready="$ready${ready:+, }$name"
     else todo="$todo${todo:+, }$name ($(size "$bytes"))"; total=$((total + bytes)); fi
   done < "$list"
+  [ -x "$dng" ] && ready="$ready${ready:+, }Adobe DNG Converter"
   echo "version: $version"
   [ "$(uname -m)" = arm64 ] || stop="Bird2Clip needs an Apple Silicon Mac; this one is $(uname -m)"
   [ -x /usr/bin/perl ] || stop="${stop:+$stop; }this Mac has no /usr/bin/perl, which ExifTool runs on"
@@ -46,9 +50,8 @@ plan() {
   echo "ready: ${ready:-nothing yet}"
   if [ -n "$todo" ]; then
     echo "install: $todo; $(size "$total") in all, once, into $share"
-    echo "ask: Bird2Clip needs a few free tools: $(size "$total"), once, into its own folder. Choose Allow on the next prompt to install them."
+    echo "ask: Bird2Clip needs a few free tools: $(size "$total"), once, into its own folder ($where). Install them now?"
   fi
-  [ -d "/Applications/Adobe DNG Converter.app" ] || echo "optional: Adobe DNG Converter, only to develop Sony A7 V or Nikon Z50 II RAWs (their camera JPEGs need nothing): the user installs it from helpx.adobe.com/camera-raw/using/adobe-dng-converter.html, and Adobe's installer asks for their Mac password"
   if [ -n "$todo" ]; then echo "next: sh $here/setup.sh --install"
   else echo "next: the first-time message (references/talk.md)"; fi
   [ -z "$stop" ]
