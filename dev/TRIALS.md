@@ -360,3 +360,21 @@ No places, names or file paths.
   called.
 - uv 0.13.13 alone, installed by setup.sh into an empty folder with Homebrew off the PATH: 14 MB in
   under a second, then ran the scripts.
+
+## 2026-12 · after v0.3.0 · Sony A7 V, Nikon Z50 II · the bundle in an empty home folder, Homebrew off the PATH, stand-ins for the developer-tools stubs · three clips, then uninstall
+
+- setup.sh --install from nothing: uv, Python, ffmpeg, ffprobe, ExifTool, RIFE and the bird finder
+  in 23 s, 1.1 GB on disk. tools.txt had said 1.9 GB: du counted uv's environments, which are
+  clones of its downloads, twice.
+- The Nikon burst developed from the RAW through Adobe DNG Converter: bird whole 18/18, 144 s. The
+  Sony landing from camera JPEGs, 11 missed frames made: bird whole 62/62, background jerk 2.3/7.7 px,
+  138 s. 3 s of the owl video held still at 1080: lock PASS, largest jump 2.8 px, 97 s.
+- From install to the last clip, none of the stand-ins (python3, python, install_name_tool, xcrun,
+  cc, clang, git, make) was called, and nothing was written in the home folder outside Bird2Clip's
+  folder, the skill and the clips.
+- setup.sh --uninstall said 1.1 GB and what stays, and asked; with --yes it removed both folders, and
+  the three clips stayed.
+- On this Mac, setup.sh --install added Python, ffmpeg, ffprobe, ExifTool and the bird finder's
+  packages in 18 s; uv stayed Homebrew's.
+- The first burst list printed uv's "Installed 41 packages" line: bursts.py starts the detector
+  without -q.
