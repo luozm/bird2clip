@@ -9,6 +9,7 @@ one tone curve for the whole burst, and a dark bird opened up inside a soft elli
 every frame. Called by bursts.py export --develop.
 
   uv run develop.py WORK/b1/develop.json
+  uv run develop.py --fetch               # only install the denoiser and what runs it (setup.sh)
 
 INPUT is a JSON {frames: [{raw, jpeg, out}], lift: 1.0, detail: 0.6}: each RAW, its embedded JPEG, and the
 JPEG to write (same size and framing). The embedded JPEGs give the tone and colour to match, so
@@ -24,9 +25,10 @@ the trees just around it) rise, so there is no edge around the bird to see. How 
 burst (how_far): enough to bring the bird's dark tones to 45 of 255, so a backlit black wing opens
 as far as a dark bird against trees.
 
-Denoise: RawNIND's Bayer model (GPL-3.0, published by the darktable project), 58 MB, downloaded
-once and checked. RAWs LibRaw does not know (the Sony A7 V's compressed ones, the Nikon Z50 II) go through Adobe DNG
-Converter first, which the photographer installs. Nothing is uploaded.
+Denoise: RawNIND's Bayer model (GPL-3.0, published by the darktable project), installed with its
+packages by setup.sh (tools.txt) and checked; downloaded here only if it is missing. RAWs LibRaw
+does not know (the Sony A7 V's compressed ones, the Nikon Z50 II) go through Adobe DNG Converter
+first, which the photographer installs. Nothing is uploaded.
 """
 from __future__ import annotations
 
@@ -270,6 +272,10 @@ def tones(pics: list, amount: float, strength: float) -> tuple | None:
 
 
 def main() -> None:
+    if sys.argv[1:] == ["--fetch"]:
+        model_file()
+        print(f"RAW denoiser ready in {SHARE}")
+        return
     if len(sys.argv) != 2 or sys.argv[1] in ("-h", "--help"):
         print(__doc__)
         sys.exit(0 if len(sys.argv) == 2 else 2)
@@ -299,13 +305,16 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="bird2clip-develop-") as tmp:
         paths = readable([f["raw"] for f in todo], Path(tmp))
         print(f"readable, {time.time() - t0:.0f} s", file=sys.stderr)
-        # one curve for the whole burst, from six frames spread through it
+        # one curve for the whole burst, from six frames spread through it; each is denoised once,
+        # kept on disk (in memory six would take gigabytes) and read back for its frame below
         sample = sorted({round(i) for i in np.linspace(0, len(todo) - 1, min(6, len(todo)))})
-        at, xs, ys = None, [], []
+        at, xs, ys, kept = None, [], [], {}
         for i in sample:
             a, j = linear(paths[i], net), jpeg(todo[i]["jpeg"])
             at = at or placing(a, j)
             a = a[at[1]:at[1] + j.shape[0], at[0]:at[0] + j.shape[1]]
+            kept[i] = Path(tmp) / f"{i:05d}.npy"
+            np.save(kept[i], a)
             xs.append(small(a).reshape(-1, 3))
             ys.append(small(j).reshape(-1, 3))
         q = np.linspace(0, 1, 800)
@@ -326,7 +335,11 @@ def main() -> None:
             f = todo[i]
             j = jpeg(f["jpeg"])
             H, W = j.shape[:2]
-            a = linear(paths[i], net)[at[1]:at[1] + H, at[0]:at[0] + W]
+            if i in kept:
+                a = np.load(kept[i])
+                kept[i].unlink()
+            else:
+                a = linear(paths[i], net)[at[1]:at[1] + H, at[0]:at[0] + W]
             pic = developed(a, curve, colour)
             del a
             fine = lambda y: y - cv2.GaussianBlur(y, (0, 0), 2)   # noqa: E731

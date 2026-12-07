@@ -493,3 +493,19 @@ No places, names or file paths.
 - Checked again after adding spread wings wider than the frame to the check: neither the osprey
   nor the landing has it (the osprey's widest wings fit its 3959 px frame); the osprey's slow-flight
   line now ends "these may work better posted as photos". The landing: no problems.
+
+## 2026-12 · after v0.3.0 · Sony A7 V · the RAW denoiser installed by setup, then a clip made offline
+
+- A new, empty tools folder, setup.sh --install with only `/usr/bin:/bin` on the PATH: everything but
+  the denoiser in 27 s, 1,094,052 KB. The new tools.txt line (`develop.py --fetch`) then added
+  74,092,544 bytes in 5 s: the model, 31 MB from a 58 MB download, and its packages (onnx,
+  onnx2torch, rawpy). The question now says 1.1 GB, where it said 1.0 GB.
+- With uv kept offline (UV_OFFLINE=1), every script the skill runs started from that folder. With
+  the denoiser's packages taken out of its cache, develop.py offline stopped at "No solution found
+  when resolving script dependencies": without the line, a first RAW clip downloads them.
+- A whole 51-RAW landing burst, developed, followed, offline: 376 s, the report as usual (+1.4 EV,
+  35 -> 60 of 255; bird whole 62/62). develop.py: bird found at 14 s, the RAWs readable (Adobe DNG
+  Converter) at 25 s, then 6 sample frames denoised for the tone curve, about 25 s more, before the
+  first frame: the owner saw the page at 0/51 for most of a minute and asked why.
+- Those 6 were denoised again in the main pass. Kept on disk and read back instead, the same burst
+  developed in 236 s, where it took 267 s, and all 51 developed frames came out byte for byte the same.

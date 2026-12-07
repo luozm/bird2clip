@@ -43,6 +43,7 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ### Small
 - The size given before installing is the space the tools take on your Mac, about 1.1 GB, where it said 1.9 GB.
+- The RAW denoiser is installed with the other tools and counted in the size asked; a first RAW clip no longer downloads it.
 - In Chinese, Mac things are named as they show on screen, Finder（访达）and Movies（影片）, and a few odd words are plainer.
 - The report says how far a dark bird was brightened in stops (EV), with its dark tones before and after, where it gave a number on Bird2Clip's own scale.
 - The guide calls the Snail Kite 食螺鸢 in Chinese, its eBird name, where it said 蜗鸢.
@@ -51,6 +52,7 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 - The frame follows the middle of the bird's outline, not of the box around it, so spread wings pull it less off centre.
 - When the frame was set where you pointed, the report and Claude say so.
 - While a burst's first photo is being developed, the progress page says what it is doing, where it showed 0 for nearly a minute.
+- Developing from the RAW is about 30 s quicker a burst: the frames sampled for its tone curve are no longer denoised twice.
 - Each clip's message says where it is and shows it in Finder, and that the next files need only be sent.
 - After installing, and after three clips, Claude suggests a new conversation for the next ones, as it is quicker and uses less of your Claude usage: type /bird2clip there, then drag the files in.
 - Asked for something Bird2Clip doesn't do, Claude says so and exactly how it would make a one-off version, not checked; only on your yes, and its file name ends -unchecked.

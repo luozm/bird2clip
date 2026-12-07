@@ -90,7 +90,8 @@
    - ~~install.txt sends Claude to SKILL.md's Setup, so it misses the paths above it~~ done: from the top;
    - ~~Adobe DNG Converter, said at setup though found, by camera name, with no steps~~ done: setup's
      `ready:` names it; the burst list says when a camera's RAWs need it, the proposal offers it;
-   - the denoiser's 58 MB still comes by itself on first use, outside tools.txt and its sizes.
+   - ~~the denoiser's 58 MB still comes by itself on first use, outside tools.txt and its sizes~~
+     done: a line in tools.txt; after setup, every script runs offline (TRIALS.md).
 4. **Review the READMEs, on their own.** They are meant for developers now (DECISIONS.md), but they
    still read as the photographer's page (getting started, settings, what is tested, limits, timings)
    and say nothing a developer needs that the repo doesn't show at once: how it is laid out, the

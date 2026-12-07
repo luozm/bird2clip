@@ -10,3 +10,4 @@ ffprobe	bin/ffprobe	https://ffmpeg.martin-riedl.de/download/macos/arm64/17952071
 exiftool	bin/exiftool	https://sourceforge.net/projects/exiftool/files/Image-ExifTool-13.65.tar.gz/download	bf3b7b3ab7da81a22245f53b77929cddcb1c5d22aeb9d77bb55905e265338b01	36139008
 frame maker (RIFE)	rife-ncnn-vulkan/rife-ncnn-vulkan	sh install_rife.sh	-	36491264
 bird finder (YOLO11)	uv-cache	run detect.py --fetch	-	804401152
+RAW denoiser (RawNIND)	rawnind-bayer.onnx	run develop.py --fetch	-	74092544
