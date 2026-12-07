@@ -16,7 +16,7 @@ Chinese first when the user writes Chinese (--lang zh); else English with Chines
 lists Chinese among its languages or has a Chinese input method (read here, never sent); else
 English. The last line says which, and why.
 
-Prints, per bird, the name to show and the one for file names. Reads only; writes the choice.
+Prints, per bird, the name to show and the one for OUT's folder; then the setting. Reads only; writes the choice.
 """
 from __future__ import annotations
 
@@ -162,7 +162,7 @@ def main() -> None:
         r = names.look(given)
         if "bird" in r:
             name, file = show(names.birds[r["bird"]], form)
-            print(f"{name} · {names.birds[r['bird']][0]} · in file names: {file}")
+            print(f"{name} · {names.birds[r['bird']][0]}\n  OUT folder name: {file} (not a setting)")
             continue
         c = r["candidates"]
         if not c:
@@ -174,7 +174,8 @@ def main() -> None:
             print(f"{given}: {r['why']}; {ask}:")
             for i in c:
                 print(f"  {show(names.birds[i], form)[0]} · {names.birds[i][0]}")
-    print(f"bird names: {FORMS[form]} ({why}); the user can change it: --names {' | '.join(FORMS)}")
+    other = " or ".join(FORMS[f] for f in FORMS if f != form)
+    print(f"A setting for the user, bird names: {FORMS[form]} ({why}); or {other} (--names {' | '.join(FORMS)})")
 
 
 if __name__ == "__main__":

@@ -440,3 +440,19 @@ No places, names or file paths.
 - The first versions read missing detections as the bird gone and offered to cut the owl video;
   now the agent is told to look at the sheet first, and a video is never trimmed on that alone.
 - Time: from make.py's own plan; no runs recorded on this Mac yet to tune it.
+
+## 2026-12 · after v0.3.0 · Sony A7 V, Nikon Z50 II · fresh conversations with the check in SKILL.md
+
+- English, "Can you make a clip from this owl video?" (headless, Opus 5.5, 15 steps): Claude ran the
+  check before anything else, looked at its sheet, opened one frame to see the owl, named it through
+  names.py (Great Horned Owl, with its Chinese name, as this Mac reads Chinese), and led the proposal
+  with "Checked beforehand, two things to decide": set the frame where the owl was found (0:02) or
+  mark it and show it circled; 1440 cannot be held steady, 1080 can. It said the owl was there the
+  whole time though the detector missed it at most moments, as SKILL.md asks. The time it gave was
+  the check's.
+- It made names.py's file-name form into a setting ("Bird name in the file name: English only").
+  names.py now prints it as the OUT folder name, "not a setting", and the setting as one.
+- Chinese, "把这组连拍做成短片" with the osprey: the burst sheet failed once, the detector stopping on
+  "No module named 'torch._tensor'", because the owl trial started the detector at the same moment:
+  two at once break uv's environment for it (reproduced; alone it passes). One conversation never
+  starts two. It ran out of steps before the proposal.

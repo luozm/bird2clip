@@ -12,7 +12,7 @@ tools only as `sh BC/run.sh fs.py TOOL` (they then use Bird2Clip's own ffmpeg). 
 flags. One plain command with its full path (no `cd`, `&&`, `;` or variables in front), so the user's permission covers it.
 
 Paths: `WORK` = the session scratchpad; `OUT` = `~/Movies/RedNote/<YYYY-MM-DD>-<place>-<species>/`
-(date and place from the source folder's name, else the day the check says it was shot; the bird in names.py's `in file names` form, once confirmed).
+(date and place from the source folder's name, else the day the check says it was shot; the bird as names.py's `OUT folder name`, once confirmed).
 Source folders are the photo library: read from them, write only to `WORK` and `OUT`. ffmpeg-skill's tools write beside their input without `-o`: always give it.
 
 ## Setup (Apple Silicon Mac)
