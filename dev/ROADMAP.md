@@ -150,8 +150,8 @@
      while Claude waits for an answer, the page says to answer in the chat.
    - **One preview per clip,** cropped to what it shows, opened with a line on what it is, and the
      user asked to look and confirm it is the bird they meant.
-   - **Folders and versions:** clips go to Movies/Bird2Clip; a remake keeps its number and adds -v2,
-     -v3; nothing is overwritten.
+   - **Folders and versions:** built. Movies/Bird2Clip, a folder per outing, the bird in each clip's
+     name in English; a remake beside the first as -v2 (DECISIONS.md).
    - **No command needed,** said after install and after each clip. Install in one conversation,
      clips in a new one. After 3 clips, when new material comes, offer once to start a new
      conversation: drag the files in and say what you want ("做成短片"); naming Bird2Clip is not needed.

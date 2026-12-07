@@ -11,8 +11,7 @@ SCRIPT.py` (never `python3`: without Apple's developer tools it pops up an insta
 tools only as `sh BC/run.sh fs.py TOOL` (they then use Bird2Clip's own ffmpeg). `--help` lists the
 flags. One plain command with its full path (no `cd`, `&&`, `;` or variables in front), so the user's permission covers it.
 
-Paths: `WORK` = the session scratchpad; `OUT` = `~/Movies/RedNote/<YYYY-MM-DD>-<place>-<species>/`
-(date and place from the source folder's name, else the day the check says it was shot; the bird as names.py's `OUT folder name`, once confirmed).
+Paths: `WORK` = the session scratchpad; `OUT` = `~/Movies/Bird2Clip/<YYYY-MM-DD>-<place>/`, one per outing (date and place from the source folder's name; else the day the check says it was shot, and no place).
 Source folders are the photo library: read from them, write only to `WORK` and `OUT`. ffmpeg-skill's tools write beside their input without `-o`: always give it.
 
 ## Setup (Apple Silicon Mac)
@@ -61,7 +60,8 @@ The light way: one photo from each burst they want, a folder holding only those 
    each with its choices (talk.md); where the detector found no bird, look before saying so. `Time:`
    is how long to say; `Check:` has the day shot. A `Bird point:` circle: show it, ask, then make.
 3. **Each clip**, numbered in `OUT` in the order shot, one command (10-minute timeout):
-   `sh BC/run.sh make.py SRC --flying -o OUT/<n>-<what>-<first frame>.mp4 --work WORK/<n>`. It makes
+   `sh BC/run.sh make.py SRC --flying -o OUT/<n>-<bird>-<what>.mp4 --work WORK/<n>` (`<bird>`: names.py's
+   file name, once confirmed; `<what>`: flight, landing, perched...; a remake: the same `-o`, saved as -v2). It makes
    the folders, opens a progress page in the browser and notifies when done (Chinese: `--lang zh`).
    - SRC: the photo the user gave (it stands for its burst), the folder, or the video. `--perched`: held still (a 5 fps burst smoothed to 30 fps).
    - Every step that changes the look is a setting the user sees in the proposal, with its

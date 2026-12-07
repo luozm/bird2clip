@@ -8,10 +8,13 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 ### New
 - Ask Claude to uninstall Bird2Clip: it removes the skill and everything it installed, after telling you what goes. Your clips stay.
   跟 Claude 说“卸载 Bird2Clip”：先告诉你会删掉什么，再删掉技能和它装的所有东西。你的片子留着。
-- Birds are called by their eBird names, the ones Merlin shows, never a translation of Claude's own: in English, or with the Chinese name if you read Chinese. You choose, and you confirm the bird before its name goes on a folder.
-  鸟名一律用 eBird 的叫法，和 Merlin 里一样，Claude 不再自己翻译：英文，或者你读中文就加上中文名，可以自己选。鸟种由你确认后，才用来给文件夹起名。
+- Birds are called by their eBird names, the ones Merlin shows, never a translation of Claude's own: in English, or with the Chinese name if you read Chinese. You choose, and you confirm the bird before its name goes on a file.
+  鸟名一律用 eBird 的叫法，和 Merlin 里一样，Claude 不再自己翻译：英文，或者你读中文就加上中文名，可以自己选。鸟种由你确认后，才用来给文件起名。
 - Before making a clip, Claude takes a quick look first and tells you what may go wrong: part of the bird outside the photo, a frame rate too low, a bird the frame can't keep up with, several birds, a camera that moved too much to hold steady. Each comes with your choices, and with about how long the clip will take.
   做片子之前先快速看一遍，把可能的问题先告诉你：鸟的部分超出照片边缘、帧率过低、画面跟不住、好几只鸟、相机晃得太多稳不住。每条都给你选择，也说清大约要多久。
+
+- Clips go to Movies › Bird2Clip, one folder per outing, each named with its bird in English (1-snail-kite-landing.mp4). Making one again saves it beside the first as -v2; nothing is replaced.
+  片子存在 Movies（影片）里的 Bird2Clip 文件夹，每次外拍一个文件夹，每条片子名里带英文鸟名（1-snail-kite-landing.mp4）。重做的存成 -v2 放在旁边，原来的不会被替换。
 
 ### Fixed
 - When it can't find the bird in a video, Claude circles where it thinks the bird is and asks you, instead of picking a spot itself and going ahead.

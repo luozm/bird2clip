@@ -94,7 +94,7 @@ can stop me any time." The minutes are the check's, rounded.
 
 As each one finishes, before the next:
 
-> **Clip 1 ready:** 1-landing.mp4, 2 s, 4:3. Its folder is open in Finder.
+> **Clip 1 ready:** 1-snail-kite-landing.mp4, 2 s, 4:3. Its folder is open in Finder.
 > - Done: from the RAW, normal noise reduction; camera follows the bird; 11 skipped frames filled
 >   by AI, each checked, none swapped; dark bird brightened; saturation +15 %, no contrast; no sound.
 > - The whole bird in every frame; the background barely moves.

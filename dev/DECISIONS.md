@@ -29,7 +29,7 @@ Add an entry when you make a choice the next person might undo without knowing w
   motion could not tell flying from perched (the two groups overlap), so no threshold guesses it.
 - **Bird2Clip does not identify birds, and shows only eBird's names for them.** The agent names the
   bird from its look, in English and Latin; `names.py` gives eBird's name from `names.tsv`, and the
-  user confirms it before it names a folder. No identification model: Bird2Clip makes clips, and a
+  user confirms it before it names a file. No identification model: Bird2Clip makes clips, and a
   name only has to be right and easy to check (the owner, 2026-12). The agent's own Chinese for a
   Snail Kite was a word-for-word translation (蜗鸢; eBird and 懂鸟: 食螺鸢), and names move: Barn Owl
   is three species now, and Circus cyaneus no longer means the American harrier. So both names are
@@ -38,6 +38,12 @@ Add an entry when you make a choice the next person might undo without knowing w
   Merlin, which show these; it is redone each year with eBird's taxonomy (懂鸟 still shows IOC 14.1),
   and in its 2026 list every species has a Simplified Chinese name. Shipped, it works offline, is the same
   on every Mac, and the self-test reads it. It comes from eBird's published download, cited as eBird asks.
+- **Clips go to Movies/Bird2Clip, one folder per outing (date and place); the bird is in each clip's
+  name, in English, plain** (`1-snail-kite-landing.mp4`). A folder named for one bird could not hold
+  a day with two. A file name is for finding and sorting, not reading: eBird's English name is one
+  name per bird, the same for every user, and safe wherever the file goes (Chinese paths were never
+  tried through the chain); the user hears the bird in their own language in the chat. A remake goes
+  beside the first as -v2; nothing is replaced unasked (the owner, 2026-12).
 - **Names in the languages the user reads:** English; Chinese first when the user writes Chinese;
   English with Chinese when the Mac lists Chinese or has a Chinese input method. The first outside
   tester wrote only English and still wanted the Chinese name; an American needs none. A choice the

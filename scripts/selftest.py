@@ -43,7 +43,8 @@ Own Python (run.sh), with logging stand-ins for the developer-tools stubs first 
 skipped where Bird2Clip's Python is not installed, as on CI, and dev/release.sh refuses a skip:
 17. scripts run on Bird2Clip's own Python and run none of them.
 Bird names (names.py), on eBird's list and made-up Macs:
-18. a bird is named as eBird names it, whatever spelling or old name it is given by;
+18. a bird is named as eBird names it, whatever spelling or old name it is given by, and in file
+    names by its English name, plain;
 19. a name since split, or two names of different species, give the candidates, never one
     picked; a name not in the list is never made up;
 20. names come in the languages the user reads, and the user's choice is kept.
@@ -56,7 +57,8 @@ The check before making (make.py --check, _check.py), on made-up boxes and camer
 25. the time a step will take follows this Mac's earlier runs of it.
 And on the whole made-up clip above:
 26. make.py --check makes nothing, writes only under its work folder, and marks a bird's centre
-    given by hand for the user to confirm.
+    given by hand for the user to confirm;
+27. a clip made again goes beside the first as -v2, and the first is never replaced.
 Each need is checked once, at the cheapest level that proves it.
 Writes only to a temporary folder. Exit 0 when none fails.
 """
@@ -238,6 +240,12 @@ def clip_checks(tmp: Path) -> list:
     point = next((l for l in ck.stdout.splitlines() if l.startswith("Bird point:")), "")
     checked = (ck.returncode == 0 and "Time: about" in ck.stdout and point and Path(point.split()[2]).exists()
                and sorted(p.name for p in src.parent.iterdir()) == before and not written)
+    first = hashlib.sha256(out.read_bytes()).hexdigest()
+    again = subprocess.run(["uv", "run", "-q", str(HERE / "make.py"), str(src), "--perched", "--bird", "800,600", "--lift", "0",
+                            "--shape", "4:3", "--short", "1080", "-o", str(out), "--work", str(tmp / "again"), "--no-page"],
+                           capture_output=True, text=True)
+    v2 = out.with_name(f"{out.stem}-v2{out.suffix}")
+    kept = v2.exists() and hashlib.sha256(out.read_bytes()).hexdigest() == first and "Saved as" in again.stdout
     tags, said = filmed(out), setting(report, "place and time filmed")
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0",
                         str(out)], capture_output=True, text=True)
@@ -246,6 +254,9 @@ def clip_checks(tmp: Path) -> list:
                (not r.stdout.strip() and "muted" in setting(report, "sound"),
                 "muted by default: the clip has no sound track, and the report says so",
                 f"{len(r.stdout.split())} sound track(s); said: {setting(report, 'sound')}"),
+               (kept, "a clip made again goes beside the first as -v2; the first is never replaced",
+                f"{v2.name}: {'made' if v2.exists() else 'not made'}; first unchanged: "
+                f"{hashlib.sha256(out.read_bytes()).hexdigest() == first}"),
                (checked, "make.py --check makes nothing, writes only under its work folder, and marks a bird's centre "
                 "given by hand", f"exit {ck.returncode}; {point or (ck.stdout + ck.stderr).strip()[-200:]}; elsewhere: {written or 'nothing'}")]
     return results
@@ -318,7 +329,7 @@ def setup_checks(tmp: Path) -> list:
 def uninstall_checks(tmp: Path) -> list:
     home = tmp / "home"
     skill, share = home / ".claude/skills/bird2clip", home / ".local/share/bird2clip"
-    keep = [home / "Movies/RedNote/2026-01-01-place-kite/1-landing.mp4", home / ".claude/skills/other/SKILL.md",
+    keep = [home / "Movies/Bird2Clip/2026-01-01-place/1-snail-kite-landing.mp4", home / "Movies/RedNote/2026-01-01-place-kite/1-landing.mp4", home / ".claude/skills/other/SKILL.md",
             home / ".local/share/other/file", home / ".cache/uv/file"]
     for f in [skill / "VERSION", share / "bin/ffmpeg", share / "uv-cache/file", *keep]:
         f.parent.mkdir(parents=True, exist_ok=True)
@@ -424,7 +435,7 @@ def names_checks(tmp: Path) -> list:
 
     def named(given: str, form: str = "en+zh") -> str:
         r = book.look(given)
-        return N.show(book.birds[r["bird"]], form)[0] if "bird" in r else f"{r['why']}: {len(r['candidates'])}"
+        return N.show(book.birds[r["bird"]], form) if "bird" in r else f"{r['why']}: {len(r['candidates'])}"
 
     said = {g: named(g) for g in ["Snail Kite", "snail kite", "Rostrhamus sociabilis", "食螺鸢",
                                   "Everglade Kite / Rostrhamus sociabilis", "Grey Heron", "Black-crowned Night-Heron",
@@ -433,8 +444,9 @@ def names_checks(tmp: Path) -> list:
         "Grey Heron": "Gray Heron (苍鹭)", "Black-crowned Night-Heron": "Black-crowned Night Heron (夜鹭)",
         "Annas Hummingbird": "Anna's Hummingbird (安氏蜂鸟)", "Osprey / Pandion haliaetus haliaetus": "Osprey (鹗)"}
     forms = [N.show(book.birds[book.look("Snail Kite")["bird"]], f) for f in N.FORMS]
-    one = (said == want and forms == [("Snail Kite", "Snail Kite"), ("Snail Kite (食螺鸢)", "Snail Kite"),
-                                      ("食螺鸢（Snail Kite）", "食螺鸢")])
+    slugs = [N.slug(e) for e in ("Snail Kite", "Anna's Hummingbird", "Black-crowned Night Heron", "Rüppell's Vulture")]
+    one = (said == want and forms == ["Snail Kite", "Snail Kite (食螺鸢)", "食螺鸢（Snail Kite）"]
+           and slugs == ["snail-kite", "annas-hummingbird", "black-crowned-night-heron", "ruppells-vulture"])
     wrong = {g: v for g, v in said.items() if v != want[g]}
 
     asks = {g: book.look(g) for g in ["Barn Owl / Tyto alba", "Northern Harrier / Circus cyaneus", "Kingfisher",
@@ -457,9 +469,9 @@ def names_checks(tmp: Path) -> list:
                           env=env).stdout for extra in (["--names", "zh+en"], ["--lang", "en"])]
     three = (macs[0] is None and "languages" in macs[1] and "input" in macs[2]
              and [p[0] for p in picks] == ["en", "en+zh", "zh+en", "en", "en"]
-             and cli[1].startswith("鹗（Osprey）") and "your last choice" in cli[1])
+             and cli[1].startswith("鹗（Osprey）") and "file name: osprey" in cli[1] and "your last choice" in cli[1])
     return [(one, "a bird is named as eBird names it, whatever spelling or old name it is given by",
-             f"wrong: {wrong or 'none'}; forms: {forms}"),
+             f"wrong: {wrong or 'none'}; forms: {forms}; in file names: {slugs}"),
             (two, "a name since split, or two names of different species, give the candidates; none made up",
              "; ".join(f"{g}: {v or 'none'}" for g, v in sci.items() if len(v) <= N.MANY)),
             (three, "names come in the languages the user reads, and the user's choice is kept",
@@ -472,7 +484,7 @@ GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("own-python", ["run.sh"], python_checks, 1),
           ("finish", ["finish.py"], finish_checks, 2),
           ("report-words", ["make.py"], words_checks, 1),
-          ("whole-clip", ["make.py"], clip_checks, 3),
+          ("whole-clip", ["make.py"], clip_checks, 4),
           ("check", ["_check.py", "_progress.py"], check_checks, 5),
           ("names", ["names.py"], names_checks, 3)]
 

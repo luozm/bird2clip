@@ -5,8 +5,8 @@
 # ///
 """One burst, or one video, to one finished clip: the whole chain in one command.
 
-  uv run make.py "SOURCE/FOLDER" --flying  -o OUT/1-landing-DSC00101.mp4 --work WORK/landing
-  uv run make.py "SOURCE/FOLDER/DSC00120.ARW" --flying -o OUT/1-landing-DSC00101.mp4 --work WORK/landing
+  uv run make.py "SOURCE/FOLDER" --flying  -o OUT/1-snail-kite-landing.mp4 --work WORK/landing
+  uv run make.py "SOURCE/FOLDER/DSC00120.ARW" --flying -o OUT/1-snail-kite-landing.mp4 --work WORK/landing
   uv run make.py "SOURCE/FOLDER" --perched --first DSC00201 --last DSC00210 -o OUT/2-perched-DSC00201.mp4 --work WORK/perched
   uv run make.py SOURCE/C0001.MP4 --perched -o OUT/3-owl-C0001.mp4 --work WORK/owl
   uv run make.py "SOURCE/FOLDER/DSC00120.ARW" --flying --check --work WORK/landing
@@ -26,7 +26,8 @@ Prints only the report (Done, Steps, Check, Lock or Follow, Look, Notes) and wri
 at most 1568 px on its long side: a row of small whole frames, then crops of the bird at the
 made frames where it moves fastest (real frames if none were made), each labelled. The steps'
 own output goes to WORK/make.log; on a failure it prints one line and exits 1.
-Reads the source only; writes only under --work and the one file -o (never replaced without --overwrite).
+Reads the source only; writes only under --work and the one clip: -o, or beside it as -v2, -v3 when
+-o is there already (a remake never replaces a clip; --overwrite does, when asked).
 """
 from __future__ import annotations
 
@@ -246,7 +247,7 @@ def main() -> None:
     global LOG, P
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("source", help="a folder with one or more bursts (Sony, Canon, Nikon RAWs), one photo of the burst, or a video")
-    ap.add_argument("-o", "--output", help="the finished clip, OUT/<n>-<what>-<first frame>.mp4 (not with --check)")
+    ap.add_argument("-o", "--output", help="the finished clip, OUT/<n>-<bird>-<what>.mp4 (not with --check)")
     ap.add_argument("--work", required=True, help="this clip's work folder, under WORK")
     how = ap.add_mutually_exclusive_group()
     how.add_argument("--perched", action="store_true", help="hold the scene still (lock)")
@@ -300,9 +301,11 @@ def main() -> None:
         if p == home or home in p.parents:
             print(f"error: {p} is inside the source folder; write to WORK and OUT only")
             sys.exit(1)
-    if out.exists() and not a.overwrite:
-        print(f"error: {out} exists; give another name, or --overwrite to replace it")
-        sys.exit(1)
+    first = out
+    if out.exists() and not a.overwrite:             # a remake: beside it, never over it
+        stem, k = re.sub(r"-v\d+$", "", out.stem), 2
+        while (out := first.with_name(f"{stem}-v{k}{first.suffix}")).exists():
+            k += 1
     if out.suffix.lower() != ".mp4":
         print("error: -o must end in .mp4")
         sys.exit(1)
@@ -322,6 +325,8 @@ def main() -> None:
         raise
     poster = work / "poster.jpg"
     P.finish(True, getattr(P, "summary", ""), poster if poster.exists() else None)
+    if out != first:
+        report.append(f"Saved as {out.name}: {first.name} was there already and is kept")
     report.append(f"Time: {time.time() - t_start:.0f} s; log {LOG}")
     print("\n".join(report))
 

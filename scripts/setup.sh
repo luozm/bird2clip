@@ -114,7 +114,7 @@ uninstall_plan() {
   gone=""; kb=0
   [ -n "$skill" ] && { gone="the skill ($(tilde "$skill"))"; kb=$((kb + $(kb "$skill"))); }
   [ -d "$share" ] && { gone="$gone${gone:+; }its tools and downloads ($where)"; kb=$((kb + $(kb "$share"))); }
-  keep="the user's clips (~/Movies/RedNote); Claude Code's own settings"
+  keep="the user's clips (in Movies: Bird2Clip, and RedNote from earlier versions); Claude Code's own settings"
   [ -x "$dng" ] && keep="$keep; Adobe DNG Converter, which the user installed from Adobe (they can drag it from Applications to the Trash)"
   [ -n "$skill" ] || keep="$keep; this copy of Bird2Clip, which is not an installed skill ($(tilde "$copy"))"
   [ -d "$HOME/.cache/uv" ] && keep="$keep; uv's shared downloads (~/.cache/uv), which other programs use too, and older versions of Bird2Clip did"
@@ -133,7 +133,7 @@ uninstall() {
     [ -d "$d" ] || continue
     rm -rf "$d" && echo "removed: $(tilde "$d")" || { echo "error: could not remove all of $(tilde "$d")"; failed=1; }
   done
-  echo "next: tell the user Bird2Clip and everything it installed are gone, and their clips stay in Movies, in RedNote"
+  echo "next: tell the user Bird2Clip and everything it installed are gone, and their clips stay in Movies"
   [ "$failed" = 0 ]
 }
 

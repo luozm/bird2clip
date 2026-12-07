@@ -16,7 +16,7 @@ Chinese first when the user writes Chinese (--lang zh); else English with Chines
 lists Chinese among its languages or has a Chinese input method (read here, never sent); else
 English. The last line says which, and why.
 
-Prints, per bird, the name to show and the one for OUT's folder; then the setting. Reads only; writes the choice.
+Prints, per bird, the name to show and the one for the clip's file name; then the setting. Reads only; writes the choice.
 """
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ import re
 import shutil
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -102,12 +103,19 @@ class Names:
         return {"why": "the names given are different species", "candidates": sorted(set.union(*sets))}
 
 
-def show(bird: tuple[str, str, str], form: str) -> tuple[str, str]:
-    """The name to show, and the one for file names."""
+def show(bird: tuple[str, str, str], form: str) -> str:
+    """The name to show, in the languages the user reads."""
     sci, en, zh = bird
     if not zh or form == "en":
-        return en, en
-    return (f"{en} ({zh})", en) if form == "en+zh" else (f"{zh}（{en}）", zh)
+        return en
+    return f"{en} ({zh})" if form == "en+zh" else f"{zh}（{en}）"
+
+
+def slug(en: str) -> str:
+    """The bird in a clip's file name: eBird's English name, lower case, hyphens, for every user
+    (Anna's Hummingbird: annas-hummingbird). DECISIONS.md says why not the user's language."""
+    plain = unicodedata.normalize("NFKD", en).encode("ascii", "ignore").decode().lower()
+    return "-".join(re.findall(r"[a-z0-9]+", re.sub(r"['’]", "", plain)))
 
 
 def defaults(*key: str) -> str:
@@ -161,8 +169,8 @@ def main() -> None:
     for given in a.birds:
         r = names.look(given)
         if "bird" in r:
-            name, file = show(names.birds[r["bird"]], form)
-            print(f"{name} · {names.birds[r['bird']][0]}\n  OUT folder name: {file} (not a setting)")
+            sci, en, _ = names.birds[r["bird"]]
+            print(f"{show(names.birds[r['bird']], form)} · {sci}\n  in the clip's file name: {slug(en)} (always English; not a setting)")
             continue
         c = r["candidates"]
         if not c:
@@ -173,7 +181,7 @@ def main() -> None:
             ask = "closest" if r["why"].startswith("not") else "choose by where the photo was taken, then ask the user"
             print(f"{given}: {r['why']}; {ask}:")
             for i in c:
-                print(f"  {show(names.birds[i], form)[0]} · {names.birds[i][0]}")
+                print(f"  {show(names.birds[i], form)} · {names.birds[i][0]}")
     other = " or ".join(FORMS[f] for f in FORMS if f != form)
     print(f"A setting for the user, bird names: {FORMS[form]} ({why}); or {other} (--names {' | '.join(FORMS)})")
 

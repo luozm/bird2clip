@@ -45,7 +45,7 @@ user reads to this table.
 | Bird point (the circle) | | is the circled one your bird? | 圈出来的是你要的那只鸟吗？ | |
 | --ref-time, where the bird is found | | set the frame where the bird is found (0:02) | 从找到鸟的那一刻（0:02）开始定画面 | |
 | names.py's last line (--names) | | bird names: English / English + Chinese / Chinese + English | 鸟名：英文 / 英文 + 中文 / 中文 + 英文 | |
-| OUT | mac | the Movies folder, in RedNote | Movies（影片）里的 RedNote 文件夹 | |
+| OUT | mac | the Movies folder, in Bird2Clip | Movies（影片）里的 Bird2Clip 文件夹 | |
 | Movies | mac | Movies | Movies（影片） | 影片 |
 | Finder | mac | Finder | Finder（访达） | 访达 |
 | Applications | mac | Applications | Applications（应用程序） | 应用程序 |
