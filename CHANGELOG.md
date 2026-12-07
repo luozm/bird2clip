@@ -5,6 +5,11 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+## v0.4.1 · 2026-12-07
+
+RAW bursts that need Adobe DNG Converter no longer stop with an error when it isn't installed; a burst better posted as photos is asked about first; the settings are shorter to read, and the progress page no longer flashes.
+需要 Adobe DNG Converter 的 RAW 连拍，没装它时不会再报错；更适合当照片发的连拍，会先问你做不做；设置更好读，进度页也不再闪。
+
 ### New
 - When a burst is better posted as photos (a flight under 15 frames a second, or the bird cut by the photo's edge in the middle), Claude asks that first, on its own, and by default doesn't make it.
   一组连拍更适合当照片发时（飞着、每秒不到 15 张，或者鸟在中间几张被照片边缘切到），Claude 先单独问你做不做，默认不做。
