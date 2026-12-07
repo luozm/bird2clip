@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["numpy>=1.26", "pillow>=10"]
+# dependencies = ["numpy>=1.26", "pillow>=10", "rawpy==0.27.0"]
 # ///
 """Check what the code alone decides, on made-up clips: no photos, no network. Says nothing
 about the picture.
@@ -70,6 +70,10 @@ Choices (make.py, _check.py, _progress.py):
 33. a flight under 15 fps leaves skipped frames as shot; others are filled;
 34. the choices the user made are offered next time as their last;
 35. while Claude waits for an answer after a check, the open progress page says to answer in the chat.
+Packages (every script), read from the scripts:
+36. a script that another runs with its own Python, or imports, finds every package it asks for there.
+A camera whose RAWs need Adobe DNG Converter (make.py, bursts.py), on made-up RAWs, without it:
+37. a make that would develop them stops before it starts and says why; with --jpeg it goes on.
 Each need is checked once, at the cheapest level that proves it.
 Writes only to a temporary folder. Exit 0 when none fails.
 """
@@ -612,6 +616,67 @@ def names_checks(tmp: Path) -> list:
              f"Macs: {macs}; picks: {[p[0] for p in picks]}; next run: {cli[1].splitlines()[:1]}")]
 
 
+def packages_of(name: str) -> set[str]:
+    """The packages a script's own header asks uv for, by name."""
+    head = re.search(r"^# /// script\n(.*?)^# ///$", (HERE / name).read_text(), re.M | re.S)
+    deps = re.search(r"dependencies\s*=\s*\[(.*?)\]", re.sub(r"(?m)^#", "", head[1]), re.S) if head else None
+    return {re.split(r"[<>=!~\[ ;]", d, maxsplit=1)[0].lower() for d in re.findall(r'"([^"]+)"', deps[1])} if deps else set()
+
+
+def on_its_python(name: str) -> set[str]:
+    """Our scripts this one runs with its own Python (sys.executable), or imports."""
+    text = (HERE / name).read_text()
+    ran = re.findall(r"sys\.executable,\s*(?:str\()?\w+\s*/\s*\"(\w+\.py)\"", text)
+    imported = [m + ".py" for m in re.findall(r"^\s*(?:from|import)\s+(\w+)", text, re.M)]
+    return {n for n in ran + imported if n != name and (HERE / n).is_file()}
+
+
+def packages_checks(tmp: Path) -> list:
+    """bursts.py asked for rawpy, and make.py ran it with its own Python, which had none (TRIALS.md)."""
+    lacking = []
+    for p in sorted(HERE.glob("*.py")):
+        if not packages_of(p.name) and "# /// script" not in p.read_text():
+            continue                                  # not run by uv itself: on another script's Python, checked from there
+        seen, todo = set(), list(on_its_python(p.name))
+        while todo:
+            t = todo.pop()
+            if t not in seen:
+                seen.add(t)
+                todo += on_its_python(t)
+        need = set().union(*(packages_of(t) for t in seen)) if seen else set()
+        lacking += [f"{p.name} lacks {x}" for x in sorted(need - packages_of(p.name))]
+    return [(not lacking, "a script that another runs with its own Python, or imports, finds every package it asks for there",
+             "; ".join(lacking) or f"{len(list(HERE.glob('*.py')))} scripts read")]
+
+
+def converter_checks(tmp: Path) -> list:
+    """Six made-up RAWs a tenth of a second apart, which LibRaw cannot read; no Adobe DNG Converter."""
+    raws = tmp / "raws"
+    raws.mkdir()
+    base = tmp / "base.tif"
+    from PIL import Image
+    Image.new("RGB", (64, 48), (90, 120, 150)).save(base)
+    for i in range(6):
+        f = raws / f"DSC10{i}.NEF"
+        shutil.copy(base, f)
+        subprocess.run(["exiftool", "-q", "-overwrite_original", "-Model=c", "-DateTimeOriginal=2026:01:01 00:00:00",
+                        f"-SubSecTimeOriginal={i}00", str(f)], check=True)
+    env = {**os.environ, "BIRD2CLIP_DNG": str(tmp / "no-converter")}
+
+    def make(*extra: str) -> tuple[float, str]:
+        t0 = time.time()
+        r = subprocess.run(["uv", "run", "-q", str(HERE / "make.py"), str(raws), "--flying", "-o", str(tmp / "out" / "1.mp4"),
+                            "--work", str(tmp / "work" / str(len(extra))), "--no-page", *extra], capture_output=True, text=True, env=env)
+        return time.time() - t0, (r.stdout + r.stderr).strip().splitlines()[-1]
+
+    took, said = make()
+    _, jpeg = make("--jpeg")
+    ok = ("c's RAWs need Adobe DNG Converter" in said and "--jpeg" in said and "ModuleNotFoundError" not in said + jpeg
+          and "Adobe DNG Converter" not in jpeg and not (tmp / "out" / "1.mp4").exists())
+    return [(ok, "a make that would develop RAWs only Adobe DNG Converter reads, without it, stops before it starts and "
+                 "says why; with --jpeg it goes on", f"{said[:120]} ({took:.0f} s); --jpeg: {jpeg[:90]}")]
+
+
 GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("setup", ["setup.sh"], setup_checks, 5),
           ("uninstall", ["setup.sh"], uninstall_checks, 3),
@@ -621,7 +686,9 @@ GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("whole-clip", ["make.py"], clip_checks, 4),
           ("check", ["_check.py", "_progress.py", "make.py", "bursts.py"], check_checks, 10),
           ("framing", ["follow.py"], framing_checks, 4),
-          ("names", ["names.py"], names_checks, 3)]
+          ("names", ["names.py"], names_checks, 3),
+          ("packages", sorted(p.name for p in HERE.glob("*.py")), packages_checks, 1),
+          ("converter", ["make.py", "bursts.py"], converter_checks, 1)]
 
 
 def reach(entries: list[str]) -> set[str]:

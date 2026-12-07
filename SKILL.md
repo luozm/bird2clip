@@ -53,7 +53,7 @@ The light way: one photo from each burst they want, a folder holding only those 
 
 1. **Bursts:** `sh BC/run.sh bursts.py list FOLDER --sheet WORK/bursts` (photos: `--with` their names,
    per folder; it makes the folder), one look at its sheet (two crops of the bird per burst):
-   species, and flying, perched or mixed. A `develop:` line: those RAWs as camera
+   species, and flying, perched or mixed. A `develop:` line (the check's `Picture:`): those RAWs as camera
    JPEGs, the converter offered (talk.md). Canon RAWs: camera JPEGs (developing them is untested).
 2. **Check first**, each clip: the command below with `--check` for `-o` (a video: neither `--flying`
    nor `--perched` until you have seen its sheet). Open its sheet as the preview: is this the bird they

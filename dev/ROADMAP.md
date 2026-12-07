@@ -121,6 +121,13 @@
    - **Real material:** a flight that crosses much of the photo, but less than the osprey, for
      `--frame body`; a real take-off (the landing played backward held the whole bird throughout).
    - LAUNCH.md: the next tester is asked about the settings and the bird's name.
+   - **From v0.4.0's fresh-account test** (TRIALS.md): the progress page stays on the last job for
+     the next run in the same conversation; the check's preview is never opened for the user
+     (`make.py --check` could open it); the settings came as a numbered list, not the question
+     dialog; the first-time message says both "paste it here" and "start a new conversation";
+     a last-time choice the check rules out (2x slow motion on a 10 fps flight) is still offered;
+     a frame rate too low decides whether to make the clip at all, so it comes first, apart from
+     the rest; "镜头跟着鸟" is to be reworded (terms.md, the owner's choice).
 6. **Launch:** the steps in [LAUNCH.md](LAUNCH.md) (v0.1.0 tagged).
 7. **Set and review page.** Each clip's settings (shape, slow motion, developed or JPEG) set on one
    page before the work, and the finished clips side by side afterwards, each kept or redone.

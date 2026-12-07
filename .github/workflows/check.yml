@@ -22,8 +22,8 @@ jobs:
         run: |
           git cat-file -e "$BASE^{commit}" 2>/dev/null || BASE=HEAD~1
           python3 dev/checkdocs.py --base "$BASE"
-      - name: FFmpeg
-        run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - name: FFmpeg and ExifTool
+        run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg libimage-exiftool-perl
       - uses: astral-sh/setup-uv@v6
       - name: Self-test
         run: uv run scripts/selftest.py

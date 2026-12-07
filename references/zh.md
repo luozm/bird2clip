@@ -76,7 +76,7 @@ setup.sh 的 `ready:` 里有 Adobe DNG Converter 时，最后加一句：“你�
 
 ## Adobe DNG Converter
 
-有些相机的 RAW，要经过 Adobe 的免费工具 DNG Converter 才能用 RAW 出片。`bursts.py list` 说到时（`develop:`），菜单里第一项设置是：
+有些相机的 RAW，要经过 Adobe 的免费工具 DNG Converter 才能用 RAW 出片。检查（`Picture:`）或 `bursts.py list`（`develop:`）说到时，菜单里第一项设置是：
 “**出片**：相机直出，快（也可以用 RAW 出片：Bird2Clip 读 RAW 用的开源工具还不认识这台相机的 RAW 格式，要先装 Adobe 的免费工具
 DNG Converter；想装就说）”。用户要装时：
 

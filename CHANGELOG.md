@@ -5,6 +5,13 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+### Fixed
+- RAW bursts from a camera that needs Adobe DNG Converter, when it isn't installed, no longer stop with an error before anything is made. Claude says so before making, and you choose: the camera's JPEGs now, or install the converter first.
+  相机的 RAW 需要 Adobe DNG Converter、而你还没装时，做片子不会再一开始就报错。Claude 在开始做之前就会说明，由你选：先用相机直出，或者先装 DNG Converter。
+
+### Small
+- Before installing, Claude says only how much, into which folder, and whether to go ahead: not the list of tools, nor how they are checked.
+
 ## v0.4.0 · 2026-12-06
 
 Before making a clip, Claude now takes a quick look first, tells you what may go wrong and gives you a short settings menu; birds get their eBird names; installing asks one plain question, and uninstalling takes one.

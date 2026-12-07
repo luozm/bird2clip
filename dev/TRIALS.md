@@ -509,3 +509,37 @@ No places, names or file paths.
   first frame: the owner saw the page at 0/51 for most of a minute and asked why.
 - Those 6 were denoised again in the main pass. Kept on disk and read back instead, the same burst
   developed in 236 s, where it took 267 s, and all 51 developed frames came out byte for byte the same.
+
+## 2026-12 · v0.4.0 · Sony A7 V, Nikon Z50 II · a fresh Mac account, from the install message, without Adobe DNG Converter
+
+- Install: from the message to the first-time message in 69 s, the downloads 31 s. One question,
+  1.1 GB and the folder, but Claude added the tools' names and that each download is checked: it
+  had read setup.sh before running it. Homebrew's uv was taken, as LAUNCH.md says a second account
+  does. No password, no developer-tools window.
+- The first-time message said both "paste it here" and "start a new conversation with /bird2clip";
+  the owner stayed in one conversation for all three clips.
+- Sony landing: `make.py --check` stopped at "No module named 'rawpy'". make.py runs bursts.py list
+  with its own Python, and bursts.py imports rawpy only when Adobe DNG Converter is missing, which
+  no earlier run had: the offline run above had it installed. Claude got round it with
+  `uv run --with rawpy`, outside run.sh. The check then found no problems and timed the RAW, though
+  the list had said these RAWs need the converter; the make failed at the RAWs after 23 s, and
+  only then did Claude offer the camera's JPEGs or the converter. The owner installed it from
+  Adobe's page in about 2.5 minutes, setup found it, and the clip came out: 4.1 s, 2x slow, +1.4 EV.
+- The check's preview was never opened for the owner: Claude looked at it and said it had. The
+  settings came as a numbered list, not the question dialog. The progress page stayed on the
+  previous job for each next run (after the failed one, the osprey's remake, the owl) until the
+  owner reloaded it.
+- Osprey: the check led with the 10 fps, the frame that can't keep up, and the last photo cut by
+  the edge; leaving that photo out worked, 17 frames, 1.7 s. The last-time choice brought 2x slow
+  motion onto the 10 fps flight, where the check itself says AI frames break: 11 of 16 made frames
+  held, three more broken by eye; Claude proposed the remake without it. The owner: the frame rate
+  decides whether to make it at all, so it comes first; the rest is detail. Claude added that
+  Nikon RAWs are read directly, which is not so (the converter was installed by then).
+- Owl: named Great Horned Owl; held steady at 1080, 12 s.
+- Uninstall: what goes and what stays, one question, 1.1 GB removed; nothing of Bird2Clip's left in
+  ~/.claude/skills, ~/.local/share or ~/.cache; the clips stayed.
+- Fixed after: make.py asks for rawpy, and the self-test checks each script's packages against
+  what it runs and imports (v0.4.0's make.py fails it). bursts.py's finding goes into the check as
+  a `Picture:` line with the time for the JPEGs, and a make that would develop those RAWs stops at
+  once. The landing checked again without the converter: "Picture: ILCE-7M5's RAWs need Adobe DNG
+  Converter, which is not installed", about 2:10 for the JPEGs; with it installed, the RAW and 6:10.

@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["numpy>=1.26", "pillow>=10"]
+# dependencies = ["numpy>=1.26", "pillow>=10", "rawpy==0.27.0"]
 # ///
 """One burst, or one video, to one finished clip: the whole chain in one command.
 
@@ -361,6 +361,16 @@ def main() -> None:
     print("\n".join(report))
 
 
+def converter_needed(row: dict, a) -> str:
+    """bursts.py list found that LibRaw can't read this camera's RAWs and Adobe DNG Converter is
+    not installed: the camera's JPEGs until it is. The check says so and plans for them; a make
+    that would develop the RAWs stops before it starts."""
+    if not row.get("needs_converter") or a.jpeg:
+        return ""
+    return (f"{row['camera']}'s RAWs need Adobe DNG Converter, which is not installed: the camera's JPEGs (--jpeg), "
+            "or the user installs it (talk.md, Adobe DNG Converter)")
+
+
 def fill_default(flying: bool, fps: float) -> str:
     """Skipped frames: filled by AI, but not in a flight under 15 frames a second, where AI frames break."""
     return "off" if flying and fps < _check.SLOW_FLIGHT else "on"
@@ -490,7 +500,10 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
             else:
                 row = rows[0]
             first, last = row["first"], row["last"]
-        developed = not a.jpeg
+        need = converter_needed(row, a)
+        if need and not a.check:
+            stop(need)
+        developed = not a.jpeg and not need
         b = work / "burst"
         n_, m_, f_ = row["frames"], row["missed"], row["fps"]
         if a.fill is None:                             # under 15 fps in flight, AI frames break: left as shot
@@ -510,7 +523,8 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
         plan += [("slow", say(L, "slow"), 0.4 * final_ + 6, None)] if a.slow else []
         P.plan(plan + [("finish", say(L, "finish"), 0.08 * final_ + 5, None), ("check", say(L, "check"), 0.05 * final_ + 18, None)])
         if a.check:
-            return _check.burst(a, src, first, last, row, work, P.planned, shape, size_of(shape, a.short or 1440), run)
+            return (_check.burst(a, src, first, last, row, work, P.planned, shape, size_of(shape, a.short or 1440), run)
+                    + ([f"Picture: {need}; the time above is for the JPEGs"] if need else []))
         cmd = [sys.executable, BC / "bursts.py", "export", src, "--first", first, "--last", last, "-o", b]
         if developed:
             cmd += ["--develop", "--lift", a.lift, "--detail", {"normal": 0.6, "lighter": 1.0, "stronger": 0.3}[a.denoise]]

@@ -87,8 +87,8 @@ touches (camera JPEGs still get the brightening).
 
 ## Adobe DNG Converter
 
-Some cameras' RAWs can be developed only through Adobe's free DNG Converter. When `bursts.py list`
-says so (`develop:`), the menu's first setting is "**Picture:** camera JPEGs, quick (or from the RAW:
+Some cameras' RAWs can be developed only through Adobe's free DNG Converter. When the check
+(`Picture:`) or `bursts.py list` (`develop:`) says so, the menu's first setting is "**Picture:** camera JPEGs, quick (or from the RAW:
 the open-source tool Bird2Clip reads RAWs with doesn't know this camera's RAW format yet, so it needs
 Adobe's free DNG Converter first; say if you want it)". If they do:
 
