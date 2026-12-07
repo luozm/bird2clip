@@ -9,11 +9,10 @@ description: Make RedNote-ready clips from bird videos and RAW bursts — hold a
 Tools: `BC` = `${CLAUDE_SKILL_DIR}/scripts` (this skill's folder). Run each script as `sh BC/run.sh
 SCRIPT.py` (never `python3`: without Apple's developer tools it pops up an installer), ffmpeg-skill's
 tools only as `sh BC/run.sh fs.py TOOL` (they then use Bird2Clip's own ffmpeg). `--help` lists the
-flags. One plain command with its full path (no `cd`, `&&`, `;` or variables in front), so the
-user's permission covers it.
+flags. One plain command with its full path (no `cd`, `&&`, `;` or variables in front), so the user's permission covers it.
 
 Paths: `WORK` = the session scratchpad; `OUT` = `~/Movies/RedNote/<YYYY-MM-DD>-<place>-<species>/`
-(date and place from the source folder's name; the bird as names.py gives it, once confirmed).
+(date and place from the source folder's name, else the day the check says it was shot; the bird in names.py's `in file names` form, once confirmed).
 Source folders are the photo library: read from them, write only to `WORK` and `OUT`. ffmpeg-skill's tools write beside their input without `-o`: always give it.
 
 ## Setup (Apple Silicon Mac)
@@ -42,7 +41,7 @@ landing, spread wings), **3:4** for an upright perched bird.
   frames, frame rate, missed frames, flying or perched, species; each chosen burst as **its
   own clip**, perched ones held still and smoothed to 30 fps with RIFE, flight ones followed,
   frames the camera missed remade with RIFE; **developed from the RAW** (default: AI denoise, a dark
-  bird opened up; about 5 s a frame) or the camera's own JPEG (quick); 2x slow motion; shape, size, colour lift.
+  bird opened up) or the camera's own JPEG (quick); 2x slow motion; shape, size, colour lift.
 - **Not offered**: joining bursts into one clip (seconds apart, so a cut jumps: the user arranges
   clips in RedNote); filling pauses over about 0.1 s in flight.
 
@@ -55,30 +54,31 @@ The light way: one photo from each burst they want, a folder holding only those 
 
 1. **Bursts:** `sh BC/run.sh bursts.py list FOLDER --sheet WORK/bursts` (photos: `--with` their names,
    per folder; it makes the folder), one look at its sheet (two crops of the bird per burst):
-   species, and flying, perched or mixed. Then the proposal. A `develop:` line: those RAWs as camera
+   species, and flying, perched or mixed. A `develop:` line: those RAWs as camera
    JPEGs, the converter offered (talk.md). Canon RAWs: camera JPEGs (developing them is untested).
-2. **Each clip**, numbered in `OUT` in the order shot, one command (10-minute timeout; a
-   developed burst takes about 6 s a frame: say how long first):
+2. **Check first**, each clip: the command below with `--check` for `-o` (a video: neither `--flying`
+   nor `--perched` until you have seen its sheet). Open its sheet. Its `Problems:` lead the proposal,
+   each with its choices (talk.md); where the detector found no bird, look before saying so. `Time:`
+   is how long to say; `Check:` has the day shot. A `Bird point:` circle: show it, ask, then make.
+3. **Each clip**, numbered in `OUT` in the order shot, one command (10-minute timeout):
    `sh BC/run.sh make.py SRC --flying -o OUT/<n>-<what>-<first frame>.mp4 --work WORK/<n>`. It makes
    the folders, opens a progress page in the browser and notifies when done (Chinese: `--lang zh`).
-   - SRC: the photo the user gave (it stands for its burst), the folder, or the video.
-     `--perched`: held still (a 5 fps burst smoothed to 30 fps).
+   - SRC: the photo the user gave (it stands for its burst), the folder, or the video. `--perched`: held still (a 5 fps burst smoothed to 30 fps).
    - Every step that changes the look is a setting the user sees in the proposal, with its
      default and how to turn it off (talk.md), never applied unsaid: `--jpeg` (camera JPEGs, no
      noise reduction) or `--denoise lighter|stronger`; `--lift 0.5|0` (dark bird, measured; one
      that isn't dark is left alone); `--saturation 1.15`, `--contrast` (default 1.12 with deeper
      blacks, none on a brightened bird) or `--colour off`; `--fill off`; `--smooth off`; `--judge
      off` (AI frames kept as made); `--slow 2`; `--shape 3:4|9:16`; `--short 1080`; a video's
-     `--sound`, `--keep-metadata` (place and time filmed) and `--from S --to S`. The report's
-     `Settings:` line names each as applied.
-3. It prints only the report and writes one sheet: whole frames, then the bird at the made frames
+     `--sound`, `--keep-metadata` (place and time filmed) and `--from S --to S`. The report's `Settings:` line names each as applied.
+4. It prints only the report and writes one sheet: whole frames, then the bird at the made frames
    where it moves fastest. Look at the sheet once: each made frame should read as a photo (the judge
    misses see-through wings). Open a frame at full size only where the sheet or a `flagged:` in the
    report points: `sh BC/run.sh fs.py look OUT/... --at T --width 1920 -o WORK/<n>/at_T.png` (T = frame / fps).
-4. A failure prints one `error:` line: do what it says; read `WORK/<n>/make.log` only if it
-   doesn't. A perched video where the detector sees no bird: look at the marked frame it names,
-   then `--bird X,Y`.
-5. As each clip finishes, before the next, tell the user as talk.md's "after each clip" does: the file, what was done, what was
+5. A failure prints one `error:` line: do what it says; read `WORK/<n>/make.log` only if it
+   doesn't. No bird where a video's frame is set: the check's `--ref-time`, or `--bird X,Y` checked
+   again so the user sees the circled point first; never a point of your own unasked.
+6. As each clip finishes, before the next, tell the user as talk.md's "after each clip" does: the file, what was done, what was
    swapped or cut, anything to watch; open its folder; ask them to watch once; offer what's next.
    A job that stopped partway (a usage limit): on "continue", make only the clips not yet in `OUT`.
 

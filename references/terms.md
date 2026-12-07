@@ -33,6 +33,18 @@ user reads to this table.
 | background jerk, Lock: PASS | | the background barely moves / steady | 背景几乎不动 / 很稳 | |
 | checks pass, warn subtitles and audio | | checked; no sound, as planned | 都检查过了；没有声音，是故意的 | |
 | sheet (bursts.py list --sheet) | | the preview, each burst's bird | 预览图 | 抽图 |
+| make.py --check | | a quick look first | 先快速看一遍 | |
+| Problems: none found | | checked beforehand: no problems found | 提前检查过了，没发现问题 | |
+| the bird is cut by the photo's edge | | part of the bird is outside the photo | 鸟的部分超出照片边缘 | |
+| leave them out (--first / --last) | | leave out the first / last N photos | 去掉开头 / 结尾的 N 张 | |
+| the detector found no bird | | the bird isn't found in these | 这几张没找到鸟 | |
+| in flight under 15 fps | | frame rate too low: too few photos a second | 帧率过低：每秒张数太少 | |
+| the bird goes further than the frame can follow | | the bird moves too far across the photo for the frame to keep up | 鸟在照片里跑得太远，画面跟不住，会偏到一边 | |
+| several birds | | several birds: the frame may jump from one to another | 好几只鸟：镜头可能从一只跳到另一只 | |
+| held steady at 1440, the camera moves past the photo's edge | | the camera moved too much to hold 1440 steady; 1080 can | 相机晃得太多，清晰度 1440 稳不住，1080 可以 | |
+| Bird point (the circle) | | is the circled one your bird? | 圈出来的是你要的那只鸟吗？ | |
+| --ref-time, where the bird is found | | set the frame where the bird is found (0:02) | 从找到鸟的那一刻（0:02）开始定画面 | |
+| names.py's last line (--names) | | bird names: English / English + Chinese / Chinese + English | 鸟名：英文 / 英文 + 中文 / 中文 + 英文 | |
 | OUT | mac | the Movies folder, in RedNote | Movies（影片）里的 RedNote 文件夹 | |
 | Movies | mac | Movies | Movies（影片） | 影片 |
 | Finder | mac | Finder | Finder（访达） | 访达 |

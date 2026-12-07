@@ -10,8 +10,14 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
   跟 Claude 说“卸载 Bird2Clip”：先告诉你会删掉什么，再删掉技能和它装的所有东西。你的片子留着。
 - Birds are called by their eBird names, the ones Merlin shows, never a translation of Claude's own: in English, or with the Chinese name if you read Chinese. You choose, and you confirm the bird before its name goes on a folder.
   鸟名一律用 eBird 的叫法，和 Merlin 里一样，Claude 不再自己翻译：英文，或者你读中文就加上中文名，可以自己选。鸟种由你确认后，才用来给文件夹起名。
+- Before making a clip, Claude takes a quick look first and tells you what may go wrong: part of the bird outside the photo, a frame rate too low, a bird the frame can't keep up with, several birds, a camera that moved too much to hold steady. Each comes with your choices, and with about how long the clip will take.
+  做片子之前先快速看一遍，把可能的问题先告诉你：鸟的部分超出照片边缘、帧率过低、画面跟不住、好几只鸟、相机晃得太多稳不住。每条都给你选择，也说清大约要多久。
 
 ### Fixed
+- When it can't find the bird in a video, Claude circles where it thinks the bird is and asks you, instead of picking a spot itself and going ahead.
+  视频里找不到鸟时，Claude 会把它认为的位置圈出来问你，不再自己定了位置就开始做。
+- When the folder your photos or video came from has no date in its name, the clip's folder is dated the day they were shot, not the day the clip was made.
+  原片文件夹名里没有日期时，片子的文件夹用拍摄那天的日期，不再用做片子那天。
 - No window asking to install Apple's command line developer tools: Bird2Clip now brings everything it runs on.
   不会再弹窗要你安装 Apple 的命令行开发者工具：Bird2Clip 运行要用的东西现在都自带了。
 - Before installing, Claude asks one plain question: how much, into which folder, and whether to go ahead. Nothing is installed until you say yes.

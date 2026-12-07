@@ -40,6 +40,12 @@ step that changes the picture: what this clip gets, then the alternatives in bra
 is applied.
 
 > 3 bursts, open in Preview: snail kites, I think? Two in flight, one perched. One clip each.
+>
+> **Checked beforehand,** one thing to decide:
+> - The second burst's last photo: **part of the bird is outside the photo.** Leave out the last
+>   photo (or keep it).
+>
+> **Settings:**
 > - **Picture:** from the RAW, normal noise reduction (or lighter, stronger, or camera JPEGs: quick, no noise reduction)
 > - **Framing:** the camera follows the flying ones, the perched one held steady; 4:3 flying, 3:4 perched, 1440 (or 9:16, 1080)
 > - **Dark bird:** brightened, measured per clip (or softer, or off)
@@ -51,6 +57,11 @@ is applied.
 > - **Sound:** off, music in the app (or keep)
 >
 > About 15 minutes for the three. OK?
+
+The check's problems come first, in terms.md's words, each with its choices. "The bird isn't found
+in these" only after you have looked at its sheet and the bird really isn't there. With none:
+"Checked beforehand: no problems found." When it circled where the bird is, open that picture and
+ask "Is the circled one your bird?"; nothing is made before a yes. Say the time its `Time:` gives.
 
 Contrast differs by clip: a bird not brightened gets "**Contrast:** +12 %, more depth (or none)".
 A video gets one more line: "**Place and time filmed:** left out, so a nest stays hidden (or kept)".
@@ -77,8 +88,7 @@ be developed from the RAW" and go on; if not, ask whether it is in Applications.
 ## Before a long run
 
 "About 4 minutes. A page in your browser shows progress; a notification says when it's ready. You
-can stop me any time." Developed burst about 6 s a frame; camera JPEGs about 1 minute; 4K video
-about 20 s per second.
+can stop me any time." The minutes are the check's, rounded.
 
 ## After each clip
 

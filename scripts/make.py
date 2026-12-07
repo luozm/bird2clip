@@ -521,8 +521,8 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
                 bb = json.loads(rb.read_text())["boxes"][0]
                 if not bb:
                     grid = grid_of(ref, work / "ref_grid.jpg")
-                    stop(f"the detector found no bird at {a.ref_time:g} s: look at {grid} (source pixels marked) "
-                         f"and give --bird X,Y, the bird's centre")
+                    stop(f"the detector found no bird at {a.ref_time:g} s: look at {grid} (source pixels marked), then "
+                         f"run the check with --bird X,Y, the bird's centre, and show the user its circle before making")
                 point = ((bb[0] + bb[2]) / 2 * info["w"], (bb[1] + bb[3]) / 2 * info["h"])
             locked = work / "locked.mp4"
             for k, (W, H) in enumerate(sizes):             # 1440 first; 1080 when the camera moved past 1440's room

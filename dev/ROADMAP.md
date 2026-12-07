@@ -107,7 +107,7 @@
 5. **What the outside test asks for** (TRIALS.md: v0.2.0's outside tester, and v0.3.0 from a fresh
    account; decided with the owner 2026-12-06). Bird2Clip should work like a video editing tool that keeps the photographer in
    control, not like a chat. The choices and their reasons are in DECISIONS.md.
-   - **Check before making.** Before the settings, one quick pass with no developing (the camera's
+   - **Check before making.** Built: `make.py --check` (TRIALS.md). Before the settings, one quick pass with no developing (the camera's
      embedded JPEGs, small frames) finds: a flight burst under 15 fps (choppy; flight gets no AI
      fill; "these may work better as stills"); from one search for the bird in every frame, the bird
      cut by the photo's edge, the bird crossing more of the photo than the window can follow, frames
@@ -128,9 +128,8 @@
      cropped); or as shot; or follow one bird. Under 15 fps in flight: as shot, or not at all. The
      report's "bird whole" no longer counts a bird cut short by the photo's edge. A bird the
      detector misses: the point Claude would use, marked on the frame, shown with the settings; that
-     point, another, or stop. Today make.py's stop and SKILL.md tell Claude to give `--bird` itself,
-     and it remade without a word: both change, the report says the point was given by hand, and a
-     made-up clip with no bird proves the stop asks.
+     point, another, or stop: built in the check, which circles a point given by hand (self-test).
+     Left: the report says when the point was given by hand.
    - **Follow the mask's centre, not the box's.** Measured (lessons.md): on the osprey it strays a
      sixth to a quarter less, on the landing no more. The box still sizes the window and, for the
      whole bird, stays inside it; detect.py gives the mask's centre beside the box.
