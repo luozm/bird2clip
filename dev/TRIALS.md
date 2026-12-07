@@ -348,6 +348,8 @@ No places, names or file paths.
   don't say how to install it or how to know it worked, and the next question dropped them; when it
   is found, say so first. A new progress page opens for each job, the old ones left open.
   "蜗鸢" read as an odd name; it is the standard Chinese name for the Snail Kite, which this is.
+- Corrected afterwards: the bird is a Snail Kite, but 蜗鸢 is no standard name. eBird and 懂鸟 both
+  call it 食螺鸢; Claude translated the English word for word, as our zh.md example did (DECISIONS.md).
 
 ## 2026-12 · after v0.3.0 · no camera · run.sh and setup.sh with logging stand-ins first on the PATH
 
