@@ -26,7 +26,7 @@ first-time message: the user never asks "what now?". To remove Bird2Clip: `--uni
 ## 1. Offer the menu first
 
 Talk as [references/talk.md](references/talk.md) says (Chinese: [references/zh.md](references/zh.md)),
-in the user's language: plain words, no tool names. Every reply ends with what happens next or the
+in the user's language and [terms.md](references/terms.md)'s words: no tool names; Finder（访达）. Every reply ends with what happens next or the
 one thing to answer. Someone new: its "first time" message, which shows how to give you photos.
 Before any work, say what this skill can do with what they gave and let them choose. Put what the
 request leaves open into one proposal in the same message ("developed, 4:3, 1440, muted: OK?");

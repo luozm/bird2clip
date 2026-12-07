@@ -405,3 +405,18 @@ No places, names or file paths.
   thickest part 49 % (75); landing 5.2 % (11.6), 4.6 % (11.1), 5.4 % (13.8). In the photo's own
   coordinates, so the camera's shake is in all three.
 - So follow the mask's centre: steadier on the osprey, no worse on the landing (lessons.md).
+
+## 2026-12 · after v0.3.0 · Nikon Z50 II · a RAW flight burst, asked in Chinese by a headless Claude (Sonnet) with the skill · one clip, the bird named through names.py
+
+- Given a folder, Claude ran setup.sh, read zh.md, listed the burst and looked at its sheet. It then
+  ran `names.py "osprey" --lang zh` and proposed "鹗（Osprey）", with the settings in terms.md's words
+  (预览图, 标准降噪, 清晰度 1440): 8 model calls, one image.
+- On "可以" the clip was developed through Adobe DNG Converter and followed: bird whole 18/18, in 143 s.
+  That took 6 calls and one image.
+- The clip's folder got the English name, not 鹗, which names.py gives for file names. It also got the
+  day of the run, not the day shot: the source folder's name had no date, and Claude's tries to read
+  one (ls, exiftool, outside run.sh) were blocked.
+- The report said "在访达里打开", though zh.md says Finder（访达）. Claude had not opened terms.md, and
+  zh.md's example named no app. SKILL.md now points to terms.md, and the examples say Finder（访达）.
+- Its Chinese used ASCII punctuation (1.8 秒,4:3) and gave the lift as a number. It said the wings
+  touch the left edge in a few frames; the report said bird whole 18/18.
