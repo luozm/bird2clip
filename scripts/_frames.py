@@ -129,3 +129,17 @@ class Matcher:
     def ncc(self, a: np.ndarray) -> float:
         a = a - a.mean()
         return float((a * self.ref_n).sum() / (np.sqrt((a * a).sum()) + 1e-9))
+
+
+EDGE = 0.004            # a box this close to the photo's side is cut by it (a share of the photo)
+
+
+def at_edge(bx: np.ndarray, SW: int, SH: int) -> np.ndarray:
+    """Which boxes (x0, y0, x1, y1 in pixels) the photo's own edge cuts: the bird runs out of the photo."""
+    return (bx[:, 0] <= EDGE * SW) | (bx[:, 1] <= EDGE * SH) | (bx[:, 2] >= (1 - EDGE) * SW) | (bx[:, 3] >= (1 - EDGE) * SH)
+
+
+def centred_room(cx: np.ndarray, cy: np.ndarray, SW: int, SH: int, OW: int, OH: int) -> np.ndarray:
+    """Per frame, the widest window of the output's shape that can sit centred on (cx, cy) inside
+    the photo: what a frame holding the body in the middle can be."""
+    return np.minimum(2 * np.minimum(cx, SW - cx), 2 * np.minimum(cy, SH - cy) * OW / OH)

@@ -4,10 +4,10 @@ what may go wrong, and chooses, before waiting for a clip.
 On a burst: the camera's own JPEGs, the bird found in every frame. On a video: moments through
 its length, and for a perched one the camera's drift at 4 frames a second. It finds a bird cut by
 the photo's edge or missing (at the start, the end or in the middle), a flight under 15 fps, a
-bird that goes further than the frame can follow, several birds, a held-steady video whose camera
+bird that goes further than the frame can follow, spread wings wider than the frame, several birds, a held-steady video whose camera
 moves past 1440's room, and no bird where the framing is set. Each problem comes with its choices,
 as make.py's own flags. Then about how long make.py will take, step by step, from this Mac's
-earlier runs (_progress.tuned), and one sheet of the frames with the bird marked.
+earlier runs (_progress.tuned), and one sheet: the bird large in a few frames, then every frame.
 
 Reads the source only; writes under WORK/check. The numbers are worked out here, not by the agent:
 problems_of and drift_room are pure, for the self-test.
@@ -26,9 +26,10 @@ from PIL import Image, ImageDraw
 
 BC = Path(__file__).resolve().parent
 sys.path.insert(0, str(BC))
+from _frames import EDGE, centred_room  # noqa: E402
 from _progress import clock, tuned  # noqa: E402
+from _tools import SHARE as TOOLS  # noqa: E402
 
-EDGE = 0.004            # a box this close to the photo's side is cut by it (shares of the photo)
 SLOW_FLIGHT = 15        # fps: under it a flight is choppy as shot (DECISIONS.md)
 SHARE, TOP = 0.40, 0.8  # follow.py's window: bird width / 0.40, at most 0.8 of the photo's height
 MARGIN = 0.04           # follow.py keeps the bird this share of the window inside its edge
@@ -79,12 +80,13 @@ def window(bw: float, SW: int, SH: int, OW: int, OH: int) -> tuple[float, float]
 
 
 def problems_of(boxes: list, birds: list, SW: int, SH: int, OW: int, OH: int, fps: float | None,
-                flying: bool | None) -> dict:
+                flying: bool | None, centres: list | None = None) -> dict:
     """What may go wrong with one burst or video, from the bird's box in each frame (shares of the
-    photo, None where none was found) and how many birds each frame holds."""
+    photo, None where none was found), how many birds each frame holds, and the middle of its
+    outline (what follow.py follows; the box's middle where there is none)."""
     n = len(boxes)
     found = [b for b in boxes if b]
-    out = dict(frames=n, found=len(found), edge=[], missing=[], room=None, several=0, slow=None, mode=flying)
+    out = dict(frames=n, found=len(found), edge=[], missing=[], room=None, several=0, slow=None, mode=flying, wide=[])
     for kind, flags in (("edge", [cut(b) for b in boxes]), ("missing", [b is None for b in boxes])):
         out[kind] = [dict(first=a, last=b, where=where(a, b, n)) for a, b in spans(flags)]
     out["several"] = sum(1 for k in birds if k and k > 1)
@@ -95,6 +97,12 @@ def problems_of(boxes: list, birds: list, SW: int, SH: int, OW: int, OH: int, fp
     px = np.array([[b[0] * SW, b[1] * SH, b[2] * SW, b[3] * SH] if b else [np.nan] * 4 for b in boxes])
     W, H = window(float(np.nanmedian(px[:, 2] - px[:, 0])), SW, SH, OW, OH)
     cx, cy = (px[:, 0] + px[:, 2]) / 2, (px[:, 1] + px[:, 3]) / 2
+    for i, c in enumerate(centres or []):
+        if c and boxes[i]:
+            cx[i], cy[i] = c[0] * SW, c[1] * SH
+    bw, bh = px[:, 2] - px[:, 0], px[:, 3] - px[:, 1]
+    out["wide"] = [i for i in range(n) if boxes[i] and not cut(boxes[i])       # spread wings: the frame can't hold them
+                   and (bw[i] > W * (1 - 2 * MARGIN) or bh[i] > H * (1 - 2 * MARGIN))]
     off = np.maximum.reduce([W / 2 - cx, cx - (SW - W / 2), H / 2 - cy, cy - (SH - H / 2), np.zeros(n)])
     pinned = [i for i in range(n) if boxes[i] and off[i] > 0.05 * W]
     if len(pinned) < max(2, 0.1 * n):
@@ -102,13 +110,29 @@ def problems_of(boxes: list, birds: list, SW: int, SH: int, OW: int, OH: int, fp
     ends = {i for kind in ("edge", "missing") for s in out[kind] if s["where"] != "middle"
             for i in range(s["first"], s["last"] + 1)}
     keep = [i for i in range(n) if boxes[i] and i not in ends]
-    room = np.minimum(2 * np.minimum(cx, SW - cx), 2 * np.minimum(cy, SH - cy) * OW / OH)
+    room = centred_room(cx, cy, SW, SH, OW, OH)
     Ws = float(np.min(room[keep])) // 2 * 2
     Hs = Ws * OH / OW
     lost = sum(1 for i in keep if px[i, 2] - px[i, 0] > Ws * (1 - 2 * MARGIN) or px[i, 3] - px[i, 1] > Hs * (1 - 2 * MARGIN))
     out["room"] = dict(window=f"{W:.0f}x{H:.0f}", pinned=len(pinned), most_off=round(float(off.max() / W), 2),
                        smaller=f"{Ws:.0f}x{Hs:.0f}", tips_lost=lost, of=len(keep), enlarged=round(OW / Ws, 2) if Ws < OW else 1)
     return out
+
+
+def body_ok(r: dict) -> bool:
+    """Whether a frame holding the body in the middle is worth offering: few wing tips cut, little enlarged."""
+    return r["tips_lost"] <= r["of"] / 3 and r["enlarged"] <= 1.25
+
+
+def last_choices() -> str | None:
+    """What the user chose last time, other than the defaults (make.py keeps it), to offer again."""
+    try:
+        last = json.loads((TOOLS / "settings.json").read_text()).get("last")
+    except (OSError, ValueError):
+        return None
+    if not last:
+        return None
+    return " ".join(k if v is True else f"{k} {v}" for k, v in last.items())
 
 
 def drift_room(D: np.ndarray, point: tuple, SW: int, SH: int, W: int, H: int) -> list[int]:
@@ -140,7 +164,8 @@ def lines_of(p: dict, names: list[str] | None, unit, ends: dict, video: bool = F
     if video and p["missing"]:
         gone = ", ".join(say_frames(s, None, unit) for s in p["missing"])
         out.append(f"the detector found the bird at {p['found']} of {p['frames']} moments, not {gone}: look at the sheet. "
-                   "If the bird is there, nothing to say. If it leaves: the part with the bird (--from/--to), or all of it")
+                   "If the bird is there, nothing to say. If it leaves: the part with the bird (--from/--to), or all of it, "
+                   "or follow it (--flying)")
     for s in [] if video else p["missing"]:
         at, them = say_frames(s, names, unit), "them" if s["last"] > s["first"] else "it"
         if s["where"] == "middle" and s["last"] - s["first"] + 1 < max(3, 0.1 * p["frames"]):
@@ -151,22 +176,29 @@ def lines_of(p: dict, names: list[str] | None, unit, ends: dict, video: bool = F
                    f"leave {them} out ({ends[s['where']](s)}), or keep {them}")
     if p["slow"]:
         out.append(f"in flight at {p['slow']:g} frames a second, under {SLOW_FLIGHT}: choppy as shot, and AI frames break "
-                   "at so wide a gap: make it as shot, or not at all")
+                   "at so wide a gap, so skipped frames stay as shot: make it so, or not at all (these may work better "
+                   "posted as photos)")
+    if p.get("wide"):
+        s = dict(first=p["wide"][0], last=p["wide"][-1])
+        out.append(f"spread wings wider than the frame in {len(p['wide'])} of {p['found']} {'moments' if video else 'frames'} "
+                   f"(from {say_frames(dict(s, last=s['first']), names, unit)}): a wing tip cut there; make it so, or not at all")
     r = p["room"]
     if r:
         out.append(f"{'if followed (--flying): ' if video and p['mode'] is None else ''}the bird goes further than the "
                    f"frame can follow: in {r['pinned']} of {p['frames']} {'moments' if video else 'frames'} the "
                    f"{r['window']} frame sits at the photo's edge with the bird off centre (at most {r['most_off']:.0%} of "
-                   f"the frame); make it so, or not. "
-                   + (f"Holding the body centred needs a {r['smaller']} frame"
+                   f"the frame). "
+                   + (f"By default, the body held in the middle in a smaller {r['smaller']} frame (--frame body)"
                       + (f", enlarged {r['enlarged']:g}x" if r["enlarged"] > 1 else "")
-                      + f", a wing tip cut in {r['tips_lost']} of {r['of']} frames (not offered yet)"
-                      if r["tips_lost"] <= r["of"] / 3 and r["enlarged"] <= 1.25 else
-                      "No smaller frame would hold it centred without cutting the bird: it crosses too much of the photo"))
+                      + f", a wing tip cut in {r['tips_lost']} of {r['of']} frames; or the whole bird, off centre at times"
+                      if body_ok(r) else
+                      "No smaller frame would hold it centred without cutting the bird, as it crosses too much of the "
+                      "photo: the whole bird, off centre at times, or not at all"))
     if p["several"] >= max(2, 0.3 * p["found"]):
-        out.append(f"several birds in {p['several']} of {p['found']} {'moments' if video else 'frames'}: the frame "
-                   "stays with the one it finds "
-                   "first, and may jump to another")
+        out.append(f"several birds in {p['several']} of {p['found']} {'moments' if video else 'frames'}: by default the "
+                   "camera's own pan kept, its shake out, a little cropped (--frame pan; where moving water or the flock keeps "
+                   "the camera's movement from being measured, it comes out as shot, and the report says so); or as shot "
+                   "(--frame as-shot); or following one bird, which may jump to another (--flying)")
     return out
 
 
@@ -176,12 +208,86 @@ def estimate(planned: list[tuple]) -> str:
     return f"about {clock(int(round(total, -1)))}: " + ", ".join(f"{label} {clock(int(t))}" for label, t in steps)
 
 
-def sheet(pictures: list[Path], boxes: list, labels: list[str], dst: Path) -> Path:
-    """Every frame, small, the bird boxed: green, red where the photo's edge cuts it; none where none was found."""
+GREEN, RED = (40, 200, 60), (230, 30, 30)
+SHEET = ("the user's preview: the bird large on top, every frame below; green: the bird found; red: cut by the photo's "
+         "edge; no box: the detector missed it there, shown large where it was in the nearest frame (look before saying "
+         "it isn't there)")
+BIG, LARGE = 4, 1568 // 2   # the bird large in up to 4 frames, 2 a row; one source pixel shown at most 1.5x
+
+
+def nearest(boxes: list) -> list[tuple]:
+    """Each frame's box and whether the detector found the bird there; where it did not, the box of
+    the nearest frame where it did (the one before on a tie), to show that part large: a bird missed
+    is rarely a bird gone. Not drawn: where the camera moved, it marks the wrong place."""
+    found = [i for i, b in enumerate(boxes) if b]
+    return [(b, True) if b else (boxes[min(found, key=lambda j: (abs(j - i), j > i))], False) if found else (None, False)
+            for i, b in enumerate(boxes)]
+
+
+def shown_large(boxes: list, n: int = BIG) -> list[int]:
+    """The frames shown large: where the photo's edge first cuts the bird, where the detector first
+    misses it, then frames spread through the rest."""
+    found = [i for i, b in enumerate(boxes) if b]
+    if not found:
+        return []
+    firsts = [a for flags in ([cut(b) for b in boxes], [not b for b in boxes]) for a, _ in spans(flags)]
+    spread = [found[round(k * (len(found) - 1) / max(1, n - 1))] for k in range(n)]
+    out: list[int] = []
+    for i in firsts + spread:
+        if i not in out:
+            out.append(i)
+    return sorted(out[:n])
+
+
+def crop_of(boxes: list, SW: int, SH: int) -> tuple[float, float]:
+    """One crop for the sheet, 4:3: twice the bird, no smaller than shows a source
+    pixel at 1.5x, inside the photo."""
+    found = [b for b in boxes if b]
+    bw = float(np.median([(b[2] - b[0]) * SW for b in found]))
+    bh = float(np.median([(b[3] - b[1]) * SH for b in found]))
+    w = min(max(2 * bw, 2 * bh * 4 / 3, LARGE / 1.5), SW, SH * 4 / 3)
+    return w, w * 3 / 4
+
+
+def outline(d: ImageDraw.ImageDraw, b, found: bool, at: tuple, x: float, y: float, w: float, h: float, pad: int = 0,
+            width: int = 2) -> None:
+    """The bird's box b (shares of the photo) drawn where its part at (x0, y0, x1, y1) of the photo is shown."""
+    if not found:
+        return
+    rw, rh = at[2] - at[0], at[3] - at[1]
+    q = [(b[0] - at[0]) / rw, (b[1] - at[1]) / rh, (b[2] - at[0]) / rw, (b[3] - at[1]) / rh]
+    d.rectangle([x + q[0] * w - pad, y + q[1] * h - pad, x + q[2] * w + pad, y + q[3] * h + pad],
+                outline=RED if cut(b) else GREEN, width=width)
+
+
+def sheet(pictures: list[Path], boxes: list, labels: list[str], dst: Path, size: tuple[int, int] | None = None,
+          crop=None) -> Path:
+    """The bird large, cropped from full-size frames, in up to 4 frames, then every frame small: what
+    the user is shown first, and what Claude reads. Its box: green, red where the photo's edge cuts
+    it; none where the detector missed it, never "no bird", as the bird is most often there. size: the source's, when pictures are smaller; crop(i, (x0, y0, x1,
+    y1)) gives that part of frame i, in shares of the frame, at full size (a video's)."""
+    SW, SH = size or Image.open(pictures[0]).size
+    every, named = nearest(boxes), labels
+    marks, parts = every, []
+
+    def from_picture(i: int, r: tuple) -> Image.Image:
+        im = Image.open(pictures[i]).convert("RGB")
+        return im.crop((round(r[0] * im.width), round(r[1] * im.height), round(r[2] * im.width), round(r[3] * im.height)))
+
+    big = []
+    if (large := shown_large(boxes)):
+        w, h = crop_of(boxes, SW, SH)
+        for i in large:
+            b = marks[i][0]
+            x0 = min(max((b[0] + b[2]) / 2 * SW - w / 2, 0), SW - w)
+            y0 = min(max((b[1] + b[3]) / 2 * SH - h / 2, 0), SH - h)
+            big.append((i, (x0 / SW, y0 / SH, (x0 + w) / SW, (y0 + h) / SH)))
+        with ThreadPoolExecutor(4) as ex:
+            parts = list(ex.map(lambda ir: (crop and crop(*ir)) or from_picture(*ir), big))
     if len(pictures) > 64:
         keep = sorted({round(i * (len(pictures) - 1) / 63) for i in range(64)})
-        pictures, boxes, labels = [pictures[i] for i in keep], [boxes[i] for i in keep], [labels[i] for i in keep]
-    cols = 8 if len(pictures) > 16 else 4
+        pictures, marks, labels = [pictures[i] for i in keep], [every[i] for i in keep], [labels[i] for i in keep]
+    cols = 4 if len(pictures) <= 4 else 8 if len(pictures) <= 32 else 12
     cell = 1568 // cols
 
     def small(p: Path) -> Image.Image:
@@ -192,19 +298,36 @@ def sheet(pictures: list[Path], boxes: list, labels: list[str], dst: Path) -> Pa
 
     with ThreadPoolExecutor(8) as ex:
         ims = list(ex.map(small, pictures))
+    cw, chh = LARGE - 4, (LARGE - 4) * 3 // 4
+    top = -(-len(big) // 2) * (chh + 4) + (8 if big else 0)
     ch = max(i.height for i in ims) + 16
-    img = Image.new("RGB", (cols * cell, -(-len(ims) // cols) * ch), "white")
+    img = Image.new("RGB", (cols * cell, top + -(-len(ims) // cols) * ch), "white")
     d = ImageDraw.Draw(img)
-    for k, (im, b, label) in enumerate(zip(ims, boxes, labels)):
-        x, y = k % cols * cell, k // cols * ch
+    for k, ((i, r), part) in enumerate(zip(big, parts)):
+        x, y = k % 2 * LARGE, k // 2 * (chh + 4)
+        img.paste(part.convert("RGB").resize((cw, chh), Image.LANCZOS), (x, y))
+        outline(d, *every[i], r, x, y, cw, chh, pad=6, width=3)
+        d.rectangle([x, y, x + d.textlength(named[i], font_size=16) + 10, y + 22], fill="white")
+        d.text((x + 5, y + 2), named[i], fill="black", font_size=16)
+    for k, (im, (b, found), label) in enumerate(zip(ims, marks, labels)):
+        x, y = k % cols * cell, top + k // cols * ch
         img.paste(im, (x, y + 16))
         if b:
-            colour = (230, 30, 30) if cut(b) else (40, 200, 60)
-            d.rectangle([x + b[0] * im.width, y + 16 + b[1] * im.height, x + b[2] * im.width, y + 16 + b[3] * im.height],
-                        outline=colour, width=2)
-        d.text((x + 3, y + 1), label + ("" if b else "  no bird"), fill="black", font_size=12)
+            outline(d, b, found, (0, 0, 1, 1), x, y + 16, im.width, im.height)
+        d.text((x + 3, y + 1), label, fill="black", font_size=12)
     img.save(dst, quality=88)
     return dst
+
+
+def video_part(src: Path, t: float, SW: int, SH: int, r: tuple, dst: Path) -> Image.Image | None:
+    """Part r (shares) of the video's frame at t, at full size: a small owl in 4K is a few pixels in a
+    sample 1600 px wide."""
+    x, y = round(r[0] * SW), round(r[1] * SH)
+    w, h = round((r[2] - r[0]) * SW) // 2 * 2, round((r[3] - r[1]) * SH) // 2 * 2
+    subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-ss", f"{t:.3f}", "-i", str(src), "-frames:v", "1", "-vf",
+                    f"crop={w}:{h}:{x}:{y},scale=w=iw:h=ih:out_range=full,format=yuvj420p", "-update", "1", "-q:v", "2", str(dst)],
+                   capture_output=True)
+    return Image.open(dst) if dst.exists() and dst.stat().st_size else None
 
 
 def grid_of(ref: Path, dst: Path, width: int = 1568) -> Path:
@@ -246,7 +369,7 @@ def detect(run, pattern: str, out: Path) -> dict:
 def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned: list, shape: str, size, run) -> list[str]:
     import bursts as B
     check = work / "check"
-    frames = next(r for r in B.runs_of(B.frames_of(folder)) if Path(r[0]["name"]).stem == first and Path(r[-1]["name"]).stem == last)
+    frames = B.part(B.runs_of(B.frames_of(folder)), first, last)
     jpegs = B.save_jpegs(frames, check / "jpegs")
     seq = check / "seq"
     seq.mkdir(exist_ok=True)
@@ -258,7 +381,7 @@ def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned
     SW, SH = Image.open(jpegs[0]).size
     OW, OH = size
     flying = True if a.flying else False if a.perched else None
-    p = problems_of(doc["boxes"], doc.get("birds", []), SW, SH, OW, OH, row["fps"], flying)
+    p = problems_of(doc["boxes"], doc.get("birds", []), SW, SH, OW, OH, row["fps"], flying, doc.get("centres"))
     names = [Path(f["name"]).stem for f in frames]
     ends = {"start": lambda s: f"--first {names[s['last'] + 1]}" if s["last"] + 1 < len(names) else "nothing left",
             "end": lambda s: f"--last {names[s['first'] - 1]}" if s["first"] > 0 else "nothing left"}
@@ -269,9 +392,11 @@ def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned
     probs = lines_of(p, names, lambda i: f"frame {i + 1}", ends)
     out += ["Problems (tell the user before the settings, each with its choices):"] + [f"- {x}" for x in probs] if probs \
         else ["Problems: none found"]
+    if (last := last_choices()):
+        out.append(f"Last time the user chose: {last} (offer them as their last choice)")
     out.append(f"Time: {estimate(planned)}")
     labels = [f"{i + 1} {n[-4:]}" for i, n in enumerate(names)]
-    out.append(f"Sheet: {sheet(jpegs, doc['boxes'], labels, check / 'sheet.jpg')} (every frame; red: cut by the photo's edge)")
+    out.append(f"Sheet: {sheet(jpegs, doc['boxes'], labels, check / 'sheet.jpg')} ({SHEET})")
     return out
 
 
@@ -350,7 +475,7 @@ def video(a, src: Path, info: dict, work: Path, planned: list, size_of, run, sto
     flying = True if a.flying else False if a.perched else None
     shape = a.shape or ("4:3" if a.flying else "3:4")
     OW, OH = size_of(shape, a.short or 1440)
-    p = problems_of(doc["boxes"], doc.get("birds", []), SW, SH, OW, OH, None, flying)
+    p = problems_of(doc["boxes"], doc.get("birds", []), SW, SH, OW, OH, None, flying, doc.get("centres"))
     p["edge"] = [s for s in p["edge"] if flying]  # a perched bird at a video's edge is the framing's business, below
     stamp = lambda i: f"{int(ts[i] // 60)}:{ts[i] % 60:04.1f}"
     ends = {"start": lambda s: f"--from {ts[s['last'] + 1]:.1f}" if s["last"] + 1 < len(ts) else "nothing left",
@@ -397,12 +522,16 @@ def video(a, src: Path, info: dict, work: Path, planned: list, size_of, run, sto
                 probs.append(f"{'if held steady (--perched): ' if flying is None else ''}held steady at {min(sizes[0])}, the camera moves past the photo's edge for about "
                              f"{len(bad) / 4:.1f} s ({dts[bad[0]]:.1f}-{dts[bad[-1]]:.1f} s): "
                              + (f"{fits} leaves room (--short {fits}), or keep {min(sizes[0])} with those seconds slipping"
-                                if fits else "no size leaves room: the part that fits (--from/--to), or follow (--flying)"))
+                                if fits else "no size leaves room: by default the camera's own pan kept, its shake out "
+                                "(--frame pan); or the part that fits (--from/--to); or follow the bird (--flying)"))
     out += ["Problems (tell the user before the settings, each with its choices):"] + [f"- {x}" for x in probs] if probs \
         else ["Problems: none found"]
     if point_pic:
         out.append(f"Bird point: {point_pic} (the circle): show it to the user and ask, this point, another, or stop")
+    if (last := last_choices()):
+        out.append(f"Last time the user chose: {last} (offer them as their last choice)")
     out.append(f"Time: {estimate(planned)}")
-    out.append(f"Sheet: {sheet([q for _, q in got], doc['boxes'], [stamp(i) for i in range(len(ts))], check / 'sheet.jpg')}"
-               " (moments through the video; red: cut by the photo's edge)")
+    part = lambda i, r: video_part(src, ts[i], SW, SH, r, check / f"large-{i + 1}.jpg")
+    out.append(f"Sheet: {sheet([q for _, q in got], doc['boxes'], [stamp(i) for i in range(len(ts))], check / 'sheet.jpg', (SW, SH), part)}"
+               f" (moments through the video; {SHEET})")
     return out

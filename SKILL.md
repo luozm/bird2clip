@@ -26,23 +26,23 @@ first-time message: the user never asks "what now?". To remove Bird2Clip: `--uni
 Talk as [references/talk.md](references/talk.md) says (Chinese: [references/zh.md](references/zh.md)),
 in the user's language and [terms.md](references/terms.md)'s words: no tool names; Finder（访达）. Every reply ends with what happens next or the
 one thing to answer. Someone new: its "first time" message, which shows how to give you photos.
-Before any work, say what this skill can do with what they gave and let them choose. Put what the
-request leaves open into one proposal in the same message ("developed, 4:3, 1440, muted: OK?");
-what it already answers, don't ask again. Shape per clip: **4:3** for wide action (flight, a
-landing, spread wings), **3:4** for an upright perched bird.
+Before any work, say what this skill can do with what they gave and let them choose. What the
+request leaves open goes into the settings menu (talk.md: Claude Code's question dialog, else a
+numbered table); what it already answers, don't ask again. Shape per clip: **4:3** for wide action
+(flight, a landing, spread wings), **3:4** for an upright perched bird. Something it can't do: talk.md's "can't do".
 
 - **A video**: hold a perched bird tripod-still, or follow a flying bird with a smooth virtual
-  camera that keeps the whole bird in frame (follow on video is tested on burst frames only:
+  camera that keeps the whole bird in frame, or its body centred when the check offers it (follow on video is tested on burst frames only:
   say so); trim to a span; shape **4:3**, **3:4** or **9:16**, 1080 or **1440** on the short side
   when the crop holds that many real pixels; **2x slow motion** (RIFE: real frames kept,
   in-betweens made); gentle colour lift; **a dark bird opened up**; sound **muted** (default) or kept.
-- **Bursts** (a folder of Sony, Canon or Nikon RAWs: `.ARW`, `.CR3`, `.NEF`): a list of the folder's bursts with time,
-  frames, frame rate, missed frames, flying or perched, species; each chosen burst as **its
-  own clip**, perched ones held still and smoothed to 30 fps with RIFE, flight ones followed,
-  frames the camera missed remade with RIFE; **developed from the RAW** (default: AI denoise, a dark
-  bird opened up) or the camera's own JPEG (quick); 2x slow motion; shape, size, colour lift.
-- **Not offered**: joining bursts into one clip (seconds apart, so a cut jumps: the user arranges
-  clips in RedNote); filling pauses over about 0.1 s in flight.
+- **Bursts** (a folder of Sony, Canon or Nikon RAWs: `.ARW`, `.CR3`, `.NEF`): a list of the folder's
+  bursts with time, frames, frame rate, missed frames, flying or perched, species; each chosen burst
+  as **its own clip**, perched ones held still and smoothed to 30 fps with RIFE, flight ones followed
+  (a real take-off is untested: say so), frames the camera missed remade with RIFE; **developed from
+  the RAW** (default: AI denoise, a dark bird opened up) or the camera's own JPEG (quick); 2x slow
+  motion; shape, size, colour lift.
+- **Not offered**: joining bursts into one clip (seconds apart, so a cut jumps: the user arranges clips in RedNote); filling pauses over about 0.1 s in flight.
 
 Name the species as `sh BC/run.sh names.py "English / Latin"` prints it (eBird's, never your own
 translation; `--lang zh` if the user writes Chinese), for the user to confirm; its last line is a setting. Music goes in through the app's library.
@@ -56,31 +56,31 @@ The light way: one photo from each burst they want, a folder holding only those 
    species, and flying, perched or mixed. A `develop:` line: those RAWs as camera
    JPEGs, the converter offered (talk.md). Canon RAWs: camera JPEGs (developing them is untested).
 2. **Check first**, each clip: the command below with `--check` for `-o` (a video: neither `--flying`
-   nor `--perched` until you have seen its sheet). Open its sheet. Its `Problems:` lead the proposal,
-   each with its choices (talk.md); where the detector found no bird, look before saying so. `Time:`
-   is how long to say; `Check:` has the day shot. A `Bird point:` circle: show it, ask, then make.
-3. **Each clip**, numbered in `OUT` in the order shot, one command (10-minute timeout):
-   `sh BC/run.sh make.py SRC --flying -o OUT/<n>-<bird>-<what>.mp4 --work WORK/<n>` (`<bird>`: names.py's
+   nor `--perched` until you have seen its sheet). Open its sheet as the preview: is this the bird they
+   meant? Its `Problems:` lead the menu, each with its choices; where the detector found no bird, look
+   first. `Last time`: offered as their last choice. `Time:` is how long to say; `Check:` has the day shot. A `Bird point:` circle: show it, ask, then make.
+3. **Each clip**, numbered in `OUT` in the order shot, one command (10-minute timeout): `sh BC/run.sh make.py SRC --flying -o OUT/<n>-<bird>-<what>.mp4 --work WORK/<n>` (`<bird>`: names.py's
    file name, once confirmed; `<what>`: flight, landing, perched...; a remake: the same `-o`, saved as -v2). It makes
-   the folders, opens a progress page in the browser and notifies when done (Chinese: `--lang zh`).
+   the folders, opens the session's one progress page and notifies when done (Chinese: `--lang zh`;
+   `--said "..."`: the settings as you told them, in their words, shown on the page).
    - SRC: the photo the user gave (it stands for its burst), the folder, or the video. `--perched`: held still (a 5 fps burst smoothed to 30 fps).
-   - Every step that changes the look is a setting the user sees in the proposal, with its
+   - Every step that changes the look is a setting the user sees in the menu, with its
      default and how to turn it off (talk.md), never applied unsaid: `--jpeg` (camera JPEGs, no
      noise reduction) or `--denoise lighter|stronger`; `--lift 0.5|0` (dark bird, measured; one
      that isn't dark is left alone); `--saturation 1.15`, `--contrast` (default 1.12 with deeper
-     blacks, none on a brightened bird) or `--colour off`; `--fill off`; `--smooth off`; `--judge
-     off` (AI frames kept as made); `--slow 2`; `--shape 3:4|9:16`; `--short 1080`; a video's
+     blacks, none on a brightened bird) or `--colour off`; `--fill off` (off by itself, and not offered,
+     in a flight under 15 fps); `--smooth off`; `--judge off` (AI frames kept as made); `--frame body|pan|as-shot`
+     (the check's choices); `--slow 2`; `--shape 3:4|9:16`; `--short 1080`; a video's
      `--sound`, `--keep-metadata` (place and time filmed) and `--from S --to S`. The report's `Settings:` line names each as applied.
 4. It prints only the report and writes one sheet: whole frames, then the bird at the made frames
    where it moves fastest. Look at the sheet once: each made frame should read as a photo (the judge
    misses see-through wings). Open a frame at full size only where the sheet or a `flagged:` in the
    report points: `sh BC/run.sh fs.py look OUT/... --at T --width 1920 -o WORK/<n>/at_T.png` (T = frame / fps).
 5. A failure prints one `error:` line: do what it says; read `WORK/<n>/make.log` only if it
-   doesn't. No bird where a video's frame is set: the check's `--ref-time`, or `--bird X,Y` checked
-   again so the user sees the circled point first; never a point of your own unasked.
-6. As each clip finishes, before the next, tell the user as talk.md's "after each clip" does: the file, what was done, what was
-   swapped or cut, anything to watch; open its folder; ask them to watch once; offer what's next.
-   A job that stopped partway (a usage limit): on "continue", make only the clips not yet in `OUT`.
+   doesn't. No bird where a video's frame is set: the check's `--ref-time`, or `--bird X,Y` checked again so the user sees the circled point first; never a point of your own unasked.
+6. As each clip finishes, before the next, tell the user as talk.md's "after each clip" does (where it
+   is, shown in Finder; what was done; what to watch); after 3 clips, new material gets its "new
+   conversation". A job that stopped partway (a usage limit): on "continue", only the clips not yet in `OUT`.
 
 ## 3. A whole card (the heavier way)
 
@@ -91,8 +91,7 @@ section 2 per pick, with `--first` and `--last`.
 
 ## By hand
 
-One step on its own, or what `make.py` does not do (a video locked only in some seconds, another
-window): [references/chain.md](references/chain.md), the same tools step by step.
+One step on its own, or what `make.py` does not do, only after talk.md's "can't do": [references/chain.md](references/chain.md), the same tools step by step.
 
 ## When something looks wrong, or the user wants to report
 

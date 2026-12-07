@@ -465,3 +465,31 @@ No places, names or file paths.
   already took the median past 45, the target, as this bird was not very dark.
 - Each figure is the median of the bird's dark tones, before and after. develop.py measures them on the
   camera JPEGs the development matches; shadows.py on the clip itself.
+
+## 2026-12 · after v0.3.0 · Sony A7 V, Nikon Z50 II · what a problem offers: framings, photos left out, a take-off played backward
+
+- Nikon osprey flight (10 fps, 18 frames), camera JPEGs, checked: the photo's edge cuts the bird in
+  frames 5 and 15-16 (kept: in the middle) and 18 (at the end: leave it out, `--last`); under 15
+  fps, so skipped frames stay as shot; the bird crosses more of the photo than the frame can follow,
+  and no smaller frame would hold its body centred without cutting it: the whole bird, off centre at
+  times, or not at all. 16 s; it said about 1:10 for the clip.
+- Leaving out the last photo, as the check offered, was refused: with one photo given ("not both"),
+  and with the folder (no burst ran to that photo). make.py and bursts.py now take part of a burst.
+  Made: 17 frames in 73 s; the report says "the photo's own edge cuts the bird in 3 of 17 frames
+  (from frame 5)", the rest whole (14/17).
+- Sanderling flock video (Nikon, 8.7 s) with `--frame pan`: the first version jumped, the background
+  936 px at worst, the window from one side of the photo to the other; the camera's movement was not
+  trusted there. Now pan falls back to as shot there, and the report's Settings line says why. 140 s.
+- Take-off: the Sony landing (51 photos, 62 frames) played backward and followed: the whole bird in
+  62 of 62 frames both ways, the same off-centre and background figures as forward. A real take-off
+  is still untested.
+- The landing checked again after the change: no problems found; it said about 6:10.
+- The check's sheet, opened for the photographer, was every frame shrunk to about 390 px: the owl
+  in the 4K video a few pixels, "no bird" on 6 of 8 frames it sat in (the owner: too small). Now
+  the bird is shown large, cut from the full-size frames: the owl at 0:00.8, 0:02.3, 0:03.8 and
+  0:08.3, plain to see in each, 22 s for the check; the osprey large in frame 1 and in the three
+  frames the photo's edge cuts it, each box red, 16 s. A box placed where the owl was nearby, the
+  first try, sat beside it once the camera had moved: dropped.
+- Checked again after adding spread wings wider than the frame to the check: neither the osprey
+  nor the landing has it (the osprey's widest wings fit its 3959 px frame); the osprey's slow-flight
+  line now ends "these may work better posted as photos". The landing: no problems.

@@ -245,15 +245,15 @@ html[lang="zh"] [data-zh] { display: revert; }
   <div class="how">
     <ol>
       <li><h3><span data-en>Tell Claude what you shot</span><span data-zh>告诉 Claude 你拍了什么</span></h3>
-        <p><span data-en>Pick one photo from each burst you want, or a video, and give it to Claude.</span><span data-zh>每组想做的连拍挑一张，或者挑一段视频，交给 Claude。</span></p></li>
+        <p><span data-en>In a new conversation, type /bird2clip, then give Claude one photo from each burst you want, or a video.</span><span data-zh>新开一个对话，输 /bird2clip，再把每组想做的连拍挑一张，或者挑一段视频，交给 Claude。</span></p></li>
       <li><h3><span data-en>Check the settings, say OK</span><span data-zh>看一眼设置，说声“可以”</span></h3>
-        <p><span data-en>Claude takes a quick look first: the birds it found, what may go wrong, then every setting. Say OK, or change any.</span><span data-zh>Claude 先快速看一遍：把找到的鸟给你看，先说可能的问题，再列出每项设置。回“可以”，或者说改哪项。</span></p></li>
+        <p><span data-en>Claude takes a quick look first: the birds it found, what may go wrong, then every setting, your last choices first. Say OK, or change any.</span><span data-zh>Claude 先快速看一遍：把找到的鸟给你看，先说可能的问题，再列出每项设置，你上次的选择放前面。回“可以”，或者说改哪项。</span></p></li>
       <li><h3><span data-en>Get clips ready to post</span><span data-zh>拿到成片</span></h3>
         <p><span data-en>A page shows progress. Each clip lands in your Movies folder, checked, with what was done.</span><span data-zh>页面显示进度。成片存在 Movies（影片）文件夹里，每条都检查过，附上做了什么。</span></p></li>
     </ol>
     <div class="chat" aria-label="An example conversation">
       <div class="msg you"><span class="who"><span data-en>You</span><span data-zh>你</span></span>
-        <span data-en>Make clips from these bursts</span><span data-zh>把这几组连拍做成短片</span><br>
+        <span data-en>/bird2clip Make clips from these bursts</span><span data-zh>/bird2clip 把这几组连拍做成短片</span><br>
         <span class="folder"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><span data-en>3 photos, one per burst</span><span data-zh>3 张照片，每组一张</span></span></div>
       <div class="msg claude"><span class="who">Claude</span>
         <span data-en>3 bursts, all snail kites in flight. Here is the bird from each:</span><span data-zh>一共 3 组连拍，都是飞着的食螺鸢，每组的鸟我都裁出来了：</span>
@@ -372,10 +372,11 @@ html[lang="zh"] [data-zh] { display: revert; }
     <tr><th></th><th><span data-en>Default</span><span data-zh>默认</span></th><th><span data-en>Or</span><span data-zh>也可以</span></th></tr>
     <tr><td><span data-en>Picture</span><span data-zh>出片</span></td><td><span data-en>from the RAW, noise reduction</span><span data-zh>用 RAW，降噪</span></td><td><span data-en>lighter or stronger; camera JPEGs (quick, no noise reduction)</span><span data-zh>降噪轻一点或重一点；相机直出（快，不降噪）</span></td></tr>
     <tr><td><span data-en>Shape</span><span data-zh>画幅</span></td><td><span data-en>4:3 flying, 3:4 perched; 1440</span><span data-zh>飞着 4:3，停着 3:4；清晰度 1440</span></td><td>9:16; 1080</td></tr>
+    <tr><td><span data-en>Framing</span><span data-zh>构图</span></td><td><span data-en>the camera follows a flying bird; a perched one held steady</span><span data-zh>飞着的镜头跟着鸟，停着的稳住</span></td><td><span data-en>the body held in the middle, in a smaller frame; the camera's own pan kept, its shake taken out; as shot</span><span data-zh>鸟身保持在画面中间，画面裁小一点；保留镜头本来的移动，去掉抖动；原样</span></td></tr>
     <tr><td><span data-en>Dark bird</span><span data-zh>深色的鸟</span></td><td><span data-en>brightened, measured per clip</span><span data-zh>提亮多少，每条按鸟的亮度单独定</span></td><td><span data-en>softer; off</span><span data-zh>轻一点；不提亮</span></td></tr>
     <tr><td><span data-en>Saturation</span><span data-zh>饱和度</span></td><td>+15 %</td><td><span data-en>none; more</span><span data-zh>不加；多加</span></td></tr>
     <tr><td><span data-en>Contrast</span><span data-zh>对比度</span></td><td><span data-en>+12 %; none if the bird is brightened (it would darken it)</span><span data-zh>+12%；鸟提亮了就不加（会压暗）</span></td><td><span data-en>add; remove</span><span data-zh>加上；去掉</span></td></tr>
-    <tr><td><span data-en>Skipped frames</span><span data-zh>漏拍的帧</span></td><td><span data-en>filled by AI, each checked</span><span data-zh>AI 补上，每帧检查</span></td><td><span data-en>left as shot</span><span data-zh>不补</span></td></tr>
+    <tr><td><span data-en>Skipped frames</span><span data-zh>漏拍的帧</span></td><td><span data-en>filled by AI, each checked; in a flight under 15 frames a second, left as shot (AI frames break)</span><span data-zh>AI 补上，每帧检查；飞着、每秒不到 15 张的不补（AI 补帧会出错）</span></td><td><span data-en>left as shot</span><span data-zh>不补</span></td></tr>
     <tr><td><span data-en>Perched, 5 fps</span><span data-zh>停着的，每秒 5 帧</span></td><td><span data-en>smoothed to 30 fps by AI</span><span data-zh>AI 补到每秒 30 帧</span></td><td><span data-en>as shot</span><span data-zh>保持原样</span></td></tr>
     <tr><td><span data-en>Slow motion</span><span data-zh>慢动作</span></td><td><span data-en>off</span><span data-zh>不做</span></td><td>2x</td></tr>
     <tr><td><span data-en>Sound</span><span data-zh>声音</span></td><td><span data-en>off (music in the app)</span><span data-zh>静音（配乐在 App 里加）</span></td><td><span data-en>kept</span><span data-zh>保留</span></td></tr>

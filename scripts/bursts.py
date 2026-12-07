@@ -9,6 +9,8 @@
   python3 bursts.py list "SOURCE/FOLDER" --with DSC00120.ARW DSC00377.ARW --sheet WORK/bursts
   python3 bursts.py export "SOURCE/FOLDER" --first DSC00101 --last DSC00151 -o WORK/b1
 
+--first and --last name a burst, or a part of one (photos left out at either end).
+
 A burst here is one unbroken run: frames chained at most 250 ms apart, split again wherever a
 pause is over 3.5 times the run's usual interval (the camera stopped, so the next frame is
 another moment). Times are the files' EXIF sub-second times (exiftool); subfolders count too.
@@ -205,6 +207,16 @@ def slowed_of(run: list[dict], fps: int) -> list[dict]:
     return out
 
 
+def part(runs: list[list[dict]], first: str, last: str) -> list[dict] | None:
+    """The frames from FIRST to LAST of one burst: all of it, or part, as when photos are left out
+    at either end (a bird cut by the photo's edge)."""
+    for r in runs:
+        stems = [Path(f["name"]).stem for f in r]
+        if first in stems and last in stems and stems.index(first) <= stems.index(last):
+            return r[stems.index(first): stems.index(last) + 1]
+    return None
+
+
 def slowed_text(s: dict) -> str:
     span = {"end": f"the last {s['seconds']} s", "start": f"the first {s['seconds']} s"}.get(
         s["where"], f"{s['seconds']} s from {s['first']}")
@@ -252,7 +264,10 @@ def detect(*args: str) -> subprocess.Popen:
 def cmd_list(a) -> None:
     folder = Path(a.folder).resolve()
     frames = frames_of(folder)
-    pairs = [(describe(r), r) for r in runs_of(frames)]
+    runs = runs_of(frames)
+    if a.first and a.last:                            # only that part of a burst
+        runs = [p for p in [part(runs, a.first, a.last)] if p]
+    pairs = [(describe(r), r) for r in runs]
     if a.with_:                                       # only the bursts these photos belong to
         want = {Path(w).name for w in a.with_}
         pairs = [(d, r) for d, r in pairs if any(f["name"] in want for f in r)]
@@ -303,9 +318,9 @@ def cmd_export(a) -> None:
     folder = Path(a.folder).resolve()
     out = outside(Path(a.output), folder)
     runs = runs_of(frames_of(folder))
-    run = next((r for r in runs if Path(r[0]["name"]).stem == a.first and Path(r[-1]["name"]).stem == a.last), None)
-    if run is None:
-        fail(f"no burst runs from {a.first} to {a.last}; see `bursts.py list`")
+    run = part(runs, a.first, a.last)
+    if run is None or len(run) < 4:
+        fail(f"no burst holds {a.first} to {a.last}, 4 frames or more; see `bursts.py list`")
     if any(f["orientation"] not in (None, 1) for f in run):
         fail("this burst has rotated frames; rotation is not handled yet")
     d = describe(run)
@@ -347,11 +362,13 @@ def cmd_export(a) -> None:
         fail(f"sequence.py failed: {seq.stdout[-600:]} {seq.stderr[-600:]}")
     if det.returncode != 0:
         fail("the bird detector failed (its message is above)")
-    found = json.loads(boxes.read_text())["boxes"]
+    det_doc = json.loads(boxes.read_text())
+    found, centres = det_doc["boxes"], det_doc.get("centres") or [None] * len(det_doc["boxes"])
     if len(found) != len(manifest):
         fail(f"the detector read {len(found)} of {len(manifest)} frames")
-    for m, b in zip(manifest, found):
+    for m, b, c in zip(manifest, found, centres):
         m["box"] = b if m["real"] else None
+        m["centre"] = c if m["real"] and b else None
     with_bird = sum(1 for m in manifest if m["box"])
     doc = dict(d, boxes=with_bird, folder=str(folder), clip=str(clip), width=int(probe[0]), height=int(probe[1]),
                held=[m["slot"] for m in manifest if not m["real"]], frames_detail=manifest)
@@ -369,6 +386,7 @@ def main() -> None:
     l = sub.add_parser("list"); l.add_argument("folder")
     l.add_argument("--sheet", help="a folder for sheets of each burst's bird (needs the bird detector)")
     l.add_argument("--min-frames", type=int, default=8); l.add_argument("--json", action="store_true")
+    l.add_argument("--first"); l.add_argument("--last", help="with --first: only that part of a burst")
     l.add_argument("--with", dest="with_", nargs="+", metavar="PHOTO",
                    help="only the bursts these photos belong to (one photo per burst the user wants)")
     e = sub.add_parser("export"); e.add_argument("folder"); e.add_argument("--first", required=True)

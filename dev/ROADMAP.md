@@ -105,63 +105,21 @@
    What a photographer needs and the guide lacks (what is tested, limits, which model) moves into
    the guide or references/; then the READMEs can leave the install bundle (`.gitattributes`).
 5. **What the outside test asks for** (TRIALS.md: v0.2.0's outside tester, and v0.3.0 from a fresh
-   account; decided with the owner 2026-12-06). Bird2Clip should work like a video editing tool that keeps the photographer in
-   control, not like a chat. The choices and their reasons are in DECISIONS.md.
-   - **Check before making.** Built: `make.py --check` (TRIALS.md). Before the settings, one quick pass with no developing (the camera's
-     embedded JPEGs, small frames) finds: a flight burst under 15 fps (choppy; flight gets no AI
-     fill; "these may work better as stills"); from one search for the bird in every frame, the bird
-     cut by the photo's edge, the bird crossing more of the photo than the window can follow, frames
-     with no bird (a video sampled through its length), spread wings wider than the window; a flock
-     or a panning camera; whether 1440 leaves the lock room (it fell to 1080 unasked); a bird the
-     detector misses (a small owl). A video is looked at by one command, as bursts.py list --sheet
-     does for bursts: frames through its length with their times and whether a bird was found, its
-     frame grab right for limited-range video (Claude's own grab failed on one). The same pass estimates the time step
-     by step, tuned by this Mac's own times from earlier runs; the docs give no timings. Problems
-     found: stop and show them with the settings. None found and the request says what it wants:
-     "checked, nothing found", and go. None found and nothing asked: stop at the settings.
-   - **What a problem offers.** The bird runs too far: by default a smaller window that holds the
-     body steady (as large as keeps the body in the middle), saying first about how many frames lose
-     a wing tip; or the whole bird, moving. A cut or missing bird at the start or end of a burst:
-     drop those photos (start and end only, never the middle); in the middle: go on and say where.
-     A perched video the bird leaves: keep the part with the bird; or all of it; or follow. A flock
-     or a panning camera: by default the camera's own pan smoothed (shake out, pan kept, a little
-     cropped); or as shot; or follow one bird. Under 15 fps in flight: as shot, or not at all. The
-     report's "bird whole" no longer counts a bird cut short by the photo's edge. A bird the
-     detector misses: the point Claude would use, marked on the frame, shown with the settings; that
-     point, another, or stop: built in the check, which circles a point given by hand (self-test).
-     Left: the report says when the point was given by hand.
-   - **Follow the mask's centre, not the box's.** Measured (lessons.md): on the osprey it strays a
-     sixth to a quarter less, on the landing no more. The box still sizes the window and, for the
-     whole bird, stays inside it; detect.py gives the mask's centre beside the box.
-   - **Take-off**, never run: a made-up burst in the self-test (a long perched start, then spread
-     wings: the whole bird in every frame), and the landing clip played backward to watch the
-     window move ahead of the bird. Until a real one is run, say take-offs are untested.
-   - **Settings as a menu:** Claude Code's question dialog, titled "Bird2Clip · settings for this
-     clip": the bird as names.py names it, to confirm (built: eBird's names, DECISIONS.md); problems first, then the two or three settings most likely changed, the rest listed as
-     defaults. Several bursts at once: shared settings asked once, a burst with a problem on its own.
-     Where the dialog does not show, a numbered table. Settings the user changed are kept on the Mac
-     and offered next time as "your last choice".
-   - **Three messages per clip, always alike:** settings; start (about how long, a notification when
-     done); result (the file, where it is in Finder's words with the folder opened, what was done,
-     what to watch).
-   - **The progress page stays,** the start of the set and review page (7): one page per conversation,
-     each clip added to it, never a new tab (each job opened one, the old ones left open). It shows the
-     three messages from the file make.py writes the report from, so page and chat say the same;
-     while Claude waits for an answer, the page says to answer in the chat.
-   - **One preview per clip,** cropped to what it shows, opened with a line on what it is, and the
-     user asked to look and confirm it is the bird they meant.
-   - **Folders and versions:** built. Movies/Bird2Clip, a folder per outing, the bird in each clip's
-     name in English; a remake beside the first as -v2 (DECISIONS.md).
-   - **No command needed,** said after install and after each clip. Install in one conversation,
-     clips in a new one. After 3 clips, when new material comes, offer once to start a new
-     conversation: drag the files in and say what you want ("做成短片"); naming Bird2Clip is not needed.
-   - **What Bird2Clip cannot do:** say so, say exactly how Claude would do it by hand and that the
-     checks will not run; only on a yes; the file marked unchecked; offer to report the need.
-   - **Tried (TRIALS.md):** the desktop app shows the question dialog; a new conversation opens
-     Bird2Clip from files and any words, not always from a RAW alone.
-   - Prove: made-up clips for each check and for dropping photos (the self-test has no burst yet);
-     the osprey, the landing and both flock clips for the window; LAUNCH.md asks the next tester
-     about the settings.
+   account; decided with the owner 2026-12-06): an editing tool that keeps the photographer in
+   control, not a chat. Choices and reasons: DECISIONS.md. Built, each proven by the self-test and
+   the runs in TRIALS.md: the check before making (`make.py --check`) and its findings first in the
+   settings; what a problem offers (`--frame body|pan|as-shot`, the burst's ends left out with
+   `--first`/`--last`, skipped frames left as shot in a flight under 15 fps); "bird whole" that no
+   longer counts a bird the photo cuts; the outline's centre followed; a point given by hand circled,
+   asked about and named in the report; the settings as Claude Code's question dialog with the
+   user's last choices; three messages per clip; one progress page per conversation, saying what the
+   chat said and waiting with it; one preview per clip; folders and versions; one way to start (/bird2clip, once per conversation);
+   what Bird2Clip can't do. Left:
+   - **The camera's pan on moving water or a flock** cannot be measured: `--frame pan` falls back to
+     as shot and says so (TRIALS.md). Needs a measure that leaves out every bird and the water.
+   - **Real material:** a flight that crosses much of the photo, but less than the osprey, for
+     `--frame body`; a real take-off (the landing played backward held the whole bird throughout).
+   - LAUNCH.md: the next tester is asked about the settings and the bird's name.
 6. **Launch:** the steps in [LAUNCH.md](LAUNCH.md) (v0.1.0 tagged).
 7. **Set and review page.** Each clip's settings (shape, slow motion, developed or JPEG) set on one
    page before the work, and the finished clips side by side afterwards, each kept or redone.

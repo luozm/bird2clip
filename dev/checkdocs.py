@@ -37,7 +37,7 @@ KNOWN = {                                # copies older than this check, per pai
     ("SKILL.md", "references/talk.md"): 1,
     ("SKILL.md", "references/chain.md"): 2,
     ("README.md", "dev/ROADMAP.md"): 1,
-    ("README.zh-CN.md", "references/zh.md"): 2,
+    ("README.zh-CN.md", "references/zh.md"): 1,
     ("dev/DECISIONS.md", "dev/ROADMAP.md"): 2,
 }
 

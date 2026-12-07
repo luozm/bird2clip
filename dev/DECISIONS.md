@@ -90,7 +90,11 @@ Add an entry when you make a choice the next person might undo without knowing w
   the photo's edge as whole, which hid the osprey's problem: it no longer does.
 - **A flock, or a camera panning with the birds: by default the camera's own pan, smoothed** (the
   shake out, the pan kept, a little cropped); as shot, or following one bird, are the choices. On a
-  4K flock the lock slipped, and follow's window hopped from bird to bird.
+  4K flock the lock slipped, and follow's window hopped from bird to bird. Where the camera's
+  movement cannot be measured (the two measures disagree, as on surf with a flock), it comes out as
+  shot and the report says so: the measure there threw the window across the photo.
+- **The frame follows the middle of the bird's outline; the box sizes it.** Spread wings swing the
+  box's middle; the outline's strays less (lessons.md).
 - **Flight under 15 fps is offered as shot or not at all, with no AI-filled frames.** Smoothed to
   30 fps, the 10 fps osprey's made frames scored a median 0.085 on the judge, where 0.024 is usual,
   and six went over its 0.12 line; as shot, it is choppy, and the user hears so before choosing. 15
@@ -201,8 +205,13 @@ Add an entry when you make a choice the next person might undo without knowing w
   photos in Finder, which on the same disk moves the originals out of their folder. One photo per
   burst (Option-Command-C copies their paths) needs no copying and is how a photographer already
   points at a picture; `bursts.py list --with` and `make.py PHOTO` find the burst around it.
-- **The user sees the sheet Claude reads** (opened in Preview with the proposal), so "these three
-  kites" means the same birds to both, and the species can be checked by eye.
+- **The user sees the sheet Claude reads** (opened in Preview with the settings), so "these three
+  kites" means the same birds to both, and the species can be checked by eye. The check's sheet
+  shows the bird large, cut from the full-size frames where it is cut or missed and through the
+  rest, then every frame small: every frame shrunk to 390 px left the 4K owl a few pixels, too
+  small to check anything (the owner, 2026-12). A frame where the detector missed the bird gets no
+  box and no "no bird", as the owl was there in all six: a box placed where it was nearby marked
+  the wrong place once the camera had moved.
 - **setup.sh and run.sh are plain sh.** On a Mac without Apple's developer tools, `python3` pops up
   an installer before anything is explained. run.sh finds the uv setup.sh installed, so the
   conversation that installed it carries on, and every script puts Bird2Clip's bin first on its
@@ -211,9 +220,23 @@ Add an entry when you make a choice the next person might undo without knowing w
   running command. Claude cannot speak while a command runs, and checking on it would cost a model
   call each time, so make.py itself keeps a page up to date (each step, a bar, about how long is
   left, then a still and a link) and sends a Mac notification when a clip is ready. One page per
-  conversation, each clip added to it, saying what the chat says (both read from the file the
-  report is made from): on v0.3.0 each job opened a new page and left the old ones, which read as
-  strange. The owner keeps the page as the start of the set and review page (ROADMAP.md).
+  conversation, each clip added to it, saying what the chat says: on v0.3.0 each job opened a new
+  page and left the old ones, which read as strange. It shows the settings in Claude's own words
+  (make.py --said), waits with the chat after a check, and leaves what was done to the chat, as the
+  report's words are not the user's; while a burst is developed and no photo is done yet, it names
+  what it is doing, as nearly a minute at 0 read as stuck (the owner, 2026-12). The owner keeps the page as the start of the set and review page (ROADMAP.md).
+- **A new conversation starts with /bird2clip, once; clips are made in a new conversation after
+  install and after 3 clips.** The outside tester typed /bird2clip three times, unsure whether each
+  clip needed it. A RAW alone, with no words, did not open Bird2Clip in a new conversation (TRIALS.md);
+  words did, but which words is a guess, and a tool has one way in: the command, typed once at the
+  start, which always opens it (the owner, 2026-12); typed again later, it only reloads the skill.
+  Each model call reads the whole conversation: 90 k
+  tokens once installed, 15-25 k more per clip, 183 k by the fourth clip.
+- **What Bird2Clip can't do is said, and done by hand only on a yes, the file named -unchecked.** The
+  outside test's osprey, smoothed by hand, dissolved the wings and let broken frames through: by hand,
+  the checks that make a clip trustworthy don't run, and the name keeps that with the file. The user
+  hears what it costs, not how it was made: to them, the tool and Claude by hand are both Claude
+  (the owner, 2026-12). The name is in English for every user, as file names are.
 - **Claude Code's work folder: the one holding the photos.** Reading outside it asks each time, or
   is refused; the photos are only read, and make.py refuses to write inside a source folder.
 

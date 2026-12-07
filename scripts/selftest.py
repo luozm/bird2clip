@@ -60,6 +60,16 @@ And on the whole made-up clip above:
 26. make.py --check makes nothing, writes only under its work folder, and marks a bird's centre
     given by hand for the user to confirm;
 27. a clip made again goes beside the first as -v2, and the first is never replaced.
+Framing (follow.py), on made-up clips and the bird's boxes:
+29. a bird that crosses the photo: --body holds its middle centred in a smaller frame, where the
+    whole-bird frame leaves it off centre;
+30. --mode pan keeps the camera's slow pan and takes out its shake;
+31. a take-off, a long perched start and then spread wings: the whole bird in every frame;
+32. a bird the photo's own edge cuts is not counted whole, and its frames are named.
+Choices (make.py, _check.py, _progress.py):
+33. a flight under 15 fps leaves skipped frames as shot; others are filled;
+34. the choices the user made are offered next time as their last;
+35. while Claude waits for an answer after a check, the open progress page says to answer in the chat.
 Each need is checked once, at the cheapest level that proves it.
 Writes only to a temporary folder. Exit 0 when none fails.
 """
@@ -397,6 +407,56 @@ def python_checks(tmp: Path) -> list:
              f"exit {[r.returncode for r in runs]}; called: {[c[:40] for c in called] or 'none'}")]
 
 
+def follow_on(tmp: Path, name: str, moves: np.ndarray, boxes: list, *flags: str) -> dict:
+    """follow.py on a made-up clip with the bird's boxes given (shares of the frame)."""
+    src = tmp / name / "clip.mp4"
+    src.parent.mkdir(parents=True)
+    make(src, moves)
+    bj = tmp / name / "boxes.json"
+    bj.write_text(json.dumps({"boxes": boxes, "centres": [[(b[0] + b[2]) / 2, (b[1] + b[3]) / 2] for b in boxes]}))
+    code, rep = run("follow.py", str(src), "--boxes", str(bj), "--size", f"{OW}x{OH}", "--render", str(tmp / name / "out.mp4"), *flags)
+    if code != 0:
+        sys.exit(f"error: follow.py failed on {name}: {rep.get('render')}")
+    return rep
+
+
+def framing_checks(tmp: Path) -> list:
+    still = np.zeros((N, 2), int)
+    across = [[0.10 + 0.70 * i / (N - 1), 0.40, 0.20 + 0.70 * i / (N - 1), 0.55] for i in range(N)]
+    whole, body = (follow_on(tmp, k, still, across, *f) for k, f in (("whole", ()), ("body", ("--body",))))
+    one = (body["body"] and int(body["window"].split("x")[0]) < int(whole["window"].split("x")[0])
+           and whole["bird_off_centre_max_px"] > 20 and body["bird_off_centre_max_px"] < 8)
+
+    pan = np.stack([np.linspace(0, 50, N), np.zeros(N)], 1).astype(int) + shake() * [1, 0] // 2
+    pan[:, 1] = np.clip(shake()[:, 1], -40, 40)
+    centre = [[0.45, 0.45, 0.55, 0.55]] * N
+    rep = follow_on(tmp, "pan", pan, centre, "--mode", "pan")
+    raw = np.hypot(*np.diff(pan.astype(float), 2, axis=0).T)
+    xs = [q["x"] for q in json.loads(Path(rep["path"]).read_text())["points"]]
+    two = (rep["background_jerk_px"] is not None and rep["background_jerk_px"]["median"] < float(np.median(raw)) / 3
+           and max(xs) - min(xs) < 30)                    # the window rides the shake, not the 50 px pan: the pan stays
+
+    perched = [[0.46, 0.50, 0.52, 0.56]] * 40
+    spread = [[0.46 - 0.12 * k / 19 + 0.10 * k / 19, 0.50 - 0.15 * k / 19, 0.52 + 0.12 * k / 19 + 0.10 * k / 19, 0.56]
+              for k in range(20)]
+    off = follow_on(tmp, "takeoff", still, perched + spread)
+    three = off["bird_whole_in_frame"] == f"{N}/{N}"
+
+    edge = [[0.0, 0.40, 0.08, 0.50]] * 3 + [[0.40, 0.40, 0.50, 0.50]] * (N - 3)
+    cut = follow_on(tmp, "edge", still, edge)
+    four = cut["cut_by_photo_edge"] == [0, 1, 2] and cut["bird_whole_in_frame"] == f"{N - 3}/{N}"
+    return [(one, "a bird that crosses the photo: --body holds its middle centred, in a smaller frame",
+             f"whole: {whole['window']}, up to {whole['bird_off_centre_max_px']} px off; body: {body['window']}, "
+             f"up to {body['bird_off_centre_max_px']} px off, {body['body']}"),
+            (two, "--mode pan keeps the camera's slow pan and takes out its shake",
+             f"background jerk {rep['background_jerk_px']}, the shake's own {float(np.median(raw)):.1f} px; "
+             f"the window moved {max(xs) - min(xs)} px against a 50 px pan"),
+            (three, "a take-off, a long perched start then spread wings: the whole bird in every frame",
+             f"bird whole {off['bird_whole_in_frame']}"),
+            (four, "a bird the photo's own edge cuts is not counted whole, and its frames are named",
+             f"cut by the photo's edge: {cut['cut_by_photo_edge']}; whole {cut['bird_whole_in_frame']}")]
+
+
 def check_checks(tmp: Path) -> list:
     sys.path.insert(0, str(HERE))
     import _check as K
@@ -418,7 +478,10 @@ def check_checks(tmp: Path) -> list:
 
     across = [[0.02 + 0.07 * i, 0.3, 0.12 + 0.07 * i, 0.4] for i in range(n)]       # from one side of the photo to the other
     far, near = (K.problems_of(b, [1] * n, SW, SH, OW, OH, 30, True)["room"] for b in (across, [still] * n))
-    three = far is not None and far["pinned"] >= 4 and near is None
+    spread = [still] * 6 + [[0.1, 0.2, 0.9, 0.8]] * 2 + [still] * 4                  # wings opened wider than the frame
+    wings = K.problems_of(spread, [1] * n, SW, SH, OW, OH, 30, True)["wide"]
+    three = far is not None and far["pinned"] >= 4 and near is None and wings == [6, 7] \
+        and K.problems_of([still] * n, [1] * n, SW, SH, OW, OH, 30, True)["wide"] == []
 
     D = np.stack([np.zeros(40), np.linspace(0, 300, 40)], 1)                        # the camera drifts 300 px down
     room = {s: K.drift_room(D, (1920, 1080), 3840, 2160, *s) for s in ((1440, 1920), (1080, 1440))}
@@ -427,15 +490,76 @@ def check_checks(tmp: Path) -> list:
     G.TIMES = tmp / "times.json"
     G.learn([dict(key="export", raw=10.0, t0=100.0, t1=130.0), dict(key="export", raw=10.0, t0=200.0, t1=230.0)])
     five = abs(G.tuned("export", 20) - 60) < 0.01 and G.tuned("follow", 20) == 20
+
+    import make as M
+    fills = [M.fill_default(fl, fps) for fl, fps in ((True, 10), (True, 30), (False, 5))]
+    six = fills == ["off", "on", "on"]
+    M.SHARE = K.TOOLS = tmp
+    (tmp / "settings.json").write_text(json.dumps({"names": "en+zh"}))
+    M.remember({"shape": "9:16", "jpeg": True, "slow": 2})
+    seven = K.last_choices() == "--shape 9:16 --jpeg --slow 2" and json.loads((tmp / "settings.json").read_text())["names"] == "en+zh"
+    page, clip = tmp / "session" / "progress.html", tmp / "session" / "3"
+    clip.mkdir(parents=True)
+    page.write_text("old")
+    G.waiting(clip, "zh")
+    eight = "等你在对话里回复 Claude" in page.read_text() and json.loads((clip / "progress.json").read_text())["status"] == "waiting"
+    dev = tmp / "session" / "4"
+    dev.mkdir()
+    P = G.Progress(dev, tmp / "4-x.mp4", "zh", True)
+    P.plan([("export", "用 RAW 出片（51 张）", 60, (dev / "dev", 51))])
+    P.start("export")
+    before = json.loads((dev / "progress.json").read_text())["steps"][0].get("extra")
+    (dev / "dev").mkdir()
+    (dev / "dev" / "0001.jpg").write_bytes(b"")
+    P.save()
+    after = json.loads((dev / "progress.json").read_text())["steps"][0].get("extra")
+    P.finish(True)
+    eight = eight and before == G.say("zh", "getting_ready") and after == "1/51"
+
+    import bursts as B                                 # need one's choices, as make.py passes them to bursts.py
+    from datetime import datetime, timedelta
+    shot = [dict(name=f"{x}.NEF", t=datetime(2026, 1, 1) + timedelta(seconds=i / 10), camera="c") for i, x in enumerate(names)]
+    first, last = (re.search(rf"--{e} (\w+)", " ".join(said)).group(1) for e in ("first", "last"))
+    kept = B.part(B.runs_of(shot), first, last)
+    d = B.describe(kept) if kept else {}
+    nine = (d.get("first"), d.get("last"), d.get("frames"), d.get("fps")) == ("DSC102", "DSC109", 8, 10) \
+        and B.part(B.runs_of(shot), last, first) is None
+
+    from PIL import Image
+    pics, bx = [], []
+    for i in range(6):                                 # an 80 px bird in a 4000 px photo, crossing it
+        im = np.full((3000, 4000, 3), 120, np.uint8)
+        x = 3908 if i == 5 else 1000 + 300 * i      # the last one 12 px from the edge: the photo's edge cuts it
+        im[1400:1480, x:x + 80] = 0
+        pics.append(tmp / f"photo{i}.jpg")
+        Image.fromarray(im).save(pics[-1], quality=92)
+        bx.append([x / 4000, 1400 / 3000, (x + 80) / 4000, 1480 / 3000])
+    bx[2] = None                                       # the detector missed it
+    rgb = np.asarray(Image.open(K.sheet(pics, bx, [str(i + 1) for i in range(6)], tmp / "sheet.jpg")).convert("RGB")).astype(int)
+    sh = rgb.mean(2)
+    big = int((sh[:585, :780] < 40).sum())             # the bird in the first large picture, in sheet pixels
+    k = K.shown_large(bx).index(5) if 5 in K.shown_large(bx) else 0
+    part = rgb[k // 2 * 588:k // 2 * 588 + 584, k % 2 * 784:k % 2 * 784 + 780]
+    red = int(((part[..., 0] > 180) & (part[..., 1] < 80)).sum())   # its box red, as the photo's edge cuts it
+    ten = {0, 2, 5} <= set(K.shown_large(bx)) and len(K.shown_large(bx)) == 4 and red > 100 and big > 80 * 80 * 1.4 and sh.shape[1] == 1568
     return [(one, "a bird cut by the photo's edge, or not found, is found before making, at the start, end or middle",
              f"found: {places}; said: {[x[:60] for x in said]}"),
             (two, "a flight under 15 fps is said to be choppy; a perched burst at that rate is not", f"slow: {slow}"),
-            (three, "a bird that goes further than the frame can follow is found; one near the middle is not",
-             f"across: {far}; near the middle: {near}"),
+            (three, "a bird that goes further than the frame can follow, or spreads its wings wider than it, is found; "
+                    "one near the middle is not", f"across: {far}; near the middle: {near}; wings wider in frames {wings}"),
             (four, "a held-steady video whose camera moves past 1440's room is found, and 1080 named",
              f"samples out of room: 1440 {len(room[(1440, 1920)])}, 1080 {len(room[(1080, 1440)])}"),
             (five, "the time a step will take follows this Mac's earlier runs of it",
-             f"export estimated 20 s, ran 3x: {G.tuned('export', 20):.0f} s")]
+             f"export estimated 20 s, ran 3x: {G.tuned('export', 20):.0f} s"),
+            (six, "a flight under 15 fps leaves skipped frames as shot; others are filled", f"fill: {fills}"),
+            (seven, "the choices the user made are offered next time as their last", f"offered: {K.last_choices()}"),
+            (eight, "while Claude waits for an answer after a check, the open progress page says to answer in the chat; "
+                    "before the first photo is developed, it says what it is doing",
+             f"page: {'says so' if eight else page.read_text()[:120]}; developing, before the first photo: {before}, then {after}"),
+            (nine, "photos the check offers to leave out at either end are left out, the rest made as a burst",
+             f"--first {first} --last {last}: {d or 'refused'}"),
+            (ten, "the preview shows the bird large from the full-size photo, where the edge cuts it and where the detector "
+                  "missed it among them", f"shown large: frames {K.shown_large(bx)}; an 80 px bird covers {big} px of the sheet; the cut one's box red: {red} px")]
 
 
 def names_checks(tmp: Path) -> list:
@@ -495,7 +619,8 @@ GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("finish", ["finish.py"], finish_checks, 2),
           ("report-words", ["make.py"], words_checks, 2),
           ("whole-clip", ["make.py"], clip_checks, 4),
-          ("check", ["_check.py", "_progress.py"], check_checks, 5),
+          ("check", ["_check.py", "_progress.py", "make.py", "bursts.py"], check_checks, 10),
+          ("framing", ["follow.py"], framing_checks, 4),
           ("names", ["names.py"], names_checks, 3)]
 
 

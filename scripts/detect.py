@@ -72,6 +72,24 @@ def load():
     return model, model.names, sorted(k for k, v in model.names.items() if v in ("bird", "kite", "airplane")), device
 
 
+def outline_centre(r, i: int):
+    """The middle of the bird's outline (the mask's area), as shares of the picture: steadier than
+    the box's, which wings swing (lessons.md); None without an outline."""
+    import numpy as np
+    try:
+        p = np.asarray(r.masks.xyn[i], float)
+    except (AttributeError, IndexError, TypeError):
+        return None
+    if len(p) < 3:
+        return None
+    x, y = p[:, 0], p[:, 1]
+    cross = x * np.roll(y, -1) - np.roll(x, -1) * y
+    a = cross.sum() / 2
+    if abs(a) < 1e-9:
+        return None
+    return [float(((x + np.roll(x, -1)) * cross).sum() / (6 * a)), float(((y + np.roll(y, -1)) * cross).sum() / (6 * a))]
+
+
 def find(det, img, last, imgsz: int, conf: float, outline: bool = False):
     """The best candidate in one BGR picture, as shares of its size: {box, conf, class} or None;
     with outline, its mask too (0 or 1, the picture's size)."""
@@ -92,7 +110,8 @@ def find(det, img, last, imgsz: int, conf: float, outline: bool = False):
     b, c, k, i = best
     area = (b[2] - b[0]) * (b[3] - b[1])
     others = sum(1 for o in r.boxes.xyxy.tolist() if o != b and (o[2] - o[0]) * (o[3] - o[1]) >= 0.25 * area)
-    x = {"box": [b[0] / w, b[1] / h, b[2] / w, b[3] / h], "conf": round(c, 3), "class": k, "birds": 1 + others}
+    x = {"box": [b[0] / w, b[1] / h, b[2] / w, b[3] / h], "conf": round(c, 3), "class": k, "birds": 1 + others,
+         "centre": outline_centre(r, i) or [(b[0] + b[2]) / 2 / w, (b[1] + b[3]) / 2 / h]}
     if outline:
         x["mask"] = r.masks.data[i].cpu().numpy()
     return x
@@ -204,7 +223,8 @@ def main() -> None:
     rows = clip_rows(a)
     doc = {"source": a.input, "boxes": [x["box"] if x else None for x in rows],
            "conf": [x["conf"] if x else None for x in rows], "class": [x["class"] if x else None for x in rows],
-           "birds": [x["birds"] if x else 0 for x in rows]}     # those at least a quarter the size of the one followed
+           "birds": [x["birds"] if x else 0 for x in rows],     # those at least a quarter the size of the one followed
+           "centres": [x["centre"] if x else None for x in rows]}
     out.write_text(json.dumps(doc))
     print(f"bird found in {sum(1 for x in rows if x)}/{len(rows)} frames in {time.time() - t0:.0f} s -> {out}")
 

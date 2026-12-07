@@ -23,8 +23,8 @@ What is in the picture: the photographer's own clips.
 | Feature | Proven on | Still needs |
 |---|---|---|
 | Lock (perched video) | Sony A7 V, 4K 60p, handheld | a phone video |
-| Follow (flight) | Sony A7 V RAW bursts, 30 fps | real flight video; a take-off; a flight burst at about 20 fps (where choppy begins); a big bird over plain sky held steady (the 10 fps osprey) |
-| A flock, the camera panning (video) | Sony A7 V 4K: the lock slipped, follow ran with its crops hopping between birds | the smoothed pan, on that clip and the Nikon Z50 II one |
+| Follow (flight) | Sony A7 V RAW bursts, 30 fps; a take-off as the landing played backward; the 10 fps osprey, its last photo left out, the photo's own edge named | real flight video; a real take-off; a flight burst at about 20 fps (where choppy begins); a flight crossing much of the photo, less than the osprey, for the body held in the middle (`--frame body`) |
+| A flock, the camera panning (video) | Sony A7 V 4K: the lock slipped, follow ran with its crops hopping between birds; Nikon Z50 II over surf: the pan not measurable, as shot | the smoothed pan on a flock over land or sky, where the camera's movement can be measured |
 | Bursts | Sony A7 V ARW, Nikon Z50 II NEF, Canon R8 CR3 | vertical frames |
 | RIFE fill and 30 fps | Sony A7 V bursts, 12 and 5 fps | — |
 | RAW development | Sony A7 V (via DNG) landing and plain sky; Nikon Z50 II (via DNG) | Canon R8; a pale bird; several birds |

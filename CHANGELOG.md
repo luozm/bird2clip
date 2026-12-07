@@ -10,10 +10,18 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
   跟 Claude 说“卸载 Bird2Clip”：先告诉你会删掉什么，再删掉技能和它装的所有东西。你的片子留着。
 - Birds are called by their eBird names, the ones Merlin shows, never a translation of Claude's own: in English, or with the Chinese name if you read Chinese. You choose, and you confirm the bird before its name goes on a file.
   鸟名一律用 eBird 的叫法，和 Merlin 里一样，Claude 不再自己翻译：英文，或者你读中文就加上中文名，可以自己选。鸟种由你确认后，才用来给文件起名。
-- Before making a clip, Claude takes a quick look first and tells you what may go wrong: part of the bird outside the photo, a frame rate too low, a bird the frame can't keep up with, several birds, a camera that moved too much to hold steady. Each comes with your choices, and with about how long the clip will take.
-  做片子之前先快速看一遍，把可能的问题先告诉你：鸟的部分超出照片边缘、帧率过低、画面跟不住、好几只鸟、相机晃得太多稳不住。每条都给你选择，也说清大约要多久。
+- Before making a clip, Claude takes a quick look first and tells you what may go wrong: part of the bird outside the photo, a frame rate too low, a bird the frame can't keep up with, spread wings wider than the frame, several birds, a camera that moved too much to hold steady. Each comes with your choices, and with about how long the clip will take. Its preview shows the bird large, cut from the full-size photo.
+  做片子之前先快速看一遍，把可能的问题先告诉你：鸟的部分超出照片边缘、帧率过低、画面跟不住、翅膀张开比画面还宽、好几只鸟、相机晃得太多稳不住。每条都给你选择，也说清大约要多久。预览图上是从原图裁出来的鸟的大图。
 - Clips go to Movies › Bird2Clip, one folder per outing, each named with its bird in English (1-snail-kite-landing.mp4). Making one again saves it beside the first as -v2; nothing is replaced.
   片子存在 Movies（影片）里的 Bird2Clip 文件夹，每次外拍一个文件夹，每条片子名里带英文鸟名（1-snail-kite-landing.mp4）。重做的存成 -v2 放在旁边，原来的不会被替换。
+- The settings come as a short menu in Claude Code's question box: what may go wrong first, then the bird to confirm, then the one or two settings most often changed. What you chose last time comes first.
+  设置变成 Claude Code 提问框里的一个小菜单：先是可能的问题，再确认是什么鸟，再是最常改的一两项。你上次的选择放在最前面。
+- New framings: the bird's body held in the middle in a smaller frame, when it crosses more of the photo than the frame can follow; the camera's own pan kept with its shake taken out, for a flock; or as shot.
+  新的构图：鸟在照片里跑得太远、画面跟不住时，鸟身保持在画面中间，画面裁小一点；拍鸟群时，保留镜头本来的移动，去掉抖动；也可以原样。
+- In a flight shot at under 15 frames a second, skipped frames are left as they are by default: AI frames break at that rate.
+  飞着、每秒不到 15 张的连拍，漏拍的帧默认保持原样：帧率太低，AI 补帧会出错。
+- One progress page for the day: each clip shows on it with the settings Claude told you, and while Claude waits for your answer, it says so.
+  一天只用一个进度页面：每条片子都在上面，写着 Claude 跟你说的设置；Claude 等你回复时，页面上也会写。
 
 ### Fixed
 - When it can't find the bird in a video, Claude circles where it thinks the bird is and asks you, instead of picking a spot itself and going ahead.
@@ -28,6 +36,10 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
   Adobe DNG Converter 只在某组 RAW 需要它时才提，说清怎么装，装好后检查能不能找到它。已经装了的话，Claude 会先说一声。
 - When installing, Claude reads Bird2Clip's instructions from the top, so its working files go to its own folder, not the one you opened.
   安装时 Claude 会从头读 Bird2Clip 的说明，工作文件放进它自己的文件夹，不会放进你打开的文件夹。
+- Leaving out the photos at a burst's start or end, when the bird is partly outside them, works: the clip was refused before.
+  连拍开头或结尾鸟的部分超出照片边缘时，去掉那几张现在能做了，之前会做不出来。
+- When part of the bird is outside the photo itself, the report says so and in which frames, instead of counting it against the framing.
+  鸟的部分超出照片边缘时，报告会说是哪几张，不再算成构图没跟住。
 
 ### Small
 - The size given before installing is the space the tools take on your Mac, about 1.1 GB, where it said 1.9 GB.
@@ -36,6 +48,12 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 - The guide calls the Snail Kite 食螺鸢 in Chinese, its eBird name, where it said 蜗鸢.
 - How long each step will take, on the progress page, learns from how long it took on your Mac.
 - The first list of bursts no longer shows a line about installed packages.
+- The frame follows the middle of the bird's outline, not of the box around it, so spread wings pull it less off centre.
+- When the frame was set where you pointed, the report and Claude say so.
+- While a burst's first photo is being developed, the progress page says what it is doing, where it showed 0 for nearly a minute.
+- Each clip's message says where it is and shows it in Finder, and that the next files need only be sent.
+- After installing, and after three clips, Claude suggests a new conversation for the next ones, as it is quicker and uses less of your Claude usage: type /bird2clip there, then drag the files in.
+- Asked for something Bird2Clip doesn't do, Claude says so and exactly how it would make a one-off version, not checked; only on your yes, and its file name ends -unchecked.
 
 ## v0.3.0 · 2026-12-06
 

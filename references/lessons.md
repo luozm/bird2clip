@@ -81,6 +81,14 @@ Calibrated on 16 Snail Kite flight bursts (Sony A7 V, 600 mm, 30 fps).
   centre 48 %, its thickest part 49 %; the worst tenth 96, 73 and 75 %. A 30 fps landing (51
   frames): 5.2, 4.6 and 5.4 %. The mask's centre is steadier where wings swing the box and no worse
   where they don't; the thickest part gains nothing over it.
+- The camera's own pan, its shake out (`--mode pan`), stands on the camera's measured movement. On a
+  4K flock over surf the two measures disagreed badly in 48 % of steps (median 20 px, 90th 241),
+  where trusted bursts run 2-13 %: the waves and the birds move too. Smoothed anyway, the window
+  was thrown across the photo (0 to 2382 px; the background jumped 936 px at worst), so an
+  untrusted measure falls back to as shot. On a made-up pan with a 5 px shake: jerk 0, the window
+  moved 16 px against a 50 px pan.
+- A take-off is a landing played backward: the landing burst reversed held the whole bird in 62 of
+  62 frames, off centre and background jerk as forward (55 / 209 px, 2.1 / 6.8 px).
 
 ## Bursts (bursts.py)
 

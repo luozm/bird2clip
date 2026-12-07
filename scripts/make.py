@@ -15,7 +15,7 @@
 about how long the clip will take, and a sheet; --perched or --flying may be left out of it.
 
 A folder holding one burst needs no --first/--last, and one photo stands for the burst it belongs
-to. A burst is exported (developed from the RAW unless --jpeg), followed (--flying) or held still
+to; --first or --last with either leaves photos out at that end (the check's choice). A burst is exported (developed from the RAW unless --jpeg), followed (--flying) or held still
 (--perched), its missed frames made with RIFE, a 5 fps perched burst smoothed to 30 fps, slowed
 (--slow 2), a dark bird opened (measured per clip, on every kind; --lift 0 leaves it), graded,
 muted (--sound keeps it), checked. A video is
@@ -43,6 +43,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _tools  # noqa: F401,E402  (our ffmpeg and ExifTool first on the PATH)
+from _tools import SHARE  # noqa: E402
 
 import numpy as np
 from PIL import Image, ImageDraw
@@ -53,10 +54,15 @@ FS = BC.parent / "vendor/ffmpeg-skill/scripts"
 RAW = {".arw", ".cr3", ".nef"}
 SHAPES = {"4:3": (4, 3), "3:4": (3, 4), "9:16": (9, 16)}
 sys.path.insert(0, str(BC))
+import _progress  # noqa: E402
 from _progress import Progress, say  # noqa: E402
 import _check  # noqa: E402
 
 SHEET, ROW, CROPS = 1568, 8, 8                      # the sheet's width; whole frames in the top row; bird crops
+FRAMES = {"whole": "the camera follows the bird", "body": "the body held in the middle, in a smaller frame",
+          "pan": "the camera's own pan kept, its shake taken out", "as-shot": "as shot, the middle of the photo"}
+KEPT = ["shape", "short", "slow", "jpeg", "denoise", "lift", "saturation", "contrast", "colour", "fill", "smooth", "judge",
+        "sound", "keep_metadata", "frame"]                 # the choices offered again next time, as the user's last
 LOG: Path
 P: Progress
 
@@ -266,8 +272,9 @@ def main() -> None:
     how = ap.add_mutually_exclusive_group()
     how.add_argument("--perched", action="store_true", help="hold the scene still (lock)")
     how.add_argument("--flying", action="store_true", help="follow the bird with a smooth virtual camera")
-    ap.add_argument("--first", help="a burst's first file (without extension), when the folder holds more than one")
-    ap.add_argument("--last")
+    ap.add_argument("--first", help="a burst's first file (without extension), when the folder holds more than one, "
+                                    "or to leave out photos before it")
+    ap.add_argument("--last", help="a burst's last file, or to leave out photos after it")
     ap.add_argument("--shape", choices=list(SHAPES), help="default 4:3 flying, 3:4 perched")
     ap.add_argument("--short", type=int, choices=[1080, 1440],
                     help="short side (default 1440; a video falls back to 1080 when 1440 does not fit, or leaves a lock too little room)")
@@ -281,8 +288,13 @@ def main() -> None:
     ap.add_argument("--contrast", type=float,
                     help="colour: default 1.12 with slightly deeper blacks, or none where the bird was brightened; 1 none")
     ap.add_argument("--colour", choices=["on", "off"], default="on", help="off: no colour change at all")
-    ap.add_argument("--fill", choices=["on", "off"], default="on",
-                    help="frames the camera skipped: filled by AI (on), or left as a repeat of the frame before (off)")
+    ap.add_argument("--frame", choices=list(FRAMES), default="whole",
+                    help="whole: the whole bird in the frame (default); body: the body held in the middle in a smaller "
+                         "frame, a wing tip cut where it must be; pan: the camera's own pan kept, its shake out (a flock); "
+                         "as-shot: the middle of the photo, as shot")
+    ap.add_argument("--fill", choices=["on", "off"],
+                    help="frames the camera skipped: filled by AI (on), or left as a repeat of the frame before (off); "
+                         "default on, but off for a flight under 15 frames a second, where AI frames break")
     ap.add_argument("--smooth", choices=["on", "off"], default="on",
                     help="perched burst under 30 fps: smoothed to 30 fps by AI (on), or as shot (off)")
     ap.add_argument("--judge", choices=["on", "off"], default="on",
@@ -299,6 +311,7 @@ def main() -> None:
     ap.add_argument("--lang", choices=["en", "zh"], default="en", help="the progress page's language (the user's)")
     ap.add_argument("--no-page", action="store_true", help="no progress page or notification (also BIRD2CLIP_QUIET=1)")
     ap.add_argument("--check", action="store_true", help="make nothing: what may go wrong, about how long, and a sheet")
+    ap.add_argument("--said", default="", help="the settings as told to the user, in their words: shown on the progress page")
     a = ap.parse_args()
     if not a.check and not (a.perched or a.flying):
         ap.error("give --perched or --flying")
@@ -327,7 +340,7 @@ def main() -> None:
     LOG = work / "make.log"
     LOG.write_text(f"make.py {' '.join(sys.argv[1:])}\n")
     t_start = time.time()
-    P = Progress(work, out, a.lang, a.no_page)
+    P = Progress(work, out, a.lang, a.no_page, a.said)
     try:
         report = make(a, src, out, work)
     except Failed as e:
@@ -339,10 +352,76 @@ def main() -> None:
         raise
     poster = work / "poster.jpg"
     P.finish(True, getattr(P, "summary", ""), poster if poster.exists() else None)
+    if not a.no_page:                                  # a made-up test clip (--no-page) is no one's choice
+        remember({k: getattr(a, k) for k in KEPT if getattr(a, k) != ap.get_default(k)
+                  and not (k == "fill" and getattr(a, "fill_auto", False))})
     if out != first:
         report.append(f"Saved as {out.name}: {first.name} was there already and is kept")
     report.append(f"Time: {time.time() - t_start:.0f} s; log {LOG}")
     print("\n".join(report))
+
+
+def fill_default(flying: bool, fps: float) -> str:
+    """Skipped frames: filled by AI, but not in a flight under 15 frames a second, where AI frames break."""
+    return "off" if flying and fps < _check.SLOW_FLIGHT else "on"
+
+
+def framing(a) -> list[str]:
+    """follow.py's flags for the framing chosen."""
+    if a.frame == "pan":
+        return ["--mode", "pan"]
+    if a.frame == "as-shot":
+        return ["--mode", "fixed"]
+    if a.perched:
+        return ["--mode", "lock"]
+    return ["--body"] if a.frame == "body" else []
+
+
+def held_still(a) -> bool:
+    return bool(a.perched) and a.frame not in ("pan", "as-shot")
+
+
+def framed_as(a, fr: dict | None = None) -> str:
+    if fr and fr.get("pan_unmeasured"):
+        return ("as shot, the middle of the photo: the camera's movement could not be measured here (moving water or "
+                "many birds), so its shake stays")
+    return "held steady, as if on a tripod" if held_still(a) else FRAMES[a.frame]
+
+
+def motion_of(fr: dict) -> str:
+    bj = fr.get("background_jerk_px")
+    return (f"Follow: {fr['mode']}" + ("" if fr["mode"] in ("pan", "fixed") else f", bird whole {fr['bird_whole_in_frame']}")
+            + (f", background jerk {bj['median']}/{bj['max']} px" if bj else ""))
+
+
+def whole_flags(fr: dict) -> list[str]:
+    """What the report flags about the bird and the frame: the photo's own edge apart from the frame's."""
+    if fr["mode"] in ("pan", "fixed"):
+        return []
+    whole, total = (int(x) for x in fr["bird_whole_in_frame"].split("/"))
+    cut = fr.get("cut_by_photo_edge") or []
+    out = [f"the photo's own edge cuts the bird in {len(cut)} of {total} frames (from frame {cut[0] + 1})"] if cut else []
+    if fr.get("body"):
+        out.append(f"body held in the middle, in a {fr['body']['window']} frame: a wing tip cut in "
+                   f"{fr['body']['tips_cut']} of {total} frames")
+    elif total - whole - len(cut) > 0:
+        out.append(f"bird cut by the frame edge in {total - whole - len(cut)} of {total} frames")
+    return out
+
+
+def remember(chosen: dict) -> None:
+    """Keep the choices the user made, other than the defaults, for the check to offer next time."""
+    f = SHARE / "settings.json"
+    try:
+        kept = json.loads(f.read_text()) if f.exists() else {}
+    except ValueError:
+        kept = {}
+    kept["last"] = {"--" + k.replace("_", "-"): v for k, v in chosen.items()}
+    try:
+        f.parent.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps(kept, indent=1) + "\n")
+    except OSError:
+        pass
 
 
 def check(a) -> None:
@@ -360,6 +439,8 @@ def check(a) -> None:
     P = _check.Recorder()
     try:
         print("\n".join(make(a, src, None, work)))
+        if not a.no_page:
+            _progress.waiting(work, a.lang)
     except Failed as e:
         print(f"error: {e} (log: {LOG})")
         sys.exit(1)
@@ -376,15 +457,16 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
 
     L = a.lang
     row = None
-    if src.is_file() and src.suffix.lower() in RAW:          # one photo of the burst wanted
+    if src.is_file() and src.suffix.lower() in RAW:          # one photo of the burst wanted; --first/--last trim it
         P.start("find", say(L, "find"), 4)
         rows = json.loads(run("finding its burst", [sys.executable, BC / "bursts.py", "list", src.parent, "--json",
                                                      "--with", src.name]).stdout)
         if not rows:
             stop(f"{src.name} is not part of a burst (4 or more frames in a row)")
-        if a.first or a.last:
-            stop("give one photo of the burst, or the folder with --first and --last, not both")
-        a.first, a.last, src, row = rows[0]["first"], rows[0]["last"], src.parent, rows[0]
+        row, src = rows[0], src.parent
+        a.first, a.last = a.first or row["first"], a.last or row["last"]
+        if (a.first, a.last) != (row["first"], row["last"]):
+            row = None                                 # part of it: described below
     burst = src.is_dir()
     if burst:
         if a.t0 is not None or a.t1 is not None or a.at or a.sound or a.keep_metadata:
@@ -392,12 +474,17 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
         first, last = a.first, a.last
         if row is None:
             P.start("find", say(L, "find"), 4)
-            rows = json.loads(run("listing the bursts", [sys.executable, BC / "bursts.py", "list", src, "--json",
-                                                          "--min-frames", "4"]).stdout)
+            listed = lambda f, l: json.loads(run("listing the bursts", [sys.executable, BC / "bursts.py", "list", src, "--json",
+                                                                        "--min-frames", "4"]
+                                                 + (["--first", f, "--last", l] if f and l else [])).stdout)
+            rows = listed(first, last)
+            if (first or last) and not (first and last) and len(rows) == 1:   # one end given: part of the one burst
+                first, last = first or rows[0]["first"], last or rows[0]["last"]
+                rows = listed(first, last)
             if first and last:
-                row = next((r for r in rows if r["first"] == first and r["last"] == last), None)
+                row = rows[0] if rows else None
                 if row is None:
-                    stop(f"no burst runs from {first} to {last}; see bursts.py list")
+                    stop(f"no burst holds {first} to {last}, 4 frames or more; see bursts.py list")
             elif len(rows) != 1:
                 stop(f"the folder holds {len(rows)} bursts: give --first and --last (bursts.py list shows them)")
             else:
@@ -406,6 +493,8 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
         developed = not a.jpeg
         b = work / "burst"
         n_, m_, f_ = row["frames"], row["missed"], row["fps"]
+        if a.fill is None:                             # under 15 fps in flight, AI frames break: left as shot
+            a.fill, a.fill_auto = fill_default(bool(a.flying), f_), True
         k_ = (30 if 30 % f_ == 0 else f_ * -(-24 // f_)) // f_ if a.perched and f_ < 30 else 1
         made_ = (n_ + m_ - 1) * k_ + 1
         final_ = (made_ - 1) * (a.slow or 1) + 1
@@ -446,24 +535,21 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
         P.start("frame")
         fr = json_of(run("framing", ["uv", "run", "-q", BC / "follow.py", doc["clip"], "--boxes", b / "burst.json",
                                      "--size", f"{W}x{H}", "--render", framed, "--overwrite", "--json"]
-                         + (["--mode", "lock"] if a.perched else [])))
+                         + framing(a)))
         if fr["status"] != "completed":
             stop(f"framing failed: {fr.get('render', {}).get('error')}")
-        bj = fr.get("background_jerk_px")
-        motion_line = (f"Follow: {fr['mode']}, bird whole {fr['bird_whole_in_frame']}"
-                       + (f", background jerk {bj['median']}/{bj['max']} px" if bj else ""))
-        whole, total = (int(x) for x in fr["bird_whole_in_frame"].split("/"))
-        if whole < total:
-            flags.append(f"bird cut by the frame edge in {total - whole} of {total} frames")
+        motion_line = motion_of(fr)
+        flags += whole_flags(fr)
         if fr.get("upscaled"):
             notes.append("the bird is small: the window was enlarged")
-        steps.append("held still" if a.perched else f"followed ({fr['mode']})")
-        settings.append(f"framing: {'held steady, as if on a tripod' if a.perched else 'the camera follows the bird'}, "
-                        f"{shape} at {W}x{H}")
+        steps.append("held still" if a.perched and a.frame not in ("pan", "as-shot") else f"framed ({fr['mode']})")
+        settings.append(f"framing: {framed_as(a, fr)}, {shape} at {W}x{H}")
         clip = framed
         if held and a.fill == "off":
             kinds = ["repeat" if k == "missed" else k for k in kinds]
-            settings.append(f"skipped frames: {len(held)}, left as a repeat of the frame before (--fill off)")
+            settings.append(f"skipped frames: {len(held)}, left as a repeat of the frame before"
+                            + (f" (under {_check.SLOW_FLIGHT} frames a second in flight, AI frames break)"
+                               if getattr(a, "fill_auto", False) else " (--fill off)"))
         elif held:
             clip_n = work / "filled.mp4"
             P.start("fill")
@@ -499,7 +585,7 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
         span_ = (a.t1 or info["seconds"]) - (a.t0 or 0.0)
         fr_ = span_ * info["fps"] * (a.slow or 1)
         vplan = [("trim", say(L, "trim"), 0.02 * info["seconds"] * info["fps"] + 3, None)] if a.t0 is not None or a.t1 is not None else []
-        if a.perched:
+        if held_still(a):
             vplan += ([] if a.at or a.bird else [("bird", say(L, "bird"), 8, None)]) + [("hold", say(L, "hold"), 0.09 * span_ * info["fps"] + 5, None)]
         else:
             vplan += [("bird", say(L, "bird"), 0.06 * span_ * info["fps"] + 8, None), ("follow", say(L, "follow"), 0.05 * span_ * info["fps"] + 5, None)]
@@ -524,7 +610,7 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
         if not sizes:
             w, h = size_of(shape, a.short or 1080)
             stop(f"a {shape} crop at {min(w, h)} needs {w}x{h} real pixels; the video is {info['w']}x{info['h']}")
-        if a.perched:
+        if held_still(a):
             if a.at:
                 X, Y = (int(v) for v in a.at.split(","))
                 point = (X + sizes[0][0] / 2, Y + sizes[0][1] / 2)
@@ -573,7 +659,8 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
             spot = ((point[0] - X) / W, (point[1] - Y) / H)
             notes.append(f"window {W}x{H} at {X},{Y} of {info['w']}x{info['h']}")
             steps.append("held still")
-            settings.append(f"framing: held steady, as if on a tripod, {shape} at {W}x{H}")
+            settings.append(f"framing: held steady, as if on a tripod, {shape} at {W}x{H}"
+                            + (", set where the user pointed (the detector found no bird there)" if a.bird else ""))
             clip = locked
         else:
             boxes = work / "boxes.json"
@@ -583,16 +670,13 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
             W, H = sizes[0]
             P.start("follow")
             fr = json_of(run("following", ["uv", "run", "-q", BC / "follow.py", clip, "--boxes", boxes, "--size", f"{W}x{H}",
-                                           "--render", framed, "--overwrite", "--json"]))
-            bj = fr.get("background_jerk_px")
-            motion_line = (f"Follow: {fr['mode']}, bird whole {fr['bird_whole_in_frame']}"
-                           + (f", background jerk {bj['median']}/{bj['max']} px" if bj else ""))
-            whole, total = (int(x) for x in fr["bird_whole_in_frame"].split("/"))
-            if whole < total:
-                flags.append(f"bird cut by the frame edge in {total - whole} of {total} frames")
-            notes.append("follow on video is tested on burst frames only")
-            steps.append(f"followed ({fr['mode']})")
-            settings.append(f"framing: the camera follows the bird, {shape} at {W}x{H}")
+                                           "--render", framed, "--overwrite", "--json"] + framing(a)))
+            motion_line = motion_of(fr)
+            flags += whole_flags(fr)
+            if fr["mode"] not in ("pan", "fixed"):
+                notes.append("follow on video is tested on burst frames only")
+            steps.append(f"framed ({fr['mode']})")
+            settings.append(f"framing: {framed_as(a, fr)}, {shape} at {W}x{H}")
             clip = framed
         kinds = ["real"] * count(clip)
 

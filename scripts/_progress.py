@@ -2,9 +2,11 @@
 on during a minutes-long run without Claude spending a message on it.
 
 One page per session (WORK/progress.html), one card per clip (each WORK/<n>/progress.json): the
-step it is on, a bar, roughly how long is left, and when it is done a still from the clip and a
-link to it. The page reloads itself every 2 s while anything is running. make.py opens it in the
-browser at the start of a batch, and a Mac notification says when each clip is ready.
+settings as Claude told them (make.py --said), the step it is on, a bar, roughly how long is left,
+and when it is done a still from the clip and a link to it; while Claude waits for the user's
+answer after a check, the card says to answer in the chat. The page reloads itself every 2 s while
+anything runs or waits. make.py opens it once per session, never a second tab, and a Mac
+notification says when each clip is ready. What was done is Claude's to say, in the chat.
 BIRD2CLIP_QUIET=1 (or make.py --no-page) leaves both out.
 """
 from __future__ import annotations
@@ -34,6 +36,9 @@ WORDS = {
         smooth="Smoothing to {fps} frames a second", slow="Making it slow motion", dark="Brightening the dark bird",
         finish="Colour and finishing", check="Checking the clip", trim="Cutting out the part you chose",
         bird="Finding the bird", hold2="Holding it steady, in a smaller frame",
+        clip_n="Clip {n}", waiting_head="Waiting for your answer", waiting_chat="Checked. Waiting for your answer in the chat with Claude.",
+        told="Claude tells you in the chat what was done.",
+        getting_ready="getting ready: finding the bird, matching the camera's colour",
     ),
     "zh": dict(
         making="正在做 {n} 条短片", done_all="都做好了", left="还要大约 {t}", ready="做好了",
@@ -45,6 +50,9 @@ WORDS = {
         follow="镜头跟着鸟", hold="稳住画面", fill="补上相机漏拍的 {n} 帧", smooth="补到每秒 {fps} 帧",
         slow="做慢动作", dark="深色的鸟提亮", finish="调色、收尾", check="检查成片", trim="剪出你要的片段",
         bird="找鸟", hold2="稳住画面（裁小一点）",
+        clip_n="第 {n} 条", waiting_head="等你回复", waiting_chat="提前检查过了。等你在对话里回复 Claude。",
+        told="做了什么，Claude 会在对话里说。",
+        getting_ready="准备中：先找鸟，再对好相机的颜色",
     ),
 }
 
@@ -89,14 +97,15 @@ def span(lang: str, s: float) -> str:
 
 
 class Progress:
-    def __init__(self, work: Path, out: Path, lang: str = "en", quiet: bool = False):
+    def __init__(self, work: Path, out: Path, lang: str = "en", quiet: bool = False, said: str = ""):
         self.work, self.out, self.lang = work, out, lang
         self.quiet = quiet or os.environ.get("BIRD2CLIP_QUIET") == "1"
         self.page = work.parent / "progress.html"
         self.lock = threading.Lock()
         self.steps: list[dict] = []                 # {key, label, est, count: (folder, total) | None, t0, t1}
-        self.state = dict(file=out.name, out=str(out), started=time.time(), status="running", note="", poster=None)
-        fresh = not self.page.exists() or time.time() - self.page.stat().st_mtime > 600
+        self.state = dict(file=out.name, out=str(out), started=time.time(), status="running", note="", poster=None,
+                          said=said)
+        fresh = not self.page.exists()              # once per session: a second tab of the same page read as strange
         self.save()
         if fresh and not self.quiet:
             subprocess.run(["open", str(self.page)], capture_output=True)
@@ -149,9 +158,14 @@ class Progress:
         return min((now - s["t0"]) / max(s["est"], 1), 0.95)
 
     def _tick(self) -> None:
-        while self.state["status"] == "running":
+        while True:
             time.sleep(2)
-            self.save()
+            if self.state["status"] != "running":     # finished while asleep: its folder may be gone
+                return
+            try:
+                self.save()
+            except OSError:
+                return
 
     def save(self) -> None:
         with self.lock:                             # the ticker and the main thread both write
@@ -173,8 +187,10 @@ class Progress:
                     total = took / f if s["count"] and f >= 0.1 else max(s["est"], took * 1.1)
                     spent += took
                     left += max(total - took, 0)
-                    extra = (f"{len(list(Path(s['count'][0]).glob('*.jpg'))) if Path(s['count'][0]).is_dir() else 0}"
-                             f"/{s['count'][1]}") if s["count"] else ""
+                    made = len(list(Path(s["count"][0]).glob("*.jpg"))) if s["count"] and Path(s["count"][0]).is_dir() else 0
+                    # before the first photo, developing finds the bird and matches the camera's colour: name it
+                    extra = ("" if not s["count"] else f"{made}/{s['count'][1]}" if made or s["key"] != "export"
+                             else say(self.lang, "getting_ready"))
                     rows.append(dict(label=s["label"], state="now", secs=round(took), extra=extra))
                 else:
                     left += s["est"]
@@ -185,6 +201,20 @@ class Progress:
         tmp.write_text(json.dumps(card))
         tmp.replace(self.work / "progress.json")
         render(self.page, self.lang)
+
+
+def waiting(work: Path, lang: str) -> None:
+    """After a check, while Claude waits for the user's answer: this clip's card says so, on the page
+    if it is open already (a check opens none)."""
+    page = work.parent / "progress.html"
+    card = dict(file=say(lang, "clip_n", n=work.name), out="", started=time.time(), status="waiting", note="", poster=None,
+                said="", steps=[], fraction=0, left=0, updated=time.time())
+    try:
+        (work / "progress.json").write_text(json.dumps(card))
+        if page.exists():
+            render(page, lang)
+    except OSError:
+        pass
 
 
 def render(page: Path, lang: str) -> None:
@@ -200,13 +230,15 @@ def render(page: Path, lang: str) -> None:
             cards.append(c)
     cards.sort(key=lambda c: c["started"])
     running = any(c["status"] == "running" for c in cards)
+    waits = any(c["status"] == "waiting" for c in cards)
     w = lambda k, **kw: html.escape(say(lang, k, **kw))  # noqa: E731
-    head = w("making", n=len(cards), s="" if len(cards) == 1 else "s") if running else w("done_all")
+    head = (w("making", n=len(cards), s="" if len(cards) == 1 else "s") if running else w("waiting_head") if waits
+            else w("done_all"))
     out = []
     for c in cards:
         state = c["status"]
         bar = f'<div class="bar"><div style="width:{100 * c["fraction"]:.0f}%"></div></div>' if state == "running" else ""
-        sub = (w("left", t=span(lang, c["left"])) if state == "running" else
+        sub = (w("left", t=span(lang, c["left"])) if state == "running" else w("waiting_chat") if state == "waiting" else
                w("ready") if state == "done" else w("stopped"))     # the reason is Claude's to explain
         steps = "".join(
             f'<li class="{s["state"]}">{html.escape(s["label"])}'
@@ -215,11 +247,12 @@ def render(page: Path, lang: str) -> None:
                else "") + "</li>" for s in c["steps"])
         still = (f'<a href="file://{html.escape(c["out"])}"><img src="{html.escape(c["dir"])}/poster.jpg" alt=""></a>'
                  if state == "done" and c.get("poster") else "")
-        link = (f'<p class="clip">{html.escape(c["note"])} · <a href="file://{html.escape(c["out"])}">{w("open")}</a></p>'
-                if state == "done" else "")
-        out.append(f'<section class="{state}"><h2>{html.escape(c["file"])}</h2><p class="sub">{sub}</p>{bar}'
+        link = (f'<p class="clip">{html.escape(c["note"])} · <a href="file://{html.escape(c["out"])}">{w("open")}</a>'
+                f' · {w("told")}</p>' if state == "done" else "")
+        said = f'<p class="said">{html.escape(c["said"])}</p>' if c.get("said") else ""
+        out.append(f'<section class="{state}"><h2>{html.escape(c["file"])}</h2>{said}<p class="sub">{sub}</p>{bar}'
                    f'{still}{link}<ul>{steps}</ul></section>')
-    refresh = '<meta http-equiv="refresh" content="2">' if running else ""
+    refresh = '<meta http-equiv="refresh" content="2">' if running or waits else ""
     page_html = f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8">{refresh}
 <meta name="viewport" content="width=device-width, initial-scale=1"><title>Bird2Clip · {head}</title>
 <style>
@@ -229,6 +262,7 @@ h1 {{ font-size: 26px; margin: 0 0 4px; }} .note {{ color: #5d625a; margin: 0 0 
 section {{ background: #fff; border: 1px solid #e2e0d8; border-radius: 14px; padding: 18px 20px; margin-bottom: 16px; }}
 h2 {{ font-size: 18px; margin: 0; }} .sub {{ margin: 2px 0 10px; color: #5d625a; }}
 .stopped .sub {{ color: #a33a2a; }} .done .sub {{ color: #2e6b3f; font-weight: 600; }}
+.waiting .sub {{ color: #8a5a00; font-weight: 600; }} .said {{ margin: 2px 0 0; font-size: 14px; color: #5d625a; }}
 .bar {{ height: 10px; background: #e6e9e1; border-radius: 5px; overflow: hidden; margin-bottom: 12px; }}
 .bar div {{ height: 100%; background: #2e6b3f; transition: width 1s; }}
 ul {{ list-style: none; padding: 0; margin: 0; font-size: 15px; }}
@@ -240,7 +274,7 @@ li.next::before {{ content: "○"; }} li span {{ color: #8a8e86; font-weight: 40
 img {{ max-width: 100%; width: 360px; max-height: 270px; object-fit: contain; object-position: left;
   border-radius: 8px; display: block; margin: 4px 0 8px; }}
 .clip {{ margin: 0 0 10px; }} a {{ color: #2e6b3f; }}
-</style></head><body><h1>Bird2Clip · {head}</h1><p class="note">{w("note") if running else w("done_note")}</p>{"".join(out)}</body></html>"""
+</style></head><body><h1>Bird2Clip · {head}</h1><p class="note">{w("note") if running else "" if waits else w("done_note")}</p>{"".join(out)}</body></html>"""
     tmp = page.with_suffix(".tmp")
     tmp.write_text(page_html)
     tmp.replace(page)

@@ -44,10 +44,11 @@ Claude lists these for each clip; change or turn off any. Nothing else changes t
 |---|---|---|
 | Picture | from the RAW, noise reduction | lighter or stronger; camera JPEGs (quick, no noise reduction) |
 | Shape | 4:3 flying, 3:4 perched; 1440 | 9:16; 1080 |
+| Framing | the camera follows a flying bird; a perched one held steady | the body held in the middle, in a smaller frame; the camera's own pan kept, its shake taken out; as shot |
 | Dark bird | brightened, measured per clip | softer; off |
 | Saturation | +15 % | none; more |
 | Contrast | +12 %; none if the bird is brightened (it would darken it) | add; remove |
-| Skipped frames | filled by AI, each checked | left as shot |
+| Skipped frames | filled by AI, each checked; in a flight under 15 frames a second, left as shot (AI frames break) | left as shot |
 | Perched, 5 fps | smoothed to 30 fps by AI | as shot |
 | Slow motion | off | 2x |
 | Sound | off (music in the app) | kept |
