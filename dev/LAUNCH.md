@@ -41,7 +41,8 @@ with stand-ins first on the PATH that log what is called (TRIALS.md, v0.3.0).
    Movies? In Terminal, `ls -a ~ ~/.local/share ~/.cache` should show nothing of Bird2Clip's.
 9. Clean up: delete the test user with its home folder (the Claude sign-in and the clips go with it),
    then `/Users/Shared/bird2clip-test` and the transcript. Nothing was installed for the whole Mac.
-10. Fix what broke, push, tag a patch release, run again until it goes through untouched.
+10. Fix what broke and release it. The test runs again for the next minor version (v0.x.0), never
+    for a patch (the owner, 2026-12-07): what only the desktop app shows waits for it.
 
 ## 2. Outside tester
 
