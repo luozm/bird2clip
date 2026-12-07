@@ -456,3 +456,12 @@ No places, names or file paths.
   "No module named 'torch._tensor'", because the owl trial started the detector at the same moment:
   two at once break uv's environment for it (reproduced; alone it passes). One conversation never
   starts two. It ran out of steps before the proposal.
+
+## 2026-12 · after v0.3.0 · Sony A7 V, Nikon Z50 II · RAW bursts, from a snapshot of the commit · how far a dark bird was brightened, in stops
+
+- Sony landing, camera JPEGs: "its dark tones about +1.4 EV (27 -> 48 of 255), blacks held", 136 s.
+  With the lift set softer: "+0.8 EV (27 -> 38 of 255)".
+- Nikon flight, developed from the RAW: "+1.4 EV (37 -> 63 of 255)", 158 s. The lowest lift step
+  already took the median past 45, the target, as this bird was not very dark.
+- Each figure is the median of the bird's dark tones, before and after. develop.py measures them on the
+  camera JPEGs the development matches; shadows.py on the clip itself.
