@@ -23,7 +23,8 @@ Finish (finish.py), on a made-up video:
  4. where and when it was filmed is not in the clip;
  5. it is, from the source, when asked (--keep-metadata).
 The report's words (make.py), asked directly:
- 6. no sound is put down to its cause: the video, a burst, or slow motion.
+ 6. no sound is put down to its cause: the video, a burst, or slow motion;
+28. a brightened bird is reported in stops, from the dark tones measured, never the lift amount.
 A whole clip (make.py), one made-up second; skipped where the bird detector is not installed,
 as on CI, and dev/release.sh refuses a skip:
  7. where and when it was filmed does not reach the clip, and the report says so;
@@ -271,7 +272,16 @@ def words_checks(tmp: Path) -> list:
         return [(False, what, str(e))]
     said = [sound_setting(False, False, None, False), sound_setting(False, False, None, True), sound_setting(False, False, 2, False)]
     want = ["sound: none (the video has none)", "sound: none (a burst has none)", "sound: none (slow motion has none)"]
-    return [(said == want, what, f"said: {'; '.join(said)}")]
+    results = [(said == want, what, f"said: {'; '.join(said)}")]
+    from make import brightened
+    log = "bird lift 1.7; bird found in 62/62 frames; the dark of its box, median tone 27 -> 48 of 255; 28 s -> clip.mp4"
+    said = [brightened(log, 1), brightened(log.replace("48", "38"), .5), brightened("bird lift 2.2", 1)]
+    want = ["dark bird: brightened, its dark tones about +1.4 EV (27 -> 48 of 255), blacks held",
+            "dark bird: brightened, softer, its dark tones about +0.8 EV (27 -> 38 of 255), blacks held",
+            "dark bird: brightened"]
+    results.append((said == want, "a brightened bird is reported in stops, from the dark tones measured, never the lift amount",
+                    f"said: {' | '.join(said)}"))
+    return results
 
 
 def setup_checks(tmp: Path) -> list:
@@ -483,7 +493,7 @@ GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("uninstall", ["setup.sh"], uninstall_checks, 3),
           ("own-python", ["run.sh"], python_checks, 1),
           ("finish", ["finish.py"], finish_checks, 2),
-          ("report-words", ["make.py"], words_checks, 1),
+          ("report-words", ["make.py"], words_checks, 2),
           ("whole-clip", ["make.py"], clip_checks, 4),
           ("check", ["_check.py", "_progress.py"], check_checks, 5),
           ("names", ["names.py"], names_checks, 3)]

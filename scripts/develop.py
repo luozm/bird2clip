@@ -235,20 +235,38 @@ def toned(lin: np.ndarray, curve, colour: np.ndarray | None) -> np.ndarray:
     return np.clip(np.stack([r, (y - K[0] * r - K[2] * b) / K[1], b], -1), 0, 1).astype(np.float32)
 
 
+def dark_of(j: np.ndarray, box) -> tuple | None:
+    """The bird's dark tones in a camera JPEG: in focus, darker than 0.42, inside the ellipse."""
+    (y0, y1, x0, x1), m = ellipse(box, j.shape[1], j.shape[0])
+    p = j[y0:y1, x0:x1]
+    y = p @ K
+    core = (m > .9) & (focus(y) > .5) & (y < .42)
+    return (p, m, y, core) if core.sum() >= 500 else None
+
+
 def how_far(pics: list) -> float:
     """One lift amount for the whole burst (frame by frame it would flicker): the smallest that
-    brings the bird's dark tones (in focus, darker than 0.42, inside the ellipse) to TARGET in the
-    middle of the sampled frames. Tried on the camera's JPEGs, whose tones the development matches."""
+    brings the bird's dark tones to TARGET in the middle of the sampled frames. Tried on the
+    camera's JPEGs, whose tones the development matches."""
     need = []
     for j, box in pics:
-        (y0, y1, x0, x1), m = ellipse(box, j.shape[1], j.shape[0])
-        p = j[y0:y1, x0:x1]
-        y = p @ K
-        core = (m > .9) & (focus(y) > .5) & (y < .42)
-        if core.sum() < 500:
-            continue
-        need.append(next((a for a in AMOUNTS if np.median((lift(p, m, amount=a, floor=FLOOR) @ K)[core]) >= TARGET), AMOUNTS[-1]))
+        if d := dark_of(j, box):
+            p, m, y, core = d
+            need.append(next((a for a in AMOUNTS if np.median((lift(p, m, amount=a, floor=FLOOR) @ K)[core]) >= TARGET), AMOUNTS[-1]))
     return float(np.median(need)) if need else AMOUNTS[0]
+
+
+def tones(pics: list, amount: float, strength: float) -> tuple | None:
+    """The bird's dark tones, median of 255, before and after the lift as it is applied: what the
+    report says in EV. On the same camera JPEGs as how_far."""
+    before, after = [], []
+    for j, box in pics:
+        if d := dark_of(j, box):
+            p, m, y, core = d
+            ly = lift(p, m, amount=amount, floor=FLOOR) @ K
+            before.append(np.median(y[core]))
+            after.append(np.median((y + (ly - y) * strength)[core]))
+    return (255 * float(np.median(before)), 255 * float(np.median(after))) if before else None
 
 
 def main() -> None:
@@ -297,9 +315,12 @@ def main() -> None:
         colour = colour_of(toned(xs, curve, None), ys)
         off = np.abs(toned(xs, curve, colour) - ys).mean() * 255
         print(f"tone and colour matched to the camera's: {off:.1f} of 255 off on average", file=sys.stderr)
-        amount = how_far([(jpeg(todo[i]["jpeg"]), boxes[i]) for i in sample if boxes[i] is not None and weight[i] > 0])
+        pics = [(jpeg(todo[i]["jpeg"]), boxes[i]) for i in sample if boxes[i] is not None and weight[i] > 0]
+        amount = how_far(pics)
         if strength > 0:
-            print(f"bird lift {amount:.1f} (its dark tones to {255 * TARGET:.0f} of 255)", file=sys.stderr)
+            t = tones(pics, amount, strength)
+            print(f"bird lift {amount:.1f}" + (f"; its dark tones, median tone {t[0]:.0f} -> {t[1]:.0f} of 255" if t else ""),
+                  file=sys.stderr)
 
         def one(i: int) -> None:
             f = todo[i]

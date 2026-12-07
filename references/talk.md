@@ -96,7 +96,8 @@ As each one finishes, before the next:
 
 > **Clip 1 ready:** 1-snail-kite-landing.mp4, 2 s, 4:3. Its folder is open in Finder.
 > - Done: from the RAW, normal noise reduction; camera follows the bird; 11 skipped frames filled
->   by AI, each checked, none swapped; dark bird brightened; saturation +15 %, no contrast; no sound.
+>   by AI, each checked, none swapped; dark bird brightened, its dark tones about +1.4 EV (27 → 48 of 255),
+>   blacks held; saturation +15 %, no contrast; no sound.
 > - The whole bird in every frame; the background barely moves.
 > - Worth a look: the tail at touchdown (1.4 s) is a little soft.
 >

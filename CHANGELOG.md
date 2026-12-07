@@ -32,7 +32,7 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 ### Small
 - The size given before installing is the space the tools take on your Mac, about 1.1 GB, where it said 1.9 GB.
 - In Chinese, Mac things are named as they show on screen, Finder（访达）and Movies（影片）, and a few odd words are plainer.
-- The report after each clip says a dark bird was brightened, or brightened softer, without a measured number.
+- The report says how far a dark bird was brightened in stops (EV), with its dark tones before and after, where it gave a number on Bird2Clip's own scale.
 - The guide calls the Snail Kite 食螺鸢 in Chinese, its eBird name, where it said 蜗鸢.
 - How long each step will take, on the progress page, learns from how long it took on your Mac.
 - The first list of bursts no longer shows a line about installed packages.

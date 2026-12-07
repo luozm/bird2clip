@@ -26,6 +26,8 @@ user reads to this table.
 | --denoise normal | | normal noise reduction | 标准降噪 | 降噪标准 |
 | bird lift, dark bird opened | | dark bird brightened | 深色的鸟提亮 | |
 | lift measured per clip | | brightened, measured per clip | 提亮多少，每条按鸟的亮度单独定 | 每条单独测 |
+| its dark tones +1.4 EV (27 -> 48 of 255) | | its dark tones about +1.4 EV (27 → 48 of 255) | 暗部约 +1.4 EV（色阶 27 → 48） | |
+| blacks held | | blacks held | 最黑的部分保持不动 | |
 | --shape 4:3 / 3:4 / 9:16 | | 4:3 / 3:4 / 9:16 | 4:3 横版 / 3:4 竖版 / 9:16 竖屏 | |
 | --short 1440 / 1080 | | 1440 / 1080 | 清晰度 1440 / 1080 | 短边 |
 | muted | | sound off (music in the app) | 静音（配乐在 App 里加） | |

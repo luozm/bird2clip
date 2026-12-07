@@ -77,8 +77,22 @@ def sound_setting(has_audio: bool, keep: bool, slow, burst: bool) -> str:
 
 
 def strength(lift: float) -> str:
-    """How far a dark bird is opened, as the user chose it; the amount measured stays in make.log."""
+    """How far a dark bird is opened, as the user chose it."""
     return "" if lift == 1 else ", softer" if lift < 1 else ", stronger"
+
+
+def ev(before: float, after: float) -> float:
+    """Stops between two tones of 255, as sRGB encodes them."""
+    lin = lambda v: v / 255 / 12.92 if v / 255 <= .04045 else ((v / 255 + .055) / 1.055) ** 2.4   # noqa: E731
+    return float(np.log2(lin(after) / lin(before)))
+
+
+def brightened(said: str, lift: float) -> str:
+    """The Settings entry for a brightened bird, from what develop.py or shadows.py measured: how far
+    its dark tones rose, in stops, and the tones themselves. Not the lift amount, a step on our own curve."""
+    t = re.search(r"median tone (\d+) -> (\d+) of 255", said)
+    return "dark bird: brightened" + strength(lift) + (
+        f", its dark tones about {ev(int(t[1]), int(t[2])):+.1f} EV ({t[1]} -> {t[2]} of 255), blacks held" if t else "")
 
 
 def run(step: str, cmd: list, ok=(0,)) -> subprocess.CompletedProcess:
@@ -415,13 +429,13 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
         r = run("exporting the burst", cmd)
         doc = json.loads((b / "burst.json").read_text())
         fps, held = doc["fps"], doc["held"]
-        lift = next((l.split()[2] for l in r.stderr.splitlines() if l.startswith("bird lift")), None)
+        lift = next((l for l in r.stderr.splitlines() if l.startswith("bird lift")), None)
         steps.append("developed from the RAW, dark bird opened" if developed and lift and a.lift > 0
                      else "developed from the RAW" if developed else "camera JPEGs")
         settings.append(f"picture: developed from the RAW, noise reduction {a.denoise}" if developed else
                         "picture: the camera's own JPEGs (no noise reduction)")
         if developed:
-            settings.append("dark bird: brightened" + strength(a.lift) if lift and a.lift > 0 else "dark bird: not brightened, as asked")
+            settings.append(brightened(lift, a.lift) if lift and a.lift > 0 else "dark bird: not brightened, as asked")
         kinds = ["missed" if not f["real"] else "real" for f in doc["frames_detail"]]
         notes.append(f"burst {first}..{last}: {doc['frames']} frames at {fps} fps, {len(held)} missed, "
                      f"bird found in {doc['boxes']}/{doc['frames']}")
@@ -598,7 +612,7 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
             opened_bird = True
             steps.append("dark bird opened")
             notes.append("dark bird: " + re.sub(r"^bird lift [\d.]+; bird found in [^;]*; |; [\d.]+ s -> .*$", "", said))
-            settings.append("dark bird: brightened" + strength(a.lift))
+            settings.append(brightened(said, a.lift))
         else:
             steps.append("bird not dark: left as it is")
             settings.append("dark bird: the bird is not dark, left as it is")
