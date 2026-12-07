@@ -5,41 +5,46 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+## v0.4.0 · 2026-12-06
+
+Before making a clip, Claude now takes a quick look first, tells you what may go wrong and gives you a short settings menu; birds get their eBird names; installing asks one plain question, and uninstalling takes one.
+做片子之前，Claude 先快速看一遍，把可能的问题告诉你，再给你一个设置小菜单；鸟名用 eBird 的叫法；安装只问一句，卸载也一句话就行。
+
 ### New
-- Ask Claude to uninstall Bird2Clip: it removes the skill and everything it installed, after telling you what goes. Your clips stay.
-  跟 Claude 说“卸载 Bird2Clip”：先告诉你会删掉什么，再删掉技能和它装的所有东西。你的片子留着。
-- Birds are called by their eBird names, the ones Merlin shows, never a translation of Claude's own: in English, or with the Chinese name if you read Chinese. You choose, and you confirm the bird before its name goes on a file.
-  鸟名一律用 eBird 的叫法，和 Merlin 里一样，Claude 不再自己翻译：英文，或者你读中文就加上中文名，可以自己选。鸟种由你确认后，才用来给文件起名。
 - Before making a clip, Claude takes a quick look first and tells you what may go wrong: part of the bird outside the photo, a frame rate too low, a bird the frame can't keep up with, spread wings wider than the frame, several birds, a camera that moved too much to hold steady. Each comes with your choices, and with about how long the clip will take. Its preview shows the bird large, cut from the full-size photo.
   做片子之前先快速看一遍，把可能的问题先告诉你：鸟的部分超出照片边缘、帧率过低、画面跟不住、翅膀张开比画面还宽、好几只鸟、相机晃得太多稳不住。每条都给你选择，也说清大约要多久。预览图上是从原图裁出来的鸟的大图。
-- Clips go to Movies › Bird2Clip, one folder per outing, each named with its bird in English (1-snail-kite-landing.mp4). Making one again saves it beside the first as -v2; nothing is replaced.
-  片子存在 Movies（影片）里的 Bird2Clip 文件夹，每次外拍一个文件夹，每条片子名里带英文鸟名（1-snail-kite-landing.mp4）。重做的存成 -v2 放在旁边，原来的不会被替换。
 - The settings come as a short menu in Claude Code's question box: what may go wrong first, then the bird to confirm, then the one or two settings most often changed. What you chose last time comes first.
   设置变成 Claude Code 提问框里的一个小菜单：先是可能的问题，再确认是什么鸟，再是最常改的一两项。你上次的选择放在最前面。
+- Birds are called by their eBird names, the ones Merlin shows, never a translation of Claude's own: in English, or with the Chinese name if you read Chinese. You choose, and you confirm the bird before its name goes on a file.
+  鸟名一律用 eBird 的叫法，和 Merlin 里一样，Claude 不再自己翻译：英文，或者你读中文就加上中文名，可以自己选。鸟种由你确认后，才用来给文件起名。
+- Clips go to Movies › Bird2Clip, one folder per outing, each named with its bird in English (1-snail-kite-landing.mp4). Making one again saves it beside the first as -v2; nothing is replaced.
+  片子存在 Movies（影片）里的 Bird2Clip 文件夹，每次外拍一个文件夹，每条片子名里带英文鸟名（1-snail-kite-landing.mp4）。重做的存成 -v2 放在旁边，原来的不会被替换。
 - New framings: the bird's body held in the middle in a smaller frame, when it crosses more of the photo than the frame can follow; the camera's own pan kept with its shake taken out, for a flock; or as shot.
   新的构图：鸟在照片里跑得太远、画面跟不住时，鸟身保持在画面中间，画面裁小一点；拍鸟群时，保留镜头本来的移动，去掉抖动；也可以原样。
+- Ask Claude to uninstall Bird2Clip: it removes the skill and everything it installed, after telling you what goes. Your clips stay.
+  跟 Claude 说“卸载 Bird2Clip”：先告诉你会删掉什么，再删掉技能和它装的所有东西。你的片子留着。
 - In a flight shot at under 15 frames a second, skipped frames are left as they are by default: AI frames break at that rate.
   飞着、每秒不到 15 张的连拍，漏拍的帧默认保持原样：帧率太低，AI 补帧会出错。
 - One progress page for the day: each clip shows on it with the settings Claude told you, and while Claude waits for your answer, it says so.
   一天只用一个进度页面：每条片子都在上面，写着 Claude 跟你说的设置；Claude 等你回复时，页面上也会写。
 
 ### Fixed
-- When it can't find the bird in a video, Claude circles where it thinks the bird is and asks you, instead of picking a spot itself and going ahead.
-  视频里找不到鸟时，Claude 会把它认为的位置圈出来问你，不再自己定了位置就开始做。
-- When the folder your photos or video came from has no date in its name, the clip's folder is dated the day they were shot, not the day the clip was made.
-  原片文件夹名里没有日期时，片子的文件夹用拍摄那天的日期，不再用做片子那天。
 - No window asking to install Apple's command line developer tools: Bird2Clip now brings everything it runs on.
   不会再弹窗要你安装 Apple 的命令行开发者工具：Bird2Clip 运行要用的东西现在都自带了。
 - Before installing, Claude asks one plain question: how much, into which folder, and whether to go ahead. Nothing is installed until you say yes.
   安装前 Claude 只问一句：装多大、装在哪个文件夹、现在装不装。你说装才开始。
-- Adobe DNG Converter comes up only when a burst's RAWs need it, with the steps to install it and a check that it is found. When it is installed already, Claude says so.
-  Adobe DNG Converter 只在某组 RAW 需要它时才提，说清怎么装，装好后检查能不能找到它。已经装了的话，Claude 会先说一声。
 - When installing, Claude reads Bird2Clip's instructions from the top, so its working files go to its own folder, not the one you opened.
   安装时 Claude 会从头读 Bird2Clip 的说明，工作文件放进它自己的文件夹，不会放进你打开的文件夹。
+- Adobe DNG Converter comes up only when a burst's RAWs need it, with the steps to install it and a check that it is found. When it is installed already, Claude says so.
+  Adobe DNG Converter 只在某组 RAW 需要它时才提，说清怎么装，装好后检查能不能找到它。已经装了的话，Claude 会先说一声。
+- When it can't find the bird in a video, Claude circles where it thinks the bird is and asks you, instead of picking a spot itself and going ahead.
+  视频里找不到鸟时，Claude 会把它认为的位置圈出来问你，不再自己定了位置就开始做。
 - Leaving out the photos at a burst's start or end, when the bird is partly outside them, works: the clip was refused before.
   连拍开头或结尾鸟的部分超出照片边缘时，去掉那几张现在能做了，之前会做不出来。
 - When part of the bird is outside the photo itself, the report says so and in which frames, instead of counting it against the framing.
   鸟的部分超出照片边缘时，报告会说是哪几张，不再算成构图没跟住。
+- When the folder your photos or video came from has no date in its name, the clip's folder is dated the day they were shot, not the day the clip was made.
+  原片文件夹名里没有日期时，片子的文件夹用拍摄那天的日期，不再用做片子那天。
 
 ### Small
 - The size given before installing is the space the tools take on your Mac, about 1.1 GB, where it said 1.9 GB.
