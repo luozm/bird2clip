@@ -90,7 +90,9 @@ def find(det, img, last, imgsz: int, conf: float, outline: bool = False):
     if best is None:
         return None
     b, c, k, i = best
-    x = {"box": [b[0] / w, b[1] / h, b[2] / w, b[3] / h], "conf": round(c, 3), "class": k}
+    area = (b[2] - b[0]) * (b[3] - b[1])
+    others = sum(1 for o in r.boxes.xyxy.tolist() if o != b and (o[2] - o[0]) * (o[3] - o[1]) >= 0.25 * area)
+    x = {"box": [b[0] / w, b[1] / h, b[2] / w, b[3] / h], "conf": round(c, 3), "class": k, "birds": 1 + others}
     if outline:
         x["mask"] = r.masks.data[i].cpu().numpy()
     return x
@@ -201,7 +203,8 @@ def main() -> None:
     t0 = time.time()
     rows = clip_rows(a)
     doc = {"source": a.input, "boxes": [x["box"] if x else None for x in rows],
-           "conf": [x["conf"] if x else None for x in rows], "class": [x["class"] if x else None for x in rows]}
+           "conf": [x["conf"] if x else None for x in rows], "class": [x["class"] if x else None for x in rows],
+           "birds": [x["birds"] if x else 0 for x in rows]}     # those at least a quarter the size of the one followed
     out.write_text(json.dumps(doc))
     print(f"bird found in {sum(1 for x in rows if x)}/{len(rows)} frames in {time.time() - t0:.0f} s -> {out}")
 

@@ -12,10 +12,15 @@ from __future__ import annotations
 import html
 import json
 import os
+import statistics
 import subprocess
 import threading
 import time
 from pathlib import Path
+
+from _tools import SHARE
+
+TIMES = SHARE / "times.json"            # each step's time against its estimate, this Mac's last few runs
 
 WORDS = {
     "en": dict(
@@ -42,6 +47,33 @@ WORDS = {
         bird="找鸟", hold2="稳住画面（裁小一点）",
     ),
 }
+
+
+def ratios() -> dict:
+    try:
+        return json.loads(TIMES.read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def tuned(key: str, est: float) -> float:
+    """A step's estimate, scaled by how long it took on this Mac against its estimate (the median of
+    its last runs); as estimated until it has run here."""
+    r = ratios().get(key)
+    return est * statistics.median(r) if r else est
+
+
+def learn(steps: list[dict]) -> None:
+    """Keep each finished step's time against its estimate, the last 8 per step."""
+    r = ratios()
+    for s in steps:
+        if s.get("raw") and s.get("t0") and s.get("t1"):
+            r[s["key"]] = (r.get(s["key"], []) + [round((s["t1"] - s["t0"]) / s["raw"], 3)])[-8:]
+    try:
+        TIMES.parent.mkdir(parents=True, exist_ok=True)
+        TIMES.write_text(json.dumps(r))
+    except OSError:
+        pass
 
 
 def say(lang: str, key: str, **kw) -> str:
@@ -74,7 +106,7 @@ class Progress:
         """The steps still to come: (key, label, seconds, count) with count (folder, total) or None."""
         with self.lock:
             done = [s for s in self.steps if s["t0"]]
-            self.steps = done + [dict(key=k, label=l, est=e, count=c, t0=None, t1=None) for k, l, e, c in steps]
+            self.steps = done + [dict(key=k, label=l, est=tuned(k, e), raw=e, count=c, t0=None, t1=None) for k, l, e, c in steps]
         self.save()
 
     def start(self, key: str, label: str | None = None, est: float = 5, count=None) -> None:
@@ -102,6 +134,8 @@ class Progress:
             self.steps = [s for s in self.steps if s["t0"]]
             self.state.update(status="done" if ok else "stopped", note=note, poster=str(poster) if poster else None)
         self.save()
+        if ok and not self.quiet:                   # a made-up test clip (quiet) would teach it wrong times
+            learn(self.steps)
         if not self.quiet:
             text = say(self.lang, "notify_ok" if ok else "notify_bad", f=self.out.name)
             subprocess.run(["osascript", "-e", f'display notification {json.dumps(text)} with title "Bird2Clip" '

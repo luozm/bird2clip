@@ -420,3 +420,23 @@ No places, names or file paths.
   zh.md's example named no app. SKILL.md now points to terms.md, and the examples say Finder（访达）.
 - Its Chinese used ASCII punctuation (1.8 秒,4:3) and gave the lift as a number. It said the wings
   touch the left edge in a few frames; the report said bird whole 18/18.
+
+## 2026-12 · after v0.3.0 · Sony A7 V, Nikon Z50 II · make.py --check on the four test sources
+
+- The 10 fps osprey (18 frames; the check took 16 s): the bird cut by the photo's edge in four
+  frames, the last at the end (leave it out); 10 fps in flight said to be choppy; the frame at the
+  photo's edge in 17 of 18 frames, the bird up to 36 % of it off centre, and no smaller frame that
+  would hold it centred: it crosses too much of the photo. The sheet shows the four cuts where the
+  eye sees them; a trial's agent had seen wings at the edge in frames the report counted whole.
+- The landing (51 frames, 19 s): nothing to tell. The detector missed the bird behind grass in two
+  frames near the end, a gap the follow bridges, so it is not said.
+- The owl video (12 s, 21 s): the detector found the owl at 2 of 8 moments, though it sits in all,
+  small among the moss. The check named a moment where it was found to set the frame at
+  (--ref-time), and found that at 1440 the camera moves past the photo's edge for about 0.5 s while
+  1080 fits: the outside test's run spent 1:45 at 1440 learning that.
+- The flock video (9 s, 18 s): several birds at 5 of 6 moments; held steady, the camera moves past
+  the edge for nearly the whole clip at any size, so: follow. Its full-range video read without the
+  failure the outside tester's agent hit grabbing a frame on its own.
+- The first versions read missing detections as the bird gone and offered to cut the owl video;
+  now the agent is told to look at the sheet first, and a video is never trimmed on that alone.
+- Time: from make.py's own plan; no runs recorded on this Mac yet to tune it.

@@ -26,6 +26,8 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 - In Chinese, Mac things are named as they show on screen, Finder（访达）and Movies（影片）, and a few odd words are plainer.
 - The report after each clip says a dark bird was brightened, or brightened softer, without a measured number.
 - The guide calls the Snail Kite 食螺鸢 in Chinese, its eBird name, where it said 蜗鸢.
+- How long each step will take, on the progress page, learns from how long it took on your Mac.
+- The first list of bursts no longer shows a line about installed packages.
 
 ## v0.3.0 · 2026-12-06
 

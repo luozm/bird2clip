@@ -216,7 +216,7 @@ def describe(run: list[dict]) -> dict:
     slots = slots_of(run, fps)[-1] + 1
     gone = removed_from(run)
     return dict(first=Path(run[0]["name"]).stem, last=Path(run[-1]["name"]).stem, camera=run[0]["camera"], frames=len(run),
-                start=run[0]["t"].strftime("%H:%M:%S"), seconds=round(slots / fps, 2), fps=fps,
+                date=run[0]["t"].strftime("%Y-%m-%d"), start=run[0]["t"].strftime("%H:%M:%S"), seconds=round(slots / fps, 2), fps=fps,
                 missed=max(0, slots - len(run) - gone), removed=gone, slowed=[] if gone else slowed_of(run, fps))
 
 
@@ -243,7 +243,7 @@ def save_jpegs(run: list[dict], out: Path) -> list[Path]:
 
 def detect(*args: str) -> subprocess.Popen:
     try:
-        return subprocess.Popen(["uv", "run", str(HERE / "detect.py"), *args],
+        return subprocess.Popen(["uv", "run", "-q", str(HERE / "detect.py"), *args],
                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
     except FileNotFoundError:
         fail("uv is not installed (the bird detector runs with it)")

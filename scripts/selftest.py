@@ -47,6 +47,16 @@ Bird names (names.py), on eBird's list and made-up Macs:
 19. a name since split, or two names of different species, give the candidates, never one
     picked; a name not in the list is never made up;
 20. names come in the languages the user reads, and the user's choice is kept.
+The check before making (make.py --check, _check.py), on made-up boxes and camera paths:
+21. a bird cut by the photo's edge, or not found, is found before making, placed at the start, the
+    end or the middle, with the photo to start or end on;
+22. a flight under 15 fps is said to be choppy; a perched burst at that rate is not;
+23. a bird that goes further than the frame can follow is found; one that stays near the middle is not;
+24. a held-steady video whose camera moves past 1440's room is found, and 1080, which fits, named;
+25. the time a step will take follows this Mac's earlier runs of it.
+And on the whole made-up clip above:
+26. make.py --check makes nothing, writes only under its work folder, and marks a bird's centre
+    given by hand for the user to confirm.
 Each need is checked once, at the cheapest level that proves it.
 Writes only to a temporary folder. Exit 0 when none fails.
 """
@@ -218,6 +228,16 @@ def learn(log: Path) -> None:
 def clip_checks(tmp: Path) -> list:
     out, report = made(tmp, "sound", SOUND + FILMED)
     learn(tmp / "sound" / "work" / "make.log")
+    src = tmp / "sound" / "src" / "src.mp4"
+    before = sorted(p.name for p in src.parent.iterdir())
+    work = tmp / "check-work"
+    ck = subprocess.run(["uv", "run", "-q", str(HERE / "make.py"), str(src), "--perched", "--bird", "800,600", "--shape", "4:3",
+                        "--short", "1080", "--check", "--work", str(work)], capture_output=True, text=True)
+    written = sorted(str(p.relative_to(tmp)) for p in tmp.rglob("*") if p.is_file() and not str(p).startswith(str(work))
+                     and "sound" not in p.relative_to(tmp).parts[:1])
+    point = next((l for l in ck.stdout.splitlines() if l.startswith("Bird point:")), "")
+    checked = (ck.returncode == 0 and "Time: about" in ck.stdout and point and Path(point.split()[2]).exists()
+               and sorted(p.name for p in src.parent.iterdir()) == before and not written)
     tags, said = filmed(out), setting(report, "place and time filmed")
     r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index", "-of", "csv=p=0",
                         str(out)], capture_output=True, text=True)
@@ -225,7 +245,9 @@ def clip_checks(tmp: Path) -> list:
                 f"in the clip: {', '.join(tags) or 'none'}; said: {said}"),
                (not r.stdout.strip() and "muted" in setting(report, "sound"),
                 "muted by default: the clip has no sound track, and the report says so",
-                f"{len(r.stdout.split())} sound track(s); said: {setting(report, 'sound')}")]
+                f"{len(r.stdout.split())} sound track(s); said: {setting(report, 'sound')}"),
+               (checked, "make.py --check makes nothing, writes only under its work folder, and marks a bird's centre "
+                "given by hand", f"exit {ck.returncode}; {point or (ck.stdout + ck.stderr).strip()[-200:]}; elsewhere: {written or 'nothing'}")]
     return results
 
 
@@ -354,6 +376,47 @@ def python_checks(tmp: Path) -> list:
              f"exit {[r.returncode for r in runs]}; called: {[c[:40] for c in called] or 'none'}")]
 
 
+def check_checks(tmp: Path) -> list:
+    sys.path.insert(0, str(HERE))
+    import _check as K
+    import _progress as G
+    SW, SH, OW, OH, n = 4000, 3000, 1920, 1440, 12
+    still = [0.45, 0.45, 0.55, 0.55]
+    boxes = [[0.0, 0.40, 0.1, 0.5], [0.0, 0.40, 0.1, 0.5]] + [still] * 3 + [[0.5, 0.0, 0.6, 0.1]] + [still] * 4 + [None, None]
+    p = K.problems_of(boxes, [1] * n, SW, SH, OW, OH, 30, True)
+    names = [f"DSC{100 + i}" for i in range(n)]
+    ends = {"start": lambda s: f"--first {names[s['last'] + 1]}", "end": lambda s: f"--last {names[s['first'] - 1]}"}
+    said = K.lines_of(p, names, lambda i: f"frame {i + 1}", ends)
+    places = [(s["first"], s["last"], s["where"]) for s in p["edge"]] + [(s["first"], s["last"], s["where"]) for s in p["missing"]]
+    one = (places == [(0, 1, "start"), (5, 5, "middle"), (10, 11, "end")]
+           and any("--first DSC102" in x for x in said) and any("--last DSC109" in x for x in said)
+           and any("frame 6" in x and "kept" in x for x in said))
+
+    slow = [K.problems_of([still] * n, [1] * n, SW, SH, OW, OH, fps, fl)["slow"] for fps, fl in ((10, True), (10, False), (30, True))]
+    two = slow == [10, None, None]
+
+    across = [[0.02 + 0.07 * i, 0.3, 0.12 + 0.07 * i, 0.4] for i in range(n)]       # from one side of the photo to the other
+    far, near = (K.problems_of(b, [1] * n, SW, SH, OW, OH, 30, True)["room"] for b in (across, [still] * n))
+    three = far is not None and far["pinned"] >= 4 and near is None
+
+    D = np.stack([np.zeros(40), np.linspace(0, 300, 40)], 1)                        # the camera drifts 300 px down
+    room = {s: K.drift_room(D, (1920, 1080), 3840, 2160, *s) for s in ((1440, 1920), (1080, 1440))}
+    four = len(room[(1440, 1920)]) > 0 and room[(1080, 1440)] == []
+
+    G.TIMES = tmp / "times.json"
+    G.learn([dict(key="export", raw=10.0, t0=100.0, t1=130.0), dict(key="export", raw=10.0, t0=200.0, t1=230.0)])
+    five = abs(G.tuned("export", 20) - 60) < 0.01 and G.tuned("follow", 20) == 20
+    return [(one, "a bird cut by the photo's edge, or not found, is found before making, at the start, end or middle",
+             f"found: {places}; said: {[x[:60] for x in said]}"),
+            (two, "a flight under 15 fps is said to be choppy; a perched burst at that rate is not", f"slow: {slow}"),
+            (three, "a bird that goes further than the frame can follow is found; one near the middle is not",
+             f"across: {far}; near the middle: {near}"),
+            (four, "a held-steady video whose camera moves past 1440's room is found, and 1080 named",
+             f"samples out of room: 1440 {len(room[(1440, 1920)])}, 1080 {len(room[(1080, 1440)])}"),
+            (five, "the time a step will take follows this Mac's earlier runs of it",
+             f"export estimated 20 s, ran 3x: {G.tuned('export', 20):.0f} s")]
+
+
 def names_checks(tmp: Path) -> list:
     sys.path.insert(0, str(HERE))
     import names as N
@@ -409,7 +472,8 @@ GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("own-python", ["run.sh"], python_checks, 1),
           ("finish", ["finish.py"], finish_checks, 2),
           ("report-words", ["make.py"], words_checks, 1),
-          ("whole-clip", ["make.py"], clip_checks, 2),
+          ("whole-clip", ["make.py"], clip_checks, 3),
+          ("check", ["_check.py", "_progress.py"], check_checks, 5),
           ("names", ["names.py"], names_checks, 3)]
 
 

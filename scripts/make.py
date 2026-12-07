@@ -9,6 +9,10 @@
   uv run make.py "SOURCE/FOLDER/DSC00120.ARW" --flying -o OUT/1-landing-DSC00101.mp4 --work WORK/landing
   uv run make.py "SOURCE/FOLDER" --perched --first DSC00201 --last DSC00210 -o OUT/2-perched-DSC00201.mp4 --work WORK/perched
   uv run make.py SOURCE/C0001.MP4 --perched -o OUT/3-owl-C0001.mp4 --work WORK/owl
+  uv run make.py "SOURCE/FOLDER/DSC00120.ARW" --flying --check --work WORK/landing
+
+--check makes nothing: it looks first (_check.py), and prints what may go wrong with each choice,
+about how long the clip will take, and a sheet; --perched or --flying may be left out of it.
 
 A folder holding one burst needs no --first/--last, and one photo stands for the burst it belongs
 to. A burst is exported (developed from the RAW unless --jpeg), followed (--flying) or held still
@@ -49,6 +53,7 @@ RAW = {".arw", ".cr3", ".nef"}
 SHAPES = {"4:3": (4, 3), "3:4": (3, 4), "9:16": (9, 16)}
 sys.path.insert(0, str(BC))
 from _progress import Progress, say  # noqa: E402
+import _check  # noqa: E402
 
 SHEET, ROW, CROPS = 1568, 8, 8                      # the sheet's width; whole frames in the top row; bird crops
 LOG: Path
@@ -146,22 +151,7 @@ def count(path: Path) -> int:
                                        "stream=nb_read_packets", "-of", "csv=p=0", path]).stdout.strip().split(",")[0])
 
 
-def grid_of(ref: Path, dst: Path) -> Path:
-    """The reference frame, shrunk, with source pixel positions marked every 200 px: one look gives --bird."""
-    im = Image.open(ref).convert("RGB")
-    k = SHEET / max(im.size)
-    im = im.resize((round(im.width * k), round(im.height * k)))
-    d = ImageDraw.Draw(im)
-    for v in range(0, max(im.size) * 2, 200):
-        x = round(v * k)
-        if x < im.width:
-            d.line([(x, 0), (x, im.height)], fill=(255, 255, 0), width=1)
-            d.text((x + 2, 2), str(v), fill=(255, 255, 0), font_size=13)
-        if x < im.height:
-            d.line([(0, x), (im.width, x)], fill=(255, 255, 0), width=1)
-            d.text((2, x + 2), str(v), fill=(255, 255, 0), font_size=13)
-    im.save(dst, quality=88)
-    return dst
+grid_of = _check.grid_of
 
 
 def grey_frames(path: Path, w: int, h: int) -> np.ndarray:
@@ -256,9 +246,9 @@ def main() -> None:
     global LOG, P
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("source", help="a folder with one or more bursts (Sony, Canon, Nikon RAWs), one photo of the burst, or a video")
-    ap.add_argument("-o", "--output", required=True, help="the finished clip, OUT/<n>-<what>-<first frame>.mp4")
+    ap.add_argument("-o", "--output", help="the finished clip, OUT/<n>-<what>-<first frame>.mp4 (not with --check)")
     ap.add_argument("--work", required=True, help="this clip's work folder, under WORK")
-    how = ap.add_mutually_exclusive_group(required=True)
+    how = ap.add_mutually_exclusive_group()
     how.add_argument("--perched", action="store_true", help="hold the scene still (lock)")
     how.add_argument("--flying", action="store_true", help="follow the bird with a smooth virtual camera")
     ap.add_argument("--first", help="a burst's first file (without extension), when the folder holds more than one")
@@ -293,7 +283,14 @@ def main() -> None:
     ap.add_argument("--overwrite", action="store_true", help="replace -o if it exists")
     ap.add_argument("--lang", choices=["en", "zh"], default="en", help="the progress page's language (the user's)")
     ap.add_argument("--no-page", action="store_true", help="no progress page or notification (also BIRD2CLIP_QUIET=1)")
+    ap.add_argument("--check", action="store_true", help="make nothing: what may go wrong, about how long, and a sheet")
     a = ap.parse_args()
+    if not a.check and not (a.perched or a.flying):
+        ap.error("give --perched or --flying")
+    if not a.check and not a.output:
+        ap.error("give -o, the finished clip")
+    if a.check:
+        return check(a)
 
     src = Path(a.source).expanduser().resolve()
     out = Path(a.output).expanduser().resolve()
@@ -329,7 +326,27 @@ def main() -> None:
     print("\n".join(report))
 
 
-def make(a, src: Path, out: Path, work: Path) -> list[str]:
+def check(a) -> None:
+    """make.py --check: the same source, flags and plan as a make, then _check instead of the work."""
+    global LOG, P
+    src = Path(a.source).expanduser().resolve()
+    work = Path(a.work).expanduser().resolve()
+    home = src if src.is_dir() else src.parent
+    if work == home or home in work.parents:
+        print(f"error: {work} is inside the source folder; write to WORK only")
+        sys.exit(1)
+    (work / "check").mkdir(parents=True, exist_ok=True)
+    LOG = work / "check" / "check.log"
+    LOG.write_text(f"make.py {' '.join(sys.argv[1:])}\n")
+    P = _check.Recorder()
+    try:
+        print("\n".join(make(a, src, None, work)))
+    except Failed as e:
+        print(f"error: {e} (log: {LOG})")
+        sys.exit(1)
+
+
+def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
     shape = a.shape or ("3:4" if a.perched else "4:3")
     steps, notes, flags = [], [], []
     settings: list[str] = []                                   # every look-changing step, as applied
@@ -384,6 +401,8 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
         plan += [("dark", say(L, "dark"), 0.35 * made_ + 12, None)] if a.lift > 0 and not developed else []
         plan += [("slow", say(L, "slow"), 0.4 * final_ + 6, None)] if a.slow else []
         P.plan(plan + [("finish", say(L, "finish"), 0.08 * final_ + 5, None), ("check", say(L, "check"), 0.05 * final_ + 18, None)])
+        if a.check:
+            return _check.burst(a, src, first, last, row, work, P.planned, shape, size_of(shape, a.short or 1440), run)
         cmd = [sys.executable, BC / "bursts.py", "export", src, "--first", first, "--last", last, "-o", b]
         if developed:
             cmd += ["--develop", "--lift", a.lift, "--detail", {"normal": 0.6, "lighter": 1.0, "stronger": 0.3}[a.denoise]]
@@ -468,6 +487,8 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
         vplan += [("dark", say(L, "dark"), 0.3 * span_ * info["fps"] + 12, None)] if a.lift > 0 else []
         vplan += [("slow", say(L, "slow"), 0.4 * fr_ + 6, None)] if a.slow else []
         P.plan(vplan + [("finish", say(L, "finish"), 0.12 * fr_ + 5, None), ("check", say(L, "check"), 0.05 * fr_ + 15, None)])
+        if a.check:
+            return _check.video(a, src, info, work, P.planned, size_of, run, stop)
         if a.t0 is not None or a.t1 is not None:
             t0, t1 = a.t0 or 0.0, a.t1 or info["seconds"]
             clip = work / "cut" / "cut.mp4"             # its own folder: lock.py writes nothing beside its source
