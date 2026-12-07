@@ -1,7 +1,7 @@
 ---
 name: bird2clip
 allowed-tools: Bash(sh */.claude/skills/bird2clip/scripts/*), Bash(open -R *), Bash(open *sheet*.jpg)
-description: Make RedNote-ready clips from bird videos and RAW bursts — hold a perched bird tripod-still, follow a flying one smoothly, turn bursts into clips with RIFE in-between frames, slow motion, light grade, mute for in-app music, prove the result by measurement. Use when a birding or wildlife video or photo burst is to be edited, steadied, turned into a clip or posted, or a clip is headed for RedNote (Xiaohongshu, 小红书). 拍鸟视频、连拍做成短片。
+description: Make RedNote-ready clips from bird videos and RAW bursts — hold a perched bird tripod-still, follow a flying one smoothly, turn bursts into clips with RIFE in-between frames, slow motion, light grade, mute for in-app music, prove the result by measurement. Use when a birding or wildlife video or photo burst is to be edited, steadied, turned into a clip or posted, or a clip is headed for RedNote (Xiaohongshu, 小红书), and to remove (uninstall) Bird2Clip and all it installed. 拍鸟视频、连拍做成短片；卸载 Bird2Clip。
 ---
 
 # Bird2Clip
