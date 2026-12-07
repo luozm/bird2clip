@@ -21,6 +21,8 @@ in CHANGELOG.md.
   what needs real files, pictures or people.
 - The code: what it alone decides (numbers, names, the report), proven by `scripts/selftest.py`.
 - For the photographer's agent: SKILL.md what must hold every time, references/ the rest.
+- [references/terms.md](references/terms.md): the words users read, per language and screen. The
+  owner OKs its rows, not each sentence; the docs check holds every text a user reads to it.
 
 A problem that comes back gets a test or a check, not more text. Text only for judgment.
 
@@ -36,7 +38,8 @@ A problem that comes back gets a test or a check, not more text. Text only for j
 3. Change the code. A number or name lives once, in the code; docs state no timings (the code
    estimates them live); `vendor/` stays unchanged.
 4. In the same commit, update what users and their agent read: SKILL.md; references/talk.md and
-   zh.md together; both READMEs and the guide page when the feature shows. Add an entry under
+   zh.md together, in terms.md's words (a new thing users read gets a row there first, and the
+   owner's OK); both READMEs and the guide page when the feature shows. Add an entry under
    Unreleased in CHANGELOG.md, chosen by what users notice: **New** (something they can now do, or
    a default that changed) or **Fixed** (a problem they could have hit), each an English line and
    a Chinese one under it; **Small** (they may notice, need not be told), English only. A change

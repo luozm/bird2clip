@@ -87,6 +87,13 @@ Add an entry when you make a choice the next person might undo without knowing w
   and the question's "Choose Allow on the next prompt" pointed at nothing: in the app's own mode no
   prompt came, and had the agent taken the Allow for a yes, 1.8 GB would have come unasked. So the
   ask says size and folder and asks; `next:` runs on the yes.
+- **The words users read come from one table, references/terms.md, and a check holds texts to it.**
+  The owner, on an English Mac, could not follow 访达 or 影片 (Apple's Chinese names for Finder and
+  Movies) and found words coined or carried over from English odd (抽图, 降噪标准, 短边 1440).
+  Checking each sentence does not scale to Windows or another app. So each thing users read is a row
+  (English, Chinese, where it is on screen, words found wrong), the owner OKs rows once, and
+  checkdocs refuses a word found wrong in any text a user reads. On-screen names are English first
+  with the Chinese in brackets, Finder（访达）, as a Mac or PC may show either language.
 - **Scripts run on Bird2Clip's own Python, pinned in tools.txt.** A PATH trace after v0.3.0 showed
   uv running macOS's `python3` to see what it is, and `install_name_tool` when it installs a Python
   of its own: on a Mac without Apple's developer tools each is a stub that pops up their installer,

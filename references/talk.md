@@ -4,21 +4,7 @@ The user is a bird photographer, not a programmer. Short and complete: short lin
 nothing left out. No tool names, flags, paths or pixel counts unless asked. End every message with
 what happens next or the one thing to answer. Chinese: [zh.md](zh.md), the same parts.
 
-| Instead of | Say |
-|---|---|
-| burst | burst (one run of photos) |
-| perched / flying / mixed | perched / in flight / both |
-| lock, held still | steady, as if on a tripod |
-| follow | the camera follows the bird |
-| missed frames filled (RIFE) | skipped frames, filled by AI |
-| made frames, slow motion | slow motion, new frames made in between |
-| a made frame held (judge) | a bad AI frame, swapped for a real one |
-| developed from the RAW / camera JPEG | from the RAW (cleaner) / camera JPEGs (quick) |
-| bird lift, dark bird opened | dark bird brightened |
-| bird whole 62/62 | the whole bird in every frame |
-| background jerk, Lock: PASS | the background barely moves / steady |
-| checks pass, warn subtitles and audio | checked; no sound, as planned |
-| OUT | Movies folder, in RedNote |
+Words: [terms.md](terms.md), its English column; things on screen as the user's screen names them.
 
 ## Setup
 

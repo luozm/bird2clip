@@ -14,7 +14,10 @@
 3. TRIALS.md only grows: no line of an entry in the last commit's TRIALS.md (or --base's) is
    changed or removed; nor a line of a released version in CHANGELOG.md.
 4. CHANGELOG.md has its form (dev/changelog.py).
-5. With --message (the commit hook): a commit that changes what users install (the scripts
+5. Every text a user reads (SKILL.md, talk.md, zh.md, the READMEs, the guide and its install page,
+   the progress page, the issue forms, CHANGELOG.md's Unreleased) uses references/terms.md's words:
+   none of its Never words, but inside the forms the table gives (Finder（访达）, not 访达 alone).
+6. With --message (the commit hook): a commit that changes what users install (the scripts
    but the self-test, vendor/, SKILL.md, references/) adds to CHANGELOG.md, or its message says
    why not on a line `Changelog: none (why)`.
 Reads only. Exit 0 when all hold.
@@ -28,7 +31,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ["CLAUDE.md", "SKILL.md", "README.md", "README.zh-CN.md", "dev/PRODUCT.md", "dev/DECISIONS.md",
         "dev/ROADMAP.md", "dev/TEST-MATERIAL.md", "dev/LAUNCH.md", "references/talk.md", "references/zh.md",
-        "references/chain.md", "references/lessons.md", "assets/guide/install.txt"]
+        "references/chain.md", "references/lessons.md", "assets/guide/install.txt"]   # not terms.md: its words are for reuse
 WORDS, HAN = 10, 16
 KNOWN = {                                # copies older than this check, per pair of docs: only shrinks
     ("SKILL.md", "references/talk.md"): 1,
@@ -123,6 +126,26 @@ def changelog_form() -> list[str]:
     return [f"CHANGELOG.md: {p}" for p in parse(read("CHANGELOG.md"))[1]]
 
 
+USERS_READ = ["SKILL.md", "references/talk.md", "references/zh.md", "README.md", "README.zh-CN.md",
+              "assets/guide/index.html", "assets/guide/install.txt", "scripts/_progress.py"]
+
+
+def words() -> list[str]:
+    rows = [[c.strip() for c in line.strip().strip("|").split("|")] for line in read("references/terms.md").splitlines()
+            if line.startswith("|") and not line.startswith("|---")][1:]
+    forms = sorted({c for r in rows for c in r[2:4] if c}, key=len, reverse=True)
+    never = [(w, r[3] or r[2]) for r in rows if len(r) > 4 for w in r[4].split(", ") if w]
+    texts = [(f, read(f)) for f in USERS_READ + listed(".github/ISSUE_TEMPLATE")]
+    log = read("CHANGELOG.md")
+    texts.append(("CHANGELOG.md", log[log.find("## Unreleased"):log.find("\n## v")]))
+    found = []
+    for f, text in texts:
+        for form in forms:
+            text = text.replace(form, " ")
+        found += [f"{f}: says \"{w}\"; references/terms.md has \"{say}\"" for w, say in never if w in text]
+    return found
+
+
 INSTALLED = ("scripts/", "vendor/", "references/", "SKILL.md")
 
 
@@ -141,7 +164,7 @@ def main() -> None:
     base = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else "HEAD"
     message = sys.argv[sys.argv.index("--message") + 1] if "--message" in sys.argv else None
     problems = (copies() + agent_commands() + shrunk(base, "dev/TRIALS.md", "## ") + shrunk(base, "CHANGELOG.md", "## v")
-                + changelog_form() + (unexplained(message) if message else []))
+                + changelog_form() + words() + (unexplained(message) if message else []))
     for p in problems:
         print("error:", p)
     print(f"docs: {'FAIL, ' + str(len(problems)) + ' problem(s)' if problems else 'PASS'}")

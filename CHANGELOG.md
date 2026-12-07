@@ -23,6 +23,7 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ### Small
 - The size given before installing is the space the tools take on your Mac, about 1.1 GB, where it said 1.9 GB.
+- In Chinese, Mac things are named as they show on screen, Finder（访达）and Movies（影片）, and a few odd words are plainer.
 - The guide calls the Snail Kite 食螺鸢 in Chinese, its eBird name, where it said 蜗鸢.
 
 ## v0.3.0 · 2026-12-06
