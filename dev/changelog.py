@@ -104,7 +104,10 @@ def ready(version: str) -> None:
 
 
 def cut(version: str, en: str, zh: str) -> None:
-    """Move Unreleased's entries, as they are, under a new section for this version."""
+    """Move Unreleased's entries, as they are, under a new section for this version: first of all,
+    the bird names brought up to eBird's newest, so that goes out in this release's notes."""
+    if subprocess.run([sys.executable, str(ROOT / "dev/names.py"), "--check"]).returncode:
+        sys.exit(1)
     p = ROOT / "CHANGELOG.md"
     text = p.read_text()
     start = text.index("## Unreleased\n") + len("## Unreleased\n")

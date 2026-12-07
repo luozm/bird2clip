@@ -68,5 +68,7 @@ importance, words untouched, and print `python3 dev/changelog.py notes v0.2.1`. 
 (`release: v0.2.1`), push, and when CI passes run `sh dev/release.sh v0.2.1`; it checks the entries
 are word for word the ones Unreleased held, none added, changed or dropped. It tags main and publishes the release, the notes and the install bundle, and refuses
 unless CI passed and, when the scripts, vendor/, SKILL.md or references/ changed since the last
-release, TRIALS.md gained a run after the last such change. Strike shipped ROADMAP items; what
+release, TRIALS.md gained a run after the last such change. Both `cut` and the release also refuse
+while eBird has newer bird names than `scripts/names.tsv` (`python3 dev/names.py` brings them, with
+a Small entry). Strike shipped ROADMAP items; what
 shipped when lives in CHANGELOG.md.

@@ -21,6 +21,7 @@ sha=$(git rev-parse HEAD)
 [ "$sha" = "$(git rev-parse origin/main)" ] || { echo "error: push main first, so CI runs on this commit"; exit 1; }
 ! git rev-parse -q --verify "refs/tags/$v" >/dev/null || { echo "error: $v exists"; exit 1; }
 python3 dev/changelog.py ready "$v"
+python3 dev/names.py --check || exit 1
 ci=$(gh api "repos/{owner}/{repo}/commits/$sha/check-runs" --jq '[.check_runs[] | select(.name == "check") | .conclusion]
   | if length == 0 then "not run" elif all(. == "success") then "passed" else "not passed (" + (map(tostring) | join(", ")) + ")" end')
 [ "$ci" = passed ] || { echo "error: CI on this commit: $ci; see the Actions tab"; exit 1; }
