@@ -8,8 +8,8 @@
 #   sh setup.sh --uninstall --yes  # after the user's yes: removes the skill and everything it installed
 #
 # The plan, one line each: version; stop (this Mac cannot run it); ready (with Adobe DNG Converter
-# when it is there); install (with sizes); ask (the one question for the user, and all they are told
-# about it); next (the command to run on their yes, or the first-time message). --install also
+# when it is there); install (with sizes); ask (the one question for the user, naming the tools, and
+# all they are told about it); next (the command to run on their yes, or the first-time message). --install also
 # prints installing / installed / error lines.
 # What is installed, from where, how big: tools.txt beside this file. Each download is checked
 # against the SHA-256 its maker publishes before anything is put in place. All of it, and uv's
@@ -44,11 +44,11 @@ size() {    # bytes, in MB or GB
 }
 
 plan() {
-  ready=""; todo=""; total=0; stop=""
+  ready=""; todo=""; names=""; total=0; stop=""
   while IFS="$TAB" read -r name dest src sum bytes; do
     case "$name" in ''|'#'*) continue ;; esac
     if have "$name" "$dest"; then ready="$ready${ready:+, }$name"
-    else todo="$todo${todo:+, }$name ($(size "$bytes"))"; total=$((total + bytes)); fi
+    else todo="$todo${todo:+, }$name ($(size "$bytes"))"; names="$names${names:+, }$name"; total=$((total + bytes)); fi
   done < "$list"
   [ -x "$dng" ] && ready="$ready${ready:+, }Adobe DNG Converter"
   echo "version: $version"
@@ -58,7 +58,7 @@ plan() {
   echo "ready: ${ready:-nothing yet}"
   if [ -n "$todo" ]; then
     echo "install: $todo; $(size "$total") in all, once, into $share"
-    echo "ask: Bird2Clip needs a few free tools: $(size "$total"), once, into its own folder ($where). Install them now?"
+    echo "ask: Bird2Clip needs a few free tools ($names): $(size "$total"), once, into its own folder ($where). Install them now?"
   fi
   if [ -n "$todo" ]; then echo "next: sh $here/setup.sh --install"
   else echo "next: the first-time message (references/talk.md)"; fi

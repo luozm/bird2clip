@@ -8,7 +8,7 @@ Words: [terms.md](terms.md), its English column; things on screen as the user's 
 
 ## Setup
 
-setup.sh's `ask:` is all the user hears about installing: say it in their words, nothing added.
+setup.sh's `ask:` is all the user hears about installing: say it in their words, the tools by name (terms.md), nothing added.
 
 ## The first time
 

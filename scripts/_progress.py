@@ -47,7 +47,7 @@ WORDS = {
         done_note="短片在 Movies（影片）里的 Bird2Clip 文件夹。发之前请每条自己看一遍。",
         min="{n} 分钟", sec="{n} 秒", notify_ok="做好了：{f}", notify_bad="停了：{f}",
         find="找到这组连拍", develop="用 RAW 出片（{n} 张）", jpegs="读取相机直出（{n} 张）",
-        follow="镜头跟着鸟", hold="稳住画面", fill="补上相机漏拍的 {n} 帧", smooth="补到每秒 {fps} 帧",
+        follow="让画面跟着鸟", hold="稳住画面", fill="补上相机漏拍的 {n} 帧", smooth="补到每秒 {fps} 帧",
         slow="做慢动作", dark="深色的鸟提亮", finish="调色、收尾", check="检查成片", trim="剪出你要的片段",
         bird="找鸟", hold2="稳住画面（裁小一点）",
         clip_n="第 {n} 条", waiting_head="等你回复", waiting_chat="提前检查过了。等你在对话里回复 Claude。",

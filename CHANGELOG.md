@@ -10,7 +10,8 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
   相机的 RAW 需要 Adobe DNG Converter、而你还没装时，做片子不会再一开始就报错。Claude 在开始做之前就会说明，由你选：先用相机直出，或者先装 DNG Converter。
 
 ### Small
-- Before installing, Claude says only how much, into which folder, and whether to go ahead: not the list of tools, nor how they are checked.
+- The question before installing names the tools, with how much and into which folder, every time.
+- In Chinese, the progress page's step for following the bird reads as something being done (让画面跟着鸟).
 
 ## v0.4.0 · 2026-12-06
 

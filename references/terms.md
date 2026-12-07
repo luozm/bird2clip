@@ -58,6 +58,7 @@ user reads to this table.
 | the progress page, one per session | | the same page for every clip today | 今天每段视频都在同一个网页上 | |
 | the progress page, waiting after a check | | Waiting for your answer · Checked. Waiting for your answer in the chat with Claude. | 等你回复 · 提前检查过了。等你在对话里回复 Claude。 | |
 | the progress page, a clip done | | Claude tells you in the chat what was done. | 做了什么，Claude 会在对话里说。 | |
+| the progress page's follow step | | Following the bird | 让画面跟着鸟 | |
 | the progress page, developing before the first photo | | getting ready: finding the bird, matching the camera's colour | 准备中：先找鸟，再对好相机的颜色 | |
 | after each clip | | just send it here, no need to type /bird2clip again | 直接发过来就行，不用再输 /bird2clip | |
 | --bird X,Y, in the report | | the frame set where you pointed | 画面从你指的位置定 | |
@@ -66,6 +67,7 @@ user reads to this table.
 | Bird point (the circle) | | is the circled one your bird? | 圈出来的是你要的那只鸟吗？ | |
 | --ref-time, where the bird is found | | set the frame where the bird is found (0:02) | 从找到鸟的那一刻（0:02）开始定画面 | |
 | names.py's last line (--names) | | bird names: English / English + Chinese / Chinese + English | 鸟名：英文 / 英文 + 中文 / 中文 + 英文 | |
+| setup's ask: the tools by name | | uv, Python, ffmpeg, ffprobe, ExifTool, the frame maker (RIFE), the bird finder (YOLO11), the RAW denoiser (RawNIND) | uv、Python、ffmpeg、ffprobe、ExifTool、补帧工具 RIFE、识别鸟的模型 YOLO11、RAW 降噪工具 RawNIND | |
 | OUT | mac | the Movies folder, in Bird2Clip | Movies（影片）里的 Bird2Clip 文件夹 | |
 | Movies | mac | Movies | Movies（影片） | 影片 |
 | Finder | mac | Finder | Finder（访达） | 访达 |

@@ -31,8 +31,8 @@ as on CI, and dev/release.sh refuses a skip:
  8. muted by default: the clip has no sound track, and the report says so.
 Setup (setup.sh), on made-up downloads into a made-up tools folder, no network:
  9. on its own it only reads, and plans what is missing, with sizes and one question;
-10. the question asks, with the size and the folder, and points at no prompt; a converter that
-    is not there is not brought up;
+10. the question names the tools and asks, with the size and the folder, and points at no
+    prompt; a converter that is not there is not brought up;
 11. Adobe DNG Converter, when there, is named as ready;
 12. --install puts each tool in place, checked, and then says all is ready;
 13. a download that does not match its published SHA-256 is not installed.
@@ -331,9 +331,10 @@ def setup_checks(tmp: Path) -> list:
     results = [("ffmpeg" in plan and "exiftool" in plan and " MB" in plan and len(said.get("ask", [])) == 1
                 and "--install" in " ".join(said.get("next", [])) and not share.exists(),
                 "the check only reads, and plans what is missing, with sizes and one question", f"install: {plan}"),
-               (ask.endswith("?") and str(share) in ask and " MB" in ask and "Allow" not in ask
-                and not any("Adobe" in x for v in said.values() for x in v),
-                "the question asks, with the size and the folder, and points at no prompt; a converter not there is not brought up",
+               (ask.endswith("?") and "ffmpeg" in ask and "exiftool" in ask and str(share) in ask and " MB" in ask
+                and "Allow" not in ask and not any("Adobe" in x for v in said.values() for x in v),
+                "the question names the tools and asks, with the size and the folder, and points at no prompt; "
+                "a converter not there is not brought up",
                 f"ask: {ask}")]
     (src / "converter").write_bytes(exe)                        # stands in for Adobe DNG Converter
     (src / "converter").chmod(0o755)
