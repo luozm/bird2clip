@@ -70,6 +70,11 @@ def sound_setting(has_audio: bool, keep: bool, slow, burst: bool) -> str:
     return "sound: none (" + ("slow motion has none" if slow else "a burst has none" if burst else "the video has none") + ")"
 
 
+def strength(lift: float) -> str:
+    """How far a dark bird is opened, as the user chose it; the amount measured stays in make.log."""
+    return "" if lift == 1 else ", softer" if lift < 1 else ", stronger"
+
+
 def run(step: str, cmd: list, ok=(0,)) -> subprocess.CompletedProcess:
     """Run one step, its output to the log; a failure stops with the step's own last error line."""
     cmd = [str(c) for c in cmd]
@@ -387,13 +392,12 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
         doc = json.loads((b / "burst.json").read_text())
         fps, held = doc["fps"], doc["held"]
         lift = next((l.split()[2] for l in r.stderr.splitlines() if l.startswith("bird lift")), None)
-        steps.append(f"developed from the RAW (bird lift {lift})" if developed and lift and a.lift > 0
+        steps.append("developed from the RAW, dark bird opened" if developed and lift and a.lift > 0
                      else "developed from the RAW" if developed else "camera JPEGs")
         settings.append(f"picture: developed from the RAW, noise reduction {a.denoise}" if developed else
                         "picture: the camera's own JPEGs (no noise reduction)")
         if developed:
-            settings.append(f"dark bird: brightened, lift {lift}" + (f" at {a.lift:g}" if a.lift != 1 else "")
-                            if lift and a.lift > 0 else "dark bird: not brightened (--lift 0)")
+            settings.append("dark bird: brightened" + strength(a.lift) if lift and a.lift > 0 else "dark bird: not brightened, as asked")
         kinds = ["missed" if not f["real"] else "real" for f in doc["frames_detail"]]
         notes.append(f"burst {first}..{last}: {doc['frames']} frames at {fps} fps, {len(held)} missed, "
                      f"bird found in {doc['boxes']}/{doc['frames']}")
@@ -566,9 +570,9 @@ def make(a, src: Path, out: Path, work: Path) -> list[str]:
             opened = clip
         elif m:
             opened_bird = True
-            steps.append(f"dark bird opened (bird lift {m[1]})")
+            steps.append("dark bird opened")
             notes.append("dark bird: " + re.sub(r"^bird lift [\d.]+; bird found in [^;]*; |; [\d.]+ s -> .*$", "", said))
-            settings.append(f"dark bird: brightened, lift {m[1]}" + (f" at {a.lift:g}" if a.lift != 1 else ""))
+            settings.append("dark bird: brightened" + strength(a.lift))
         else:
             steps.append("bird not dark: left as it is")
             settings.append("dark bird: the bird is not dark, left as it is")
