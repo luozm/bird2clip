@@ -12,12 +12,12 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
   鸟名一律用 eBird 的叫法，和 Merlin 里一样，Claude 不再自己翻译：英文，或者你读中文就加上中文名，可以自己选。鸟种由你确认后，才用来给文件夹起名。
 
 ### Fixed
-- No window asking to install Apple's developer tools: Bird2Clip brings its own Python and never builds anything on your Mac.
-  不会再弹窗要你安装 Apple 的开发者工具：Bird2Clip 自带 Python，也从不在你的 Mac 上现场编译。
+- No window asking to install Apple's command line developer tools: Bird2Clip now brings everything it runs on.
+  不会再弹窗要你安装 Apple 的命令行开发者工具：Bird2Clip 运行要用的东西现在都自带了。
 - Before installing, Claude asks one plain question: how much, into which folder, and whether to go ahead. Nothing is installed until you say yes.
   安装前 Claude 只问一句：装多大、装在哪个文件夹、现在装不装。你说装才开始。
 - Adobe DNG Converter comes up only when a burst's RAWs need it, with the steps to install it and a check that it is found. When it is installed already, Claude says so.
-  Adobe DNG Converter 只在某组 RAW 需要它时才提，说清怎么装，装好后检查能不能认到。已经装了的话，Claude 会先说一声。
+  Adobe DNG Converter 只在某组 RAW 需要它时才提，说清怎么装，装好后检查能不能找到它。已经装了的话，Claude 会先说一声。
 - When installing, Claude reads Bird2Clip's instructions from the top, so its working files go to its own folder, not the one you opened.
   安装时 Claude 会从头读 Bird2Clip 的说明，工作文件放进它自己的文件夹，不会放进你打开的文件夹。
 

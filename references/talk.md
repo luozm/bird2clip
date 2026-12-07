@@ -78,7 +78,7 @@ says so (`develop:`), the proposal's first line is "**Picture:** camera JPEGs, q
 the open-source tool Bird2Clip reads RAWs with doesn't know this camera's RAW format yet, so it needs
 Adobe's free DNG Converter first; say if you want it)". If they do:
 
-> The converter turns a copy of each RAW into DNG, a format that tool reads; your photos stay as they are.
+> The converter turns a copy of each RAW into DNG, a format Bird2Clip reads; your photos stay as they are.
 >
 > 1. Open helpx.adobe.com/camera-raw/using/adobe-dng-converter.html and download it for macOS.
 > 2. Open the downloaded file and follow its steps; it goes into Applications. It asks for your
