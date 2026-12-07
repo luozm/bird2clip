@@ -95,7 +95,7 @@ Claude can write either for you: ask it to *"write a Bird2Clip camera report"*.
 ## Credits and licence
 
 Built on RIFE, Ultralytics YOLO11, RawNIND (published by darktable), LibRaw and rawpy, FFmpeg,
-ffmpeg-skill and ExifTool; licences in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+ffmpeg-skill and ExifTool, with bird names from eBird; licences in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 The code is AGPL-3.0, because the bird detector it runs is. All photos and videos in this repository
 are © 2026 Zhimeng Luo, all rights reserved, and not covered by the software licence.
 

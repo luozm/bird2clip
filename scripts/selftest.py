@@ -42,6 +42,11 @@ Uninstall (setup.sh --uninstall), in a made-up home folder:
 Own Python (run.sh), with logging stand-ins for the developer-tools stubs first on the PATH;
 skipped where Bird2Clip's Python is not installed, as on CI, and dev/release.sh refuses a skip:
 17. scripts run on Bird2Clip's own Python and run none of them.
+Bird names (names.py), on eBird's list and made-up Macs:
+18. a bird is named as eBird names it, whatever spelling or old name it is given by;
+19. a name since split, or two names of different species, give the candidates, never one
+    picked; a name not in the list is never made up;
+20. names come in the languages the user reads, and the user's choice is kept.
 Each need is checked once, at the cheapest level that proves it.
 Writes only to a temporary folder. Exit 0 when none fails.
 """
@@ -349,13 +354,63 @@ def python_checks(tmp: Path) -> list:
              f"exit {[r.returncode for r in runs]}; called: {[c[:40] for c in called] or 'none'}")]
 
 
+def names_checks(tmp: Path) -> list:
+    sys.path.insert(0, str(HERE))
+    import names as N
+    book = N.Names(N.load())
+
+    def named(given: str, form: str = "en+zh") -> str:
+        r = book.look(given)
+        return N.show(book.birds[r["bird"]], form)[0] if "bird" in r else f"{r['why']}: {len(r['candidates'])}"
+
+    said = {g: named(g) for g in ["Snail Kite", "snail kite", "Rostrhamus sociabilis", "食螺鸢",
+                                  "Everglade Kite / Rostrhamus sociabilis", "Grey Heron", "Black-crowned Night-Heron",
+                                  "Annas Hummingbird", "Osprey / Pandion haliaetus haliaetus"]}
+    want = {g: "Snail Kite (食螺鸢)" for g in list(said)[:5]} | {
+        "Grey Heron": "Gray Heron (苍鹭)", "Black-crowned Night-Heron": "Black-crowned Night Heron (夜鹭)",
+        "Annas Hummingbird": "Anna's Hummingbird (安氏蜂鸟)", "Osprey / Pandion haliaetus haliaetus": "Osprey (鹗)"}
+    forms = [N.show(book.birds[book.look("Snail Kite")["bird"]], f) for f in N.FORMS]
+    one = (said == want and forms == [("Snail Kite", "Snail Kite"), ("Snail Kite (食螺鸢)", "Snail Kite"),
+                                      ("食螺鸢（Snail Kite）", "食螺鸢")])
+    wrong = {g: v for g, v in said.items() if v != want[g]}
+
+    asks = {g: book.look(g) for g in ["Barn Owl / Tyto alba", "Northern Harrier / Circus cyaneus", "Kingfisher",
+                                      "Everglade Kite", "白头鹰"]}
+    sci = {g: sorted(book.birds[i][0] for i in r.get("candidates", [])) for g, r in asks.items()}
+    two = (all("bird" not in r for r in asks.values())
+           and sci["Barn Owl / Tyto alba"] == ["Tyto alba", "Tyto furcata", "Tyto javanica"]
+           and sci["Northern Harrier / Circus cyaneus"] == ["Circus cyaneus", "Circus hudsonius"]
+           and len(sci["Kingfisher"]) > N.MANY and not sci["Everglade Kite"] and not sci["白头鹰"])
+
+    en_mac = ('(\n    "en-US"\n)', '({ InputSourceKind = "Keyboard Layout"; "KeyboardLayout Name" = "U.S."; })')
+    zh_langs = ('(\n    "en-US",\n    "zh-Hans-US"\n)', en_mac[1])
+    zh_input = (en_mac[0], '({ "Bundle ID" = "com.apple.inputmethod.SCIM"; "Input Mode" = "com.apple.inputmethod.SCIM.ITABC"; })')
+    macs = [N.mac_reads_chinese(*m) for m in (en_mac, zh_langs, zh_input)]
+    picks = [N.language(None, None, None, macs[0]), N.language(None, None, None, macs[2]),
+             N.language(None, None, "zh", macs[0]), N.language("en", None, "zh", macs[1]),
+             N.language(None, "en", "zh", macs[1])]
+    env = {**os.environ, "BIRD2CLIP_MODELS": str(tmp / "share")}
+    cli = [subprocess.run([sys.executable, str(HERE / "names.py"), "Osprey", *extra], capture_output=True, text=True,
+                          env=env).stdout for extra in (["--names", "zh+en"], ["--lang", "en"])]
+    three = (macs[0] is None and "languages" in macs[1] and "input" in macs[2]
+             and [p[0] for p in picks] == ["en", "en+zh", "zh+en", "en", "en"]
+             and cli[1].startswith("鹗（Osprey）") and "your last choice" in cli[1])
+    return [(one, "a bird is named as eBird names it, whatever spelling or old name it is given by",
+             f"wrong: {wrong or 'none'}; forms: {forms}"),
+            (two, "a name since split, or two names of different species, give the candidates; none made up",
+             "; ".join(f"{g}: {v or 'none'}" for g, v in sci.items() if len(v) <= N.MANY)),
+            (three, "names come in the languages the user reads, and the user's choice is kept",
+             f"Macs: {macs}; picks: {[p[0] for p in picks]}; next run: {cli[1].splitlines()[:1]}")]
+
+
 GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("setup", ["setup.sh"], setup_checks, 5),
           ("uninstall", ["setup.sh"], uninstall_checks, 3),
           ("own-python", ["run.sh"], python_checks, 1),
           ("finish", ["finish.py"], finish_checks, 2),
           ("report-words", ["make.py"], words_checks, 1),
-          ("whole-clip", ["make.py"], clip_checks, 2)]
+          ("whole-clip", ["make.py"], clip_checks, 2),
+          ("names", ["names.py"], names_checks, 3)]
 
 
 def reach(entries: list[str]) -> set[str]:
@@ -367,7 +422,7 @@ def reach(entries: list[str]) -> set[str]:
             continue
         seen.add(name)
         text = (HERE / name).read_text()
-        todo += re.findall(r"\b(\w+\.(?:py|sh|txt))\b", text) + [m + ".py" for m in re.findall(r"^\s*(?:from|import)\s+(_\w+)", text, re.M)]
+        todo += re.findall(r"\b(\w+\.(?:py|sh|txt|tsv))\b", text) + [m + ".py" for m in re.findall(r"^\s*(?:from|import)\s+(_\w+)", text, re.M)]
         if "ffmpeg-skill" in text or "FS /" in text:
             paths.add("vendor/")
     return paths | {f"scripts/{n}" for n in seen}

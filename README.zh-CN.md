@@ -14,7 +14,7 @@
 <p align="center">
   <img src="assets/readme/hero_video_zh.webp" width="360" alt="手持拍的美洲雕鸮视频，以及稳定后的同一段">
   &nbsp;
-  <img src="assets/readme/hero_burst_zh.webp" width="360" alt="蜗鸢的连拍原片，以及跟拍后的成片">
+  <img src="assets/readme/hero_burst_zh.webp" width="360" alt="食螺鸢的连拍原片，以及跟拍后的成片">
 </p>
 <p align="center"><b>手持视频 → 稳稳的短片</b> &nbsp;·&nbsp; <b>RAW 连拍 → 流畅的短片</b></p>
 
@@ -86,7 +86,7 @@
 ## 致谢和开源许可
 
 Bird2Clip 用到了 RIFE、Ultralytics YOLO11、RawNIND（darktable 发布）、LibRaw 和 rawpy、FFmpeg、
-ffmpeg-skill 和 ExifTool，各自的许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+ffmpeg-skill 和 ExifTool，鸟名来自 eBird，各自的许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 代码采用 AGPL-3.0 许可，因为用到的识鸟模型（YOLO11）是 AGPL-3.0。
 仓库里所有照片和视频 © 2026 Zhimeng Luo，保留所有权利，不在开源许可范围内。
 

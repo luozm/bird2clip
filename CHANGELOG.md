@@ -8,6 +8,8 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 ### New
 - Ask Claude to uninstall Bird2Clip: it removes the skill and everything it installed, after telling you what goes. Your clips stay.
   跟 Claude 说“卸载 Bird2Clip”：先告诉你会删掉什么，再删掉技能和它装的所有东西。你的片子留着。
+- Birds are called by their eBird names, the ones Merlin shows, never a translation of Claude's own: in English, or with the Chinese name if you read Chinese. You choose, and you confirm the bird before its name goes on a folder.
+  鸟名一律用 eBird 的叫法，和 Merlin 里一样，Claude 不再自己翻译：英文，或者你读中文就加上中文名，可以自己选。鸟种由你确认后，才用来给文件夹起名。
 
 ### Fixed
 - No window asking to install Apple's developer tools: Bird2Clip brings its own Python and never builds anything on your Mac.
@@ -21,6 +23,7 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ### Small
 - The size given before installing is the space the tools take on your Mac, about 1.1 GB, where it said 1.9 GB.
+- The guide calls the Snail Kite 食螺鸢 in Chinese, its eBird name, where it said 蜗鸢.
 
 ## v0.3.0 · 2026-12-06
 

@@ -40,5 +40,5 @@ The steps are in [LAUNCH.md](LAUNCH.md); each run goes in [TRIALS.md](TRIALS.md)
 |---|---|---|
 | Install to first clip on a Mac without the tools | — | the clean-Mac test |
 | A photographer who doesn't code | once, v0.2.0: a second account on a Mac whose Homebrew another account owns (TRIALS.md) | on their own Mac |
-| What the user sees while a clip is made | phone app: no output of a running command, in the foreground or the background (TRIALS.md) | desktop Code tab and VS Code: live output in the chat and the background-tasks pane; whether the desktop shows the question dialog; whether a new conversation opens Bird2Clip from a photo alone |
+| What the user sees while a clip is made | phone app: no output of a running command, in the foreground or the background (TRIALS.md) | whether the desktop app shows the question dialog; whether a new conversation opens Bird2Clip from a photo alone |
 | Windows | — | everything |

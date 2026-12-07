@@ -58,6 +58,8 @@ A birder who doesn't code, ideally on Pro and with a camera other than a Sony A7
   it to the phone. Note every word they didn't understand.
 - Afterwards, ask whether they remember being shown settings they could change, and which. The
   first outside tester did not: the list read as a suggestion.
+- Ask whether the bird's name was right, and in the language they wanted (an English-speaking
+  tester may still want the Chinese name).
 
 ## 3. Before posting
 

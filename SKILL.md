@@ -13,8 +13,8 @@ flags. One plain command with its full path (no `cd`, `&&`, `;` or variables in 
 user's permission covers it.
 
 Paths: `WORK` = the session scratchpad; `OUT` = `~/Movies/RedNote/<YYYY-MM-DD>-<place>-<species>/`
-(date and place from the source folder's name). Source folders are the photo library: read from
-them, write only to `WORK` and `OUT`. ffmpeg-skill's tools write beside their input without `-o`: always give it.
+(date and place from the source folder's name; the bird as names.py gives it, once confirmed).
+Source folders are the photo library: read from them, write only to `WORK` and `OUT`. ffmpeg-skill's tools write beside their input without `-o`: always give it.
 
 ## Setup (Apple Silicon Mac)
 
@@ -46,7 +46,8 @@ landing, spread wings), **3:4** for an upright perched bird.
 - **Not offered**: joining bursts into one clip (seconds apart, so a cut jumps: the user arranges
   clips in RedNote); filling pauses over about 0.1 s in flight.
 
-Name the species as your read; the user confirms it. Music goes in through the app's library.
+Name the species as `sh BC/run.sh names.py "English / Latin"` prints it (eBird's, never your own
+translation; `--lang zh` if the user writes Chinese), for the user to confirm; its last line is a setting. Music goes in through the app's library.
 
 ## 2. Make each clip
 

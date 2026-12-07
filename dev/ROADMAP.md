@@ -104,8 +104,8 @@
    - a developer.
    What a photographer needs and the guide lacks (what is tested, limits, which model) moves into
    the guide or references/; then the READMEs can leave the install bundle (`.gitattributes`).
-5. **What the outside test asks for** (TRIALS.md, v0.2.0's outside tester; decided with the owner
-   2026-12-06). Bird2Clip should work like a video editing tool that keeps the photographer in
+5. **What the outside test asks for** (TRIALS.md: v0.2.0's outside tester, and v0.3.0 from a fresh
+   account; decided with the owner 2026-12-06). Bird2Clip should work like a video editing tool that keeps the photographer in
    control, not like a chat. Before building, the choices go into DECISIONS.md, first the defaults
    that can cut a wing tip or drop photos.
    - **Check before making.** Before the settings, one quick pass with no developing (the camera's
@@ -113,7 +113,10 @@
      fill; "these may work better as stills"); from one search for the bird in every frame, the bird
      cut by the photo's edge, the bird crossing more of the photo than the window can follow, frames
      with no bird (a video sampled through its length), spread wings wider than the window; a flock
-     or a panning camera; whether 1440 leaves the lock room. The same pass estimates the time step
+     or a panning camera; whether 1440 leaves the lock room (it fell to 1080 unasked); a bird the
+     detector misses (a small owl). A video is looked at by one command, as bursts.py list --sheet
+     does for bursts: frames through its length with their times and whether a bird was found, its
+     frame grab right for limited-range video (Claude's own grab failed on one). The same pass estimates the time step
      by step, tuned by this Mac's own times from earlier runs; the docs give no timings. Problems
      found: stop and show them with the settings. None found and the request says what it wants:
      "checked, nothing found", and go. None found and nothing asked: stop at the settings.
@@ -124,7 +127,11 @@
      A perched video the bird leaves: keep the part with the bird; or all of it; or follow. A flock
      or a panning camera: by default the camera's own pan smoothed (shake out, pan kept, a little
      cropped); or as shot; or follow one bird. Under 15 fps in flight: as shot, or not at all. The
-     report's "bird whole" no longer counts a bird cut short by the photo's edge.
+     report's "bird whole" no longer counts a bird cut short by the photo's edge. A bird the
+     detector misses: the point Claude would use, marked on the frame, shown with the settings; that
+     point, another, or stop. Today make.py's stop and SKILL.md tell Claude to give `--bird` itself,
+     and it remade without a word: both change, the report says the point was given by hand, and a
+     made-up clip with no bird proves the stop asks.
    - **Follow the body or the whole box?** Measure first, on the osprey and the landing, how far each
      centre jumps from frame to frame; change only if the body is clearly steadier and the landing
      no worse.
@@ -132,13 +139,17 @@
      wings: the whole bird in every frame), and the landing clip played backward to watch the
      window move ahead of the bird. Until a real one is run, say take-offs are untested.
    - **Settings as a menu:** Claude Code's question dialog, titled "Bird2Clip · settings for this
-     clip": problems first, then the two or three settings most likely changed, the rest listed as
+     clip": the bird as names.py names it, to confirm (built: eBird's names, DECISIONS.md); problems first, then the two or three settings most likely changed, the rest listed as
      defaults. Several bursts at once: shared settings asked once, a burst with a problem on its own.
      Where the dialog does not show, a numbered table. Settings the user changed are kept on the Mac
      and offered next time as "your last choice".
    - **Three messages per clip, always alike:** settings; start (about how long, a notification when
      done); result (the file, where it is in Finder's words with the folder opened, what was done,
      what to watch).
+   - **The progress page stays,** the start of the set and review page (7): one page per conversation,
+     each clip added to it, never a new tab (each job opened one, the old ones left open). It shows the
+     three messages from the file make.py writes the report from, so page and chat say the same;
+     while Claude waits for an answer, the page says to answer in the chat.
    - **One preview per clip,** cropped to what it shows, opened with a line on what it is, and the
      user asked to look and confirm it is the bird they meant.
    - **Folders and versions:** clips go to Movies/Bird2Clip; a remake keeps its number and adds -v2,
@@ -148,11 +159,8 @@
      conversation ("use Bird2Clip to make a clip", then drag the files in).
    - **What Bird2Clip cannot do:** say so, say exactly how Claude would do it by hand and that the
      checks will not run; only on a yes; the file marked unchecked; offer to report the need.
-   - **Still open, tests first:** does a running command's output show live in the desktop app's Code
-     tab and in VS Code, in the chat and in the background-tasks pane (the phone shows neither,
-     TRIALS.md)? Does the desktop app show the question dialog? Then choose between the progress page
-     as a setting, off by default, and progress printed as it runs. Before the docs give the
-     new-conversation line, try a new conversation with a photo alone and with that sentence.
+   - **Still open, tests first:** does the desktop app show the question dialog? Before the docs give
+     the new-conversation line, try a new conversation with a photo alone and with that sentence.
    - Prove: made-up clips for each check and for dropping photos (the self-test has no burst yet);
      the osprey, the landing and both flock clips for the window; LAUNCH.md asks the next tester
      about the settings.

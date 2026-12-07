@@ -1,0 +1,100 @@
+#!/usr/bin/env python3
+"""Make scripts/names.tsv, the bird names Bird2Clip shows, from eBird's published file of all
+common names. Once a year, after eBird's taxonomy update (late October).
+
+  python3 dev/names.py FILE.xlsx
+
+FILE.xlsx: "Download all common names" on https://support.ebird.org/support/solutions/articles/48000804865
+(in 2026 a Box link; https://cornell.box.com/shared/static/ID downloads it). Its Fleshed tab holds
+the names as eBird and Merlin show them. Keeps species only: scientific, English and Simplified
+Chinese names, in eBird's order, under the citation eBird asks for. Prints how many species, how
+many have a Chinese name, and what changed against the list it replaces. Standard library only:
+an .xlsx is zipped XML.
+"""
+from __future__ import annotations
+
+import re
+import sys
+import zipfile
+from datetime import date
+from pathlib import Path
+from xml.etree.ElementTree import iterparse
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "scripts/names.tsv"
+NS = "{http://schemas.openxmlformats.org/spreadsheetml/2006/main}"
+PAGE = "https://support.ebird.org/support/solutions/articles/48000804865"
+COLUMNS = {"sci_name": "scientific", "primary_com_name": "English", "Chinese, Simple": "Chinese"}
+
+
+def sheet(z: zipfile.ZipFile, name: str) -> str:
+    wb, rels = z.read("xl/workbook.xml").decode(), z.read("xl/_rels/workbook.xml.rels").decode()
+    rid = re.search(rf'<sheet [^>]*name="{re.escape(name)}"[^>]*r:id="([^"]+)"', wb)
+    if not rid:
+        sys.exit(f"error: no {name} tab: eBird changed the file; read it and update dev/names.py")
+    target = re.search(rf'<Relationship [^>]*Id="{rid.group(1)}"[^>]*Target="([^"]+)"', rels) or \
+        re.search(rf'<Relationship [^>]*Target="([^"]+)"[^>]*Id="{rid.group(1)}"', rels)
+    return "xl/" + target.group(1)
+
+
+def rows(z: zipfile.ZipFile, name: str):
+    """Each row of a tab as {column header: value}."""
+    shared = []
+    for _, el in iterparse(z.open("xl/sharedStrings.xml")):
+        if el.tag == NS + "si":
+            shared.append("".join(t.text or "" for t in el.iter(NS + "t")))
+            el.clear()
+    header = None
+    for _, el in iterparse(z.open(sheet(z, name))):
+        if el.tag != NS + "row":
+            continue
+        cells = {}
+        for c in el.iter(NS + "c"):
+            v = c.find(NS + "v")
+            text = shared[int(v.text)] if v is not None and c.get("t") == "s" else \
+                v.text if v is not None else "".join(t.text or "" for t in c.iter(NS + "t"))
+            cells[re.match(r"[A-Z]+", c.get("r")).group()] = (text or "").strip()
+        el.clear()
+        if header is None:
+            header = cells
+            missing = [h for h in [*COLUMNS, "category", "authority_ver"] if h not in header.values()]
+            if missing:
+                sys.exit(f"error: no {', '.join(missing)} column in {name}: eBird changed the file; update dev/names.py")
+            continue
+        yield {header[k]: v for k, v in cells.items() if k in header}
+
+
+def main() -> None:
+    if len(sys.argv) != 2 or not sys.argv[1].endswith(".xlsx"):
+        sys.exit(__doc__)
+    z = zipfile.ZipFile(sys.argv[1])
+    made = re.search(r"<dcterms:created[^>]*>(\d{4}-\d\d-\d\d)", z.read("docProps/core.xml").decode())
+    day = date.fromisoformat(made.group(1)).strftime("%-d %b %Y") if made else "unknown date"
+    species, version = [], None
+    for r in rows(z, "Fleshed"):
+        if r.get("category") == "species":
+            version = version or r.get("authority_ver")
+            zh = r.get("Chinese, Simple", "")
+            species.append((r["sci_name"], r["primary_com_name"], zh if re.search(r"[一-鿿]", zh) else ""))
+    if len(species) < 10000:
+        sys.exit(f"error: only {len(species)} species: not the whole list")
+    old = {}
+    if OUT.exists():
+        for line in OUT.read_text().splitlines():
+            if line and not line.startswith("#"):
+                s, e, c = line.split("\t")
+                old[s] = (e, c)
+    head = [f"# eBird. {version}. The eBird/Clements checklist of Birds of the World: v{version} alternate common "
+            f"names, version {day}. Downloaded from {PAGE}",
+            "# Made by dev/names.py: scientific, English, Chinese (Simplified) name of each species, in eBird's order."]
+    OUT.write_text("\n".join(head + ["\t".join(s) for s in species]) + "\n")
+    new = {s: (e, c) for s, e, c in species}
+    print(f"{len(species)} species (eBird v{version}, {day}); {sum(1 for *_, c in species if c)} with a Chinese name")
+    if old:
+        print(f"added {len(new.keys() - old.keys())}, gone {len(old.keys() - new.keys())}, "
+              f"renamed {sum(1 for s in new.keys() & old.keys() if new[s] != old[s])}")
+    print(f"wrote {OUT.relative_to(ROOT)}")
+
+
+if __name__ == "__main__":
+    main()

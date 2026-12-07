@@ -11,6 +11,7 @@ not covered by the software licence.
 | Part | Licence | Where |
 |---|---|---|
 | ffmpeg-skill 4.37.3, © 2026 kajisho5 | MIT | `vendor/ffmpeg-skill/` (its LICENSE is kept there) |
+| Bird names: the eBird/Clements checklist's alternate common names, v2026, Cornell Lab of Ornithology | A free download; no licence stated, so cited as eBird asks: eBird. 2026. The eBird/Clements checklist of Birds of the World: v2026 alternate common names, version 27 Oct 2026. Downloaded from https://support.ebird.org/support/solutions/articles/48000804865 | `scripts/names.tsv` (scientific, English and Simplified Chinese names only) |
 
 ## Downloaded on first use, not included
 

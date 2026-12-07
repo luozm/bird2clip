@@ -27,6 +27,21 @@ Add an entry when you make a choice the next person might undo without knowing w
   median read a 40 fps camera that records time to 10 ms as 30 fps and dropped a quarter of the frames.
 - **Species and flying or perched come from the agent looking at a sheet of bird crops.** Measured
   motion could not tell flying from perched (the two groups overlap), so no threshold guesses it.
+- **Bird2Clip does not identify birds, and shows only eBird's names for them.** The agent names the
+  bird from its look, in English and Latin; `names.py` gives eBird's name from `names.tsv`, and the
+  user confirms it before it names a folder. No identification model: Bird2Clip makes clips, and a
+  name only has to be right and easy to check (the owner, 2026-12). The agent's own Chinese for a
+  Snail Kite was a word-for-word translation (蜗鸢; eBird and 懂鸟: 食螺鸢), and names move: Barn Owl
+  is three species now, and Circus cyaneus no longer means the American harrier. So both names are
+  looked up, and a split or a disagreement lists the candidates instead of picking one.
+- **eBird's list, shipped with the skill, not fetched.** Photographers check names in eBird and
+  Merlin, which show these; it is redone each year with eBird's taxonomy (懂鸟 still shows IOC 14.1),
+  and in its 2026 list every species has a Simplified Chinese name. Shipped, it works offline, is the same
+  on every Mac, and the self-test reads it. It comes from eBird's published download, cited as eBird asks.
+- **Names in the languages the user reads:** English; Chinese first when the user writes Chinese;
+  English with Chinese when the Mac lists Chinese or has a Chinese input method. The first outside
+  tester wrote only English and still wanted the Chinese name; an American needs none. A choice the
+  user makes is kept on the Mac.
 - **The detector is Ultralytics YOLO11 (yolo11l-seg, AGPL-3.0), pinned, installed by uv on first use,
   run offline with usage reporting off.** It is the same model the skill used before, so clips look the same.
 - **The skill is AGPL-3.0,** because the detector is, and Ultralytics asks the same of anything that uses
