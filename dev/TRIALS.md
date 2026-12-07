@@ -543,3 +543,22 @@ No places, names or file paths.
   a `Picture:` line with the time for the JPEGs, and a make that would develop those RAWs stops at
   once. The landing checked again without the converter: "Picture: ILCE-7M5's RAWs need Adobe DNG
   Converter, which is not installed", about 2:10 for the JPEGs; with it installed, the RAW and 6:10.
+
+## 2026-12 · after v0.4.0 · Sony A7 V, Nikon Z50 II · the fixes from the fresh-account test, on real material
+
+- The check without Adobe DNG Converter. Osprey: "Ask first: better posted as photos", for the
+  10 fps and for the edge cutting the bird in frames 5 and 15-16; after it, the problems: the last
+  photo cut, at the end, and the frame that can't keep up; "Not offered: slow motion, and skipped
+  frames filled by AI"; about 1:10, for the camera JPEGs; "Picture: NIKON Z50_2's RAWs need Adobe
+  DNG Converter": the Nikon needs it too, so v0.4.0's "Nikon RAWs are read directly" was wrong.
+  Sony landing: no problems, the same Picture line, about 2:10. Owl: as before.
+- A fresh conversation from the command line (Opus 5.5, "/bird2clip 把这组连拍做成短片" with one
+  osprey photo; 10 steps, 50 s): its one message asked only whether to make it: "这组建议当照片发：
+  每秒只有 10 张，做成片会一顿一顿，AI 也补不了；第 5、15、16 张鸟的部分超出照片边缘，在中间，去不掉",
+  "不做，当照片发（默认）" or "照样做", as a list (the command line has no dialog), and the settings
+  after "照样做". It said nothing of the preview; the rule now asks for one line on where it is.
+- The progress page in headless Chrome and in WebKit, Safari's engine: a waiting card with the
+  check's preview, and a made-up clip run beside it. Neither reloaded (a mark set on the page
+  stayed); the new card appeared and went from running to done in place, the preview still shown.
+  The editor's own browser reloads a page whose file changes, so it can't show this.
+- On the made-up 10 fps RAWs, a make with --slow 2 stopped at once.

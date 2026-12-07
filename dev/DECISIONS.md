@@ -74,10 +74,14 @@ Add an entry when you make a choice the next person might undo without knowing w
   hold only from the reports, after waiting for the clips. Bird2Clip is an editing tool, not a chat
   (the owner, 2026-12): a quick pass on small frames finds such problems first, and the photographer
   chooses to change the plan or go ahead. Saying it afterwards is honest, but it is not control.
-- **The settings come in Claude Code's question dialog, titled as settings, problems first.** The
-  same tester read "Here's what I suggest" with choices in brackets as advice, and later did not
-  remember being shown any settings. The desktop app shows the dialog; where it does not show, a
-  numbered table. A setting the user changed is offered again next time.
+- **What the user must decide comes in Claude Code's question dialog; the rest is numbered, one
+  line each, its default only, and "all" lists every option.** The same tester read "Here's what I
+  suggest" with choices in brackets as advice, and later did not remember being shown any settings.
+  On v0.4.0's fresh account Claude never opened the dialog: its own description keeps it for
+  decisions with no sensible default, which a whole settings menu is not. The owner found the list
+  with every alternative in brackets too much at once, and still short of options when read
+  closely; numbers let them point at one (2026-12-07). A setting the user changed is offered again
+  next time, unless the check rules it out, which is said.
 - **A bird that crosses more of the photo than the window can travel: by default a smaller window
   that keeps the body steady,** with how many frames lose a wing tip said first; the whole bird,
   moving, is the other choice. On the 10 fps osprey the head crossed about 65 % of the photo's width
@@ -86,7 +90,9 @@ Add an entry when you make a choice the next person might undo without knowing w
   a known, named cost.
 - **A bird cut by the photo's edge, or missing, at a burst's start or end: those photos are dropped
   by default; in the middle, never.** At the ends it only makes the clip shorter; inside, a dropped
-  photo is a jump, so the clip goes on and the report says where. "Bird whole" counted a bird cut by
+  photo is a jump, so the clip goes on and the report says where. Cut by the edge in the middle, it
+  decides whether to make the clip at all, asked first with a low frame rate (below): it cannot be
+  left out, and the owner judges it may spoil the clip on its own (2026-12-07). "Bird whole" counted a bird cut by
   the photo's edge as whole, which hid the osprey's problem: it no longer does.
 - **A flock, or a camera panning with the birds: by default the camera's own pan, smoothed** (the
   shake out, the pan kept, a little cropped); as shot, or following one bird, are the choices. On a
@@ -95,10 +101,15 @@ Add an entry when you make a choice the next person might undo without knowing w
   shot and the report says so: the measure there threw the window across the photo.
 - **The frame follows the middle of the bird's outline; the box sizes it.** Spread wings swing the
   box's middle; the outline's strays less (lessons.md).
-- **Flight under 15 fps is offered as shot or not at all, with no AI-filled frames.** Smoothed to
+- **Flight under 15 fps is asked about first and alone, "better posted as photos", not made by
+  default; made anyway, it is as shot, with no AI frames: no filling, no slow motion.** Smoothed to
   30 fps, the 10 fps osprey's made frames scored a median 0.085 on the judge, where 0.024 is usual,
-  and six went over its 0.12 line; as shot, it is choppy, and the user hears so before choosing. 15
-  sits between that and 30 fps, which works; a 20 fps flight should place it (TEST-MATERIAL.md).
+  and six went over its 0.12 line; as shot, it is choppy. 15 sits between that and 30 fps, which
+  works; a 20 fps flight should place it (TEST-MATERIAL.md). The owner: the frame rate decides
+  whether to make it at all, the rest is detail, so it comes first, on its own (2026-12-07). On
+  v0.4.0's test, slow motion chosen for an earlier clip was carried onto the 10 fps osprey: 11 of 16
+  made frames were held and three more were broken by eye. It is neither offered nor carried over
+  there, and make.py refuses it.
 - **A dark bird is opened on every clip by default, by the same measure,** not only on developed bursts: camera
   JPEGs and videos go through shadows.py, which chooses the amount as develop.py does (the bird's dark
   tones to 45 of 255) and leaves a bird that is not dark alone; an opened bird is graded with
@@ -224,9 +235,28 @@ Add an entry when you make a choice the next person might undo without knowing w
   page and left the old ones, which read as strange. It shows the settings in Claude's own words
   (make.py --said), waits with the chat after a check, and leaves what was done to the chat, as the
   report's words are not the user's; while a burst is developed and no photo is done yet, it names
-  what it is doing, as nearly a minute at 0 read as stuck (the owner, 2026-12). The owner keeps the page as the start of the set and review page (ROADMAP.md).
-- **A new conversation starts with /bird2clip, once; clips are made in a new conversation after
-  install and after 3 clips.** The outside tester typed /bird2clip three times, unsure whether each
+  what it is doing, as nearly a minute at 0 read as stuck (the owner, 2026-12). It never reloads:
+  every 2 s it reads a small state file and puts in place only the cards that changed. Reloading
+  flashed (the owner), and a page with nothing running had stopped reloading, so on v0.4.0's test
+  each next clip showed only after F5. The check's preview is on its card: Claude had looked at it
+  and said so, and the user never saw it. The owner keeps the page as the start of the set and
+  review page (below, and ROADMAP.md).
+- **Next, the page becomes the workbench, served by a small web server on the user's own Mac;
+  the chat stays for handing over files and talking.** After the files go in, the page holds the
+  preview, the problems, every setting with every option, a start button, the progress, the clip
+  played, and "change and make again"; start begins the clip at once, and Claude hears of it through
+  a command it waits on. The chat way stays for anyone not looking at the page. Why: the user's
+  switching between chat and page (the owner, 2026-12-07), and a menu of many defaults is what a page
+  does well and a chat badly. A page alone cannot reach the conversation: Claude hears only what is
+  typed and what its own commands print, and a browser lets a page neither write files nor run
+  programs. The app's own pages (Artifacts) live on claude.ai, so the preview would be uploaded, and
+  cannot answer into the conversation either. It runs only for this Mac (127.0.0.1) and takes only
+  the choices it offers, never a path or a command.
+- **A new conversation starts with /bird2clip, once; the conversation that installed it goes on
+  to the clips, and a new one is suggested after 3 clips.** v0.4.0's first-time message said both
+  "paste it here" and "start a new conversation": the owner read it as contradictory and stayed, and
+  someone new should not need a step more (the owner, 2026-12-07). It costs little: that
+  conversation read 93 k tokens once installed, where a fresh one starts at 77 k before the skill. The outside tester typed /bird2clip three times, unsure whether each
   clip needed it. A RAW alone, with no words, did not open Bird2Clip in a new conversation (TRIALS.md);
   words did, but which words is a guess, and a tool has one way in: the command, typed once at the
   start, which always opens it (the owner, 2026-12); typed again later, it only reloads the skill.

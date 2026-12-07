@@ -506,6 +506,9 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
         developed = not a.jpeg and not need
         b = work / "burst"
         n_, m_, f_ = row["frames"], row["missed"], row["fps"]
+        if a.slow and a.flying and f_ < _check.SLOW_FLIGHT and not a.check:
+            stop(f"slow motion is not offered in a flight under {_check.SLOW_FLIGHT} fps ({f_:g} here): AI frames break at "
+                 "so wide a gap")
         if a.fill is None:                             # under 15 fps in flight, AI frames break: left as shot
             a.fill, a.fill_auto = fill_default(bool(a.flying), f_), True
         k_ = (30 if 30 % f_ == 0 else f_ * -(-24 // f_)) // f_ if a.perched and f_ < 30 else 1

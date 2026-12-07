@@ -5,13 +5,27 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+### New
+- When a burst is better posted as photos (a flight under 15 frames a second, or the bird cut by the photo's edge in the middle), Claude asks that first, on its own, and by default doesn't make it.
+  一组连拍更适合当照片发时（飞着、每秒不到 15 张，或者鸟在中间几张被照片边缘切到），Claude 先单独问你做不做，默认不做。
+- The settings: what you must decide comes in Claude Code's question box; the rest is one numbered line each with its default, and "all" lists every option.
+  设置：要你拿主意的事放在 Claude Code 的提问框里；其余每项一行、带编号，只写默认的；回“全部”，列出每一项的所有选项。
+- The check's preview is on the progress page, which opens once the check is done.
+  检查的预览图在进度页上，检查完就会打开这个页面。
+
 ### Fixed
 - RAW bursts from a camera that needs Adobe DNG Converter, when it isn't installed, no longer stop with an error before anything is made. Claude says so before making, and you choose: the camera's JPEGs now, or install the converter first.
   相机的 RAW 需要 Adobe DNG Converter、而你还没装时，做片子不会再一开始就报错。Claude 在开始做之前就会说明，由你选：先用相机直出，或者先装 DNG Converter。
+- The progress page no longer flashes: it updates in place, and goes on to the next clip by itself, where you had to reload it.
+  进度页不再闪：只更新变了的部分，下一条开始时也会自己接上，不用再手动刷新。
+- Slow motion is no longer offered, nor carried over from last time, in a flight under 15 frames a second, where AI frames break.
+  飞着、每秒不到 15 张的连拍，不再提供慢动作，也不会沿用上次的慢动作：这个帧率下 AI 补的帧会坏。
 
 ### Small
 - The question before installing names the tools, with how much and into which folder, every time.
-- In Chinese, the progress page's step for following the bird reads as something being done (让画面跟着鸟).
+- In Chinese, following the bird is 画面跟随鸟, and on the progress page a step being done (让画面跟随鸟).
+- After installing, Claude says to send the photos right there; /bird2clip starts a new conversation next time.
+- Once Adobe DNG Converter is installed, Claude no longer brings it up.
 
 ## v0.4.0 · 2026-12-06
 

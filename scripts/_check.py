@@ -124,15 +124,34 @@ def body_ok(r: dict) -> bool:
     return r["tips_lost"] <= r["of"] / 3 and r["enlarged"] <= 1.25
 
 
-def last_choices() -> str | None:
-    """What the user chose last time, other than the defaults (make.py keeps it), to offer again."""
+def last_choices(p: dict | None = None) -> tuple[str, str]:
+    """What the user chose last time, other than the defaults (make.py keeps it), to offer again; and
+    what of it this check rules out, not carried over: in a flight under 15 fps, slow motion and
+    skipped frames filled by AI (AI frames break at so wide a gap)."""
     try:
-        last = json.loads((TOOLS / "settings.json").read_text()).get("last")
+        last = json.loads((TOOLS / "settings.json").read_text()).get("last") or {}
     except (OSError, ValueError):
-        return None
-    if not last:
-        return None
-    return " ".join(k if v is True else f"{k} {v}" for k, v in last.items())
+        last = {}
+    out = {"--slow", "--fill"} if p and p.get("slow") else set()
+    said = lambda d: " ".join(k if v is True else f"{k} {v}" for k, v in d.items())  # noqa: E731
+    return (said({k: v for k, v in last.items() if k not in out}),
+            said({k: v for k, v in last.items() if k in out and (k != "--fill" or v == "on")}))
+
+
+def first_ask(p: dict, names: list[str] | None, unit) -> str | None:
+    """What decides whether a burst is worth making at all, asked alone and first, not making it by
+    default (DECISIONS.md): a flight under 15 fps, choppy as shot, AI frames breaking at that gap;
+    the bird cut by the photo's own edge in the middle, where leaving photos out would make a jump."""
+    why = []
+    if p["slow"]:
+        why.append(f"in flight at {p['slow']:g} frames a second, under {SLOW_FLIGHT}: choppy as shot, and AI frames "
+                   "break at so wide a gap")
+    mid = [say_frames(s, names, unit) for s in p["edge"] if s["where"] == "middle"]
+    if mid:
+        why.append(f"the bird is cut by the photo's edge in the middle: {', '.join(mid)}; leaving them out would make a jump")
+    return ("better posted as photos: " + "; ".join(why) + ". Ask this alone, first, in the question dialog: not making "
+            "it, posted as photos (the default), or making it anyway; only then the problems below and the settings"
+            ) if why else None
 
 
 def drift_room(D: np.ndarray, point: tuple, SW: int, SH: int, W: int, H: int) -> list[int]:
@@ -156,6 +175,8 @@ def lines_of(p: dict, names: list[str] | None, unit, ends: dict, video: bool = F
     small or hidden bird, so where it found none the agent looks at the sheet before saying so."""
     out = []
     for s in p["edge"]:
+        if s["where"] == "middle" and not video:
+            continue                                # asked first, as deciding whether to make it at all
         at, them = say_frames(s, names, unit), "them" if s["last"] > s["first"] else "it"
         out.append(f"the bird is cut by the photo's edge: {at}, in the middle: kept, as leaving it out would make a jump; "
                    "the report says where" if s["where"] == "middle" else
@@ -174,10 +195,6 @@ def lines_of(p: dict, names: list[str] | None, unit, ends: dict, video: bool = F
                    "and the report says where" if s["where"] == "middle" else
                    f"the detector found no bird: {at}, at the {s['where']}: look at the sheet; if it is not there, "
                    f"leave {them} out ({ends[s['where']](s)}), or keep {them}")
-    if p["slow"]:
-        out.append(f"in flight at {p['slow']:g} frames a second, under {SLOW_FLIGHT}: choppy as shot, and AI frames break "
-                   "at so wide a gap, so skipped frames stay as shot: make it so, or not at all (these may work better "
-                   "posted as photos)")
     if p.get("wide"):
         s = dict(first=p["wide"][0], last=p["wide"][-1])
         out.append(f"spread wings wider than the frame in {len(p['wide'])} of {p['found']} {'moments' if video else 'frames'} "
@@ -209,9 +226,9 @@ def estimate(planned: list[tuple]) -> str:
 
 
 GREEN, RED = (40, 200, 60), (230, 30, 30)
-SHEET = ("the user's preview: the bird large on top, every frame below; green: the bird found; red: cut by the photo's "
-         "edge; no box: the detector missed it there, shown large where it was in the nearest frame (look before saying "
-         "it isn't there)")
+SHEET = ("the user's preview, on the progress page, which the check opens: the bird large on top, every frame below; "
+         "green: the bird found; red: cut by the photo's edge; no box: the detector missed it there, shown large where it "
+         "was in the nearest frame (look before saying it isn't there)")
 BIG, LARGE = 4, 1568 // 2   # the bird large in up to 4 frames, 2 a row; one source pixel shown at most 1.5x
 
 
@@ -390,10 +407,18 @@ def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned
            f"{row['missed']} missed; {SW}x{SH}",
            f"Bird: found in {p['found']} of {p['frames']} frames"]
     probs = lines_of(p, names, lambda i: f"frame {i + 1}", ends)
-    out += ["Problems (tell the user before the settings, each with its choices):"] + [f"- {x}" for x in probs] if probs \
-        else ["Problems: none found"]
-    if (last := last_choices()):
+    if (ask := first_ask(p, names, lambda i: f"frame {i + 1}")):
+        out.append(f"Ask first: {ask}")
+    out += ["Problems (in the question dialog, each with its choices, the default first):"] + [f"- {x}" for x in probs] \
+        if probs else ["Problems: none found"]
+    if p["slow"]:
+        out.append(f"Not offered: slow motion, and skipped frames filled by AI (in flight under {SLOW_FLIGHT} fps, AI frames "
+                   "break at so wide a gap): list them as not for this burst, saying why")
+    last, dropped = last_choices(p)
+    if last:
         out.append(f"Last time the user chose: {last} (offer them as their last choice)")
+    if dropped:
+        out.append(f"Not carried over from last time: {dropped} (ruled out above: say so in a few words)")
     out.append(f"Time: {estimate(planned)}")
     labels = [f"{i + 1} {n[-4:]}" for i, n in enumerate(names)]
     out.append(f"Sheet: {sheet(jpegs, doc['boxes'], labels, check / 'sheet.jpg')} ({SHEET})")
@@ -524,11 +549,11 @@ def video(a, src: Path, info: dict, work: Path, planned: list, size_of, run, sto
                              + (f"{fits} leaves room (--short {fits}), or keep {min(sizes[0])} with those seconds slipping"
                                 if fits else "no size leaves room: by default the camera's own pan kept, its shake out "
                                 "(--frame pan); or the part that fits (--from/--to); or follow the bird (--flying)"))
-    out += ["Problems (tell the user before the settings, each with its choices):"] + [f"- {x}" for x in probs] if probs \
-        else ["Problems: none found"]
+    out += ["Problems (in the question dialog, each with its choices, the default first):"] + [f"- {x}" for x in probs] \
+        if probs else ["Problems: none found"]
     if point_pic:
         out.append(f"Bird point: {point_pic} (the circle): show it to the user and ask, this point, another, or stop")
-    if (last := last_choices()):
+    if (last := last_choices()[0]):
         out.append(f"Last time the user chose: {last} (offer them as their last choice)")
     out.append(f"Time: {estimate(planned)}")
     part = lambda i, r: video_part(src, ts[i], SW, SH, r, check / f"large-{i + 1}.jpg")

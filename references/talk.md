@@ -27,10 +27,11 @@ Unasked, once the tools are in (or when someone new asks what it does):
 >
 > When Claude Code asks to run one of Bird2Clip's tools, you can pick the choice that stops it
 > asking again; anything else still asks.
+>
+> Next time, in a new conversation: type /bird2clip, then send the photos or video.
 
 When setup's `ready:` names Adobe DNG Converter, end it with: "Your Adobe DNG Converter is there,
-so RAWs that need it can be developed too." Right after installing, end with: "Make your clips in a
-new conversation: quicker, and less usage. There, type /bird2clip, then drag the photos or video in."
+so RAWs that need it can be developed too."
 
 Open the guide page only if they want examples.
 
@@ -38,59 +39,67 @@ Open the guide page only if they want examples.
 
 Each clip gets three messages, always alike: this menu, the start, and the result.
 
-First the preview: open the check's sheet with one line on what it shows ("Burst 2: the bird large on
-top, every photo small below; the green box is the bird I'll follow. Is that the bird you meant?").
+The preview is on the progress page, which the check opens, on the clip's card. One line on what it
+shows, and whether it is the bird they meant ("Burst 2, on the progress page: the bird large on top,
+every photo small below; the green box is the bird I'll follow. Is that the bird you meant?"). Never
+say you have looked at it for them.
 
-Then the menu, in Claude Code's question dialog. Its first question opens with "Bird2Clip · settings
-for this clip"; at most four questions, in this order:
-1. each problem the check found, its choices as the options, the default first;
-2. the bird, to confirm, when you named it ("Snail Kite (食螺鸢)?" yes / another bird);
-3. the one or two settings most often changed: shape and size, slow motion, RAW or camera JPEGs.
+When the check has `Ask first:`, ask that alone, first, in Claude Code's question dialog, with only
+where the preview is ("the photos it means are on the progress page"):
 
-Just above the dialog, the rest as usual, each with its default; they change any by typing their
-own answer in the dialog. A setting they changed last time (the check's `Last time`) comes first, marked "your last
-choice". Several bursts: what they share is asked once; a burst with a problem gets its own
-question. Where the dialog doesn't show, the same as a numbered list, answered by number:
+> **Better posted as photos:** only 10 frames a second, so a clip would stutter, and AI can't fill
+> it in; in photos 5, 15 and 16 the photo's edge cuts the bird, in the middle, so they can't be left out.
+> ○ Don't make it, post the photos (default)　○ Make it anyway
 
-> 3 bursts, the preview is open: snail kites, I think? Two in flight, one perched. One clip each.
->
-> **Checked beforehand,** one thing to decide:
-> 1. The second burst's last photo: **part of the bird is outside the photo.** Leave out the last
->    photo (or keep it).
->
-> **Bird2Clip · settings for these clips** (a number to change one):
-> 2. **Picture:** from the RAW, normal noise reduction (or lighter, stronger, or camera JPEGs: quick, no noise reduction)
-> 3. **Framing:** the camera follows the flying ones, the perched one held steady; 4:3 flying, 3:4 perched, 1440 (or 9:16, 1080)
-> 4. **Dark bird:** brightened, measured per clip (or softer, or off)
-> 5. **Saturation:** +15 % (or none, or more)
-> 6. **Contrast:** none, it would darken the brightened bird (or +12 %)
-> 7. **Skipped frames:** filled by AI, each checked, bad ones swapped for real (or left as repeats)
-> 8. **Perched burst:** smoothed 5 → 30 frames a second by AI, each checked (or as shot)
-> 9. **Slow motion:** off (or 2x)
-> 10. **Sound:** off, music in the app (or keep)
->
-> About 15 minutes for the three. OK?
+On "make it anyway", the menu. What they must decide goes in the question dialog, at most four
+questions, the default first, the first headed "Bird2Clip · settings for this clip": each of the
+check's `Problems:`, its choices as the options; Adobe DNG Converter, when the check's `Picture:`
+says so (below); the bird, to confirm, when you named it ("Snail Kite (食螺鸢)?" yes / another
+bird). Just above the dialog, the rest, one line each, numbered, the default only:
 
-The check's problems come first, in terms.md's words, each with its choices. "The bird isn't found
-in these" only after you have looked at its sheet and the bird really isn't there. With none:
-"Checked beforehand: no problems found." With none, and a request that already says what they want,
-don't stop: the settings as a statement, and start. When it circled where the bird is, open that picture and
-ask "Is the circled one your bird?"; nothing is made before a yes. Say the time its `Time:` gives.
-Where a problem's default is a framing (the body in the middle, or the camera's pan with its shake
-out), say what it costs, as the check gives it: a wing tip cut in some photos, a little cropped.
+> The rest as default (a number to change one; "all" for every option):
+> 1. **Framing:** the camera follows the bird, 4:3
+> 2. **Size:** 1440
+> 3. **Dark bird:** brightened, measured per clip
+> 4. **Saturation:** +15 %
+> 5. **Contrast:** none, it would darken the brightened bird
+> 6. **Skipped frames:** 11 filled by AI, each checked
+> 7. **Slow motion:** off
+> 8. **Sound:** off, music in the app
 
-Contrast differs by clip: a bird not brightened gets "**Contrast:** +12 %, more depth (or none)".
-A video gets one more line: "**Place and time filmed:** left out, so a nest stays hidden (or kept)".
-A flight under 15 frames a second: "**Skipped frames:** left as they are, as AI frames break at
-this rate" (filling not offered). Leave out lines that don't apply. If they change one, say what else it
-touches (camera JPEGs still get the brightening).
+On "all", the same lines with every other choice in brackets, none left out (SKILL.md's flags, in
+terms.md's words). Nothing to decide: no dialog, the numbered lines, then "Start?"; and when the
+request already says what they want, don't stop: the settings as a statement, and start. Where the
+dialog doesn't show, its questions lead the numbered list. Several bursts: what they share is asked
+once; a burst with a problem gets its own question.
+
+A setting they changed last time (the check's `Last time`) is on its line, marked "your last
+choice". `Not carried over`: one line why ("Last time: 2x slow motion; not this time, as AI frames
+break at this frame rate"). `Not offered`: on its line, "not for this burst", and why ("**Slow
+motion:** not for this burst, as AI frames break at this rate").
+
+The check's problems in terms.md's words. "The bird isn't found in these" only after you have looked
+at its sheet and the bird really isn't there. With none: "Checked beforehand: no problems found."
+When it circled where the bird is, open that picture and ask "Is the circled one your bird?";
+nothing is made before a yes. Say the time its `Time:` gives. Where a problem's default is a
+framing (the body in the middle, or the camera's pan with its shake out), say what it costs, as the
+check gives it: a wing tip cut in some photos, a little cropped.
+
+Contrast differs by clip: a bird not brightened gets "**Contrast:** +12 %, more depth". A video gets
+one more line: "**Place and time filmed:** left out, so a nest stays hidden". A perched burst:
+"**Perched burst:** smoothed 5 → 30 frames a second by AI, each checked". Leave out lines that
+don't apply. If they change one, say what else it touches (camera JPEGs still get the brightening).
 
 ## Adobe DNG Converter
 
-Some cameras' RAWs can be developed only through Adobe's free DNG Converter. When the check
-(`Picture:`) or `bursts.py list` (`develop:`) says so, the menu's first setting is "**Picture:** camera JPEGs, quick (or from the RAW:
-the open-source tool Bird2Clip reads RAWs with doesn't know this camera's RAW format yet, so it needs
-Adobe's free DNG Converter first; say if you want it)". If they do:
+Some cameras' RAWs can be developed only through Adobe's free DNG Converter. When the check's
+`Picture:` (or `bursts.py list`'s `develop:`) says so, it goes in the question dialog:
+
+> **This camera's RAWs need Adobe's free DNG Converter first** (the open-source tool Bird2Clip
+> reads RAWs with doesn't know this camera's RAW format yet).
+> ○ Camera JPEGs for now (default)　○ Install DNG Converter first
+
+If they install it:
 
 > The converter turns a copy of each RAW into DNG, a format Bird2Clip reads; your photos stay as they are.
 >
@@ -100,7 +109,8 @@ Adobe's free DNG Converter first; say if you want it)". If they do:
 > 3. Say "done", and I'll check that I can see it.
 
 On "done", run setup.sh: when its `ready:` names Adobe DNG Converter, say "Found it: this one will
-be developed from the RAW" and go on; if not, ask whether it is in Applications.
+be developed from the RAW" and go on; if not, ask whether it is in Applications. Once it is there,
+don't bring it up again, nor which cameras' RAWs can or can't be read directly.
 
 ## Before a long run
 
@@ -128,7 +138,7 @@ where it is, as above, and `open -R` it. When the frame was set where they point
 ## A new conversation
 
 One way to start, always the same: a new conversation begins with /bird2clip, then the photos or
-video; in the same conversation, the next files need nothing more. After 3 clips, when they bring
+video; in the same conversation, the one that installed it too, the next files need nothing more. After 3 clips, when they bring
 new material, once: "A new conversation would be quicker, and less usage. Start one? (There, type
 /bird2clip, then drag the files in.)" On a no, it is not asked again here. (Each step rereads the
 whole conversation: DECISIONS.md.)

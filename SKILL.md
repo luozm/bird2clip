@@ -27,8 +27,8 @@ Talk as [references/talk.md](references/talk.md) says (Chinese: [references/zh.m
 in the user's language and [terms.md](references/terms.md)'s words: no tool names; Finder（访达）. Every reply ends with what happens next or the
 one thing to answer. Someone new: its "first time" message, which shows how to give you photos.
 Before any work, say what this skill can do with what they gave and let them choose. What the
-request leaves open goes into the settings menu (talk.md: Claude Code's question dialog, else a
-numbered table); what it already answers, don't ask again. Shape per clip: **4:3** for wide action
+request leaves open goes into the settings menu (talk.md: what they must decide in the question dialog,
+the rest numbered); what it already answers, don't ask again. Shape per clip: **4:3** for wide action
 (flight, a landing, spread wings), **3:4** for an upright perched bird. Something it can't do: talk.md's "can't do".
 
 - **A video**: hold a perched bird tripod-still, or follow a flying bird with a smooth virtual
@@ -56,21 +56,21 @@ The light way: one photo from each burst they want, a folder holding only those 
    species, and flying, perched or mixed. A `develop:` line (the check's `Picture:`): those RAWs as camera
    JPEGs, the converter offered (talk.md). Canon RAWs: camera JPEGs (developing them is untested).
 2. **Check first**, each clip: the command below with `--check` for `-o` (a video: neither `--flying`
-   nor `--perched` until you have seen its sheet). Open its sheet as the preview: is this the bird they
-   meant? Its `Problems:` lead the menu, each with its choices; where the detector found no bird, look
-   first. `Last time`: offered as their last choice. `Time:` is how long to say; `Check:` has the day shot. A `Bird point:` circle: show it, ask, then make.
+   nor `--perched` until you have seen its sheet). Its sheet is the preview, on the progress page it opens:
+   is this the bird they meant? `Ask first:` alone, before anything; its `Problems:` lead the menu, each with
+   its choices; where the detector found no bird, look first. `Last time`, `Not carried over`, `Not offered`: talk.md. `Time:` is how long to say; `Check:` has the day shot. A `Bird point:` circle: show it, ask, then make.
 3. **Each clip**, numbered in `OUT` in the order shot, one command (10-minute timeout): `sh BC/run.sh make.py SRC --flying -o OUT/<n>-<bird>-<what>.mp4 --work WORK/<n>` (`<bird>`: names.py's
    file name, once confirmed; `<what>`: flight, landing, perched...; a remake: the same `-o`, saved as -v2). It makes
-   the folders, opens the session's one progress page and notifies when done (Chinese: `--lang zh`;
+   the folders, opens the session's one progress page if the check didn't, and notifies when done (Chinese: `--lang zh`;
    `--said "..."`: the settings as you told them, in their words, shown on the page).
    - SRC: the photo the user gave (it stands for its burst), the folder, or the video. `--perched`: held still (a 5 fps burst smoothed to 30 fps).
    - Every step that changes the look is a setting the user sees in the menu, with its
      default and how to turn it off (talk.md), never applied unsaid: `--jpeg` (camera JPEGs, no
      noise reduction) or `--denoise lighter|stronger`; `--lift 0.5|0` (dark bird, measured; one
      that isn't dark is left alone); `--saturation 1.15`, `--contrast` (default 1.12 with deeper
-     blacks, none on a brightened bird) or `--colour off`; `--fill off` (off by itself, and not offered,
+     blacks, none on a brightened bird) or `--colour off`; `--fill off` and `--slow 2` (neither offered,
      in a flight under 15 fps); `--smooth off`; `--judge off` (AI frames kept as made); `--frame body|pan|as-shot`
-     (the check's choices); `--slow 2`; `--shape 3:4|9:16`; `--short 1080`; a video's
+     (the check's choices); `--shape 3:4|9:16`; `--short 1080`; a video's
      `--sound`, `--keep-metadata` (place and time filmed) and `--from S --to S`. The report's `Settings:` line names each as applied.
 4. It prints only the report and writes one sheet: whole frames, then the bird at the made frames
    where it moves fastest. Look at the sheet once: each made frame should read as a photo (the judge

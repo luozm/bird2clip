@@ -74,6 +74,13 @@ Packages (every script), read from the scripts:
 36. a script that another runs with its own Python, or imports, finds every package it asks for there.
 A camera whose RAWs need Adobe DNG Converter (make.py, bursts.py), on made-up RAWs, without it:
 37. a make that would develop them stops before it starts and says why; with --jpeg it goes on.
+And on the made-up boxes and pages of the check above (make.py, _check.py, _progress.py):
+38. a flight under 15 fps, or a bird the photo's edge cuts in the middle of a burst, is asked
+    about first and alone: better posted as photos, not made by default;
+39. in such a flight, slow motion and AI-filled frames are neither offered nor carried over from
+    last time, and a make with --slow stops before it starts (on the made-up RAWs);
+40. the progress page updates in place, never reloading, for as long as it is open; after a
+    check, the clip's card shows the check's preview, and the check opens the page if none is.
 Each need is checked once, at the cheapest level that proves it.
 Writes only to a temporary folder. Exit 0 when none fails.
 """
@@ -249,7 +256,7 @@ def clip_checks(tmp: Path) -> list:
     before = sorted(p.name for p in src.parent.iterdir())
     work = tmp / "check-work"
     ck = subprocess.run(["uv", "run", "-q", str(HERE / "make.py"), str(src), "--perched", "--bird", "800,600", "--shape", "4:3",
-                        "--short", "1080", "--check", "--work", str(work)], capture_output=True, text=True)
+                        "--short", "1080", "--check", "--work", str(work), "--no-page"], capture_output=True, text=True)
     written = sorted(str(p.relative_to(tmp)) for p in tmp.rglob("*") if p.is_file() and not str(p).startswith(str(work))
                      and "sound" not in p.relative_to(tmp).parts[:1])
     point = next((l for l in ck.stdout.splitlines() if l.startswith("Bird point:")), "")
@@ -476,7 +483,7 @@ def check_checks(tmp: Path) -> list:
     places = [(s["first"], s["last"], s["where"]) for s in p["edge"]] + [(s["first"], s["last"], s["where"]) for s in p["missing"]]
     one = (places == [(0, 1, "start"), (5, 5, "middle"), (10, 11, "end")]
            and any("--first DSC102" in x for x in said) and any("--last DSC109" in x for x in said)
-           and any("frame 6" in x and "kept" in x for x in said))
+           and not any("frame 6" in x for x in said) and "frame 6" in (K.first_ask(p, names, lambda i: f"frame {i + 1}") or ""))
 
     slow = [K.problems_of([still] * n, [1] * n, SW, SH, OW, OH, fps, fl)["slow"] for fps, fl in ((10, True), (10, False), (30, True))]
     two = slow == [10, None, None]
@@ -502,7 +509,15 @@ def check_checks(tmp: Path) -> list:
     M.SHARE = K.TOOLS = tmp
     (tmp / "settings.json").write_text(json.dumps({"names": "en+zh"}))
     M.remember({"shape": "9:16", "jpeg": True, "slow": 2})
-    seven = K.last_choices() == "--shape 9:16 --jpeg --slow 2" and json.loads((tmp / "settings.json").read_text())["names"] == "en+zh"
+    seven = K.last_choices()[0] == "--shape 9:16 --jpeg --slow 2" and json.loads((tmp / "settings.json").read_text())["names"] == "en+zh"
+    unit = lambda i: f"frame {i + 1}"                                   # noqa: E731
+    flight10 = K.problems_of([still] * n, [1] * n, SW, SH, OW, OH, 10, True)
+    asks = [K.first_ask(q, names, unit) for q in (flight10, p, K.problems_of([still] * n, [1] * n, SW, SH, OW, OH, 30, True),
+                                                  K.problems_of([still] * n, [1] * n, SW, SH, OW, OH, 10, False))]
+    eleven = (bool(asks[0]) and "10 frames a second" in asks[0] and "posted as photos" in asks[0] and "the default" in asks[0]
+              and bool(asks[1]) and "frame 6" in asks[1] and asks[2] is None and asks[3] is None)
+    M.remember({"shape": "9:16", "slow": 2, "fill": "on"})
+    twelve = K.last_choices(flight10) == ("--shape 9:16", "--slow 2 --fill on") and K.last_choices(p)[1] == ""
     page, clip = tmp / "session" / "progress.html", tmp / "session" / "3"
     clip.mkdir(parents=True)
     page.write_text("old")
@@ -520,6 +535,16 @@ def check_checks(tmp: Path) -> list:
     after = json.loads((dev / "progress.json").read_text())["steps"][0].get("extra")
     P.finish(True)
     eight = eight and before == G.say("zh", "getting_ready") and after == "1/51"
+    from PIL import Image
+    fresh = tmp / "fresh" / "1"
+    (fresh / "check").mkdir(parents=True)
+    Image.new("RGB", (160, 120)).save(fresh / "check" / "sheet.jpg")
+    G.waiting(fresh, "zh", quiet=True)
+    shell, state = [(fresh.parent / f).read_text() if (fresh.parent / f).exists() else "" for f in ("progress.html", "progress-state.js")]
+    live = json.loads(state[state.index("(") + 1:state.rindex(")")]) if state else {}
+    thirteen = ("http-equiv" not in shell and "progress-state.js" in shell and "location.reload" in shell
+                and [c[0] for c in live.get("cards", [])] == ["c-1"] and 'src="1/check/sheet.jpg"' in live["cards"][0][2]
+                and "http-equiv" not in page.read_text())
 
     import bursts as B                                 # need one's choices, as make.py passes them to bursts.py
     from datetime import datetime, timedelta
@@ -561,6 +586,12 @@ def check_checks(tmp: Path) -> list:
             (eight, "while Claude waits for an answer after a check, the open progress page says to answer in the chat; "
                     "before the first photo is developed, it says what it is doing",
              f"page: {'says so' if eight else page.read_text()[:120]}; developing, before the first photo: {before}, then {after}"),
+            (eleven, "a flight under 15 fps, or a bird the photo's edge cuts in the middle of a burst, is asked about first "
+                     "and alone: better posted as photos, not made by default", f"asked first: {[bool(x) for x in asks]}"),
+            (twelve, "in a flight under 15 fps, slow motion and AI-filled frames are not carried over from last time",
+             f"offered, not carried over: {K.last_choices(flight10)}"),
+            (thirteen, "the progress page updates in place, never reloading; after a check, the card shows its preview, "
+                       "and a check with no page yet makes one", f"cards: {[c[0] for c in live.get('cards', [])]}"),
             (nine, "photos the check offers to leave out at either end are left out, the rest made as a burst",
              f"--first {first} --last {last}: {d or 'refused'}"),
             (ten, "the preview shows the bird large from the full-size photo, where the edge cuts it and where the detector "
@@ -672,10 +703,13 @@ def converter_checks(tmp: Path) -> list:
 
     took, said = make()
     _, jpeg = make("--jpeg")
+    _, slow = make("--jpeg", "--slow", "2")
     ok = ("c's RAWs need Adobe DNG Converter" in said and "--jpeg" in said and "ModuleNotFoundError" not in said + jpeg
           and "Adobe DNG Converter" not in jpeg and not (tmp / "out" / "1.mp4").exists())
     return [(ok, "a make that would develop RAWs only Adobe DNG Converter reads, without it, stops before it starts and "
-                 "says why; with --jpeg it goes on", f"{said[:120]} ({took:.0f} s); --jpeg: {jpeg[:90]}")]
+                 "says why; with --jpeg it goes on", f"{said[:120]} ({took:.0f} s); --jpeg: {jpeg[:90]}"),
+            ("slow motion is not offered" in slow and not (tmp / "out" / "1.mp4").exists(),
+             "a make with --slow on a flight under 15 fps stops before it starts", slow[:110])]
 
 
 GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
@@ -685,11 +719,11 @@ GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("finish", ["finish.py"], finish_checks, 2),
           ("report-words", ["make.py"], words_checks, 2),
           ("whole-clip", ["make.py"], clip_checks, 4),
-          ("check", ["_check.py", "_progress.py", "make.py", "bursts.py"], check_checks, 10),
+          ("check", ["_check.py", "_progress.py", "make.py", "bursts.py"], check_checks, 13),
           ("framing", ["follow.py"], framing_checks, 4),
           ("names", ["names.py"], names_checks, 3),
           ("packages", sorted(p.name for p in HERE.glob("*.py")), packages_checks, 1),
-          ("converter", ["make.py", "bursts.py"], converter_checks, 1)]
+          ("made-up-raws", ["make.py", "bursts.py"], converter_checks, 2)]
 
 
 def reach(entries: list[str]) -> set[str]:
