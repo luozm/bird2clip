@@ -131,9 +131,9 @@
      point, another, or stop. Today make.py's stop and SKILL.md tell Claude to give `--bird` itself,
      and it remade without a word: both change, the report says the point was given by hand, and a
      made-up clip with no bird proves the stop asks.
-   - **Follow the body or the whole box?** Measure first, on the osprey and the landing, how far each
-     centre jumps from frame to frame; change only if the body is clearly steadier and the landing
-     no worse.
+   - **Follow the mask's centre, not the box's.** Measured (lessons.md): on the osprey it strays a
+     sixth to a quarter less, on the landing no more. The box still sizes the window and, for the
+     whole bird, stays inside it; detect.py gives the mask's centre beside the box.
    - **Take-off**, never run: a made-up burst in the self-test (a long perched start, then spread
      wings: the whole bird in every frame), and the landing clip played backward to watch the
      window move ahead of the bird. Until a real one is run, say take-offs are untested.

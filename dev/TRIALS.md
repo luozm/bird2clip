@@ -396,3 +396,12 @@ No places, names or file paths.
     opened it. Not counted.
 - So the line after install and after each clip: drag the files in and say what you want ("做成短片");
   Bird2Clip need not be named. Not tried: in the desktop app itself, on Sonnet, on a Pro plan.
+
+## 2026-12 · after v0.3.0 · Sony A7 V, Nikon Z50 II · the box's centre or the body's, to follow
+
+- The landing (51 frames, 30 fps) and the osprey (18 frames, 10 fps), camera JPEGs, YOLO11's mask
+  for the bird in every frame. How far each point strays from an even path, frame to frame, as a
+  share of the box's diagonal (median; worst tenth): osprey box 57 % (96), mask centre 48 % (73),
+  thickest part 49 % (75); landing 5.2 % (11.6), 4.6 % (11.1), 5.4 % (13.8). In the photo's own
+  coordinates, so the camera's shake is in all three.
+- So follow the mask's centre: steadier on the osprey, no worse on the landing (lessons.md).

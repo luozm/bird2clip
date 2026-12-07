@@ -75,6 +75,12 @@ Calibrated on 16 Snail Kite flight bursts (Sony A7 V, 600 mm, 30 fps).
   window, and the cross-check above.
 - Window = bird width / 0.40, at most 0.8 of the frame's height (room to move); a close bird
   pressed the window to the frame edge in up to 45 of 62 frames, which is fine.
+- What to follow, the box's centre or the body's: on the camera JPEGs, the detector's mask, how far
+  each point strays from an even path frame to frame (median, as a share of the box's diagonal;
+  the camera's own shake is in all three). A 10 fps osprey (18 frames): box centre 57 %, the mask's
+  centre 48 %, its thickest part 49 %; the worst tenth 96, 73 and 75 %. A 30 fps landing (51
+  frames): 5.2, 4.6 and 5.4 %. The mask's centre is steadier where wings swing the box and no worse
+  where they don't; the thickest part gains nothing over it.
 
 ## Bursts (bursts.py)
 
