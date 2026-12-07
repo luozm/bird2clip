@@ -106,8 +106,7 @@
    the guide or references/; then the READMEs can leave the install bundle (`.gitattributes`).
 5. **What the outside test asks for** (TRIALS.md: v0.2.0's outside tester, and v0.3.0 from a fresh
    account; decided with the owner 2026-12-06). Bird2Clip should work like a video editing tool that keeps the photographer in
-   control, not like a chat. Before building, the choices go into DECISIONS.md, first the defaults
-   that can cut a wing tip or drop photos.
+   control, not like a chat. The choices and their reasons are in DECISIONS.md.
    - **Check before making.** Before the settings, one quick pass with no developing (the camera's
      embedded JPEGs, small frames) finds: a flight burst under 15 fps (choppy; flight gets no AI
      fill; "these may work better as stills"); from one search for the bird in every frame, the bird
@@ -156,11 +155,11 @@
      -v3; nothing is overwritten.
    - **No command needed,** said after install and after each clip. Install in one conversation,
      clips in a new one. After 3 clips, when new material comes, offer once to start a new
-     conversation ("use Bird2Clip to make a clip", then drag the files in).
+     conversation: drag the files in and say what you want ("做成短片"); naming Bird2Clip is not needed.
    - **What Bird2Clip cannot do:** say so, say exactly how Claude would do it by hand and that the
      checks will not run; only on a yes; the file marked unchecked; offer to report the need.
-   - **Still open, tests first:** does the desktop app show the question dialog? Before the docs give
-     the new-conversation line, try a new conversation with a photo alone and with that sentence.
+   - **Tried (TRIALS.md):** the desktop app shows the question dialog; a new conversation opens
+     Bird2Clip from files and any words, not always from a RAW alone.
    - Prove: made-up clips for each check and for dropping photos (the self-test has no burst yet);
      the osprey, the landing and both flock clips for the window; LAUNCH.md asks the next tester
      about the settings.

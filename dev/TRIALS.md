@@ -380,3 +380,19 @@ No places, names or file paths.
   packages in 18 s; uv stayed Homebrew's.
 - The first burst list printed uv's "Installed 41 packages" line: bursts.py starts the detector
   without -q.
+
+## 2026-12 · after v0.3.0 · Sony A7 V, Nikon Z50 II · what opens Bird2Clip in a new conversation; the question dialog
+
+- The owner: the desktop app shows Claude Code's question dialog.
+- New conversations from the command line (`claude -p`, Opus 5.5, the skill installed, the files in
+  folders named for no app; the skill allowed, read-only commands allowed in the second round):
+  - Any words with the file opened Bird2Clip as the first step: "做成短片" with a RAW, "帮我处理一下"
+    with a video, "make a clip from this" with a video; "can you stabilize this" with a video after
+    one look at the folder.
+  - A file or folder alone: a video and a folder of RAWs opened it after a look; one RAW alone was
+    read as a picture three times and Bird2Clip not opened in five steps; the same RAW with "这个"
+    opened it. Two more tries could not read outside their own folder and stopped there.
+  - A first round had the test folder's name, which holds the skill's name, in every path: all
+    opened it. Not counted.
+- So the line after install and after each clip: drag the files in and say what you want ("做成短片");
+  Bird2Clip need not be named. Not tried: in the desktop app itself, on Sonnet, on a Pro plan.

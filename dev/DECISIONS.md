@@ -63,6 +63,32 @@ Add an entry when you make a choice the next person might undo without knowing w
   smoothing, checking of made frames, slow motion, sound, shape), and the report's `Settings:` line
   names each as applied. A default nobody was told about takes the photographer's control away,
   even when it looks better.
+- **The material is checked before anything is made, and what may go wrong is shown with the
+  settings.** v0.2.0's outside tester learned of a choppy 10 fps flight and a bird the window could not
+  hold only from the reports, after waiting for the clips. Bird2Clip is an editing tool, not a chat
+  (the owner, 2026-12): a quick pass on small frames finds such problems first, and the photographer
+  chooses to change the plan or go ahead. Saying it afterwards is honest, but it is not control.
+- **The settings come in Claude Code's question dialog, titled as settings, problems first.** The
+  same tester read "Here's what I suggest" with choices in brackets as advice, and later did not
+  remember being shown any settings. The desktop app shows the dialog; where it does not show, a
+  numbered table. A setting the user changed is offered again next time.
+- **A bird that crosses more of the photo than the window can travel: by default a smaller window
+  that keeps the body steady,** with how many frames lose a wing tip said first; the whole bird,
+  moving, is the other choice. On the 10 fps osprey the head crossed about 65 % of the photo's width
+  while the window could move 29 %, so the window sat at the photo's edge in 9 of 17 frames and the
+  bird drifted 363 px from the centre. A body held still reads as a steady shot; a lost wing tip is
+  a known, named cost.
+- **A bird cut by the photo's edge, or missing, at a burst's start or end: those photos are dropped
+  by default; in the middle, never.** At the ends it only makes the clip shorter; inside, a dropped
+  photo is a jump, so the clip goes on and the report says where. "Bird whole" counted a bird cut by
+  the photo's edge as whole, which hid the osprey's problem: it no longer does.
+- **A flock, or a camera panning with the birds: by default the camera's own pan, smoothed** (the
+  shake out, the pan kept, a little cropped); as shot, or following one bird, are the choices. On a
+  4K flock the lock slipped, and follow's window hopped from bird to bird.
+- **Flight under 15 fps is offered as shot or not at all, with no AI-filled frames.** Smoothed to
+  30 fps, the 10 fps osprey's made frames scored a median 0.085 on the judge, where 0.024 is usual,
+  and six went over its 0.12 line; as shot, it is choppy, and the user hears so before choosing. 15
+  sits between that and 30 fps, which works; a 20 fps flight should place it (TEST-MATERIAL.md).
 - **A dark bird is opened on every clip by default, by the same measure,** not only on developed bursts: camera
   JPEGs and videos go through shadows.py, which chooses the amount as develop.py does (the bird's dark
   tones to 45 of 255) and leaves a bird that is not dark alone; an opened bird is graded with
@@ -178,7 +204,10 @@ Add an entry when you make a choice the next person might undo without knowing w
 - **A progress page, not progress messages.** A burst takes minutes, and the app shows only a
   running command. Claude cannot speak while a command runs, and checking on it would cost a model
   call each time, so make.py itself keeps a page up to date (each step, a bar, about how long is
-  left, then a still and a link) and sends a Mac notification when a clip is ready.
+  left, then a still and a link) and sends a Mac notification when a clip is ready. One page per
+  conversation, each clip added to it, saying what the chat says (both read from the file the
+  report is made from): on v0.3.0 each job opened a new page and left the old ones, which read as
+  strange. The owner keeps the page as the start of the set and review page (ROADMAP.md).
 - **Claude Code's work folder: the one holding the photos.** Reading outside it asks each time, or
   is refused; the photos are only read, and make.py refuses to write inside a source folder.
 
