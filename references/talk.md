@@ -48,7 +48,7 @@ not the bird, not the start, not a point. After `bench.py offer`:
 > the page if not. About 6 minutes. Press **Make clip** there; anything you want in words, tell me here.
 
 - `Ask first` leads, alone, in its words and with its default: "**Better posted as photos:** only 10
-  frames a second, so a clip would stutter. On the page: don't make it (the default), or make it anyway."
+  frames a second, so a clip would stutter. On the page: don't make it; post as photos (the default), or make anyway."
 - Each problem in a line, its default named, in terms.md's words; no settings list. "The bird isn't
   found in these" only after you have looked at the sheet and it really isn't there; none: "Checked
   beforehand: no problems found." On "all", every setting as the card shows it (offer's lines, in

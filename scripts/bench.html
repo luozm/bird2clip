@@ -316,8 +316,8 @@ function drawStage(c) {
         esc(U.end_here) + '</button><button class="mini plain" data-act="all">' + esc(U.all_frames) + "</button>" : "") +
       (c.can_point ? '<button class="tg go" data-act="point">' + esc(U.point) + "</button>" : "") +
       '<button class="mini" data-act="ask-frame"' + (away ? " disabled" : "") + ">" + esc(U.ask_frame) + "</button>" +
-      '<button class="tg' + (showCrop ? " on" : "") + '" data-act="crop">' + (showCrop ? "✓ " : "") + esc(U.show + U.crop) + "</button>" +
-      '<button class="tg' + (showBird ? " on" : "") + '" data-act="bird">' + (showBird ? "✓ " : "") + esc(U.show + U.boxes) + "</button>");
+      '<button class="tg' + (showCrop ? " on" : "") + '" data-act="crop">' + (showCrop ? "✓ " : "") + esc(U.show_crop) + "</button>" +
+      '<button class="tg' + (showBird ? " on" : "") + '" data-act="bird">' + (showBird ? "✓ " : "") + esc(U.show_boxes) + "</button>");
   }
   drawFrame();
 }
