@@ -49,12 +49,14 @@ is at (check, set up, make, the clip) and what to do now.
 | Shape, resolution | 4:3 flying, 3:4 perched; 1440p | 9:16; 1080p |
 | Camera | Follow a flying bird; Tripod for a perched one | Bird centred (a tighter frame); Your pan (your own camera movement, its shake taken out; asked first where water or sky keep the shake from being measured) |
 | Dark bird brightening | standard: how much, from how dark the bird is | low; off |
-| Saturation | +15 % | none; more |
-| Contrast | +12 %; none if the bird is brightened (it would darken it) | add; remove |
+| Saturation | +15 % | off |
+| Contrast | +12 %; none if the bird is brightened (it would darken it) | off |
 | Skipped frames | filled by AI, each checked; in a flight under 15 frames a second, left as shot (AI frames break) | left as shot |
-| Perched, 5 fps | smoothed to 30 fps by AI | as shot |
+| Frame rate (a perched burst at 5 fps) | 30 fps by AI | as shot |
+| AI frame check | on: each checked, a bad one swapped for the real one beside it | off |
 | Slow motion | off | 2x |
 | Sound | off (music in the app) | kept |
+| Place and time (a video) | removed, so a nest stays hidden | kept |
 
 ## Works with today
 
@@ -85,12 +87,12 @@ Claude can write either for you: ask it to *"write a Bird2Clip camera report"*.
   pinned and checked; the list, with sizes: [scripts/tools.txt](scripts/tools.txt). RAWs that
   LibRaw can't read (so far Sony A7 V and Nikon Z50 II) are developed through the free
   [Adobe DNG Converter](https://helpx.adobe.com/camera-raw/using/adobe-dng-converter.html): Claude
-  brings it up when a burst needs it, with the steps. Its installer asks for your password; camera
+  brings it up when a burst needs it, with the steps. Its installer asks for your password; in-camera
   JPEGs need nothing.
 - **How long it takes:** listing a folder's bursts, seconds; a 12-second video held still, about a
   minute; a 2-second burst developed and finished, about 5 minutes.
 - **Limits:** it fills only short gaps (about 0.1 s), so it won't join bursts shot seconds apart into
-  one clip; arrange those in the app. It doesn't put music in the file or post anything, and leaves out where and when you filmed unless you ask (a nest stays hidden).
+  one clip; arrange those in the app. It doesn't put music in the file or post anything, and leaves out where and when you filmed unless you choose to keep it on the page (a nest stays hidden).
 - **Which model:** Sonnet for most clips (the same clips as Opus, on less of your plan); Opus for
   hard cases (a bird that's hard to spot, a whole card of bursts); Haiku for simple ones.
 - **Why it works the way it does:** [dev/DECISIONS.md](dev/DECISIONS.md); measurements in
