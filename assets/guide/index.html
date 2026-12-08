@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bird2Clip: steady, smooth clips from your bird videos and RAW bursts</title>
-<meta name="description" content="Steady, smooth clips from your bird videos and RAW bursts, in minutes. 把拍鸟的视频和连拍，几分钟做成又稳又顺的短片。">
+<meta name="description" content="Steady, smooth clips from your bird videos and RAW bursts, in minutes. 把拍鸟视频和 RAW 连拍，几分钟做成稳定、流畅的短片。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Bird2Clip">
-<meta property="og:description" content="Steady, smooth clips from your bird videos and RAW bursts, in minutes. 把拍鸟的视频和连拍，几分钟做成又稳又顺的短片。">
+<meta property="og:description" content="Steady, smooth clips from your bird videos and RAW bursts, in minutes. 把拍鸟视频和 RAW 连拍，几分钟做成稳定、流畅的短片。">
 <meta property="og:url" content="https://luozm.github.io/bird2clip/">
 <meta property="og:image" content="https://luozm.github.io/bird2clip/preview.jpg">
 <meta property="og:image:width" content="1280">
@@ -436,7 +436,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
   // Language: ?lang= first, then the last choice, then the browser's language.
   const set = l => {
     document.documentElement.lang = l;
-    document.title = l === 'zh' ? 'Bird2Clip：把拍鸟的视频和连拍，几分钟做成又稳又顺的短片' : 'Bird2Clip: steady, smooth clips from your bird videos and RAW bursts';
+    document.title = l === 'zh' ? 'Bird2Clip：把拍鸟视频和 RAW 连拍，做成稳定、流畅的短片' : 'Bird2Clip: steady, smooth clips from your bird videos and RAW bursts';
     document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === l)));
     try { localStorage.setItem('bird2clip-lang', l); } catch (e) {}
   };
