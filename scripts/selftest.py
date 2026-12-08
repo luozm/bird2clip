@@ -134,6 +134,10 @@ The page as a photographer reads it (bench.py, bench.html), on made-up clips, no
 63. slow motion chosen last time is offered on a burst, never on a video;
 64. the bird clicked in a flock is the one followed (_track.py), though a neighbour is surer, and
     where it is hidden the frame keeps its course rather than jump to another.
+The page in Safari's engine (WebKit, as Playwright ships it), on a made-up burst; skipped where it is
+not installed, as on CI, and dev/release.sh refuses a skip:
+67. it opens with its pass, shows its steps and Make clip, wide and narrow, with no error and nothing
+    wider than the window; it plays the clip made; leaving it says it closed.
 Each need is checked once, at the cheapest level that proves it.
 Writes only to a temporary folder. Exit 0 when none fails.
 """
@@ -1366,6 +1370,72 @@ def bench_clip_checks(tmp: Path) -> list:
              f"not named -unchecked: exit {refused}; named so: exit {adopted}; versions {[v['unchecked'] for v in vers]}")]
 
 
+PLAYWRIGHT = "playwright==1.65.3"     # drives WebKit, Safari's engine, as it ships it
+SAFARI = r"""
+import json, sys
+from playwright.sync_api import sync_playwright
+o, token, out = sys.argv[1], sys.argv[2], {}
+PLAYS = '''() => new Promise(r => { const v = document.getElementById("vid");
+    const ok = () => r({ok: true, seconds: v.duration}); if (v.readyState >= 1) return ok();
+    v.addEventListener("loadedmetadata", ok); v.addEventListener("error", () => r({ok: false, error: v.error && v.error.code}));
+    setTimeout(() => r({ok: false, error: "timeout"}), 10000); })'''
+with sync_playwright() as p:
+    b = p.webkit.launch()
+    for w in (1440, 720):
+        page, errors = b.new_page(viewport={"width": w, "height": 900}), []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
+        page.goto(f"{o}/open?t={token}")
+        page.wait_for_selector("button.make", timeout=15000)
+        seen = dict(make=page.is_visible("button.make"), steps=page.is_visible("#steps"),
+                    wider=page.evaluate("document.documentElement.scrollWidth > innerWidth"))
+        if w == 1440:
+            page.click('[data-view="0"]')
+            page.wait_for_selector("#vid", timeout=5000)
+            seen["video"] = page.evaluate(PLAYS)
+        page.goto("about:blank")                       # leaving the page: it says it closed
+        page.wait_for_timeout(500)
+        seen["errors"] = errors
+        out[w] = seen
+    b.close()
+print(json.dumps(out))
+"""
+
+
+def webkit() -> Path | None:
+    """WebKit as Playwright ships it, on the developer's Mac (`uv run --with PLAYWRIGHT python -m playwright
+    install webkit`, once); not on CI."""
+    found = sorted((Path.home() / "Library/Caches/ms-playwright").glob("webkit-*"))
+    return found[-1] if found else None
+
+
+def safari_checks(tmp: Path) -> list:
+    env = {**os.environ, "BIRD2CLIP_QUIET": "1", "BIRD2CLIP_BENCH_IDLE": "60", "BIRD2CLIP_MODELS": str(tmp / "share")}
+    work = tmp / "session"
+    made_up_offer(work / "1")
+    i = bench_up(work, env)
+    clip = tmp / "out" / "1-osprey-x-unchecked.mp4"
+    clip.parent.mkdir(parents=True, exist_ok=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-f", "lavfi", "-i", "testsrc=size=320x240:rate=30", "-t", "1",
+                    "-c:v", "libx264", "-pix_fmt", "yuv420p", "-movflags", "+faststart", str(clip)], check=True)
+    subprocess.run([sys.executable, str(HERE / "bench.py"), "adopt", str(work / "1"), str(clip), "made by hand"],
+                   capture_output=True, env=env, check=True)
+    r = subprocess.run(["uv", "run", "-q", "--no-project", "--with", PLAYWRIGHT, "python", "-c", SAFARI,
+                        f"http://127.0.0.1:{i['port']}", i["token"]], capture_output=True, text=True, timeout=300)
+    page = json.loads(http(i["port"], "GET", "/page", X_Bird2Clip_Token=i["token"])[2] or "{}")
+    subprocess.run([sys.executable, str(HERE / "bench.py"), "stop", str(work)], capture_output=True, env=env)
+    try:
+        seen = json.loads(r.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return [(False, "in Safari's engine, the page opens, plays the clip and says when it closes", (r.stdout + r.stderr)[-400:])]
+    wide, narrow = seen.get("1440", {}), seen.get("720", {})
+    return [(all(v.get("make") and v.get("steps") and not v.get("wider") and not v.get("errors") for v in (wide, narrow))
+             and wide.get("video", {}).get("ok") and page.get("closed") is True,
+             "in Safari's engine (WebKit), the page opens with its pass, shows its steps and Make clip, wide and narrow, "
+             "with no error and nothing wider than the window; it plays the clip made; leaving it says it closed",
+             f"wide {wide}; narrow {narrow}; closed: {page.get('closed')}")]
+
+
 def converter_checks(tmp: Path) -> list:
     """Six made-up RAWs a tenth of a second apart, which LibRaw cannot read; no Adobe DNG Converter."""
     raws = tmp / "raws"
@@ -1413,7 +1483,8 @@ GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("made-up-raws", ["make.py", "bursts.py"], converter_checks, 2),
           ("workbench", ["bench.py"], bench_checks, 11),
           ("workbench-page", ["bench.py", "bench.html", "_track.py"], page_checks, 8),
-          ("workbench-clip", ["bench.py", "make.py"], bench_clip_checks, 4)]
+          ("workbench-clip", ["bench.py", "make.py"], bench_clip_checks, 4),
+          ("workbench-safari", ["bench.py", "bench.html"], safari_checks, 1)]
 
 
 def reach(entries: list[str]) -> set[str]:
@@ -1461,6 +1532,9 @@ def main() -> None:
             continue
         if checks in (clip_checks, bench_clip_checks) and not detector():
             results.append((None, f"{n} {name} check(s)", "no bird detector here"))
+            continue
+        if checks is safari_checks and not webkit():
+            results.append((None, f"{n} {name} check(s)", "no WebKit, Safari's engine, here"))
             continue
         passed = CACHE / f"pass-{fingerprint(name, paths)}"
         if changed is not None and passed.exists():

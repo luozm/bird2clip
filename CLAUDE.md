@@ -65,8 +65,12 @@ A problem that comes back gets a test or a check, not more text. Text only for j
 
 Users install the latest GitHub Release, never main, and the guide page shows it. The owner says
 when; at the end of each piece of work, propose one if it is due, with what it carries, its TRIALS run, and
-whether it needs the owner's test in a fresh account: only when it changes how users work (a new page, a
-new flow), never just for an update, which `dev/release.sh` tries from the last release itself:
+whether it needs the owner's test in a fresh account: only for what only Claude's app and a new account
+show, so only when it changes where the user passes between the chat, the page and the Mac's own windows,
+may bring a new system prompt (a permission, a password, an installer), or changes the first use (install,
+the first-time message). Not for what stays inside the chat or the page, however large (screenshots to the
+owner when the page looks different), nor Safari (the self-test runs WebKit), nor an update (`dev/release.sh`
+tries it from the last release). A small one of these may wait for the next such test, the owner's call:
 - soon, as the third part up (v0.2.1): a fix for what hurts users (a location shown, no install,
   a source written to or a clip overwritten);
 - as the second part up (v0.3.0): finished work users notice (a feature, a default, how Claude talks);

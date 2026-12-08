@@ -35,7 +35,7 @@ if [ -n "$code" ]; then
     || { echo "error: what users install changed in ${code%"${code#???????}"} with no run logged since: try it on real material and log it in dev/TRIALS.md"; exit 1; }
 fi
 test=$(uv run -q scripts/selftest.py 2>&1) || { echo "$test"; echo "error: the self-test failed"; exit 1; }
-! echo "$test" | grep -q '^SKIP' || { echo "$test" | grep '^SKIP'; echo "error: the self-test must run whole for a release (install the bird detector here)"; exit 1; }
+! echo "$test" | grep -q '^SKIP' || { echo "$test" | grep '^SKIP'; echo "error: the self-test must run whole for a release (install the bird detector and WebKit here: scripts/selftest.py says how)"; exit 1; }
 
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/bird2clip-release.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT

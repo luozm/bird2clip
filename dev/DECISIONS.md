@@ -420,10 +420,16 @@ Add an entry when you make a choice the next person might undo without knowing w
   copy is unpacked beside the old and put in its place whole (the install line unpacks over the old,
   leaving what a release removed), the page stopped, never while a clip is made; then the new copy's
   own setup.sh says what is new from its changelog, so the code every old copy runs stays small.
-- **The owner tests by hand only a release that changes how users work; an update is tried by the
-  release itself.** A fresh account takes the owner real time, and most releases carry what the
-  self-test, real material and a conversation of Claude's already prove (the owner, 2026-12-07 and
-  12-08: "only a few, truly big changes, like the new page now"). An update depends on code already
+- **The owner tests by hand only what Claude's app and a new account alone can show; Safari's engine
+  and an update are tried by the code.** A fresh account takes the owner real time, and most releases
+  carry what the self-test, real material and a conversation of Claude's already prove (the owner,
+  2026-12-07 and 12-08: "only a few, truly big changes, like the new page now"). "A big change" was
+  too loose (is a small step in the flow one?), so CLAUDE.md names the three places only the app
+  shows: the hand-overs between the chat, the page and macOS, a new system prompt, the first use.
+  Inside the chat or the page, however large, is proven here, with screenshots to the owner when the
+  page looks different. Safari, most users' browser, runs another engine than the Chrome the checks used: the
+  self-test opens the page in WebKit (its pass, the clip playing, the close it reports), so the owner
+  doesn't. An update depends on code already
   out there, the last release's setup.sh, so the self-test of the new code can't prove it:
   `dev/upgrade.sh` runs that release's own copy, installed in a made-up home, against the new
   bundle before anything is published, and the release stops if it doesn't offer it, take it and

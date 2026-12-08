@@ -46,11 +46,11 @@ with stand-ins first on the PATH that log what is called (TRIALS.md, v0.3.0).
    Movies? In Terminal, `ls -a ~ ~/.local/share ~/.cache` should show nothing of Bird2Clip's.
 9. Clean up: delete the test user with its home folder (the Claude sign-in and the clips go with it),
    then `/Users/Shared/bird2clip-test` and the transcript. Nothing was installed for the whole Mac.
-10. Fix what broke and release it. The test runs again only for a release that changes how the user
-    works (a new page, a new flow), as the owner judges; never for a patch, nor for every minor
-    version (the owner, 2026-12-07 and 12-08): what only the desktop app shows waits for it. That
-    test also starts from the release before: installed, a clip made, then the update Claude offers
-    (`setup.sh --update`), its settings kept and nothing of it left.
+10. Fix what broke and release it. The test runs again only for a release CLAUDE.md's "A release" says
+    needs it, the owner's call; never for a patch, nor for every minor version (the owner, 2026-12-07
+    and 12-08): what only the desktop app shows waits for it. That test also starts
+    from the release before: installed, a clip made, then the update Claude offers (`setup.sh
+    --update`), its settings kept and nothing of it left.
 
 ## Is Claude hearing the user? (after each larger change to the page or the talk)
 
