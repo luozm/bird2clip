@@ -403,9 +403,11 @@ Add an entry when you make a choice the next person might undo without knowing w
 - **A minor release leads with what it is for: one Headline entry, with a picture.** The v0.5.0
   notes first listed the new page as one of three equal New entries, beside two of its own details,
   and the owner found no point in them: ranking orders entries, it doesn't lift one above the rest.
-  The headline is written when that work begins, so it can't be forgotten at release; the notes
-  open with it, its title the summary in bold, and list the New entries after it as its pieces.
-  `cut` and the release refuse a vX.Y.0 without one; `preview` shows the notes before anything moves.
+  Work with one goal writes it when it begins; small changes gathered over time get one at the
+  release proposal (the one users notice most, or what they add up to), so it never has to be
+  made up early. Either way `cut` and the release refuse a vX.Y.0 without one, so the choice is
+  made, and `preview` shows the owner the notes before anything moves. The notes open with it, its
+  title the summary in bold, and list the New entries after it as its pieces.
 - **Version numbers are chosen at release, not planned.** Users never choose one; a number serves
   the trial log, a report and what changed between releases, and none of these needs the next number
   early. A planned number is one more thing to keep in step with the ROADMAP, and holds a fix back

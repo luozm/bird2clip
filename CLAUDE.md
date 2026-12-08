@@ -42,9 +42,10 @@ A problem that comes back gets a test or a check, not more text. Text only for j
    owner's OK); both READMEs and the guide page when the feature shows. Add an entry under
    Unreleased in CHANGELOG.md, chosen by what users notice: **New** (something they can now do, or
    a default that changed) or **Fixed** (a problem they could have hit), each an English line and
-   a Chinese one under it; **Small** (they may notice, need not be told), English only. The change
-   a minor release is for goes under **Headline**, written when that work begins (one; the notes
-   open with it, its `picture:` under it), its pieces under New. A change
+   a Chinese one under it; **Small** (they may notice, need not be told), English only. What a
+   minor release is for goes under **Headline** (one; the notes open with it, its `picture:` under
+   it), its pieces under New: when the work begins, if it has one goal; else at the release
+   proposal, the change users notice most, or what the small ones add up to. A change
    users don't get at all (tests, CI, dev/, a refactor) says `Changelog: none (why)` in the commit
    message instead; the hook asks for one or the other. Changed is not right:
    say what the code gives rather than copy it, run every command a doc shows, and read what a doc

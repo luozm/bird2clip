@@ -15,8 +15,8 @@ with two summary lines, English then Chinese. Entries sit under `### Headline`, 
 indented Chinese line, as the notes give both. Small entries stay out of the notes but for their
 count.
 
-A headline is the one change a release is for, written when that work begins: one entry at most,
-which a minor release (vX.Y.0) must have. Its summary at release is the headline's title, and the
+A headline is what a release is for: one entry at most, which a minor release (vX.Y.0) must have,
+written when work with one goal begins, or at the release proposal for small changes gathered. Its summary at release is the headline's title, and the
 entry says what it holds; an indented `picture: EN.jpg ZH.jpg` line under it names a picture of it in
 assets/guide/. The notes open with it, the summary in bold and the picture under it, and list
 the New entries after it as "Also new", its pieces.
