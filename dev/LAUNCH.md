@@ -13,7 +13,9 @@ with stand-ins first on the PATH that log what is called (TRIALS.md, v0.3.0).
 
 1. System Settings → Users & Groups → Add User, a **Standard** user is enough: nothing needs a password.
 2. Before logging in, copy one RAW burst and one handheld video into `/Users/Shared/bird2clip-test`,
-   so the test user never opens the photo library.
+   so the test user never opens the photo library, and let the test user write there
+   (`chmod o+w /Users/Shared/bird2clip-test`): a "don't ask again" for the folder is kept in it, in
+   `.claude/`, and one it can't keep asks again, a prompt Bird2Clip didn't cause.
 3. Log in. Open the Claude app, sign in (the owner's account works; a separate **Pro** account if the
    point is the Pro usage limit), open **Code**, choose **Local**. Note which model and effort it starts
    on, before changing anything.
