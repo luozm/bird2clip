@@ -60,7 +60,7 @@ not the bird, not the start, not a point. After `bench.py offer`:
   Never invite it: the buttons are on the page.
 - A request in words: change what it asks, then say what changed in their words, and the time if it
   moved ("3:4 and the in-camera JPEGs: about 2 minutes now; the page shows it."). Unclear: one question
-  with its choices ("Bigger: the body held in the middle, a wing tip cut in 3 photos, or 1080?"). Not
+  with its choices ("Bigger: the bird centred, a wing tip cut in 3 photos, or 1080p?"). Not
   a setting: "can't do" below. Never say you changed something the page doesn't show.
 - What you see goes on the page, pinned where you saw it (a note on photo 16, or at 1.4 s), and a line
   in the chat; a change you think better is a suggestion beside its setting, never made for them.

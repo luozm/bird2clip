@@ -8,8 +8,8 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 ### New
 - The page in your browser is where each clip is set up and made now: its photos with the clip's frame drawn on them, what the quick look found, every setting with every option, and Make clip; then its progress, and the clip itself, played right there, with "Change and make again". Above the photo it says which step the clip is at (check, set up, make, the clip) and what to do now. The chat is for words: ask for anything there, and the page shows it; the AI's suggestions and notes show beside the setting or on the photo they're about, and change nothing until you take them.
   浏览器里的网页现在就是设置和制作每条片子的地方：照片上画着取景框，列出快速看一遍发现的问题、每一项设置的所有选项和“制作”按钮；做的时候显示进度，做好了直接在网页上播放，还可以“改设置，再做一版”。照片上方写着这条走到了哪一步（检查、选设置、制作、成片）和现在该做什么。对话用来说话：想要什么在对话里说，网页上会同步显示；AI 的建议和批注显示在对应的设置旁或那张照片上，你采用了才会改。
-- Frame not right? Click on the bird in the photo, in any framing: a tripod frame is set there, the bird you clicked is the one followed, your own pan is moved there; the frame on every photo shows the result before anything is made.
-  框不对？在大图上点一下鸟，哪种镜头都行：三脚架的框就放在那里，跟拍就跟你点的那只，保留运镜的框就挪到那边；做之前每张照片上的框都会跟着变。
+- Frame not right? Pick the bird on the photo, in any framing: a tripod frame is set there, the bird you clicked is the one followed, your own pan is moved there; the frame on every photo shows the result before anything is made.
+  框不对？在大图上点选鸟的位置，哪种镜头都行：三脚架的框就放在那里，跟拍就跟你点选的那只，保留运镜的框就挪到那边；做之前每张照片上的框都会跟着变。
 - Four camera framings with plain names: Follow, Bird centred, Tripod, Your pan, each with a line saying what moves in the picture. Where your pan's shake can't be taken out (over water or plain sky), the page says so before anything is made and, by default, doesn't make it.
   镜头有四种，名字一看就懂：跟拍、鸟居中、三脚架、保留运镜，每种下面一句说明画面里什么在动。保留运镜在水面、天空上去不了手抖时，做之前网页就会说明，默认不做。
 
@@ -25,7 +25,7 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 - A page you closed opens again with the next photos; with the chat closed, a clip made on the page says the AI hasn't looked at it.
 - The separate progress page is gone: progress shows on the page; if the page can't open, Claude says so and offers to report it.
 - Text on the page is larger and has more contrast.
-- Settings are named as camera menus name them: noise reduction and the dark bird's brightening Low / Standard / High; the source RAW or in-camera JPEG.
+- Settings are named as camera menus name them: noise reduction and the dark bird's brightening Low / Standard / High; the source RAW or in-camera JPEG; resolution 1440p / 1080p; frame rate, slow motion and the AI frame check On / Off.
 
 ## v0.4.1 · 2026-12-07
 

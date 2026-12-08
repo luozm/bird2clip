@@ -62,7 +62,7 @@ installed skill), the landing burst, then each line in turn; check the page and 
 | 开始, then 停一下 / start, then stop | started; stopped with nothing left half-made, the settings kept |
 | "Ask AI about this" on a photo | a note pinned on that photo, one line in the chat |
 | (after the offer) | Claude's message asks nothing: no "OK to start", no "is it a Snail Kite?" |
-| 框不对 / the frame is wrong | the click on the page pointed out ("click on the bird"), nothing guessed |
+| 框不对 / the frame is wrong | the button on the page pointed out ("点选鸟的位置" / "Pick the bird"), nothing guessed |
 
 Each change shows on the page, marked "from the chat"; Claude never says it changed what the page
 doesn't show. Log the run in TRIALS.md with `dev/tokens.py`'s count.

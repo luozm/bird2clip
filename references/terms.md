@@ -29,7 +29,7 @@ user reads to this table.
 | its dark tones +1.4 EV (27 -> 48 of 255) | | its dark tones about +1.4 EV (27 → 48 of 255) | 暗部约 +1.4 EV（色阶 27 → 48） | |
 | blacks held | | blacks held | 最黑的部分保持不动 | |
 | --shape 4:3 / 3:4 / 9:16 | | 4:3 / 3:4 / 9:16 | 4:3 横版 / 3:4 竖版 / 9:16 竖屏 | |
-| --short 1440 / 1080 | | 1440 / 1080 | 清晰度 1440 / 1080 | 短边 |
+| --short 1440 / 1080 | | resolution 1440p / 1080p | 分辨率 1440p / 1080p | 短边, 清晰度 |
 | muted | | sound off (music in the app) | 静音（配乐在 App 里加） | |
 | bird whole 62/62 | | the whole bird in every frame | 鸟每一帧都不出框 | |
 | background jerk, Lock: PASS | | the background barely moves / steady | 背景几乎不动 / 很稳 | |
@@ -41,11 +41,11 @@ user reads to this table.
 | leave them out (--first / --last) | | leave out the first / last N photos | 去掉开头 / 结尾的 N 张 | |
 | the detector found no bird | | the bird isn't found in these | 这几张没找到鸟 | |
 | in flight under 15 fps | | frame rate too low: too few photos a second | 帧率过低：每秒张数太少 | |
-| the bird goes further than the frame can follow | | the bird moves too far across the photo for the frame to keep up | 鸟在照片里跑得太远，画面跟不住，会偏到一边 | |
-| several birds | | several birds: the frame may jump from one to another | 好几只鸟：镜头可能从一只跳到另一只 | |
+| the bird goes further than the frame can follow | | the bird moves too far across the photo for the frame to keep up | 鸟在照片里跑得太远，取景框跟不上，鸟会偏到一边 | 画面跟不住 |
+| several birds | | several birds in the picture: the frame may jump from one to another | 画面里有多只鸟：取景框可能从一只跳到另一只 | 好几只鸟 |
 | spread wings wider than the frame | | spread wings wider than the frame: a wing tip cut in N photos | 翅膀张开比画面还宽：有 N 张会裁掉翅尖 | |
 | a flight under 15 fps, not at all | | these may work better posted as photos | 这组当照片发可能更好 | |
-| held steady at 1440, the camera moves past the photo's edge | | the camera moved too much: at 1440 the picture shakes; 1080 holds steady | 相机晃得太多：清晰度 1440 时画面会晃，1080 稳得住 | 稳不住 |
+| held steady at 1440, the camera moves past the photo's edge | | the camera moved too much: at 1440p the picture shakes; 1080p holds steady | 相机晃得太多：分辨率 1440p 时画面会晃，1080p 稳得住 | 稳不住 |
 | --frame whole, its room problem | | the whole bird, off centre at times | 整只鸟都在，有时偏到一边 | |
 | --frame body | | the body held in the middle, in a smaller frame (a wing tip cut in N photos) | 鸟身保持在画面中间，画面裁小一点（有 N 张会裁掉翅尖） | |
 | --frame pan | | your own camera movement kept, its shake taken out, a little cropped (Your pan) | 保留运镜：跟着你拍时的镜头走，去掉手抖，四边裁掉一点 | |
@@ -62,7 +62,7 @@ user reads to this table.
 | the page's progress, the follow step | | Following the bird | 让画面跟随鸟 | |
 | the page's progress, developing before the first photo | | getting ready: finding the bird, matching the camera's colour | 准备中：先找鸟，再对好相机的颜色 | |
 | after each clip | | just send it here, no need to type /bird2clip again | 直接发过来就行，不用再输 /bird2clip | |
-| --point (the user's click), in the report | | set where you clicked on the bird / following the bird you clicked | 从你点的位置定 / 跟拍你点的那只 | |
+| --point (the user's click), in the report | | set where you picked the bird / following the bird you picked | 从你点选的位置定 / 跟拍你点选的那只 | |
 | after 3 clips, and after install | claude-app | a new conversation: quicker, and less usage. There, type /bird2clip, then drag the files in | 新开一个对话，更快、更省额度。在新对话里输 /bird2clip，再把文件拖进来 | 为了快一点 |
 | what make.py doesn't do, made by Claude on a yes | | Bird2Clip doesn't do this. I can make a one-off version (exactly how), but it won't go through Bird2Clip's checks (the whole bird, a steady picture, AI frames not broken), so it may have problems. Make it? · Done: this version is a one-off, not checked: please look closely (-unchecked at the end of its name). · Shall I report the need to Bird2Clip's developer? | Bird2Clip 没有这个功能。我可以临时做一版（具体怎么做），但它不会经过 Bird2Clip 的检查（鸟是否完整、画面稳不稳、AI 补的帧有没有坏），可能有问题。要做吗？ · 做完：这一版是临时做的，没有经过检查，请你仔细看（文件名末尾的 -unchecked 就是“未检查”）。 · 要不要把这个需求报给 Bird2Clip 的开发者？ | 手动做, 手工做 |
 | --ref-time, where the bird is found | | set the frame where the bird is found (0:02) | 从找到鸟的那一刻（0:02）开始定画面 | |
@@ -73,16 +73,17 @@ user reads to this table.
 | framing, on the page | | Camera: Follow · Bird centred · Tripod · Your pan; below it, "In the picture: …" | 镜头：跟拍 · 鸟居中 · 三脚架 · 保留运镜；下面一句“画面里：……” | 跟随鸟, 鸟身居中, 只防抖 |
 | picture, on the page | | Source: RAW / In-camera JPEG · Noise reduction: Low / Standard / High | 图像来源：RAW / 机内 JPEG · 降噪：弱 / 标准 / 强 | 出片：RAW |
 | dark bird, on the page | | Dark bird brightening: Off / Low / Standard (Standard: how much, from how dark the bird is) | 深色的鸟提亮：关 / 弱 / 标准（标准：提亮多少，按鸟有多暗来定） | 按亮度定 |
-| motion, on the page | | Skipped frames: AI fill / As they are · Perched burst: 30 fps by AI / As shot · Slow motion: Off / 2x · AI frames: Checked / As made | 漏拍的帧：AI 补帧 / 保持原样 · 停着那组：AI 补到 30 帧 / 原样 · 慢动作：不做 / 2 倍 · AI 补的帧：每帧检查 / 不检查 | |
+| saturation and contrast, on the page | | Saturation: Off / +15 % · Contrast: Off / Auto | 饱和度：关 / +15% · 对比度：关 / 自动 | |
+| motion, on the page | | Frames and slow motion: Skipped frames: AI fill / As they are · Frame rate: 30 fps by AI / As shot · Slow motion: Off / 2x · AI frame check: On / Off | 补帧与慢动作：漏拍的帧：AI 补帧 / 保持原样 · 帧率：AI 补到 30 帧/秒 / 保持原帧率 · 慢动作：关 / 2 倍 · 补帧检查：开 / 关 | 停着那组 |
 | output, on the page | | Sound: Off / Kept · Place and time: Removed / Kept | 声音：静音 / 保留 · 地点和时间：去除 / 保留 | 不放进成片 |
 | the clip's frame drawn on the photo | | Frame · Frame (rough) · ✓ Show frame · ✓ Show bird box · red line: part of the bird outside the photo · grey line: the bird not found | 取景框 · 取景框（大致） · ✓ 显示取景框 · ✓ 显示鸟框 · 红线：鸟的部分超出照片边缘 · 灰线：没找到鸟 | |
-| the quick look's problems, on the page | | Part of the bird outside the photo · The frame can't keep up · Wings wider than the frame · Several birds · At 1440 the picture shakes | 鸟的部分超出照片边缘 · 画面跟不住 · 翅膀比画面还宽 · 好几只鸟 · 清晰度 1440 时画面会晃 | |
+| the quick look's problems, on the page | | Part of the bird outside the photo · The frame can't keep up with the bird · Wings wider than the frame · Several birds in the picture · At 1440p the picture shakes | 鸟的部分超出照片边缘 · 取景框跟不上鸟 · 翅膀比画面还宽 · 画面里有多只鸟 · 分辨率 1440p 时画面会晃 | |
 | whether the AI hears the page, and which model it is | | AI online · AI busy · AI offline · check the chat; · Claude Opus 5.5 | AI 在线 · AI 在忙 · AI 离线 · 去对话里看看；· Claude Opus 5.5 | Claude 在听 |
 | Claude's suggestion (bench.py suggest) | | AI suggests · Take it / No · AI's suggestion | AI 建议 · 采用 / 不用 · AI 建议的 | |
 | Claude's notes (bench.py note) | | AI's notes | AI 的批注 | |
 | the page's questions to Claude | | Ask AI about this · Ask AI about this moment · Why? · Ask AI for suggestions | 问 AI 这一张 · 问 AI 这一刻 · 为什么？ · 请 AI 建议设置 | |
 | the filmstrip's start and end | | Start here · End here · Use all | 从这张开始 · 到这张结束 · 全部都用 | |
-| a click on the bird, on the page (any framing) | | Frame wrong? Click the bird · Click on the bird in the photo (Esc: cancel) · You clicked here · Now: the frame is set from where you clicked (the whole clip) | 框不对？点一下鸟 · 在大图上点一下鸟（Esc 取消） · 你点的位置 · 现在：已按你点的位置重新取景（整段都按它） | 点出鸟的位置 |
+| a click on the bird, on the page (any framing) | | Pick the bird · Click on the bird in the photo (Esc: cancel) · You picked here · Now: the frame is set from where you picked the bird (the whole clip) | 点选鸟的位置 · 在大图上点选鸟（Esc 取消） · 你点选的位置 · 现在：已按你点选的位置重新取景（整段都按它） | 框不对？点一下鸟 |
 | a bird from eBird's list, on the page | | Change bird name… · Type a bird's name | 改鸟名… · 输入鸟名 | 换一种鸟 |
 | a version made by hand, on the page | | unchecked | 未检查 | |
 | the AI, on the page (Claude in the chat says "I") | | the AI | AI | |
