@@ -6,6 +6,9 @@
 #   sh setup.sh --install          # after the user's yes: installs what is missing, then the plan again
 #   sh setup.sh --uninstall        # what removing Bird2Clip takes away and what stays, and the question
 #   sh setup.sh --uninstall --yes  # after the user's yes: removes the skill and everything it installed
+#   sh setup.sh --update           # whether a newer release is out: its title and the question, or nothing to say
+#   sh setup.sh --update --yes     # after the user's yes: the newer release in this one's place, then its plan
+#   sh setup.sh --update --skip V  # after the user's no: V is not brought up again
 #
 # The plan, one line each: version; stop (this Mac cannot run it); ready (with Adobe DNG Converter
 # when it is there); install (with sizes); ask (the one question for the user, naming the tools, and
@@ -15,12 +18,18 @@
 # against the SHA-256 its maker publishes before anything is put in place. All of it, and uv's
 # downloads (run.sh), stays in one folder, so removing Bird2Clip leaves nothing else behind.
 # Plain sh, not python3: on a Mac without Apple's developer tools, python3 pops up an installer.
+# An update reads the newest release's latest.txt (its version and title, nothing sent but the
+# request), at most every 12 hours, and replaces the installed copy whole, after the user's yes:
+# the new one unpacked beside it first, so nothing of the old is left and a failed download
+# changes nothing. The new copy's own setup.sh then says what is new (--updated), so what an
+# older copy runs stays this small.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
 share="${BIRD2CLIP_MODELS:-$HOME/.local/share/bird2clip}"
 list="${BIRD2CLIP_TOOLS:-$here/tools.txt}"
 bin="$share/bin"
 dng="${BIRD2CLIP_DNG:-/Applications/Adobe DNG Converter.app/Contents/MacOS/Adobe DNG Converter}"
+releases="${BIRD2CLIP_RELEASES:-https://github.com/luozm/bird2clip/releases/latest/download}"
 TAB=$(printf '\t')
 copy=$(cd "$here/.." && pwd -P)
 case "$copy" in */.claude/skills/bird2clip) skill=$copy ;; *) skill="" ;; esac    # an installed copy, never a developer's checkout
@@ -61,6 +70,7 @@ plan() {
     echo "ask: Bird2Clip needs a few free tools ($names): $(size "$total"), once, into its own folder ($where). Install them now?"
   fi
   if [ -n "$todo" ]; then echo "next: sh $here/setup.sh --install"
+  elif [ -n "${after_update:-}" ]; then echo "next: tell the user what is new, then go on with what they asked"
   else echo "next: the first-time message (references/talk.md)"; fi
   [ -z "$stop" ]
 }
@@ -141,10 +151,75 @@ uninstall() {
   [ "$failed" = 0 ]
 }
 
+latest() {   # the newest release's version, title in English and in Chinese: from GitHub at most every 12 hours
+  f="$share/latest.txt"
+  if [ -z "$(find "$f" -mmin -720 2>/dev/null)" ]; then
+    mkdir -p "$share" && curl -fsSL -m 5 -o "$f.part" "$releases/latest.txt" </dev/null 2>/dev/null \
+      && mv "$f.part" "$f" || { rm -f "$f.part"; return 1; }
+  fi
+  new=$(sed -n 1p "$f"); title=$(sed -n 2p "$f"); title_zh=$(sed -n 3p "$f")
+  case "$new" in v[0-9]*.[0-9]*.[0-9]*) ;; *) rm -f "$f"; return 1 ;; esac
+}
+
+older() {   # is version $1 older than $2? vX.Y.Z; a pre-release (-rc2) is older than its release
+  awk -v a="$1" -v b="$2" 'function parts(v, p,   s) { sub(/^v/, "", v); s = v; sub(/-.*/, "", v); split(v, p, "."); return s != v }
+    BEGIN { ra = parts(a, A); rb = parts(b, B)
+            for (i = 1; i <= 3; i++) { if (A[i] + 0 < B[i] + 0) exit 0; if (A[i] + 0 > B[i] + 0) exit 1 }
+            exit !(ra && !rb) }'
+}
+
+update_plan() {
+  [ -n "$skill" ] || { echo "update: none (this copy is not an installed skill)"; return 0; }
+  latest || { echo "update: unknown (the newest release could not be read): say nothing of it"; return 0; }
+  older "$version" "$new" || { echo "update: none ($version is the newest)"; return 0; }
+  [ "$(cat "$share/update-skip" 2>/dev/null)" != "$new" ] || { echo "update: none (the user said no to $new)"; return 0; }
+  echo "update: $version -> $new: $title / $title_zh"
+  echo "ask: Bird2Clip $new is out: $title. Update now? Your settings and clips stay."
+  echo "next: sh $here/setup.sh --update --yes; not now: sh $here/setup.sh --update --skip $new"
+}
+
+update() {
+  [ -n "$skill" ] || { echo "error: this copy is not an installed skill; nothing was changed"; exit 1; }
+  ! pgrep -f "$here/make.py" >/dev/null 2>&1 || { echo "error: a clip is being made: update once it is done; nothing was changed"; exit 1; }
+  latest || { echo "error: the newest release could not be read; the version installed works as before"; exit 1; }
+  fresh="$(dirname "$skill")/.bird2clip-new"; old="$(dirname "$skill")/.bird2clip-old"
+  rm -rf "$fresh" "$old" && mkdir -p "$fresh" || exit 1
+  if ! curl -fsSL "$releases/bird2clip.tar.gz" </dev/null 2>/dev/null | tar -xz --strip-components=1 -C "$fresh" 2>/dev/null \
+     || [ ! -f "$fresh/SKILL.md" ] || [ ! -f "$fresh/scripts/setup.sh" ]; then
+    rm -rf "$fresh"; echo "error: the new version could not be downloaded whole; the version installed works as before"; exit 1
+  fi
+  pkill -f "$here/bench.py serve" 2>/dev/null      # its open page: the new one opens with the next check
+  if ! mv "$skill" "$old" || ! mv "$fresh" "$skill"; then
+    [ -d "$skill" ] || mv "$old" "$skill"; rm -rf "$fresh"
+    echo "error: the new version could not be put in place; the version installed works as before"; exit 1
+  fi
+  rm -rf "$old" "$share/update-skip"
+  exec sh "$skill/scripts/setup.sh" --updated "$version"
+}
+
+updated() { # run by the copy just put in place: what is new in it, from its own changelog, then its plan
+  echo "updated: $1 -> $version"
+  awk -v v="$version" '
+    index($0, "## " v " ") == 1 { on = 1; next }
+    on && /^## / { exit }
+    on && /^### / { h = ($0 == "### Headline"); n = 2; next }
+    on && n < 2 && NF { print (n ? "new-zh: " : "new: ") $0; n++; next }
+    on && h && /^- / { sub(/^- /, ""); print "more: " $0; next }
+    on && h && /^  / && !/^  picture:/ { sub(/^  /, ""); print "more-zh: " $0; h = 0 }
+  ' "$here/../CHANGELOG.md" 2>/dev/null
+  after_update=1
+  plan
+}
+
 case "${1:-} ${2:-}" in
   " ") plan ;;
   "--install ") install ;;
   "--uninstall ") uninstall_plan ;;
   "--uninstall --yes") uninstall ;;
-  *) echo "usage: sh setup.sh [--install | --uninstall [--yes]]"; exit 2 ;;
+  "--update ") update_plan ;;
+  "--update --yes") update ;;
+  "--update --skip") case "${3:-}" in v[0-9]*) mkdir -p "$share" && echo "$3" > "$share/update-skip" && echo "skipped: $3" ;;
+                       *) echo "usage: sh setup.sh --update --skip vX.Y.Z"; exit 2 ;; esac ;;
+  "--updated "*) updated "${2:-}" ;;
+  *) echo "usage: sh setup.sh [--install | --uninstall [--yes] | --update [--yes | --skip VERSION]]"; exit 2 ;;
 esac

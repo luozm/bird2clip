@@ -10,6 +10,15 @@ Words: [terms.md](terms.md), its English column; things on screen as the user's 
 
 setup.sh's `ask:` is all the user hears about installing: say it in their words, the tools by name (terms.md), nothing added.
 
+## Updates
+
+`setup.sh --update`'s `ask:`, before anything else, one question with two choices: "Bird2Clip v0.6.0
+is out: (its title, `update:` gives it in both languages). Update now? Your settings and clips stay."
+· Update / Not now (I won't mention this version again). `update: none` or `unknown`: say nothing of it.
+After the update: "Updated to v0.6.0. What's new: (its title): (`more:` in a sentence or two)", then
+go on with what they asked. An `error:`: "The update didn't go through: (why). The version you have
+works as before."
+
 ## The first time
 
 Unasked, once the tools are in (or when someone new asks what it does):

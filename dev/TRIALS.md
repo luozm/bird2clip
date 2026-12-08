@@ -720,3 +720,15 @@ No places, names or file paths.
   and no number on the narrow list's pictures. Each is changed: "正在做（2/6）：…" without a time,
   "跳过这条" in grey, "清晰度 1440 时画面会晃 / 1080 稳得住", "0:06.8 / 0:12.0", "✓ 显示取景框", a line
   saying what the red and grey lines mean, the bird on its own line, the clip's number on its picture.
+
+## 2026-12 · after v0.4.1 · no camera · updates offered by Claude, on this Mac
+
+- In a made-up home folder with v0.5.0 installed, from a release built from this checkout (git
+  archive; its changelog given a v9.9.0 section with a headline): `setup.sh --update` offered it,
+  its title in both languages and one question; `--update --yes` put it in place whole: a file only
+  the old copy had was gone, ~/.local/share/bird2clip and its settings.json untouched, nothing left
+  beside the skill folder; the new copy said what is new from its own changelog, the headline in
+  both languages, then its plan. Asked again: none.
+- Against GitHub itself, from a copy marked v0.5.0-rc7: the latest release, v0.4.1, has no
+  latest.txt (404 after the redirect), so "unknown" and nothing said, in 0.4 s. v0.5.0 is the first
+  release to publish one.

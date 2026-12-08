@@ -1,6 +1,7 @@
 #!/bin/sh
-# Release: tag main, publish the release on GitHub with its notes and the install bundle, which
-# the install line fetches as "the latest release", and republish the guide page from the tag.
+# Release: tag main, publish the release on GitHub with its notes, the install bundle, which the
+# install line fetches as "the latest release", and latest.txt (its version and title), which an
+# installed copy reads to offer the update; then republish the guide page from the tag.
 #
 #   sh dev/release.sh v0.2.1
 #
@@ -38,10 +39,11 @@ test=$(uv run -q scripts/selftest.py 2>&1) || { echo "$test"; echo "error: the s
 tmp=$(mktemp -d "${TMPDIR:-/tmp}/bird2clip-release.XXXXXX")
 trap 'rm -rf "$tmp"' EXIT
 python3 dev/changelog.py notes "$v" > "$tmp/notes.md"
+python3 dev/changelog.py latest "$v" > "$tmp/latest.txt"
 git tag -a "$v" -m "$v"
 git archive --format=tar.gz --prefix=bird2clip/ -o "$tmp/bird2clip.tar.gz" "$v"
 [ "$(tar -xzOf "$tmp/bird2clip.tar.gz" bird2clip/VERSION)" = "$v" ] || { git tag -d "$v"; echo "error: the bundle's VERSION is not $v"; exit 1; }
 git push -q origin "$v"
-gh release create "$v" --title "Bird2Clip ${v#v}" --notes-file "$tmp/notes.md" --latest "$tmp/bird2clip.tar.gz"
+gh release create "$v" --title "Bird2Clip ${v#v}" --notes-file "$tmp/notes.md" --latest "$tmp/bird2clip.tar.gz" "$tmp/latest.txt"
 gh workflow run pages.yml --ref main -f tag="$v"
 echo "released $v ($sha): the install line now gets it; Releases shows it as Latest; the guide page is being republished"

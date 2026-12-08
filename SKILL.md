@@ -18,10 +18,12 @@ Source folders are the photo library: read from them, write only to `WORK` and `
 
 ## Setup (Apple Silicon Mac)
 
-`sh BC/setup.sh` checks and prints its plan, one line each; only its `ask:` is for the user. Say it
-in their words, nothing added, and run its `next:` on their yes. `stop:` means this Mac can't run
-Bird2Clip. Right after the skill is installed, and when the tools are in, go straight on to the
-first-time message: the user never asks "what now?". To remove Bird2Clip: `--uninstall`, the same way.
+`sh BC/setup.sh` checks and prints its plan, one line each; only its `ask:` is for the user: say it in their
+words, nothing added, and run its `next:` on their yes. `stop:` means this Mac can't run Bird2Clip. Right
+after the skill is installed, and when the tools are in, go straight on to the first-time message: the user
+never asks "what now?". To remove Bird2Clip: `--uninstall`, the same way. In each conversation, before its
+first check: `--update`, the same way (talk.md, Updates), its `not now:` on a no; after `--update --yes`,
+load this skill again (it changed) before going on.
 
 ## 1. Say what it can do
 

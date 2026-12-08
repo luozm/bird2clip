@@ -4,6 +4,7 @@
   python3 dev/changelog.py cut v0.2.1 "English summary" "中文摘要"   # Unreleased moved under v0.2.1
   python3 dev/changelog.py ready v0.2.1    # what dev/release.sh asks before it releases
   python3 dev/changelog.py notes v0.2.0    # the notes it publishes
+  python3 dev/changelog.py latest v0.2.0   # latest.txt, published beside them: what setup.sh --update reads
   python3 dev/changelog.py check           # the form (checkdocs.py runs it)
 
 After `cut`, New and Fixed entries may be put in order of importance by hand; `ready` checks that
@@ -201,6 +202,11 @@ def render(sec: dict, version: str) -> str:
 if __name__ == "__main__":
     if sys.argv[1:2] == ["notes"] and len(sys.argv) == 3:
         print(notes(sys.argv[2]), end="")
+    elif sys.argv[1:2] == ["latest"] and len(sys.argv) == 3:
+        # three lines, which every installed copy's setup.sh --update reads, so they never change:
+        # the version, its title (the summary) in English, in Chinese
+        sec = section(sys.argv[2])[0]
+        print(sys.argv[2], *sec["summary"], sep="\n")
     elif sys.argv[1:2] == ["ready"] and len(sys.argv) == 3:
         ready(sys.argv[2])
     elif sys.argv[1:2] == ["cut"] and len(sys.argv) == 5:

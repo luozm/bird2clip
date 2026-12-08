@@ -41,6 +41,13 @@ Uninstall (setup.sh --uninstall), in a made-up home folder:
 15. with --yes it removes the installed skill and its tools folder, and nothing beside them, and stops
     its page if one is open;
 16. a developer's checkout is never removed.
+Update (setup.sh --update), from a made-up release, in a made-up home folder:
+65. a newer release is offered with its title and one question; not the same or an older one, one
+    the user said no to, one GitHub can't be reached for, nor to a developer's checkout; GitHub is
+    asked at most every 12 hours;
+66. on a yes the newer release takes the installed one's place whole: nothing of the old is left,
+    the tools and the user's settings stay, its open page stops, and the new one says what is new
+    from its own changelog; a download that isn't whole, or a clip being made, changes nothing.
 Own Python (run.sh), with logging stand-ins for the developer-tools stubs first on the PATH;
 skipped where Bird2Clip's Python is not installed, as on CI, and dev/release.sh refuses a skip:
 17. scripts run on Bird2Clip's own Python and run none of them.
@@ -441,6 +448,109 @@ def uninstall_checks(tmp: Path) -> list:
     code, said = remove(HERE / "setup.sh", "--yes")
     results.append(((HERE / "setup.sh").exists() and not share.exists(),
                     "a developer's checkout is never removed", f"removed: {said.get('removed')}"))
+    return results
+
+
+def update_checks(tmp: Path) -> list:
+    home, rel, tools = tmp / "home", tmp / "release", tmp / "tools.txt"
+    skill, share = home / ".claude/skills/bird2clip", home / ".local/share/bird2clip"
+
+    def bundle(d: Path, version: str, changelog: str) -> None:
+        shutil.copytree(HERE, d / "scripts", ignore=shutil.ignore_patterns("__pycache__"))
+        (d / "SKILL.md").write_text("made up\n")
+        (d / "VERSION").write_text(version + "\n")
+        (d / "CHANGELOG.md").write_text(changelog)
+
+    bundle(skill, "v0.5.0", "## Unreleased\n")
+    (skill / "references").mkdir()
+    (skill / "references/gone.md").write_text("in the old version only\n")
+    (share / "bin").mkdir(parents=True)
+    (share / "bin/ffmpeg").write_text("made up\n")
+    (share / "settings.json").write_text('{"names": "en+zh"}')
+    tools.write_text("ffmpeg\tbin/ffmpeg\tfile:///nowhere\t0\t1\n")       # in place already: the plan asks nothing
+    bundle(tmp / "new/bird2clip", "v0.6.0", "## Unreleased\n\n## v0.6.0 · 2026-01-01\n\nA made-up page\n一个虚构的网页\n\n"
+           "### Headline\n- What it holds.\n  它有什么。\n  picture: a.jpg b.jpg\n\n### New\n- Other.\n  其他。\n")
+    rel.mkdir()
+    with tarfile.open(rel / "bird2clip.tar.gz", "w:gz") as tf:
+        tf.add(tmp / "new/bird2clip", arcname="bird2clip")
+
+    def latest(version: str, age_h: float = 0) -> None:        # the release's latest.txt, and how long ago it was read
+        (rel / "latest.txt").write_text(f"{version}\nA made-up page\n一个虚构的网页\n")
+        if (share / "latest.txt").exists():
+            t = time.time() - age_h * 3600
+            os.utime(share / "latest.txt", (t, t))
+
+    def update(*args: str, setup: Path = skill / "scripts/setup.sh", releases: Path = rel) -> tuple[int, dict]:
+        r = subprocess.run(["sh", str(setup), "--update", *args], capture_output=True, text=True,
+                           env={k: v for k, v in os.environ.items() if not k.startswith("BIRD2CLIP_")}
+                           | {"HOME": str(home), "BIRD2CLIP_RELEASES": f"file://{releases}", "BIRD2CLIP_TOOLS": str(tools)})
+        said: dict = {}
+        for x in r.stdout.splitlines():
+            key, _, rest = x.partition(": ")
+            said.setdefault(key, []).append(rest)
+        return r.returncode, said
+
+    offered = lambda said: " ".join(said.get("update", []))  # noqa: E731
+    latest("v0.6.0")
+    _, first = update()
+    latest("v0.7.0", age_h=1)
+    _, cached = update()
+    latest("v0.7.0", age_h=13)
+    _, later = update()
+    latest("v0.6.0", age_h=13)
+    update("--skip", "v0.6.0")
+    _, skipped = update()
+    (share / "update-skip").unlink()
+    seen = []
+    for v in ("v0.5.0", "v0.4.1"):
+        latest(v, age_h=13)
+        seen.append(update()[1])
+    latest("v0.6.0", age_h=13)
+    _, away = update(releases=tmp / "nowhere")
+    (skill / "VERSION").write_text("v0.6.0-rc1\n")
+    latest("v0.6.0", age_h=13)
+    _, rc = update()
+    (skill / "VERSION").write_text("v0.5.0\n")
+    _, dev = update(setup=HERE / "setup.sh")
+    quiet = [skipped, *seen, away, dev]
+    results = [("v0.5.0 -> v0.6.0" in offered(first) and "A made-up page / 一个虚构的网页" in offered(first)
+                and len(first.get("ask", [])) == 1 and first["ask"][0].endswith("Your settings and clips stay.")
+                and "--update --yes" in first["next"][0] and "--skip v0.6.0" in first["next"][0]
+                and "v0.6.0" in offered(cached) and "v0.7.0" in offered(later) and "v0.6.0" in offered(rc)
+                and not any(s.get("ask") for s in quiet) and "unknown" in offered(away) and "not an installed" in offered(dev),
+                "a newer release is offered with its title and one question; not the same or an older one, one said no "
+                "to, one GitHub can't be reached for, nor to a developer's checkout; GitHub asked at most every 12 hours",
+                f"offered: {offered(first)}; within 12 h: {offered(cached)}; after: {offered(later)}; "
+                f"then: {[offered(s) for s in quiet]}")]
+
+    making = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", str(skill / "scripts/make.py")])
+    code_making, while_making = update("--yes")
+    making.kill()
+    broken = tmp / "broken"
+    broken.mkdir()
+    (broken / "bird2clip.tar.gz").write_bytes(b"not a bundle")
+    code_broken, half = update("--yes", releases=broken)
+    unchanged = (skill / "VERSION").read_text() == "v0.5.0\n" and (skill / "references/gone.md").exists()
+    page = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", str(skill / "scripts/bench.py"), "serve", "x"])
+    code, said = update("--yes")
+    time.sleep(0.5)
+    stopped = page.poll() is not None
+    if not stopped:
+        page.kill()
+    beside = sorted(p.name for p in skill.parent.iterdir())
+    kept = (share / "bin/ffmpeg").exists() and json.loads((share / "settings.json").read_text()) == {"names": "en+zh"}
+    results.append((code_making != 0 and code_broken != 0 and unchanged and "being made" in " ".join(while_making.get("error", []))
+                    and code == 0 and (skill / "VERSION").read_text() == "v0.6.0\n" and not (skill / "references").exists()
+                    and beside == ["bird2clip"] and kept and stopped
+                    and said.get("updated") == ["v0.5.0 -> v0.6.0"] and said.get("new") == ["A made-up page"]
+                    and said.get("new-zh") == ["一个虚构的网页"] and said.get("more") == ["What it holds."]
+                    and said.get("more-zh") == ["它有什么。"] and "what is new" in " ".join(said.get("next", [])),
+                    "on a yes the newer release takes the installed one's place whole: nothing of the old left, tools and "
+                    "settings kept, its page stopped, what is new said from its changelog; a broken download or a clip "
+                    "being made changes nothing",
+                    f"while making: {while_making.get('error')}; broken: {half.get('error')}; then exit {code}, "
+                    f"{said.get('updated')}, new {said.get('new')}, beside it {beside}, settings kept {kept}, "
+                    f"page {'stopped' if stopped else 'still running'}"))
     return results
 
 
@@ -1290,6 +1400,7 @@ def converter_checks(tmp: Path) -> list:
 GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("setup", ["setup.sh"], setup_checks, 5),
           ("uninstall", ["setup.sh"], uninstall_checks, 3),
+          ("update", ["setup.sh"], update_checks, 2),
           ("own-python", ["run.sh"], python_checks, 1),
           ("environments", ["run.sh"], environment_checks, 1),
           ("finish", ["finish.py"], finish_checks, 2),

@@ -89,6 +89,9 @@ user reads to this table.
 | the AI, on the page (Claude in the chat says "I") | | the AI | AI | |
 | a clip's four steps, on the page and in its list | | Check · Set up · Make · Clip (Stopped · Skipped) · Now: … · making (2/6): … | 检查 · 选设置 · 制作 · 成片（已停止 · 已跳过） · 现在：…… · 正在制作（2/6）：…… | 待设置, 跳过了 |
 | a version the AI hasn't looked at (the chat closed) | | The AI hasn't looked at this version: the automatic checks all ran, but the AI didn't look it over afterwards. | AI 没看过这一版：自动检查都做了，但 AI 没有再看一眼。 | |
+| setup.sh --update, a newer release | | Bird2Clip v0.6.0 is out: (its title). Update now? Your settings and clips stay. · Update / Not now (I won't mention this version again) | Bird2Clip 有新版 v0.6.0：（标题）。现在更新吗？设置和成片都会保留。 · 更新 / 先不更新（这一版不再提醒） | |
+| after --update --yes | | Updated to v0.6.0. What's new: (its title): … | 已更新到 v0.6.0。这一版的重点：（标题），…… | |
+| an update that failed | | The update didn't go through: (why). The version you have works as before. | 更新没有成功：（原因）。旧版照常能用。 | |
 | the page won't open | | the page couldn't open: (what happened); shall I report it to Bird2Clip's developer? | 网页打不开：（出了什么问题）；要不要报告给 Bird2Clip 的开发者？ | |
 | the clip's timeline (look only) | | Real frame · AI fill · Repeated frame (why, on pointing at it) | 原帧 · AI 补帧 · 重复帧（指上去说为什么） | 换回真实 |
 | OUT | mac | the Movies folder, in Bird2Clip | Movies（影片）里的 Bird2Clip 文件夹 | |

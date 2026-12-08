@@ -411,6 +411,15 @@ Add an entry when you make a choice the next person might undo without knowing w
   a user sees first after updating, as they will see it: the owner chose 全新网页界面, the new UI,
   over a 25-character sentence of what the page does (每条片子现在都在浏览器的网页上设置、制作和播放),
   which stressed nothing either. Its length is checked; what it says is judgment, in CLAUDE.md.
+- **Claude offers each update, at a conversation's start; nothing updates by itself.** Users had no
+  way to learn a new version was out short of revisiting the guide, and the notes sat on GitHub. The
+  offer has to ship in the version users install, or they never hear of the next, so it came with
+  v0.5.0. Each release publishes latest.txt (its version and title, `changelog.py latest`); an
+  installed copy reads it at most every 12 hours, sends nothing, and says nothing when GitHub can't
+  be reached. One question per version, its headline's title in it; a no is kept. On a yes the new
+  copy is unpacked beside the old and put in its place whole (the install line unpacks over the old,
+  leaving what a release removed), the page stopped, never while a clip is made; then the new copy's
+  own setup.sh says what is new from its changelog, so the code every old copy runs stays small.
 - **Version numbers are chosen at release, not planned.** Users never choose one; a number serves
   the trial log, a report and what changed between releases, and none of these needs the next number
   early. A planned number is one more thing to keep in step with the ROADMAP, and holds a fix back

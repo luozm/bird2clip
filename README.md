@@ -80,6 +80,8 @@ Claude can write either for you: ask it to *"write a Bird2Clip camera report"*.
 
 ## Details
 
+- **Updates:** when a new version is out, Claude says so at the start of a conversation, with what
+  it brings, and updates on your yes; your settings and clips stay.
 - **What it installs** (after asking): its own Python, uv, ffmpeg and ExifTool, the bird detector
   and the in-between frame maker, once, into its own folder: no password, no Homebrew, and nothing
   that pops up Apple's developer tools. Ask Claude to uninstall Bird2Clip, and all of it goes; your

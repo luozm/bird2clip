@@ -17,6 +17,8 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
   在网页上，可以在大图下方的一排小图中设定起点和终点，从 eBird 名录中修改鸟名，也可以就任意一张照片询问 AI。
 - Where Your pan can't take out the shake (over water or plain sky), the page says so before anything is made, and by default the clip isn't made.
   选择保留运镜时，如果水面或天空导致无法去除手抖，网页会在制作前说明，默认不制作。
+- When a new version is out, Claude says so at the start of a conversation, with what it brings, and updates on your yes: your settings and clips stay, and nothing of the old version is left behind.
+  有新版时，Claude 会在对话开始时告诉你这一版的重点，你同意后再更新；设置和成片都保留，旧版文件不会残留。
 
 ### Fixed
 - When two steps start at the same moment (two checks at once, or a check while a clip is being made), neither stops any more with an error about a missing Python or module.
