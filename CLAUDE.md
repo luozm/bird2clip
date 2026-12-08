@@ -64,7 +64,9 @@ A problem that comes back gets a test or a check, not more text. Text only for j
 ## A release
 
 Users install the latest GitHub Release, never main, and the guide page shows it. The owner says
-when; at the end of each piece of work, propose one if it is due, with what it carries and its TRIALS run:
+when; at the end of each piece of work, propose one if it is due, with what it carries, its TRIALS run, and
+whether it needs the owner's test in a fresh account: only when it changes how users work (a new page, a
+new flow), never just for an update, which `dev/release.sh` tries from the last release itself:
 - soon, as the third part up (v0.2.1): a fix for what hurts users (a location shown, no install,
   a source written to or a clip overwritten);
 - as the second part up (v0.3.0): finished work users notice (a feature, a default, how Claude talks);

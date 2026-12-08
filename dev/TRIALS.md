@@ -732,3 +732,7 @@ No places, names or file paths.
 - Against GitHub itself, from a copy marked v0.5.0-rc7: the latest release, v0.4.1, has no
   latest.txt (404 after the redirect), so "unknown" and nothing said, in 0.4 s. v0.5.0 is the first
   release to publish one.
+- The release's own try of the update (dev/upgrade.sh), with this checkout's commit standing for the
+  last release and a bundle of it marked v0.5.1: the installed copy offered v0.5.1, took it and kept
+  the settings; a bundle not newer was not offered, a broken one not taken (exit 1 both); from v0.4.1,
+  which can't update itself, "not tried".

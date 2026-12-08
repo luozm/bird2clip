@@ -10,7 +10,8 @@
 # Refuses unless: on main with nothing uncommitted; main pushed and CI passed on it; CHANGELOG.md
 # ready for this version; when what users install (scripts, vendor, SKILL.md, references) changed
 # since the last release, TRIALS.md gained a run in or after the last commit that changed it; the
-# whole self-test passes here, nothing skipped.
+# whole self-test passes here, nothing skipped; an installed copy of the last release offers this
+# one and takes it (dev/upgrade.sh).
 set -eu
 v=${1:-}
 echo "$v" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || { echo "error: give a version, like: sh dev/release.sh v0.2.1"; exit 1; }
@@ -43,6 +44,7 @@ python3 dev/changelog.py latest "$v" > "$tmp/latest.txt"
 git tag -a "$v" -m "$v"
 git archive --format=tar.gz --prefix=bird2clip/ -o "$tmp/bird2clip.tar.gz" "$v"
 [ "$(tar -xzOf "$tmp/bird2clip.tar.gz" bird2clip/VERSION)" = "$v" ] || { git tag -d "$v"; echo "error: the bundle's VERSION is not $v"; exit 1; }
+[ -z "$last" ] || sh dev/upgrade.sh "$last" "$tmp/bird2clip.tar.gz" "$tmp/latest.txt" || { git tag -d "$v"; exit 1; }
 git push -q origin "$v"
 gh release create "$v" --title "Bird2Clip ${v#v}" --notes-file "$tmp/notes.md" --latest "$tmp/bird2clip.tar.gz" "$tmp/latest.txt"
 gh workflow run pages.yml --ref main -f tag="$v"

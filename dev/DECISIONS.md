@@ -420,6 +420,14 @@ Add an entry when you make a choice the next person might undo without knowing w
   copy is unpacked beside the old and put in its place whole (the install line unpacks over the old,
   leaving what a release removed), the page stopped, never while a clip is made; then the new copy's
   own setup.sh says what is new from its changelog, so the code every old copy runs stays small.
+- **The owner tests by hand only a release that changes how users work; an update is tried by the
+  release itself.** A fresh account takes the owner real time, and most releases carry what the
+  self-test, real material and a conversation of Claude's already prove (the owner, 2026-12-07 and
+  12-08: "only a few, truly big changes, like the new page now"). An update depends on code already
+  out there, the last release's setup.sh, so the self-test of the new code can't prove it:
+  `dev/upgrade.sh` runs that release's own copy, installed in a made-up home, against the new
+  bundle before anything is published, and the release stops if it doesn't offer it, take it and
+  keep the settings.
 - **Version numbers are chosen at release, not planned.** Users never choose one; a number serves
   the trial log, a report and what changed between releases, and none of these needs the next number
   early. A planned number is one more thing to keep in step with the ROADMAP, and holds a fix back
