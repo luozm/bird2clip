@@ -6,26 +6,26 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 ## Unreleased
 
 ### New
-- The page in your browser is where each clip is set up and made now: its photos with the clip's frame drawn on them, what the quick look found, every setting with every option, and Make clip; then its progress, and the clip itself, played right there, with "Change settings and remake". Above the photo it says which step the clip is at (check, set up, make, the clip) and what to do now. The chat is for words: ask for anything there, and the page shows it; the AI's suggestions and notes show beside the setting or on the photo they're about, and change nothing until you take them.
-  浏览器里的网页现在就是设置和制作每条片子的地方：照片上画着取景框，列出快速看一遍发现的问题、每一项设置的所有选项和“制作”按钮；做的时候显示进度，做好了直接在网页上播放，还可以“修改设置，重新制作”。照片上方写着这条走到了哪一步（检查、选设置、制作、成片）和现在该做什么。对话用来说话：想要什么在对话里说，网页上会同步显示；AI 的建议和批注显示在对应的设置旁或那张照片上，你采用了才会改。
-- Frame not right? Pick the bird on the photo, in any framing: a tripod frame is set there, the bird you clicked is the one followed, your own pan is moved there; the frame on every photo shows the result before anything is made.
-  框不对？在大图上点选鸟的位置，哪种镜头都行：三脚架的框就放在那里，跟拍就跟你点选的那只，保留运镜的框就挪到那边；做之前每张照片上的框都会跟着变。
-- Four camera framings with plain names: Follow, Bird centred, Tripod, Your pan, each with a line saying what moves in the picture. Where your pan's shake can't be taken out (over water or plain sky), the page says so before anything is made and, by default, doesn't make it.
-  镜头有四种，名字一看就懂：跟拍、鸟居中、三脚架、保留运镜，每种下面一句说明画面里什么在动。保留运镜在水面、天空上去不了手抖时，做之前网页就会说明，默认不做。
+- Each clip is set up and made on a page in your browser: its photos with the clip's frame, the problems the check found, every setting, and Make clip; then the progress, and the finished clip played on the page, with "Change settings and remake". Above the photo, the page shows the clip's step (Check, Set up, Make, Clip) and what to do now. Requests in words go in the chat and show on the page; the AI's suggestions and notes appear beside the setting or on the photo they concern, and change nothing until you take them.
+  每条片子都在浏览器的网页上设置和制作：照片上标出取景框，列出检查发现的问题、全部设置和“制作”按钮；制作时显示进度，完成后可在网页上直接播放，也可以“修改设置，重新制作”。照片上方显示当前步骤（检查、选设置、制作、成片）和下一步操作。文字要求在对话里告诉 Claude，网页同步显示；AI 的建议和批注显示在相应设置旁或对应的照片上，采用后才会生效。
+- When the frame is off, pick the bird on the photo, in any framing: Tripod sets the frame there, Follow and Bird centred follow the bird you picked, Your pan moves the frame there. Before anything is made, the frame on every photo shows the result.
+  取景框不准时，可在大图上点选鸟的位置，适用于所有镜头：三脚架将取景框定在该处，跟拍和鸟居中跟随你点选的那只鸟，保留运镜将取景框移到该处。制作前，每张照片上的取景框会同步更新。
+- Four camera framings: Follow, Bird centred, Tripod and Your pan, each with a line saying what moves in the picture. Where Your pan can't remove the shake (over water or plain sky), the page says so before making, and by default the clip is not made.
+  镜头分为四种：跟拍、鸟居中、三脚架、保留运镜，每种下方有一句说明画面中哪些部分在动。选择保留运镜时，如果水面或天空导致无法去除手抖，网页会在制作前说明，默认不制作。
 
 ### Fixed
-- Two of Bird2Clip's steps starting at the same moment (two checks at once, or a check while a clip is being made) no longer stop one of them with an error about a missing Python or module.
-  Bird2Clip 的两个步骤同时开始时（同时检查两组，或者一边做片一边检查下一组），不会再有一个因为找不到 Python 或模块而报错停下。
-- A video held still and cut to start later now sets its frame at the moment chosen, not that many seconds after it.
-  稳住画面、又剪掉了开头的视频，现在按选定的那一刻定画面，不会再往后错开剪掉的那几秒。
+- When two steps start at the same moment (two checks at once, or a check while a clip is being made), neither stops any more with an error about a missing Python or module.
+  两个步骤同时开始时（同时检查两组，或制作时检查下一组），不再因找不到 Python 或模块而报错中止。
+- A Tripod video trimmed at the start now sets its frame at the chosen moment, no longer offset by the seconds trimmed.
+  三脚架镜头的视频剪掉开头后，现在在选定的时刻确定取景框，不再向后偏移被剪掉的秒数。
 
 ### Small
 - Slow motion chosen last time is offered again on a burst, never on a video.
-- The page calls the assistant "AI" and shows which model it is, and whether it can hear the page.
+- The page calls the assistant "AI", and shows which model it is and whether it is online.
 - A page you closed opens again with the next photos; with the chat closed, a clip made on the page says the AI hasn't looked at it.
 - The separate progress page is gone: progress shows on the page; if the page can't open, Claude says so and offers to report it.
 - Text on the page is larger and has more contrast.
-- Settings are named as camera menus name them: noise reduction and the dark bird's brightening Low / Standard / High; the source RAW or in-camera JPEG; resolution 1440p / 1080p; frame rate, slow motion and the AI frame check On / Off. Chinese messages use photographers' standard words (RAW 显影, 停栖 / 飞行) rather than colloquial ones.
+- Settings are named as camera menus name them: Noise reduction Low / Standard / High; Dark bird brightening Off / Low / Standard; Source RAW / In-camera JPEG; Resolution 1440p / 1080p; Frame rate 30 fps by AI / As shot; Slow motion Off / 2x; AI frame check On / Off. Chinese messages use photographers' standard words (RAW 显影, 停栖 / 飞行) rather than colloquial ones.
 - The guide is shorter: what sets Bird2Clip apart, three steps with a picture of the page, the examples, every setting one click away.
 
 ## v0.4.1 · 2026-12-07
