@@ -53,11 +53,14 @@ def main() -> None:
     a.output.parent.mkdir(parents=True, exist_ok=True)
     meta = (["-map_metadata", "1", "-movflags", "+faststart+use_metadata_tags"] if a.keep_metadata else
             ["-map_metadata", "-1", "-map_chapters", "-1", "-movflags", "+faststart"])
+    part = a.output.with_name(f".{a.output.stem}.part{a.output.suffix}")   # a stop halfway leaves no clip that won't play
     r = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-i", str(a.input), "-i", str(a.source or a.input),
-                        "-map", "0:v", *(["-map", "0:a"] if keep else []), "-c", "copy", *meta, str(a.output)],
+                        "-map", "0:v", *(["-map", "0:a"] if keep else []), "-c", "copy", *meta, str(part)],
                        capture_output=True, text=True)
     if r.returncode:
+        part.unlink(missing_ok=True)
         fail(f"ffmpeg could not write {a.output}: {r.stderr.strip()[-300:]}")
+    part.replace(a.output)
     print(f"{a.output}: sound {'kept' if keep else 'muted' if sound else 'none'}; "
           f"{'the source metadata kept' if a.keep_metadata else 'no metadata from the source'}")
 

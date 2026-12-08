@@ -38,13 +38,16 @@ You need an **Apple Silicon Mac** and a **paid Claude plan**.
 
 ### Every setting, before anything runs
 
-Claude lists these for each clip; change or turn off any. Nothing else changes the picture.
+Each clip opens on a page in your browser with these, beside its photos and the clip's frame drawn on
+them; change or turn off any there, and click on the bird when the frame isn't right; say the rest to
+Claude in the chat. Nothing else changes the picture. Above the photo, the page says which step the clip
+is at (check, set up, make, the clip) and what to do now.
 
 | | Default | Or |
 |---|---|---|
 | Picture | from the RAW, noise reduction | lighter or stronger; camera JPEGs (quick, no noise reduction) |
 | Shape | 4:3 flying, 3:4 perched; 1440 | 9:16; 1080 |
-| Framing | the camera follows a flying bird; a perched one held steady | the body held in the middle, in a smaller frame; the camera's own pan kept, its shake taken out; as shot |
+| Camera | Follow a flying bird; Tripod for a perched one | Bird centred (a tighter frame); Your pan (your own camera movement, its shake taken out; asked first where water or sky keep the shake from being measured) |
 | Dark bird | brightened, measured per clip | softer; off |
 | Saturation | +15 % | none; more |
 | Contrast | +12 %; none if the bird is brightened (it would darken it) | add; remove |

@@ -9,7 +9,9 @@
 
 Takes COCO "bird", and "kite" or "airplane" (a bird in silhouette against sky gets called
 either), preferring "bird" and, from frame to frame, the box nearest the last one when there
-are several. A frame with no candidate gets no box; follow.py fills it from its neighbours.
+are several. A frame with no candidate gets no box; follow.py fills it from its neighbours. With
+--seed (where the user clicked on the page, in --seed-frame) the clicked bird is followed both ways
+from there, held to it rather than to the surest (_track.py).
 INPUT is anything ffmpeg reads, numbered pictures too (frames/%04d.jpg).
 
 --sheet is for bursts.py list: INPUT is - (a JSON list of {label, pictures} on standard input);
@@ -36,6 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _tools  # noqa: F401,E402  (our ffmpeg and ExifTool first on the PATH)
 
 from _tools import SHARE  # noqa: E402
+from _track import choose, pick  # noqa: E402
 MODEL = SHARE / "yolo11l-seg.pt"
 URL = "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11l-seg.pt"
 SHA256 = "cabe90049795dfc9a370b7934d6dec7f6b9e44a20e573b0ff81b7e205512c872"
@@ -90,30 +93,29 @@ def outline_centre(r, i: int):
     return [float(((x + np.roll(x, -1)) * cross).sum() / (6 * a)), float(((y + np.roll(y, -1)) * cross).sum() / (6 * a))]
 
 
-def find(det, img, last, imgsz: int, conf: float, outline: bool = False):
-    """The best candidate in one BGR picture, as shares of its size: {box, conf, class} or None;
-    with outline, its mask too (0 or 1, the picture's size)."""
+def cands(det, img, imgsz: int, conf: float, outline: bool = False):
+    """Every candidate in one BGR picture, as shares of its size: [{box, conf, class, centre, i}], and the model's result."""
     model, names, want, device = det
     h, w = img.shape[:2]
     r = model.predict(img, imgsz=imgsz, conf=conf, classes=want, device=device, verbose=False,
                       retina_masks=outline)[0]
-    best, best_score = None, -1e9
+    out = []
     for i, (b, c, k) in enumerate(zip(r.boxes.xyxy.tolist(), r.boxes.conf.tolist(), r.boxes.cls.tolist())):
-        score = c + (0.2 if names[int(k)] == "bird" else 0.0)
-        if last is not None:
-            cx, cy = (b[0] + b[2]) / 2 / w, (b[1] + b[3]) / 2 / h
-            score -= 0.8 * ((cx - last[0]) ** 2 + (cy - last[1]) ** 2) ** 0.5
-        if score > best_score:
-            best, best_score = (b, c, names[int(k)], i), score
-    if best is None:
+        box = [b[0] / w, b[1] / h, b[2] / w, b[3] / h]
+        out.append({"box": box, "conf": round(c, 3), "class": names[int(k)], "i": i,
+                    "centre": outline_centre(r, i) or [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2]})
+    return out, r
+
+
+def find(det, img, last, imgsz: int, conf: float, outline: bool = False):
+    """The best candidate in one BGR picture, as shares of its size: {box, conf, class} or None;
+    with outline, its mask too (0 or 1, the picture's size)."""
+    cs, r = cands(det, img, imgsz, conf, outline)
+    x = pick(cs, last)
+    if x is None:
         return None
-    b, c, k, i = best
-    area = (b[2] - b[0]) * (b[3] - b[1])
-    others = sum(1 for o in r.boxes.xyxy.tolist() if o != b and (o[2] - o[0]) * (o[3] - o[1]) >= 0.25 * area)
-    x = {"box": [b[0] / w, b[1] / h, b[2] / w, b[3] / h], "conf": round(c, 3), "class": k, "birds": 1 + others,
-         "centre": outline_centre(r, i) or [(b[0] + b[2]) / 2 / w, (b[1] + b[3]) / 2 / h]}
     if outline:
-        x["mask"] = r.masks.data[i].cpu().numpy()
+        x["mask"] = r.masks.data[x["i"]].cpu().numpy()
     return x
 
 
@@ -130,19 +132,19 @@ def clip_rows(a) -> list:
     det = load()
     proc = subprocess.Popen(["ffmpeg", "-v", "error", "-nostdin", "-i", a.input, "-map", "0:v:0", "-fps_mode", "passthrough",
                              "-vf", f"scale={w}:{h}:flags=area", "-f", "rawvideo", "-pix_fmt", "bgr24", "-"], stdout=subprocess.PIPE)
-    rows, last = [], None
+    every = []
     while True:
         buf = proc.stdout.read(w * h * 3)
         if len(buf) < w * h * 3:
             break
-        x = find(det, np.frombuffer(buf, np.uint8).reshape(h, w, 3), last, a.imgsz, a.conf)
-        rows.append(x)
-        if x:
-            b = x["box"]
-            last = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
+        every.append(cands(det, np.frombuffer(buf, np.uint8).reshape(h, w, 3), a.imgsz, a.conf)[0])
     if proc.wait() != 0:
         fail(f"ffmpeg could not read all of {a.input}", 1)
-    return rows
+    seed = None
+    if a.seed:
+        fx, fy = (float(v) for v in a.seed.split(","))
+        seed = (fx, fy, a.seed_frame)
+    return choose(every, seed, a.seed_step)
 
 
 def opened(path: str, width: int):
@@ -204,6 +206,11 @@ def main() -> None:
     ap.add_argument("--width", type=int, default=1600, help="frames are shrunk to this width first (default 1600)")
     ap.add_argument("--imgsz", type=int, help="the size the model looks at (default 1024; 640 for a sheet)")
     ap.add_argument("--conf", type=float, default=0.15)
+    ap.add_argument("--seed", help="FX,FY, shares of the picture: where the user clicked on the bird to follow, in --seed-frame")
+    ap.add_argument("--seed-frame", type=int, default=0, help="the frame --seed was given in, numbered from 0")
+    ap.add_argument("--seed-step", type=float, default=0.12,
+                    help="how far the clicked bird may move from one picture to the next, a share of the picture "
+                         "(0.12 for frames in a row; more for moments far apart)")
     ap.add_argument("--overwrite", action="store_true")
     a = ap.parse_args()
     if a.fetch:

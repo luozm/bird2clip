@@ -120,9 +120,14 @@ def main() -> None:
                     help="pan: the camera's own pan kept, its shake out; fixed: as shot, the middle of the photo")
     ap.add_argument("--body", action="store_true", help="hold the body in the middle in a smaller window (a wing tip may be cut)")
     ap.add_argument("--bird-share", type=float, help="bird width / window width (default 0.40; lock 0.18)")
+    ap.add_argument("--point", help="where the user clicked on the bird, FX,FY as shares of the picture: lock holds the "
+                    "frame centred there (in --point-frame), pan and fixed move the frame there; follow takes it from the boxes")
+    ap.add_argument("--point-frame", type=int, default=0, help="the frame --point was given in (lock), numbered from 0")
     ap.add_argument("--sigma", type=float, default=4.0, help="smoothing, frames (default 4 at 30 fps)")
     ap.add_argument("--mask-margin", type=float, default=0.5, help="bird mask grows by this share of its box each side (default 0.5)")
     ap.add_argument("--render", required=True)
+    ap.add_argument("--path-only", action="store_true",
+                    help="work out the window's path and the report, render nothing (the workbench page draws it on the photos)")
     ap.add_argument("--quality", type=int, default=12)
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--json", action="store_true")
@@ -140,6 +145,7 @@ def main() -> None:
         s -= 1
     n = len(pts)
     bx, bird, held, missing_boxes, seen = load_boxes(Path(a.boxes), n, SW, SH)
+    P = np.array([float(v) for v in a.point.split(",")]) * [SW, SH] if a.point else None   # the user's click, in pixels
     bw = float(np.median(bx[:, 2] - bx[:, 0]))
 
     # camera motion, twice: whitened match of the whole frame, and plain match of the land only
@@ -191,12 +197,12 @@ def main() -> None:
     Cm = np.zeros_like(C) if mode == "frame" else C
     scene = bird - Cm
     if mode == "lock":
-        centre = np.median(scene, 0) + Cm
+        centre = np.median(scene, 0) + Cm if P is None else P - Cm[min(max(a.point_frame, 0), n - 1)] + Cm
     elif mode == "pan":
         k = max(3.0, 0.5 * float(fps))                         # shake is faster than half a second
-        centre = np.array([SW / 2, SH / 2]) + (C - gauss(C, k) if n > 6 else C - C.mean(0))
+        centre = (np.array([SW / 2, SH / 2]) if P is None else P) + (C - gauss(C, k) if n > 6 else C - C.mean(0))
     elif mode == "fixed":
-        centre = np.tile([SW / 2, SH / 2], (n, 1))
+        centre = np.tile([SW / 2, SH / 2] if P is None else P, (n, 1))
     else:
         centre = gauss(scene, a.sigma * float(fps) / 30) + Cm if n > 12 else np.median(scene, 0) + Cm
         if not a.body:
@@ -228,6 +234,10 @@ def main() -> None:
                   pan_clamped=int(((x == 0) | (x == SW - W) | (y == 0) | (y == SH - H)).sum()) if mode == "pan" else None,
                   pan_unmeasured=bool(unmeasured),
                   boxes_filled_in=missing_boxes, path=str(path), upscaled=bool(upscale))
+    if a.path_only:
+        report.update(status="path", seconds=round(time.time() - t0, 1), size=[SW, SH])
+        print(json.dumps(report, indent=1))
+        return
     g = math.gcd(OW, OH)
     r = subprocess.run([sys.executable, str(FFMPEG_SKILL / "scripts" / "fit.py"), a.input, "--aspect", f"{OW // g}:{OH // g}",
                         "--fit", "crop", "--width", str(OW), "--crop-path", str(path), "--crop-path-interp", "step",

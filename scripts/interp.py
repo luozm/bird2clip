@@ -89,7 +89,7 @@ def judge(binary: Path, model: Path, tmp: Path, made: list[dict], files: list[Pa
     jobs.write_text(json.dumps({"frames": [dict(i=m["i"], made=str(m["made"]), rev=str(m["rev"]), p=str(m["p"]),
                                                  q=str(m["q"])) for m in made]}))
     try:
-        r = subprocess.run(["uv", "run", "-q", str(Path(__file__).with_name("judge.py")), str(jobs)],
+        r = subprocess.run(["sh", str(Path(__file__).with_name("run.sh")), "judge.py", str(jobs)],
                            stdout=subprocess.PIPE, text=True)
     except FileNotFoundError:
         return None

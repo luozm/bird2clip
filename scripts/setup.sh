@@ -129,6 +129,10 @@ uninstall_plan() {
 uninstall() {
   case "$share" in */bird2clip) ;; *) echo "error: $share is not Bird2Clip's own folder; nothing was removed"; exit 1 ;; esac
   failed=0
+  if [ -n "$skill" ]; then                          # the installed skill's page and the clip it is making stop first;
+    pkill -f "$here/bench.py serve" 2>/dev/null     # a developer's checkout, never removed, keeps its own running
+    pkill -f "$here/make.py" 2>/dev/null
+  fi
   for d in "$share" ${skill:+"$skill"}; do
     [ -d "$d" ] || continue
     rm -rf "$d" && echo "removed: $(tilde "$d")" || { echo "error: could not remove all of $(tilde "$d")"; failed=1; }

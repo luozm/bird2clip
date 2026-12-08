@@ -38,7 +38,8 @@ Setup (setup.sh), on made-up downloads into a made-up tools folder, no network:
 13. a download that does not match its published SHA-256 is not installed.
 Uninstall (setup.sh --uninstall), in a made-up home folder:
 14. on its own it removes nothing, and says what goes, what stays, and asks;
-15. with --yes it removes the installed skill and its tools folder, and nothing beside them;
+15. with --yes it removes the installed skill and its tools folder, and nothing beside them, and stops
+    its page if one is open;
 16. a developer's checkout is never removed.
 Own Python (run.sh), with logging stand-ins for the developer-tools stubs first on the PATH;
 skipped where Bird2Clip's Python is not installed, as on CI, and dev/release.sh refuses a skip:
@@ -72,7 +73,7 @@ Framing (follow.py), on made-up clips and the bird's boxes:
 Choices (make.py, _check.py, _progress.py):
 33. a flight under 15 fps leaves skipped frames as shot; others are filled;
 34. the choices the user made are offered next time as their last;
-35. while Claude waits for an answer after a check, the open progress page says to answer in the chat.
+35. slow motion chosen on a burst is offered on the next burst, never taken over from a video.
 Packages (every script), read from the scripts:
 36. a script that another runs with its own Python, or imports, finds every package it asks for there.
 A camera whose RAWs need Adobe DNG Converter (make.py, bursts.py), on made-up RAWs, without it:
@@ -82,8 +83,50 @@ And on the made-up boxes and pages of the check above (make.py, _check.py, _prog
     about first and alone: better posted as photos, not made by default;
 39. in such a flight, slow motion and AI-filled frames are neither offered nor carried over from
     last time, and a make with --slow stops before it starts (on the made-up RAWs);
-40. the progress page updates in place, never reloading, for as long as it is open; after a
-    check, the clip's card shows the check's preview, and the check opens the page if none is.
+40. before the first photo is developed, the progress the page shows says what it is doing, and no
+    page of its own is written.
+The workbench (bench.py), its server on a made-up session, no browser:
+41. it answers only on this Mac, and only its own page or a command holding its token: not another
+    site, not another host name, not another Bird2Clip page;
+42. a request carries only the choices a clip offers: never a path, a command or an unknown name;
+43. a choice made on the page and one made in the chat change the same clip, each marked, and the
+    menu Claude reads says both;
+44. each choice gives make.py the flag it names, and only the ones that differ from its defaults;
+    what a flight under 15 fps rules out is neither offered nor carried over from last time;
+45. the page's words in English and Chinese have the same keys and options, and its script parses
+    (where Node is installed, as on CI: a page whose script breaks shows nothing);
+46. it stops by itself with no page open and nothing to make, and on stop; a wait then says so.
+And on the whole made-up clip (skipped without the detector):
+47. checked, offered, started from the page: the clip is made, its card plays it, and Claude's
+    wait returns the report.
+And Claude's part on the page (bench.py), on the made-up session above:
+49. the page asks Claude only while it listens, and its question wakes Claude's wait with what to
+    look at; Claude's notes and suggestions come from Claude alone, show where they belong, and a
+    suggestion changes nothing until the user takes it;
+50. a start or an end chosen on the filmstrip leaves the photos before or after it out, never the
+    end before the start, and the problem it answers shows the choice;
+51. a bird chosen on the page is one of eBird's, and the clip's file is named for it;
+55. Claude sees the photos it is asked about, the bird large, numbered and named as the page and the
+    card name them, so it sets a start or an end without searching;
+56. what no wait delivered (Claude did not wait again) comes with Claude's next command, and the page
+    says Claude is not listening once it has been quiet after being told something.
+And on the whole made-up clip (skipped without the detector):
+52. a clip stopped halfway leaves nothing half-made and no step running, and can be started again;
+53. a point given on the page is checked again there, the user's choices kept;
+54. a version made by hand shows on the page marked unchecked, and only if its name says so.
+The page as a photographer reads it (bench.py, bench.html), on made-up clips, no browser:
+57. every text on the page is at least 13 px, and at least 4.5:1 against what it sits on;
+58. each clip shows which of its four steps it is at, the list in the same words, and what to do now;
+59. a click on the bird is taken in any photo and any framing, checked again from there, and given
+    to make.py; a check that fails there says so in plain words;
+60. the camera's pan where its shake can't be measured is asked about first, not made by default;
+    only the problems the framing chosen bears on show;
+61. a page the user closed is opened again by the next check, one still open is not;
+62. the page says AI, never Claude, names the model the AI said it is, and says when the AI hasn't
+    looked at a version;
+63. slow motion chosen last time is offered on a burst, never on a video;
+64. the bird clicked in a flock is the one followed (_track.py), though a neighbour is surer, and
+    where it is hidden the frame keeps its course rather than jump to another.
 Each need is checked once, at the cheapest level that proves it.
 Writes only to a temporary folder. Exit 0 when none fails.
 """
@@ -384,11 +427,16 @@ def uninstall_checks(tmp: Path) -> list:
     results = [(code == 0 and skill.exists() and share.exists() and "clips" in " ".join(said.get("keep", []))
                 and len(said.get("ask", [])) == 1 and "--yes" in " ".join(said.get("next", [])),
                 "on its own it removes nothing, and says what goes, what stays, and asks", f"remove: {said.get('remove')}")]
+    page = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)", str(skill / "scripts/bench.py"), "serve", "x"])
     code, said = remove(skill / "scripts/setup.sh", "--yes")
     left = [str(f.relative_to(home)) for f in keep if not f.exists()]
-    results.append((code == 0 and not skill.exists() and not share.exists() and not left,
-                    "with --yes it removes the installed skill and its tools folder, and nothing beside them",
-                    f"removed: {said.get('removed')}; lost: {left or 'nothing else'}"))
+    time.sleep(0.5)
+    stopped = page.poll() is not None
+    if not stopped:
+        page.kill()
+    results.append((code == 0 and not skill.exists() and not share.exists() and not left and stopped,
+                    "with --yes it removes the installed skill and its tools folder, and nothing beside them, its open page stopped",
+                    f"removed: {said.get('removed')}; lost: {left or 'nothing else'}; the page {'stopped' if stopped else 'still running'}"))
     share.mkdir(parents=True)
     code, said = remove(HERE / "setup.sh", "--yes")
     results.append(((HERE / "setup.sh").exists() and not share.exists(),
@@ -569,13 +617,8 @@ def check_checks(tmp: Path) -> list:
               and bool(asks[1]) and "frame 6" in asks[1] and asks[2] is None and asks[3] is None)
     M.remember({"shape": "9:16", "slow": 2, "fill": "on"})
     twelve = K.last_choices(flight10) == ("--shape 9:16", "--slow 2 --fill on") and K.last_choices(p)[1] == ""
-    page, clip = tmp / "session" / "progress.html", tmp / "session" / "3"
-    clip.mkdir(parents=True)
-    page.write_text("old")
-    G.waiting(clip, "zh")
-    eight = "等你在对话里回复 Claude" in page.read_text() and json.loads((clip / "progress.json").read_text())["status"] == "waiting"
     dev = tmp / "session" / "4"
-    dev.mkdir()
+    dev.mkdir(parents=True)
     P = G.Progress(dev, tmp / "4-x.mp4", "zh", True)
     P.plan([("export", "用 RAW 出片（51 张）", 60, (dev / "dev", 51))])
     P.start("export")
@@ -585,17 +628,13 @@ def check_checks(tmp: Path) -> list:
     P.save()
     after = json.loads((dev / "progress.json").read_text())["steps"][0].get("extra")
     P.finish(True)
-    eight = eight and before == G.say("zh", "getting_ready") and after == "1/51"
-    from PIL import Image
-    fresh = tmp / "fresh" / "1"
-    (fresh / "check").mkdir(parents=True)
-    Image.new("RGB", (160, 120)).save(fresh / "check" / "sheet.jpg")
-    G.waiting(fresh, "zh", quiet=True)
-    shell, state = [(fresh.parent / f).read_text() if (fresh.parent / f).exists() else "" for f in ("progress.html", "progress-state.js")]
-    live = json.loads(state[state.index("(") + 1:state.rindex(")")]) if state else {}
-    thirteen = ("http-equiv" not in shell and "progress-state.js" in shell and "location.reload" in shell
-                and [c[0] for c in live.get("cards", [])] == ["c-1"] and 'src="1/check/sheet.jpg"' in live["cards"][0][2]
-                and "http-equiv" not in page.read_text())
+    eight = before == G.say("zh", "getting_ready") and after == "1/51" and not list(tmp.glob("session/*.html"))
+    M.remember({"shape": "9:16", "slow": 2})                     # a burst in slow motion, then a video in it
+    M.remember({"shape": "3:4", "slow": 2, "lift": 0.5}, video=True)
+    after_video = json.loads((tmp / "settings.json").read_text())["last"]
+    M.remember({"shape": "3:4"}, video=True)
+    thirteen = after_video == {"--shape": "3:4", "--lift": 0.5, "--slow": 2} \
+        and json.loads((tmp / "settings.json").read_text())["last"].get("--slow") == 2
 
     import bursts as B                                 # need one's choices, as make.py passes them to bursts.py
     from datetime import datetime, timedelta
@@ -634,15 +673,14 @@ def check_checks(tmp: Path) -> list:
              f"export estimated 20 s, ran 3x: {G.tuned('export', 20):.0f} s"),
             (six, "a flight under 15 fps leaves skipped frames as shot; others are filled", f"fill: {fills}"),
             (seven, "the choices the user made are offered next time as their last", f"offered: {K.last_choices()}"),
-            (eight, "while Claude waits for an answer after a check, the open progress page says to answer in the chat; "
-                    "before the first photo is developed, it says what it is doing",
-             f"page: {'says so' if eight else page.read_text()[:120]}; developing, before the first photo: {before}, then {after}"),
+            (eight, "before the first photo is developed, the progress the page shows says what it is doing; no page "
+                    "of its own is written", f"developing, before the first photo: {before}, then {after}"),
             (eleven, "a flight under 15 fps, or a bird the photo's edge cuts in the middle of a burst, is asked about first "
                      "and alone: better posted as photos, not made by default", f"asked first: {[bool(x) for x in asks]}"),
             (twelve, "in a flight under 15 fps, slow motion and AI-filled frames are not carried over from last time",
              f"offered, not carried over: {K.last_choices(flight10)}"),
-            (thirteen, "the progress page updates in place, never reloading; after a check, the card shows its preview, "
-                       "and a check with no page yet makes one", f"cards: {[c[0] for c in live.get('cards', [])]}"),
+            (thirteen, "slow motion chosen on a burst is offered on the next burst, never taken over from a video, and a "
+                       "video does not lose the burst's", f"after a video: {after_video}"),
             (nine, "photos the check offers to leave out at either end are left out, the rest made as a burst",
              f"--first {first} --last {last}: {d or 'refused'}"),
             (ten, "the preview shows the bird large from the full-size photo, where the edge cuts it and where the detector "
@@ -732,6 +770,492 @@ def packages_checks(tmp: Path) -> list:
              "; ".join(lacking) or f"{len(list(HERE.glob('*.py')))} scripts read")]
 
 
+def http(port: int, method: str, path: str, body: dict | None = None, **headers) -> tuple[int, dict, str]:
+    """One request to a workbench server: status, headers, text."""
+    import http.client
+    c = http.client.HTTPConnection("127.0.0.1", port, timeout=10)
+    data = json.dumps(body).encode() if body is not None else None
+    hs = {"Host": f"127.0.0.1:{port}", **({"Content-Type": "application/json"} if data else {}),
+          **{k.replace("_", "-"): v for k, v in headers.items()}}
+    c.request(method, path, body=data, headers=hs)
+    r = c.getresponse()
+    out = (r.status, {k.lower(): v for k, v in r.getheaders()}, r.read().decode(errors="replace"))
+    c.close()
+    return out
+
+
+def made_up_offer(d: Path, **extra) -> dict:
+    """A checked burst as make.py --check leaves it, with no photos behind it."""
+    from PIL import Image
+    (d / "check" / "seq").mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (160, 120), (90, 120, 150)).save(d / "check" / "sheet.jpg")
+    names = [f"DSC{100 + i}" for i in range(20)]
+    for i in range(20):                                # the photos the check looked at, and the bird in each
+        Image.new("RGB", (160, 120), (90, 120, 150)).save(d / "check" / "seq" / f"{i + 1:04d}.jpg")
+    (d / "check" / "boxes.json").write_text(json.dumps({"boxes": [[0.4, 0.4, 0.5, 0.5]] * 19 + [[0.9, 0.4, 1.0, 0.5]]}))
+    offer = dict(kind="burst", source=str(d / "photos"), first=names[0], last=names[-1], names=names, frames=20, missed=4,
+                 fps=30, shot="2026-01-01 08:00", size=[4000, 3000], camera="c", flying=True, slow_flight=False,
+                 times=[round(i / 30, 3) for i in range(20)],
+                 ask_first=None, sheet=str(d / "check" / "sheet.jpg"),
+                 problems=[dict(kind="edge", where="end", at="20", n=1, choices=[dict(id="leave", set={"last": names[-2]}),
+                                                                                    dict(id="keep", set={"last": None})])])
+    offer.update(extra)
+    (d / "check" / "offer.json").write_text(json.dumps(offer))
+    return offer
+
+
+def bench_up(work: Path, env: dict) -> dict:
+    r = subprocess.run([sys.executable, str(HERE / "bench.py"), "offer", str(work / "1"), "-o",
+                        str(work.parent / "out" / "1-osprey-x.mp4"), "--flying", "--bird-name", "Osprey"], capture_output=True,
+                       text=True, env=env)
+    if r.returncode:
+        sys.exit(f"error: bench.py offer failed: {(r.stdout + r.stderr).strip()[-400:]}")
+    return json.loads((work / "bench.json").read_text()) | {"said": r.stdout}
+
+
+def bench_checks(tmp: Path) -> list:
+    sys.path.insert(0, str(HERE))
+    import bench as Bn
+    import socket
+    env = {**os.environ, "BIRD2CLIP_QUIET": "1", "BIRD2CLIP_BENCH_IDLE": "15", "BIRD2CLIP_MODELS": str(tmp / "share")}
+    work, other = tmp / "session", tmp / "other"
+    made_up_offer(work / "1")
+    made_up_offer(other / "1")
+    i, j = bench_up(work, env), bench_up(other, env)
+    port, token = i["port"], i["token"]
+    o = f"http://127.0.0.1:{port}"
+    try:
+        lan = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        lan.connect(("10.255.255.255", 1))
+        ip = lan.getsockname()[0]
+        lan.close()
+    except OSError:
+        ip = None
+    try:
+        socket.create_connection((ip, port), timeout=2).close() if ip and not ip.startswith("127.") else None
+        reach = "answers on " + ip if ip and not ip.startswith("127.") else "no other address here"
+    except OSError:
+        reach = "not on " + ip
+    opened = http(port, "GET", f"/open?t={token}")
+    cookie = opened[1].get("set-cookie", "").split(";")[0]
+    page = dict(Cookie=cookie, Origin=o)
+    other_cookie = http(j["port"], "GET", f"/open?t={j['token']}")[1].get("set-cookie", "").split(";")[0]
+    asked = {
+        "no cookie": http(port, "GET", "/state")[0],
+        "wrong token": http(port, "GET", "/open?t=x" + token[1:])[0],
+        "another host name": http(port, "GET", "/state", Cookie=cookie, Host=f"evil.example:{port}")[0],
+        "another site's post": http(port, "POST", "/clip/1/start", {}, Cookie=cookie, Origin="https://evil.example")[0],
+        "a post with no origin": http(port, "POST", "/clip/1/start", {}, Cookie=cookie)[0],
+        "the other page's cookie": http(port, "GET", "/state", Cookie=other_cookie.replace(f"b2c_{j['port']}", f"b2c_{port}"))[0],
+        "Claude's words from a page": http(port, "POST", "/clip/1/told", {"text": "x"}, **page)[0],
+    }
+    one = (all(v == 403 for v in asked.values()) and "HttpOnly" in opened[1].get("set-cookie", "")
+           and "SameSite=Strict" in opened[1].get("set-cookie", "") and http(port, "GET", "/state", Cookie=cookie)[0] == 200
+           and not reach.startswith("answers") and other_cookie.split("=")[0] != cookie.split("=")[0])
+    bad = {
+        "a path as a value": http(port, "POST", "/clip/1/set", {"key": "picture", "value": "/etc/passwd"}, **page)[0],
+        "the clip's output": http(port, "POST", "/clip/1/set", {"key": "out", "value": "/tmp/x.mp4"}, **page)[0],
+        "the source": http(port, "POST", "/clip/1/set", {"key": "source", "value": "/"}, **page)[0],
+        "a photo not in the burst": http(port, "POST", "/clip/1/set", {"key": "last", "value": "../../x"}, **page)[0],
+        "slow motion 3x": http(port, "POST", "/clip/1/set", {"key": "slow", "value": "3"}, **page)[0],
+        "a file by path": http(port, "GET", "/file/1/../../bench.json", Cookie=cookie)[0],
+        "a clip not made": http(port, "GET", "/file/1/clip/0", Cookie=cookie)[0],
+        "a command": http(port, "POST", "/clip/1/run", {"cmd": "rm"}, **page)[0],
+    }
+    two = all(v in (400, 404) for v in bad.values()) and "/etc/passwd" not in (work / "1" / "clip.json").read_text()
+
+    a = http(port, "POST", "/clip/1/set", {"key": "shape", "value": "3:4"}, **page)[0]
+    r = subprocess.run([sys.executable, str(HERE / "bench.py"), "set", str(work / "1"), "slow=2"], capture_output=True, text=True, env=env)
+    clip = json.loads((work / "1" / "clip.json").read_text())
+    said = r.stdout
+    three = (a == 200 and r.returncode == 0 and clip["chosen"]["shape"] == "3:4" and clip["chosen"]["slow"] == "2"
+             and clip["by"].get("shape") == "page" and clip["by"].get("slow") == "chat" and "[shape=3:4 " in said
+             and "[slow=2 " in said and "(from the chat)" in said)
+
+    offer = made_up_offer(tmp / "pure" / "1")
+    claude = dict(out="/x/1.mp4", motion="flying", bird="", gone=[], set={})
+    c = Bn.fresh(offer, claude, {})
+    base = Bn.flags_of(c)
+    Bn.set_one(c, "p0", "keep", "page")
+    kept = Bn.flags_of(c)
+    for k, v in (("framing", "body"), ("picture", "jpeg"), ("dark", "softer"), ("saturation", "off"), ("fill", "as-shot"),
+                 ("slow", "2"), ("judge", "off"), ("size", "1080"), ("shape", "9:16")):
+        Bn.set_one(c, k, v, "page")
+    every = Bn.flags_of(c)
+    still = Bn.fresh(dict(offer, fps=5, missed=0), dict(claude, motion="perched"), {})
+    Bn.set_one(still, "smooth", "as-shot", "page")
+    slowf = Bn.fresh(dict(offer, fps=10, slow_flight=True), claude, {"--slow": 2, "--shape": "9:16", "--fill": "on"})
+    helptext = subprocess.run(["uv", "run", "-q", str(HERE / "make.py"), "--help"], capture_output=True, text=True).stdout
+    flags = {x for x in every + Bn.flags_of(still) if x.startswith("--")}
+    four = (base == ["--flying", "--first", "DSC100", "--last", "DSC118"] and kept[-1] == "DSC119"
+            and every == ["--flying", "--frame", "body", "--shape", "9:16", "--short", "1080", "--first", "DSC100", "--last",
+                          "DSC119", "--jpeg", "--fill", "off", "--lift", "0.5", "--saturation", "1", "--slow", "2", "--judge", "off"]
+            and Bn.flags_of(still)[0] == "--perched" and "--smooth" in Bn.flags_of(still)
+            and all(f in helptext for f in flags)
+            and slowf["chosen"].get("slow") == "off" and slowf["chosen"]["shape"] == "9:16" and slowf["by"].get("shape") == "last"
+            and "--slow" not in Bn.flags_of(slowf) and "--fill" not in Bn.flags_of(slowf)
+            and not Bn.set_one(slowf, "slow", "2", "page") and not Bn.set_one(slowf, "fill", "ai", "page"))
+
+    en, zh = Bn.WORDS["en"], Bn.WORDS["zh"]
+    script = tmp / "page.js"
+    script.write_text(re.search(r"<script>(.*)</script>", (HERE / "bench.html").read_text(), re.S).group(1))
+    node = shutil.which("node")
+    parsed = subprocess.run([node, "--check", str(script)], capture_output=True, text=True) if node else None
+    five = (set(en) == set(zh) and set(Bn.UI["en"]) == set(Bn.UI["zh"])
+            and all(set(Bn.LABELS["en"][k][1]) == set(Bn.LABELS["zh"][k][1]) == set(Bn.SETTINGS[k]) for k in Bn.SETTINGS)
+            and all(set(Bn.SHORT["en"][k][1]) == set(Bn.SHORT["zh"][k][1]) for k in Bn.SHORT["en"])
+            and (parsed is None or parsed.returncode == 0))
+
+    # 49: asking Claude, and what Claude puts on the page; first, Claude quiet for a minute (no wait, no command)
+    for quiet in (work / "bench-claude.at", work / "bench-events.seen"):
+        if quiet.exists():
+            os.utime(quiet, (time.time() - 60, time.time() - 60))
+    ask_away = http(port, "POST", "/clip/1/ask", {"what": "suggest"}, **page)[0]
+    pidf = work / "bench-wait.pid"
+    waiter = subprocess.Popen([sys.executable, str(HERE / "bench.py"), "wait", str(work)], stdout=subprocess.PIPE, text=True, env=env)
+    for _ in range(50):
+        if pidf.exists():
+            break
+        time.sleep(0.1)
+    listening = json.loads(http(port, "GET", "/state", Cookie=cookie)[2])["listening"]
+    asked49 = http(port, "POST", "/clip/1/ask", {"what": "frame", "frame": 2}, **page)[0]
+    woke = waiter.communicate(timeout=20)[0]
+    cli = lambda *a: subprocess.run([sys.executable, str(HERE / "bench.py"), *a], capture_output=True, text=True, env=env)  # noqa: E731
+    from_page = http(port, "POST", "/clip/1/note", {"text": "x"}, **page)[0]
+    noted = cli("note", str(work / "1"), "the bird is behind a branch here", "--frame", "3").returncode
+    bad_note = cli("note", str(work / "1"), "x", "--frame", "99").returncode
+    bad_sug = cli("suggest", str(work / "1"), "slow=3", "why").returncode
+    cli("suggest", str(work / "1"), "dark=softer", "the bird is not very dark")
+    st = lambda: [c for c in json.loads(http(port, "GET", "/state", Cookie=cookie)[2])["clips"] if c["id"] == "1"][0]  # noqa: E731
+    before = st()
+    row = lambda c, k: next(r for g in c["groups"] for r in g["rows"] if r["key"] == k)  # noqa: E731
+    unchanged = row(before, "dark")["hint"] and next(o for o in row(before, "dark")["options"] if o["on"])["value"] == "on"
+    took = http(port, "POST", "/clip/1/set", {"key": "dark", "value": "softer", "accept": True}, **page)[0]
+    after = st()
+    nine = (ask_away == 409 and listening == "listening" and asked49 == 200 and "photo 3" in woke and "bench.py note" in woke
+            and from_page == 403 and noted == 0 and bad_note and bad_sug and unchanged and row(before, "dark").get("suggest")
+            and took == 200 and row(after, "dark")["mark_kind"] == "suggest" and not row(after, "dark").get("suggest")
+            and any(n["frame"] == 3 for n in after["notes"]))
+    # 50: the filmstrip's start and end
+    set_ = lambda k, v: http(port, "POST", "/clip/1/set", {"key": k, "value": v}, **page)[0]  # noqa: E731
+    a50 = [set_("first", "DSC104"), set_("last", "DSC105"), set_("last", "DSC118")]
+    c50 = st()
+    outs = [k for k, f in enumerate(c50["frames"]) if f["out"]]
+    p0 = json.loads((work / "1" / "clip.json").read_text())["chosen"].get("p0")
+    a50.append(set_("last", "DSC116"))
+    p0b = json.loads((work / "1" / "clip.json").read_text())["chosen"].get("p0")
+    fifty = a50[:3] == [200, 400, 200] and outs == [0, 1, 2, 3, 19] and p0 == "leave" and a50[3] == 200 and p0b is None
+    # 51: a bird chosen on the page
+    found = json.loads(http(port, "GET", "/birds?clip=1&q=snail%20k", Cookie=cookie)[2])
+    picked = http(port, "POST", "/clip/1/bird", {"sci": "Rostrhamus sociabilis"}, **page)[0]
+    made_up = http(port, "POST", "/clip/1/bird", {"sci": "Avis inventa"}, **page)[0]
+    clip51 = json.loads((work / "1" / "clip.json").read_text())
+    fifty1 = (found[:1] == [{"sci": "Rostrhamus sociabilis", "label": "Snail Kite"}] and picked == 200 and made_up == 400
+              and Path(clip51.get("out_pick", "")).name == "1-snail-kite-x.mp4")
+
+    # 55: what Claude sees, and the names it sets photos by
+    from PIL import Image
+    seen = cli("look", str(work / "1"), "--photos", "2-5")
+    sheet = Path(seen.stdout.split(" (")[0]) if seen.returncode == 0 else None
+    beyond = cli("look", str(work / "1"), "--photos", "40").returncode
+    said55 = cli("set", str(work / "1"), "slow=off").stdout
+    fifty5 = (sheet is not None and sheet.parent == (work / "1").resolve() and Image.open(sheet).width <= 1568 and beyond != 0
+              and "first=NAME" in said55 and "DSC100 to DSC119" in said55)
+
+    # 56: told late rather than never; and the page's word for a Claude gone quiet
+    http(port, "POST", "/clip/1/bird", {"sci": "Pandion haliaetus"}, **page)        # an event no wait is running for
+    late = cli("status", str(work)).stdout
+    for quiet in (work / "bench-claude.at", work / "bench-events.seen"):
+        if quiet.exists():
+            os.utime(quiet, (time.time() - 30, time.time() - 30))
+    gone_quiet = json.loads(http(port, "GET", "/state", Cookie=cookie)[2])["listening"]
+    again = cli("status", str(work)).stdout
+    fifty6 = "not yet told to you" in late and "Pandion haliaetus" in late and "not yet told" not in again and gone_quiet == "away"
+
+    stop = subprocess.run([sys.executable, str(HERE / "bench.py"), "stop", str(other)], capture_output=True, text=True, env=env)
+    t0 = time.time()
+    while time.time() - t0 < 60 and Bn.info_of(work):
+        time.sleep(0.5)
+    idle = time.time() - t0
+    w = subprocess.run([sys.executable, str(HERE / "bench.py"), "wait", str(work)], capture_output=True, text=True, env=env,
+                       timeout=30)
+    six = (Bn.info_of(work) is None and Bn.info_of(other) is None and "stopped" in stop.stdout
+           and "stopped" in w.stdout and not (work / "bench.json").exists())
+    return [(one, "the workbench answers only on this Mac, and only its own page or a command holding its token",
+             f"refused: {asked}; LAN: {reach}"),
+            (two, "a request carries only the choices a clip offers: never a path, a command or an unknown name", f"{bad}"),
+            (three, "a choice made on the page and one made in the chat change the same clip, each marked, and the menu says both",
+             f"page 3:4 -> {a}; chat slow=2 -> {r.returncode}; chosen {clip['chosen'].get('shape')}, {clip['chosen'].get('slow')}"),
+            (four, "each choice gives make.py the flag it names, only those off its defaults; a flight under 15 fps rules "
+                   "out slow motion and AI frames, and they are not carried over", f"{' '.join(every)}"),
+            (five, "the page's words in English and Chinese have the same keys and options",
+             f"missing in zh: {set(en) - set(zh)}; in en: {set(zh) - set(en)}; script: "
+             f"{'no Node here' if parsed is None else 'parses' if parsed.returncode == 0 else parsed.stderr.strip()[-160:]}"),
+            (six, "the workbench stops by itself with no page open and nothing to make, and on stop; a wait then says so",
+             f"stopped by itself after {idle:.0f} s; wait: {w.stdout.strip()[:60]}"),
+            (nine, "the page asks Claude only while it listens, and wakes its wait; Claude's notes and suggestions come from "
+                   "Claude alone, and a suggestion changes nothing until the user takes it",
+             f"asked while away {ask_away}, listening {listening}, woke: {woke.strip()[:60]}; a note from the page {from_page}, "
+             f"from Claude {noted}, bad {bad_note} {bad_sug}; unchanged {bool(unchanged)}, suggested {bool(row(before, 'dark').get('suggest'))}, "
+             f"took {took}, marked {row(after, 'dark')['mark_kind']}, notes {[n['frame'] for n in after['notes']]}"),
+            (fifty, "a start or an end chosen on the filmstrip leaves photos out, never the end before the start, and the "
+                    "problem it answers shows it", f"set {a50}; left out {outs}; the problem's choice {p0}, then {p0b}"),
+            (fifty1, "a bird chosen on the page is one of eBird's, and the clip's file is named for it",
+             f"search: {found[:1]}; picked {picked}, a made-up one {made_up}; saved as {Path(clip51.get('out_pick', '')).name}"),
+            (fifty6, "what no wait delivered comes with Claude's next command, and the page says Claude is not listening once "
+                     "it has gone quiet", f"next command said it: {'not yet told to you' in late}; once only: "
+                     f"{'not yet told' not in again}; the page: {gone_quiet}"),
+            (fifty5, "Claude sees the photos it is asked about, the bird large, numbered and named as the page and the card name "
+                     "them", f"sheet {sheet.name if sheet else seen.stdout.strip()[:80]}; photo 40 of 20: exit {beyond}; card: {said55.strip().splitlines()[-2:] if said55 else None}")]
+
+
+def made_up_video(d: Path, **extra) -> dict:
+    """A checked video as make.py --check leaves it, with no video behind it: several birds, followed by default."""
+    from PIL import Image
+    (d / "check" / "seq").mkdir(parents=True, exist_ok=True)
+    Image.new("RGB", (160, 90), (90, 120, 150)).save(d / "check" / "sheet.jpg")
+    for i in range(8):
+        Image.new("RGB", (160, 90), (90, 120, 150)).save(d / "check" / "seq" / f"{i + 1:04d}.jpg")
+    (d / "check" / "boxes.json").write_text(json.dumps({"boxes": [[0.4, 0.4, 0.5, 0.5]] * 8}))
+    offer = dict(kind="video", source=str(d / "v.mov"), seconds=8.0, fps=30.0, size=[3840, 2160], audio=True, shot="2026-01-01",
+                 flying=None, t0=None, t1=None, ref_time=0.0, bird=None, times=[0.5 + i for i in range(8)], point_pic=None,
+                 slow_flight=False, ask_first=None, sheet=str(d / "check" / "sheet.jpg"), problems=[
+                     dict(kind="room", pinned=5, of=8, tips=0, tips_of=8, smaller="1200x900", enlarged=1, body=True,
+                          choices=[dict(id="body", set={"framing": "body"}), dict(id="whole", set={"framing": "follow"})]),
+                     dict(kind="several", n=6, of=8, choices=[dict(id="pan", set={"framing": "pan"}),
+                                                               dict(id="follow", set={"framing": "follow"})])])
+    offer.update(extra)
+    (d / "check" / "offer.json").write_text(json.dumps(offer))
+    return offer
+
+
+def contrast(a: str, b: str) -> float:
+    """WCAG's contrast ratio of two #rrggbb colours."""
+    def lum(c):
+        v = [int(c[i:i + 2], 16) / 255 for i in (1, 3, 5)]
+        v = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in v]
+        return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]
+    hi, lo = sorted((lum(a), lum(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def page_checks(tmp: Path) -> list:
+    """The page as a photographer reads it: big enough, clear enough, where each clip is, and what it says the AI
+    can and can't hear; on made-up clips, the server running, no browser."""
+    sys.path.insert(0, str(HERE))
+    import bench as Bn
+    css = re.search(r"<style>(.*)</style>", (HERE / "bench.html").read_text(), re.S).group(1)
+    var = dict(re.findall(r"--([\w-]+):\s*(#[0-9a-fA-F]{6})", css))
+    full = lambda v: var.get(v[6:-1], v) if v.startswith("var(") else v      # noqa: E731
+    small = [(sel.strip()[:40], float(px)) for sel, body in re.findall(r"([^{}]+)\{([^}]*)\}", css)
+             for px in re.findall(r"font-size:\s*([\d.]+)px", body) if float(px) < 13]
+    worst_bg = "#2c2c2c"                                # the lightest panel text sits on, where a rule gives none
+    faint = []
+    for sel, body in re.findall(r"([^{}]+)\{([^}]*)\}", css):
+        col = re.search(r"(?<![-\w])color:\s*(var\(--[\w-]+\)|#[0-9a-fA-F]{6})", body)
+        if not col or "::" in sel:
+            continue
+        bg = re.search(r"background(?:-color)?:\s*(var\(--[\w-]+\)|#[0-9a-fA-F]{6})", body)
+        fg, back = full(col.group(1)), full(bg.group(1)) if bg else worst_bg
+        if fg.startswith("#") and back.startswith("#") and contrast(fg, back) < 4.5:
+            faint.append(f"{sel.strip()[:40]} {fg} on {back}: {contrast(fg, back):.1f}")
+    fifty7 = not small and not faint
+
+    env = {**os.environ, "BIRD2CLIP_QUIET": "1", "BIRD2CLIP_BENCH_IDLE": "60", "BIRD2CLIP_MODELS": str(tmp / "share")}
+    work = tmp / "session"
+    made_up_offer(work / "1")
+    made_up_video(work / "2")
+    (work / "2" / "check" / "pan.json").write_text(json.dumps({"ok": False}))       # its shake can't be measured
+    cli = lambda *a: subprocess.run([sys.executable, str(HERE / "bench.py"), *a], capture_output=True, text=True, env=env)  # noqa: E731
+    o1 = cli("offer", str(work / "1"), "-o", str(tmp / "out" / "1-osprey-x.mp4"), "--flying", "--bird-name", "Osprey", "--lang", "zh",
+             "--ai", "Claude Opus 5.5")
+    o2 = cli("offer", str(work / "2"), "-o", str(tmp / "out" / "2-sanderling-x.mp4"), "--flying", "--bird-name", "Sanderling")
+    i = json.loads((work / "bench.json").read_text())
+    port = i["port"]
+    cookie = http(port, "GET", f"/open?t={i['token']}")[1].get("set-cookie", "").split(";")[0]
+    page = dict(Cookie=cookie, Origin=f"http://127.0.0.1:{port}")
+    state = lambda: json.loads(http(port, "GET", "/state", Cookie=cookie)[2])           # noqa: E731
+    clip = lambda k: next(c for c in state()["clips"] if c["id"] == k)                    # noqa: E731
+    U = Bn.UI["zh"]
+    # 58: where each clip is, of its four steps, the list in the same words, what to do now
+    c1 = clip("1")
+    set_up = (c1["stage"], c1["state"], c1["now"])
+    started = http(port, "POST", "/clip/1/start", {}, **page)[0]       # its photos aren't there: it stops
+    t0 = time.time()
+    while time.time() - t0 < 60 and clip("1")["status"] in ("queued", "making"):
+        time.sleep(0.5)
+    c1 = clip("1")
+    fifty8 = (o1.returncode == 0 and set_up == (1, U["st_set"], U["now_set"]) and started == 200
+              and (c1["stage"], c1["state"], c1["bad"]) == (2, U["st_stopped"], True) and c1["now"] == U["now_stopped"]
+              and all(c["state"] in (U["st_check"], U["st_set"], U["st_done"], U["st_stopped"], U["st_skipped"])
+                      or c["state"].startswith(U["st_make"]) for c in state()["clips"]))
+    # 59: a click on the bird, in any photo and any framing; the click goes to make.py, and back on the page
+    http(port, "POST", "/clip/1/again", {}, **page)
+    pointable = []
+    for fr in ("follow", "pan", "still"):
+        http(port, "POST", "/clip/1/set", {"key": "framing", "value": fr}, **page)
+        pointable.append(clip("1")["can_point"])
+    pointed = http(port, "POST", "/clip/1/point", {"frame": 3, "x": 2000, "y": 1500}, **page)[0]
+    outside = http(port, "POST", "/clip/1/point", {"frame": 3, "x": 9000, "y": 1500}, **page)[0]
+    t0 = time.time()
+    while time.time() - t0 < 120 and clip("1")["status"] == "rechecking":
+        time.sleep(0.5)
+    failed = clip("1")
+    probe = Bn.fresh(dict(json.loads((work / "1" / "check" / "offer.json").read_text()),
+                          point=dict(x=0.5, y=0.5, at="DSC103", k=3)), dict(out="/x/1.mp4", motion="flying", gone=[], set={}), {})
+    vprobe = Bn.fresh(dict(json.loads((work / "2" / "check" / "offer.json").read_text()), point=dict(x=0.25, y=0.5, at=3.5, k=3)),
+                      dict(out="/x/2.mp4", motion="flying", gone=[], set={}), {})
+    helptext = subprocess.run(["uv", "run", "-q", str(HERE / "make.py"), "--help"], capture_output=True, text=True).stdout
+    fifty9 = (pointable == [True] * 3 and pointed == 200 and outside == 400 and failed["status"] == "offered" and failed["now"] == U["now_recheck_failed"]
+              and Bn.flags_of(probe)[-4:] == ["--point", "0.5000,0.5000", "--point-at", "DSC103"]
+              and Bn.flags_of(vprobe)[-4:] == ["--point", "0.2500,0.5000", "--point-at", "3.5"]
+              and "--point-at" in helptext and "--point " in helptext)
+    # 60: the camera's pan chosen where its shake can't be measured: asked first, not made by default; only the
+    # problems the framing bears on
+    c2 = clip("2")
+    asked = c2.get("ask") or {}
+    kinds = [p["title"] for p in c2["issues"]]
+    skipped = http(port, "POST", "/clip/2/start", {}, **page)[0]
+    st_skip = clip("2")["status"]
+    http(port, "POST", "/clip/2/again", {}, **page)
+    http(port, "POST", "/clip/2/set", {"key": "shake", "value": "make"}, **page)
+    label = clip("2")["make_label"]
+    http(port, "POST", "/clip/2/set", {"key": "framing", "value": "follow"}, **page)
+    followed = [p["title"] for p in clip("2")["issues"]]
+    zh = Bn.ISSUE["zh"]
+    sixty = (o2.returncode == 0 and asked.get("title") == Bn.w("zh", "shake") and [x["value"] for x in asked["choices"] if x["on"]] == ["skip"]
+             and c2["make_label"] == U["skip_make"] and skipped == 200 and st_skip == "skipped"
+             and label == U["make"] and kinds == [zh["several"]] and followed == [zh["room"], zh["several"]]
+             and "Camera's pan" in cli("set", str(work / "2"), "framing=pan").stdout)
+    # 61: a page closed is opened again by the next check; one still open is not
+    seen0 = json.loads(http(port, "GET", "/page", X_Bird2Clip_Token=i["token"])[2])
+    bye = http(port, "POST", "/bye", {}, **page)[0]
+    closed = json.loads(http(port, "GET", "/page", X_Bird2Clip_Token=i["token"])[2])
+    http(port, "GET", "/state", Cookie=cookie)                           # reloaded: asks again
+    back = json.loads(http(port, "GET", "/page", X_Bird2Clip_Token=i["token"])[2])
+    sixty1 = (not seen0["closed"] and bye == 200 and closed["closed"] and not back["closed"]
+              and http(port, "GET", "/page", Cookie=cookie)[0] == 404)
+    # 62: the page says "AI", names the model, and says when the AI hasn't looked at a version
+    words = [v for d in (Bn.UI, Bn.WORDS) for lang in d for v in d[lang].values()] + \
+            [t for d in (Bn.SHORT, Bn.LABELS) for lang in d for t, opts in d[lang].values() for t in [t, *opts.values()]] + \
+            [v for lang in Bn.ISSUE for v in Bn.ISSUE[lang].values()]
+    named = state().get("ai")
+    c = json.loads((work / "1" / "clip.json").read_text())
+    view = Bn.clip_view(dict(c, versions=[dict(out="/x/1.mp4", chosen=c["chosen"])], notes=[]), "zh", None, [], work)
+    told = Bn.clip_view(dict(c, versions=[dict(out="/x/1.mp4", chosen=c["chosen"])],
+                             notes=[dict(text="x", general=True, version=0)]), "zh", None, [], work)
+    sixty2 = (not [x for x in words if "Claude" in x] and named == "Claude Opus 5.5" and not view["versions"][0]["seen"]
+              and told["versions"][0]["seen"])
+    # 63: slow motion carries over between bursts only
+    last = {"--slow": 2}
+    sixty3 = (Bn.fresh(json.loads((work / "1" / "check" / "offer.json").read_text()), dict(out="/x", motion="flying", gone=[], set={}),
+                       last)["chosen"]["slow"] == "2"
+              and Bn.fresh(json.loads((work / "2" / "check" / "offer.json").read_text()), dict(out="/x", motion="flying", gone=[], set={}),
+                           last)["chosen"]["slow"] == "off")
+    cli("stop", str(work))
+    # 64: the bird clicked in a flock is the one followed, though a neighbour is surer
+    import _track as Dt
+    bird = lambda x, conf: {"box": [x, 0.4, x + 0.1, 0.5], "conf": conf, "class": "bird", "i": 0, "centre": [x + 0.05, 0.45]}  # noqa: E731
+    flock = [[bird(0.20 + 0.01 * k, 0.6), bird(0.32 + 0.01 * k, 0.95)] for k in range(10)]
+    held = [round(r["box"][0], 2) for r in Dt.choose(flock, (0.25, 0.45, 5))]
+    free = [round(r["box"][0], 2) for r in Dt.choose(flock, None)]
+    gone = Dt.choose([[bird(0.2, 0.6)], [bird(0.8, 0.9)], [bird(0.22, 0.6)]], (0.25, 0.45, 0))
+    sixty4 = (held == [round(0.20 + 0.01 * k, 2) for k in range(10)] and free[0] == 0.32
+              and gone[1] is None and gone[2]["box"][0] == 0.22)
+    return [(fifty7, "every text on the page is at least 13 px, and at least 4.5:1 against what it sits on",
+             f"smaller: {small}; fainter: {faint[:4]}"),
+            (fifty8, "each clip shows which of its four steps it is at, in the list's words too, and what to do now; one that "
+                     "stopped says so", f"set up: {set_up}; after a start with no photos: {c1['stage']} {c1['state']} {c1['now']}"),
+            (fifty9, "a click on the bird is taken in any photo and any framing, checked again from there, and given to make.py; "
+                     "a check that fails there says so in plain words", f"click {pointed}, outside the photo {outside}; after: "
+                     f"{failed['now']}; flags {Bn.flags_of(probe)[-4:]} {Bn.flags_of(vprobe)[-4:]}"),
+            (sixty, "the camera's pan where its shake can't be measured is asked about first, not made by default; only the "
+                    "problems the framing chosen bears on show", f"asked: {asked.get('title')}; start: {skipped} -> {st_skip}; "
+                    f"then {label}; shown with the pan: {kinds}, followed: {followed}"),
+            (sixty1, "a page the user closed is opened again by the next check, one still open is not",
+             f"before {seen0}, after closing {closed}, asked again {back}"),
+            (sixty2, "the page says AI, never Claude, names the model the AI said it is, and says so when the AI hasn't "
+                     "looked at a version", f"Claude in {len([x for x in words if 'Claude' in x])} words; model {named}"),
+            (sixty3, "slow motion chosen last time is offered on a burst, never on a video", "burst/video"),
+            (sixty4, "the bird clicked in a flock is the one followed, though a neighbour is surer, and where it is hidden "
+                     "the frame keeps its course rather than jump to another", f"held {held[:4]}…, unclicked {free[:2]}…")]
+
+
+def bench_clip_checks(tmp: Path) -> list:
+    """The whole loop on one made-up second of video: check, offer, Start on the page, wait."""
+    src = tmp / "src" / "src.mp4"
+    src.parent.mkdir()
+    make(src, shake()[:FPS], 1600, 1200)
+    work = tmp / "session"
+    env = {**os.environ, "BIRD2CLIP_QUIET": "1"}
+    ck = subprocess.run(["uv", "run", "-q", str(HERE / "make.py"), str(src), "--perched", "--bird", "800,600", "--check",
+                         "--work", str(work / "1")], capture_output=True, text=True, env=env)
+    out = tmp / "out" / "1-x.mp4"
+    of = subprocess.run(["uv", "run", "-q", str(HERE / "bench.py"), "offer", str(work / "1"), "-o", str(out), "--perched",
+                         "dark=off", "shape=4:3", "size=1080"], capture_output=True, text=True, env=env)
+    i = json.loads((work / "bench.json").read_text()) if (work / "bench.json").exists() else {}
+    if not i:
+        return [(False, "checked, offered and started from the page, the clip is made and Claude's wait returns its report",
+                 f"no server: {(ck.stdout + ck.stderr + of.stdout + of.stderr).strip()[-300:]}")]
+    port = i["port"]
+    cookie = http(port, "GET", f"/open?t={i['token']}")[1].get("set-cookie", "").split(";")[0]
+    started = http(port, "POST", "/clip/1/start", {}, Cookie=cookie, Origin=f"http://127.0.0.1:{port}")[0]
+    w = subprocess.run(["uv", "run", "-q", str(HERE / "bench.py"), "wait", str(work)], capture_output=True, text=True, env=env,
+                       timeout=600)
+    state = http(port, "GET", "/state", Cookie=cookie)[2]
+    video = http(port, "GET", "/file/1/clip/0", Cookie=cookie, Range="bytes=0-99")
+    page, thumb = http(port, "GET", "/", Cookie=cookie), http(port, "GET", "/file/1/frame/0/t", Cookie=cookie)
+    clip = (json.loads(state).get("clips") or [{}])[0] if state.startswith("{") else {}
+    pg = dict(Cookie=cookie, Origin=f"http://127.0.0.1:{port}")
+    # 52: stopped halfway
+    http(port, "POST", "/clip/1/again", {}, **pg)
+    restarted = http(port, "POST", "/clip/1/start", {}, **pg)[0]
+    time.sleep(3)
+    cancelled = http(port, "POST", "/clip/1/cancel", {}, **pg)[0]
+    time.sleep(2)
+    running = subprocess.run(["pgrep", "-f", str(work / "1")], capture_output=True, text=True).stdout.split()
+    left = sorted(p.name for p in out.parent.iterdir())
+    st = json.loads((work / "1" / "clip.json").read_text())
+    fifty2 = (restarted == 200 and cancelled == 200 and not running and left == [out.name] and st["status"] == "offered"
+              and len(st["versions"]) == 1)
+    # 53: a point given on the page, checked again there
+    pointed = http(port, "POST", "/clip/1/point", {"frame": 0, "x": 700, "y": 500}, **pg)[0]
+    t0 = time.time()
+    while time.time() - t0 < 120 and json.loads((work / "1" / "clip.json").read_text())["status"] != "offered":
+        http(port, "GET", "/state", Cookie=cookie)
+        time.sleep(1)
+    http(port, "GET", "/state", Cookie=cookie)
+    st = json.loads((work / "1" / "clip.json").read_text())
+    offer = json.loads((work / "1" / "check" / "offer.json").read_text())
+    fifty3 = (pointed == 200 and st["status"] == "offered" and offer.get("bird") == "700,500" and st["chosen"].get("size") == "1080"
+              and st["chosen"].get("dark") == "off")
+    # 54: a version made by hand
+    hand = out.with_name("1-x-unchecked.mp4")
+    shutil.copy(out, hand)
+    shutil.copy(out, out.with_name("1-x-by-hand.mp4"))
+    refused = subprocess.run(["uv", "run", "-q", str(HERE / "bench.py"), "adopt", str(work / "1"), str(out.with_name("1-x-by-hand.mp4")),
+                              "made by hand"], capture_output=True, text=True, env=env).returncode
+    adopted = subprocess.run(["uv", "run", "-q", str(HERE / "bench.py"), "adopt", str(work / "1"), str(hand), "made by hand"],
+                             capture_output=True, text=True, env=env).returncode
+    vers = [c for c in json.loads(http(port, "GET", "/state", Cookie=cookie)[2])["clips"] if c["id"] == "1"][0]["versions"]
+    fifty4 = refused == 1 and adopted == 0 and len(vers) == 2 and vers[1]["unchecked"] and not vers[0]["unchecked"]
+    subprocess.run(["uv", "run", "-q", str(HERE / "bench.py"), "stop", str(work)], capture_output=True, env=env)
+    ok = (started == 200 and out.exists() and "Clip 1 done (started on the page" in w.stdout and "Done: " in w.stdout
+          and "Settings:" in w.stdout and "/file/1/clip/0" in state and video[0] == 206 and len(video[2].encode("latin-1", "replace")) > 0
+          and video[1].get("content-range", "").startswith("bytes 0-99/")
+          and page[0] == 200 and "/state" in page[2] and thumb[0] == 200 and thumb[1].get("content-type") == "image/jpeg"
+          and len(clip.get("crops") or []) == len(clip.get("frames") or [None]) and clip["versions"][0]["kinds"])
+    return [(ok, "checked, offered and started from the page, the clip is made, its card plays it, and Claude's wait returns "
+                 "the report", f"start {started}; wait: {(w.stdout.strip().splitlines() or [''])[0][:80]}; video range {video[0]}; "
+                 f"page {page[0]}, a frame {thumb[0]}, {len(clip.get('crops') or [])} frames drawn"),
+            (fifty2, "a clip stopped halfway leaves nothing half-made and no step running, and can be started again",
+             f"start {restarted}, stop {cancelled}; still running: {len(running)}; in its folder: {left}"),
+            (fifty3, "a point given on the page is checked again there, the user's choices kept",
+             f"point {pointed}; the check's point {offer.get('bird')}; size {st['chosen'].get('size')}, dark bird {st['chosen'].get('dark')}"),
+            (fifty4, "a version made by hand shows on the page marked unchecked, and only if its name says so",
+             f"not named -unchecked: exit {refused}; named so: exit {adopted}; versions {[v['unchecked'] for v in vers]}")]
+
+
 def converter_checks(tmp: Path) -> list:
     """Six made-up RAWs a tenth of a second apart, which LibRaw cannot read; no Adobe DNG Converter."""
     raws = tmp / "raws"
@@ -775,7 +1299,10 @@ GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("framing", ["follow.py"], framing_checks, 4),
           ("names", ["names.py"], names_checks, 3),
           ("packages", sorted(p.name for p in HERE.glob("*.py")), packages_checks, 1),
-          ("made-up-raws", ["make.py", "bursts.py"], converter_checks, 2)]
+          ("made-up-raws", ["make.py", "bursts.py"], converter_checks, 2),
+          ("workbench", ["bench.py"], bench_checks, 11),
+          ("workbench-page", ["bench.py", "bench.html", "_track.py"], page_checks, 8),
+          ("workbench-clip", ["bench.py", "make.py"], bench_clip_checks, 4)]
 
 
 def reach(entries: list[str]) -> set[str]:
@@ -787,7 +1314,7 @@ def reach(entries: list[str]) -> set[str]:
             continue
         seen.add(name)
         text = (HERE / name).read_text()
-        todo += re.findall(r"\b(\w+\.(?:py|sh|txt|tsv))\b", text) + [m + ".py" for m in re.findall(r"^\s*(?:from|import)\s+(_\w+)", text, re.M)]
+        todo += re.findall(r"\b(\w+\.(?:py|sh|txt|tsv|html))\b", text) + [m + ".py" for m in re.findall(r"^\s*(?:from|import)\s+(_\w+)", text, re.M)]
         if "ffmpeg-skill" in text or "FS /" in text:
             paths.add("vendor/")
     return paths | {f"scripts/{n}" for n in seen}
@@ -821,7 +1348,7 @@ def main() -> None:
         if changed is not None and not any(c.startswith(r) for c in changed for r in paths):
             results.append((None, f"{n} {name} check(s)", "nothing they reach changed"))
             continue
-        if checks is clip_checks and not detector():
+        if checks in (clip_checks, bench_clip_checks) and not detector():
             results.append((None, f"{n} {name} check(s)", "no bird detector here"))
             continue
         passed = CACHE / f"pass-{fingerprint(name, paths)}"

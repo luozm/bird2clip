@@ -10,6 +10,8 @@ Tools: `BC` = `${CLAUDE_SKILL_DIR}/scripts` (this skill's folder). Run each scri
 SCRIPT.py` (never `python3`: without Apple's developer tools it pops up an installer), ffmpeg-skill's
 tools only as `sh BC/run.sh fs.py TOOL` (they then use Bird2Clip's own ffmpeg). `--help` lists the
 flags. One plain command with its full path (no `cd`, `&&`, `;` or variables in front), so the user's permission covers it.
+Its tools run unasked only in a turn this skill was loaded in: in each later turn (the page woke you, or the user
+wrote), load it again (the Skill tool, bird2clip) before your first command, so no question waits in the chat.
 
 Paths: `WORK` = the session scratchpad; `OUT` = `~/Movies/Bird2Clip/<YYYY-MM-DD>-<place>/`, one per outing (date and place from the source folder's name; else the day the check says it was shot, and no place).
 Source folders are the photo library: read from them, write only to `WORK` and `OUT`. ffmpeg-skill's tools write beside their input without `-o`: always give it.
@@ -21,15 +23,15 @@ in their words, nothing added, and run its `next:` on their yes. `stop:` means t
 Bird2Clip. Right after the skill is installed, and when the tools are in, go straight on to the
 first-time message: the user never asks "what now?". To remove Bird2Clip: `--uninstall`, the same way.
 
-## 1. Offer the menu first
+## 1. Say what it can do
 
 Talk as [references/talk.md](references/talk.md) says (Chinese: [references/zh.md](references/zh.md)),
 in the user's language and [terms.md](references/terms.md)'s words: no tool names; Finder（访达）. Every reply ends with what happens next or the
 one thing to answer. Someone new: its "first time" message, which shows how to give you photos.
-Before any work, say what this skill can do with what they gave and let them choose. What the
-request leaves open goes into the settings menu (talk.md: what they must decide in the question dialog,
-the rest numbered); what it already answers, don't ask again. Shape per clip: **4:3** for wide action
-(flight, a landing, spread wings), **3:4** for an upright perched bird. Something it can't do: talk.md's "can't do".
+Before any work, say what this skill can do with what they gave. Every choice is made on the page
+(section 2), each setting with its default; what the request already answers, set it there, don't ask again;
+nothing is confirmed in the chat. Shape per clip: **4:3** for wide action (flight, a landing, spread wings),
+**3:4** for an upright perched bird. Something it can't do: talk.md's "can't do".
 
 - **A video**: hold a perched bird tripod-still, or follow a flying bird with a smooth virtual
   camera that keeps the whole bird in frame, or its body centred when the check offers it (follow on video is tested on burst frames only:
@@ -45,7 +47,7 @@ the rest numbered); what it already answers, don't ask again. Shape per clip: **
 - **Not offered**: joining bursts into one clip (seconds apart, so a cut jumps: the user arranges clips in RedNote); filling pauses over about 0.1 s in flight.
 
 Name the species as `sh BC/run.sh names.py "English / Latin"` prints it (eBird's, never your own
-translation; `--lang zh` if the user writes Chinese), for the user to confirm; its last line is a setting. Music goes in through the app's library.
+translation; `--lang zh` if the user writes Chinese); the page shows it, and the user changes it there. Its last line is a setting. Music goes in through the app's library.
 
 ## 2. Make each clip
 
@@ -55,39 +57,42 @@ The light way: one photo from each burst they want, a folder holding only those 
    per folder; it makes the folder), one look at its sheet (two crops of the bird per burst):
    species, and flying, perched or mixed. A `develop:` line (the check's `Picture:`): those RAWs as camera
    JPEGs, the converter offered (talk.md). Canon RAWs: camera JPEGs (developing them is untested).
-2. **Check first**, each clip: the command below with `--check` for `-o` (a video: neither `--flying`
-   nor `--perched` until you have seen its sheet). Its sheet is the preview, on the progress page it opens:
-   is this the bird they meant? `Ask first:` alone, before anything; its `Problems:` lead the menu, each with
-   its choices; where the detector found no bird, look first. `Last time`, `Not carried over`, `Not offered`: talk.md. `Time:` is how long to say; `Check:` has the day shot. A `Bird point:` circle: show it, ask, then make.
-3. **Each clip**, numbered in `OUT` in the order shot, one command (10-minute timeout): `sh BC/run.sh make.py SRC --flying -o OUT/<n>-<bird>-<what>.mp4 --work WORK/<n>` (`<bird>`: names.py's
-   file name, once confirmed; `<what>`: flight, landing, perched...; a remake: the same `-o`, saved as -v2). It makes
-   the folders, opens the session's one progress page if the check didn't, and notifies when done (Chinese: `--lang zh`;
-   `--said "..."`: the settings as you told them, in their words, shown on the page).
-   - SRC: the photo the user gave (it stands for its burst), the folder, or the video. `--perched`: held still (a 5 fps burst smoothed to 30 fps).
-   - Every step that changes the look is a setting the user sees in the menu, with its
-     default and how to turn it off (talk.md), never applied unsaid: `--jpeg` (camera JPEGs, no
-     noise reduction) or `--denoise lighter|stronger`; `--lift 0.5|0` (dark bird, measured; one
-     that isn't dark is left alone); `--saturation 1.15`, `--contrast` (default 1.12 with deeper
-     blacks, none on a brightened bird) or `--colour off`; `--fill off` and `--slow 2` (neither offered,
-     in a flight under 15 fps); `--smooth off`; `--judge off` (AI frames kept as made); `--frame body|pan|as-shot`
-     (the check's choices); `--shape 3:4|9:16`; `--short 1080`; a video's
-     `--sound`, `--keep-metadata` (place and time filmed) and `--from S --to S`. The report's `Settings:` line names each as applied.
-4. It prints only the report and writes one sheet: whole frames, then the bird at the made frames
-   where it moves fastest. Look at the sheet once: each made frame should read as a photo (the judge
-   misses see-through wings). Open a frame at full size only where the sheet or a `flagged:` in the
-   report points: `sh BC/run.sh fs.py look OUT/... --at T --width 1920 -o WORK/<n>/at_T.png` (T = frame / fps).
-5. A failure prints one `error:` line: do what it says; read `WORK/<n>/make.log` only if it
-   doesn't. No bird where a video's frame is set: the check's `--ref-time`, or `--bird X,Y` checked again so the user sees the circled point first; never a point of your own unasked.
-6. As each clip finishes, before the next, tell the user as talk.md's "after each clip" does (where it
-   is, shown in Finder; what was done; what to watch); after 3 clips, new material gets its "new
-   conversation". A job that stopped partway (a usage limit): on "continue", only the clips not yet in `OUT`.
+2. **Check first**, each clip: `sh BC/run.sh make.py SRC --check --work WORK/<n>` (SRC: the photo given, standing for
+   its burst, the folder, or the video; a burst `--flying` or `--perched` from your look, a video neither; Chinese
+   `--lang zh`). It opens the page, one per conversation (again if the user closed it); an `error:` that it can't:
+   talk.md's "on the page", no way round it. Look at its sheet once: the bird they meant? Where the detector found
+   none, is it really gone? `Check:` has the day shot.
+3. **Put it on the page**, numbered in `OUT` in the order shot: `sh BC/run.sh bench.py offer WORK/<n> -o OUT/<n>-<bird>-<what>.mp4 --flying --bird-name "<name>" --ai "<your model's name>"`
+   (`<bird>`: names.py's file name; `<what>`: flight, landing, perched...; `--gone start,end` where you looked and
+   the bird isn't there; `KEY=VALUE` for what the user already asked, as `shape=3:4 slow=2`). It prints the card
+   as the page shows it, every change to the look a setting with its default, never applied unsaid. Then
+   `sh BC/run.sh bench.py wait WORK` **in the background** (it returns when you must act), and talk.md's "on the
+   page" message: nothing asked.
+4. **In the chat**, words; on the page, choices. A request: `sh BC/run.sh bench.py set WORK/<n> KEY=VALUE` (the page
+   shows it; to choose photos, `bench.py look WORK/<n> --photos 17-30`), then one line saying what changed, in their
+   words; unclear, one question with choices; not a setting, talk.md's "can't do" (a one-off made by hand:
+   `bench.py adopt WORK/<n> FILE "how"`). "OK" or "stop" said anyway: `bench.py start` or `cancel` (never invite it).
+   Never make.py yourself for a clip on the page. The user clicks on the bird there; never a point of your own.
+5. **When wait returns**, act on each line, then wait again in the background (after a clip, with your
+   words for its card: `sh BC/run.sh bench.py wait WORK --told <n> "..."`):
+   - `done`, with the report: look at its sheet once: each made frame should read as a photo (the judge
+     misses see-through wings). Open a frame at full size only where the sheet or a `flagged:` points:
+     `sh BC/run.sh fs.py look OUT/... --at T --width 1920 -o WORK/<n>/at_T.png` (T = frame / fps). Tell the user as
+     talk.md's "after each clip" does (the page has shown it in Finder).
+   - `stopped`, with an `error:` line: do what it says; read `WORK/<n>/make.log` only if it doesn't.
+   - `asked`: what the user asked on the page (look at a photo or a moment, why, suggestions, the converter):
+     answer on the page, where it belongs: `bench.py note WORK/<n> "..." --frame N` (or `--at T`) for what you saw,
+     `bench.py suggest WORK/<n> KEY=VALUE "why"` for a change worth making (at most 3, each from what you saw; the
+     user takes it or not, never you); one line in the chat.
+6. After 3 clips, new material gets talk.md's "new conversation"; after a stop (a usage limit), on "continue", only
+   the clips not yet in `OUT`.
 
 ## 3. A whole card (the heavier way)
 
 `sh BC/run.sh bursts.py list SRCFOLDER --sheet WORK/bursts`: look at every sheet and add species (your
 read) and flying, perched or mixed to each line. Show the list, only the species asked for if one
 was, and let the user pick; recommend from a look at the bird, never from the numbers alone. Then
-section 2 per pick, with `--first` and `--last`.
+section 2 per pick, with `--first` and `--last`: each a clip on the page, made one after another.
 
 ## By hand
 

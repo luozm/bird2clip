@@ -54,7 +54,6 @@ FS = BC.parent / "vendor/ffmpeg-skill/scripts"
 RAW = {".arw", ".cr3", ".nef"}
 SHAPES = {"4:3": (4, 3), "3:4": (3, 4), "9:16": (9, 16)}
 sys.path.insert(0, str(BC))
-import _progress  # noqa: E402
 from _progress import Progress, say  # noqa: E402
 import _check  # noqa: E402
 
@@ -186,7 +185,7 @@ def sheet(out: Path, work: Path, kinds: list[str], scores: dict, spot=None) -> t
     info = probe(out)
     W, H = info["w"], info["h"]
     boxes = work / "final_boxes.json"
-    run("finding the bird in the clip", ["uv", "run", "-q", BC / "detect.py", out, "-o", boxes, "--overwrite"])
+    run("finding the bird in the clip", ["sh", BC / "run.sh", "detect.py", out, "-o", boxes, "--overwrite"])
     bx = json.loads(boxes.read_text())["boxes"]
     n = len(bx)
     if n != len(kinds):                                          # should not happen: the counts were checked
@@ -307,11 +306,14 @@ def main() -> None:
     ap.add_argument("--bird", help="perched video: the bird's centre X,Y in the source at --ref-time, when the detector finds none")
     ap.add_argument("--at", help="perched video: the window's top-left X,Y in the source instead (default: centred on the bird)")
     ap.add_argument("--ref-time", type=float, default=0.0, help="perched video: the frame whose framing is kept (default 0)")
+    ap.add_argument("--point", help="where the user clicked on the bird, FX,FY as shares of the picture (the page gives it): "
+                                    "followed, that bird is; held still, the frame is centred there; the camera's pan, the "
+                                    "frame is moved there")
+    ap.add_argument("--point-at", help="with --point: the video's moment, in seconds, or the burst's photo, its name")
     ap.add_argument("--overwrite", action="store_true", help="replace -o if it exists")
-    ap.add_argument("--lang", choices=["en", "zh"], default="en", help="the progress page's language (the user's)")
-    ap.add_argument("--no-page", action="store_true", help="no progress page or notification (also BIRD2CLIP_QUIET=1)")
+    ap.add_argument("--lang", choices=["en", "zh"], default="en", help="the page's language (the user's)")
+    ap.add_argument("--no-page", action="store_true", help="a check: no page; a make: no notification (also BIRD2CLIP_QUIET=1)")
     ap.add_argument("--check", action="store_true", help="make nothing: what may go wrong, about how long, and a sheet")
-    ap.add_argument("--said", default="", help="the settings as told to the user, in their words: shown on the progress page")
     a = ap.parse_args()
     if not a.check and not (a.perched or a.flying):
         ap.error("give --perched or --flying")
@@ -340,7 +342,7 @@ def main() -> None:
     LOG = work / "make.log"
     LOG.write_text(f"make.py {' '.join(sys.argv[1:])}\n")
     t_start = time.time()
-    P = Progress(work, out, a.lang, a.no_page, a.said)
+    P = Progress(work, out, a.lang, a.no_page)
     try:
         report = make(a, src, out, work)
     except Failed as e:
@@ -352,9 +354,9 @@ def main() -> None:
         raise
     poster = work / "poster.jpg"
     P.finish(True, getattr(P, "summary", ""), poster if poster.exists() else None)
-    if not a.no_page:                                  # a made-up test clip (--no-page) is no one's choice
+    if not a.no_page and os.environ.get("BIRD2CLIP_QUIET") != "1":   # a made-up test clip is no one's choice
         remember({k: getattr(a, k) for k in KEPT if getattr(a, k) != ap.get_default(k)
-                  and not (k == "fill" and getattr(a, "fill_auto", False))})
+                  and not (k == "fill" and getattr(a, "fill_auto", False))}, video=not src.is_dir() and src.suffix.lower() not in RAW)
     if out != first:
         report.append(f"Saved as {out.name}: {first.name} was there already and is kept")
     report.append(f"Time: {time.time() - t_start:.0f} s; log {LOG}")
@@ -376,6 +378,40 @@ def fill_default(flying: bool, fps: float) -> str:
     return "off" if flying and fps < _check.SLOW_FLIGHT else "on"
 
 
+def burst_plan(L: str, n_: int, m_: int, f_: float, developed: bool, perched: bool, smooth: str, fill: str, lift: float,
+               slow, dev: Path | None = None) -> list[tuple]:
+    """A burst's steps, each (key, label, seconds as estimated, count): what the page's progress and
+    the check's time follow, and the workbench's, as a setting changes."""
+    k_ = (30 if 30 % f_ == 0 else f_ * -(-24 // f_)) // f_ if perched and f_ < 30 else 1
+    if smooth == "off":
+        k_ = 1
+    made_ = (n_ + m_ - 1) * k_ + 1
+    final_ = (made_ - 1) * (slow or 1) + 1
+    plan = [("export" if developed else "jpegs", say(L, "develop" if developed else "jpegs", n=n_),   # each its own speed
+             5.2 * n_ + 25 if developed else 0.25 * n_ + 8,
+             (dev, n_) if developed and dev else None),
+            ("frame", say(L, "hold" if perched else "follow"), 0.35 * (n_ + m_) + 6, None)]
+    plan += [("fill", say(L, "fill", n=m_), 4 + 1.5 * m_, None)] if m_ and fill == "on" else []
+    plan += [("smooth", say(L, "smooth", fps=f_ * k_), 0.25 * made_ + 6, None)] if k_ > 1 else []
+    plan += [("dark", say(L, "dark"), 0.35 * made_ + 12, None)] if lift > 0 and not developed else []
+    plan += [("slow", say(L, "slow"), 0.4 * final_ + 6, None)] if slow else []
+    return plan + [("finish", say(L, "finish"), 0.08 * final_ + 5, None), ("check", say(L, "check"), 0.05 * final_ + 18, None)]
+
+
+def video_plan(L: str, seconds: float, fps: float, t0, t1, still: bool, point_given: bool, lift: float, slow) -> list[tuple]:
+    """A video's steps, as burst_plan's."""
+    span_ = (t1 or seconds) - (t0 or 0.0)
+    fr_ = span_ * fps * (slow or 1)
+    plan = [("trim", say(L, "trim"), 0.02 * seconds * fps + 3, None)] if t0 is not None or t1 is not None else []
+    if still:
+        plan += ([] if point_given else [("bird", say(L, "bird"), 8, None)]) + [("hold", say(L, "hold"), 0.09 * span_ * fps + 5, None)]
+    else:
+        plan += [("bird", say(L, "bird"), 0.06 * span_ * fps + 8, None), ("follow", say(L, "follow"), 0.05 * span_ * fps + 5, None)]
+    plan += [("dark", say(L, "dark"), 0.3 * span_ * fps + 12, None)] if lift > 0 else []
+    plan += [("slow", say(L, "slow"), 0.4 * fr_ + 6, None)] if slow else []
+    return plan + [("finish", say(L, "finish"), 0.12 * fr_ + 5, None), ("check", say(L, "check"), 0.05 * fr_ + 15, None)]
+
+
 def framing(a) -> list[str]:
     """follow.py's flags for the framing chosen."""
     if a.frame == "pan":
@@ -387,6 +423,13 @@ def framing(a) -> list[str]:
     return ["--body"] if a.frame == "body" else []
 
 
+def point_flags(a, k: int = 0) -> list[str]:
+    """follow.py's flags for where the user clicked, in frame k: a frame held still is centred there, the camera's
+    pan or the photo as shot moved there; a followed bird comes from the boxes, seeded where it was clicked."""
+    placed = a.frame in ("pan", "as-shot") or bool(a.perched)
+    return ["--point", a.point, "--point-frame", str(k)] if a.point and placed else []
+
+
 def held_still(a) -> bool:
     return bool(a.perched) and a.frame not in ("pan", "as-shot")
 
@@ -396,6 +439,14 @@ def framed_as(a, fr: dict | None = None) -> str:
         return ("as shot, the middle of the photo: the camera's movement could not be measured here (moving water or "
                 "many birds), so its shake stays")
     return "held steady, as if on a tripod" if held_still(a) else FRAMES[a.frame]
+
+
+def clicked(a, fr: dict) -> str:
+    """What the user's click on the page did, for the report."""
+    if not a.point:
+        return ""
+    return (", moved where the user clicked" if fr.get("mode") in ("pan", "fixed") else
+            ", set where the user clicked" if fr.get("mode") == "lock" else ", following the bird the user clicked")
 
 
 def motion_of(fr: dict) -> str:
@@ -419,14 +470,18 @@ def whole_flags(fr: dict) -> list[str]:
     return out
 
 
-def remember(chosen: dict) -> None:
-    """Keep the choices the user made, other than the defaults, for the check to offer next time."""
+def remember(chosen: dict, video: bool = False) -> None:
+    """Keep the choices the user made, other than the defaults, for the check to offer next time. Slow motion
+    only from a burst (a video's would make the next long video very slow): a video keeps the burst's."""
     f = SHARE / "settings.json"
     try:
         kept = json.loads(f.read_text()) if f.exists() else {}
     except ValueError:
         kept = {}
-    kept["last"] = {"--" + k.replace("_", "-"): v for k, v in chosen.items()}
+    before = kept.get("last") or {}
+    kept["last"] = {"--" + k.replace("_", "-"): v for k, v in chosen.items() if not (video and k == "slow")}
+    if video and "--slow" in before:
+        kept["last"]["--slow"] = before["--slow"]
     try:
         f.parent.mkdir(parents=True, exist_ok=True)
         f.write_text(json.dumps(kept, indent=1) + "\n")
@@ -444,13 +499,23 @@ def check(a) -> None:
         print(f"error: {work} is inside the source folder; write to WORK only")
         sys.exit(1)
     (work / "check").mkdir(parents=True, exist_ok=True)
+    for old in ("paths", "pan", "view"):                     # worked out from the last check: from this one, anew
+        shutil.rmtree(work / "check" / old, ignore_errors=True)
+    (work / "check" / "pan.json").unlink(missing_ok=True)
     LOG = work / "check" / "check.log"
     LOG.write_text(f"make.py {' '.join(sys.argv[1:])}\n")
     P = _check.Recorder()
     try:
         print("\n".join(make(a, src, None, work)))
         if not a.no_page:
-            _progress.waiting(work, a.lang)
+            try:                                        # the workbench page: the preview now, the settings once offered
+                import bench
+                bench.checked(work, a.lang)
+                print(f"Page: the preview is on the workbench page; next, bench.py offer {work}")
+            except Exception as e:                      # noqa: BLE001  (no page: an error to fix, never a way round it)
+                print(f"error: the page could not open ({e}; log: {work.parent / 'bench.log'}): say so plainly, "
+                      "and offer to report it (SKILL.md, last section)")
+                sys.exit(1)
     except Failed as e:
         print(f"error: {e} (log: {LOG})")
         sys.exit(1)
@@ -511,27 +576,18 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
                  "so wide a gap")
         if a.fill is None:                             # under 15 fps in flight, AI frames break: left as shot
             a.fill, a.fill_auto = fill_default(bool(a.flying), f_), True
-        k_ = (30 if 30 % f_ == 0 else f_ * -(-24 // f_)) // f_ if a.perched and f_ < 30 else 1
-        made_ = (n_ + m_ - 1) * k_ + 1
-        final_ = (made_ - 1) * (a.slow or 1) + 1
-        plan = [("export", say(L, "develop" if developed else "jpegs", n=n_), 5.2 * n_ + 25 if developed else 0.25 * n_ + 8,
-                 (b / "dev", n_) if developed else None),
-                ("frame", say(L, "hold" if a.perched else "follow"), 0.35 * (n_ + m_) + 6, None)]
-        if a.smooth == "off":
-            k_, made_ = 1, n_ + m_
-            final_ = (made_ - 1) * (a.slow or 1) + 1
-        plan += [("fill", say(L, "fill", n=m_), 4 + 1.5 * m_, None)] if m_ and a.fill == "on" else []
-        plan += [("smooth", say(L, "smooth", fps=f_ * k_), 0.25 * made_ + 6, None)] if k_ > 1 else []
-        plan += [("dark", say(L, "dark"), 0.35 * made_ + 12, None)] if a.lift > 0 and not developed else []
-        plan += [("slow", say(L, "slow"), 0.4 * final_ + 6, None)] if a.slow else []
-        P.plan(plan + [("finish", say(L, "finish"), 0.08 * final_ + 5, None), ("check", say(L, "check"), 0.05 * final_ + 18, None)])
+        P.plan(burst_plan(L, n_, m_, f_, developed, bool(a.perched), a.smooth, a.fill, a.lift, a.slow, b / "dev"))
         if a.check:
-            return (_check.burst(a, src, first, last, row, work, P.planned, shape, size_of(shape, a.short or 1440), run)
-                    + ([f"Picture: {need}; the time above is for the JPEGs"] if need else []))
+            lines = _check.burst(a, src, first, last, row, work, P.planned, shape, size_of(shape, a.short or 1440), run)
+            if need:                                   # the page offers the camera's JPEGs, or the converter
+                f = work / "check" / "offer.json"
+                f.write_text(json.dumps(dict(json.loads(f.read_text()), converter=row["camera"]), indent=1))
+            return lines + ([f"Picture: {need}; the time above is for the JPEGs"] if need else [])
         cmd = [sys.executable, BC / "bursts.py", "export", src, "--first", first, "--last", last, "-o", b]
+        cmd += ["--seed", a.point, "--seed-photo", a.point_at] if a.point and a.point_at else []
         if developed:
             cmd += ["--develop", "--lift", a.lift, "--detail", {"normal": 0.6, "lighter": 1.0, "stronger": 0.3}[a.denoise]]
-        P.start("export")
+        P.start("export" if developed else "jpegs")
         r = run("exporting the burst", cmd)
         doc = json.loads((b / "burst.json").read_text())
         fps, held = doc["fps"], doc["held"]
@@ -550,9 +606,10 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
         W, H = size_of(shape, a.short or 1440)
         framed = work / "framed.mp4"
         P.start("frame")
-        fr = json_of(run("framing", ["uv", "run", "-q", BC / "follow.py", doc["clip"], "--boxes", b / "burst.json",
+        at = next((m["slot"] for m in doc["frames_detail"] if m["real"] and m["name"] == a.point_at), None)
+        fr = json_of(run("framing", ["sh", BC / "run.sh", "follow.py", doc["clip"], "--boxes", b / "burst.json",
                                      "--size", f"{W}x{H}", "--render", framed, "--overwrite", "--json"]
-                         + framing(a)))
+                         + framing(a) + (point_flags(a, at) if at is not None else [])))
         if fr["status"] != "completed":
             stop(f"framing failed: {fr.get('render', {}).get('error')}")
         motion_line = motion_of(fr)
@@ -560,7 +617,7 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
         if fr.get("upscaled"):
             notes.append("the bird is small: the window was enlarged")
         steps.append("held still" if a.perched and a.frame not in ("pan", "as-shot") else f"framed ({fr['mode']})")
-        settings.append(f"framing: {framed_as(a, fr)}, {shape} at {W}x{H}")
+        settings.append(f"framing: {framed_as(a, fr)}, {shape} at {W}x{H}{clicked(a, fr)}")
         clip = framed
         if held and a.fill == "off":
             kinds = ["repeat" if k == "missed" else k for k in kinds]
@@ -598,17 +655,12 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
         info = probe(src)
         if info["transfer"] not in (None, "bt709", "unknown", "bt601", "smpte170m"):
             stop(f"the video is {info['transfer']} (HDR or log), which is not handled yet")
+        if a.point and not (a.bird or a.at):           # where the user clicked: held still, the frame is set there
+            fx, fy = (float(v) for v in a.point.split(","))
+            a.bird, a.ref_time = f"{fx * info['w']:.0f},{fy * info['h']:.0f}", float(a.point_at or 0)
         clip = src
         span_ = (a.t1 or info["seconds"]) - (a.t0 or 0.0)
-        fr_ = span_ * info["fps"] * (a.slow or 1)
-        vplan = [("trim", say(L, "trim"), 0.02 * info["seconds"] * info["fps"] + 3, None)] if a.t0 is not None or a.t1 is not None else []
-        if held_still(a):
-            vplan += ([] if a.at or a.bird else [("bird", say(L, "bird"), 8, None)]) + [("hold", say(L, "hold"), 0.09 * span_ * info["fps"] + 5, None)]
-        else:
-            vplan += [("bird", say(L, "bird"), 0.06 * span_ * info["fps"] + 8, None), ("follow", say(L, "follow"), 0.05 * span_ * info["fps"] + 5, None)]
-        vplan += [("dark", say(L, "dark"), 0.3 * span_ * info["fps"] + 12, None)] if a.lift > 0 else []
-        vplan += [("slow", say(L, "slow"), 0.4 * fr_ + 6, None)] if a.slow else []
-        P.plan(vplan + [("finish", say(L, "finish"), 0.12 * fr_ + 5, None), ("check", say(L, "check"), 0.05 * fr_ + 15, None)])
+        P.plan(video_plan(L, info["seconds"], info["fps"], a.t0, a.t1, held_still(a), bool(a.at or a.bird), a.lift, a.slow))
         if a.check:
             return _check.video(a, src, info, work, P.planned, size_of, run, stop)
         if a.t0 is not None or a.t1 is not None:
@@ -622,6 +674,7 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
             steps.append(f"trimmed {t0:g}-{t1:g} s")
             settings.append(f"trimmed: {t0:g} to {t1:g} s")
         info = probe(clip)
+        rt = max(0.0, a.ref_time - (a.t0 or 0.0)) if clip != src else a.ref_time   # the source's moment, in the cut clip
         sizes = [size_of(shape, v) for v in ([a.short] if a.short else [1440, 1080])]
         sizes = [(w, h) for w, h in sizes if w <= info["w"] and h <= info["h"]]
         if not sizes:
@@ -636,10 +689,10 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
             else:
                 ref = work / "ref.png"
                 P.start("bird")
-                run("reading the reference frame", ["ffmpeg", "-v", "error", "-nostdin", "-y", "-ss", a.ref_time, "-i", clip,
+                run("reading the reference frame", ["ffmpeg", "-v", "error", "-nostdin", "-y", "-ss", rt, "-i", clip,
                                                      "-frames:v", "1", ref])
                 rb = work / "ref_box.json"
-                run("finding the bird", ["uv", "run", "-q", BC / "detect.py", ref, "-o", rb, "--overwrite"])
+                run("finding the bird", ["sh", BC / "run.sh", "detect.py", ref, "-o", rb, "--overwrite"])
                 bb = json.loads(rb.read_text())["boxes"][0]
                 if not bb:
                     grid = grid_of(ref, work / "ref_grid.jpg")
@@ -651,12 +704,12 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
                 X = int(min(max(point[0] - W / 2, 0), info["w"] - W)) // 2 * 2
                 Y = int(min(max(point[1] - H / 2, 0), info["h"] - H)) // 2 * 2
                 P.start("hold" if k == 0 else "hold2", say(L, "hold" if k == 0 else "hold2"), 0.07 * span_ * info["fps"] + 5)
-                lr = json_of(run("holding still", ["uv", "run", "-q", BC / "lock.py", clip, "--size", f"{W}x{H}",
-                                                    "--at", f"{X},{Y}", "--ref-time", a.ref_time, "--render", locked,
+                lr = json_of(run("holding still", ["sh", BC / "run.sh", "lock.py", clip, "--size", f"{W}x{H}",
+                                                    "--at", f"{X},{Y}", "--ref-time", rt, "--render", locked,
                                                     "--overwrite", "--json"], ok=(0, 1)))
                 if lr["status"] != "completed":
                     stop(f"holding still failed: {(lr.get('render') or {}).get('error')}")
-                ck = json_of(run("checking the lock", ["uv", "run", "-q", BC / "checklock.py", locked, "--json"], ok=(0, 1)))
+                ck = json_of(run("checking the lock", ["sh", BC / "run.sh", "checklock.py", locked, "--json"], ok=(0, 1)))
                 if (ck["status"] == "pass" and not lr["out_of_room_frames"]) or k == len(sizes) - 1:
                     break
                 notes.append(f"{min(W, H)} left the camera too little room ({len(lr['out_of_room_frames'])} frames "
@@ -677,23 +730,28 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
             notes.append(f"window {W}x{H} at {X},{Y} of {info['w']}x{info['h']}")
             steps.append("held still")
             settings.append(f"framing: held steady, as if on a tripod, {shape} at {W}x{H}"
-                            + (", set where the user pointed (the detector found no bird there)" if a.bird else ""))
+                            + (", set where the user clicked on the bird" if a.point else
+                               ", set where the user pointed (the detector found no bird there)" if a.bird else ""))
             clip = locked
         else:
             boxes = work / "boxes.json"
             P.start("bird")
-            run("finding the bird", ["uv", "run", "-q", BC / "detect.py", clip, "-o", boxes, "--overwrite"])
+            seed = []
+            if a.point:                                    # the bird the user clicked, followed from that moment
+                k = round((float(a.point_at or 0) - (a.t0 or 0.0)) * info["fps"])
+                seed = ["--seed", a.point, "--seed-frame", max(0, min(k, count(clip) - 1))]
+            run("finding the bird", ["sh", BC / "run.sh", "detect.py", clip, "-o", boxes, "--overwrite", *seed])
             framed = work / "framed.mp4"
             W, H = sizes[0]
             P.start("follow")
-            fr = json_of(run("following", ["uv", "run", "-q", BC / "follow.py", clip, "--boxes", boxes, "--size", f"{W}x{H}",
-                                           "--render", framed, "--overwrite", "--json"] + framing(a)))
+            fr = json_of(run("following", ["sh", BC / "run.sh", "follow.py", clip, "--boxes", boxes, "--size", f"{W}x{H}",
+                                           "--render", framed, "--overwrite", "--json"] + framing(a) + point_flags(a)))
             motion_line = motion_of(fr)
             flags += whole_flags(fr)
             if fr["mode"] not in ("pan", "fixed"):
                 notes.append("follow on video is tested on burst frames only")
             steps.append(f"framed ({fr['mode']})")
-            settings.append(f"framing: {framed_as(a, fr)}, {shape} at {W}x{H}")
+            settings.append(f"framing: {framed_as(a, fr)}, {shape} at {W}x{H}{clicked(a, fr)}")
             clip = framed
         kinds = ["real"] * count(clip)
 
@@ -701,7 +759,7 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
     if not developed and a.lift > 0:                          # a dark bird is opened on every clip, not only developed ones
         opened = work / "open.mp4"
         P.start("dark")
-        r = run("opening the dark bird", ["uv", "run", "-q", BC / "shadows.py", clip, "-o", opened, "--amount", a.lift,
+        r = run("opening the dark bird", ["sh", BC / "run.sh", "shadows.py", clip, "-o", opened, "--amount", a.lift,
                                           "--overwrite"], ok=(0, 1, 2))
         said = r.stdout.strip().splitlines()[-1] if r.stdout.strip() else ""
         m = re.match(r"bird lift ([\d.]+)", said)
@@ -787,6 +845,7 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
     P.summary = f"{info['seconds']:.1f} s · {shape} · {info['w']}×{info['h']}"
     if count(out) != len(kinds):
         flags.append(f"the clip has {count(out)} frames where {len(kinds)} were counted: real/made labels left out")
+    (work / "frames.json").write_text(json.dumps(dict(fps=info["fps"], kinds=kinds)))   # the page's timeline: real or made
     path, what, more = sheet(out, work, kinds, scores, spot)
     flags += more
     nreal = sum(k == "real" for k in kinds)
@@ -806,7 +865,7 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
     lines.append(f"Notes: frames {nreal} real, {nmade} made" + (f", {nrep} repeated (skipped, not filled)" if nrep else "")
                  + (f", {nheld} held (made frames judged broken, a real frame in their place: frames {', '.join(held_at)})"
                     if nheld else "")
-                 + "; " + "; ".join(notes) + ". Measured, not watched: ask the user to watch once.")
+                 + "".join("; " + n for n in notes) + ". Measured, not watched: ask the user to watch once.")
     if fails:
         lines.append("Failed checks: " + "; ".join(f"{r['check']}: {r['value']} (expected {r['expected']})"
                                                      for r in rows if r["status"] == "FAIL"))

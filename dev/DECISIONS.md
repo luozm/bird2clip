@@ -212,12 +212,18 @@ Add an entry when you make a choice the next person might undo without knowing w
   outside tester's install had flagged as instruction-shaped, changing permissions is what safety
   checks distrust, and she declined it. Claude Code's own prompt can stop asking, and the
   first-time message says so: at most one more allow per photo folder.
+- **In each later turn Claude loads the skill again before its first command.** A skill's tools run
+  unasked only in the turn it is loaded in, by the user or by Claude (Claude Code's skills docs), and
+  with the page most turns are later ones: a clip done, a question from the page. A permission
+  question waiting in the chat stalls the page where the user is not looking (TRIALS.md), and its
+  "don't ask again" covers only that exact command. Loading the skill asks once, with a "don't ask
+  again" of its own; the page says when Claude has gone quiet, in case a question waits anyway.
 - **A burst is picked by one of its photos.** Putting the wanted bursts in a folder meant dragging
   photos in Finder, which on the same disk moves the originals out of their folder. One photo per
   burst (Option-Command-C copies their paths) needs no copying and is how a photographer already
   points at a picture; `bursts.py list --with` and `make.py PHOTO` find the burst around it.
-- **The user sees the sheet Claude reads** (opened in Preview with the settings), so "these three
-  kites" means the same birds to both, and the species can be checked by eye. The check's sheet
+- **The user sees the photos Claude reads** (every photo on the page; Claude reads them as a sheet),
+  so "these three kites" means the same birds to both, and the species can be checked by eye. The check's sheet
   shows the bird large, cut from the full-size frames where it is cut or missed and through the
   rest, then every frame small: every frame shrunk to 390 px left the 4K owl a few pixels, too
   small to check anything (the owner, 2026-12). A frame where the detector missed the bird gets no
@@ -227,31 +233,88 @@ Add an entry when you make a choice the next person might undo without knowing w
   an installer before anything is explained. run.sh finds the uv setup.sh installed, so the
   conversation that installed it carries on, and every script puts Bird2Clip's bin first on its
   PATH (`_tools.py`), so the ffmpeg it uses is ours whatever else the Mac has.
-- **A progress page, not progress messages.** A burst takes minutes, and the app shows only a
+- **Progress on the page, not in messages.** A burst takes minutes, and the app shows only a
   running command. Claude cannot speak while a command runs, and checking on it would cost a model
-  call each time, so make.py itself keeps a page up to date (each step, a bar, about how long is
-  left, then a still and a link) and sends a Mac notification when a clip is ready. One page per
-  conversation, each clip added to it, saying what the chat says: on v0.3.0 each job opened a new
-  page and left the old ones, which read as strange. It shows the settings in Claude's own words
-  (make.py --said), waits with the chat after a check, and leaves what was done to the chat, as the
-  report's words are not the user's; while a burst is developed and no photo is done yet, it names
-  what it is doing, as nearly a minute at 0 read as stuck (the owner, 2026-12). It never reloads:
-  every 2 s it reads a small state file and puts in place only the cards that changed. Reloading
-  flashed (the owner), and a page with nothing running had stopped reloading, so on v0.4.0's test
-  each next clip showed only after F5. The check's preview is on its card: Claude had looked at it
-  and said so, and the user never saw it. The owner keeps the page as the start of the set and
-  review page (below, and ROADMAP.md).
-- **Next, the page becomes the workbench, served by a small web server on the user's own Mac;
-  the chat stays for handing over files and talking.** After the files go in, the page holds the
-  preview, the problems, every setting with every option, a start button, the progress, the clip
-  played, and "change and make again"; start begins the clip at once, and Claude hears of it through
-  a command it waits on. The chat way stays for anyone not looking at the page. Why: the user's
-  switching between chat and page (the owner, 2026-12-07), and a menu of many defaults is what a page
-  does well and a chat badly. A page alone cannot reach the conversation: Claude hears only what is
-  typed and what its own commands print, and a browser lets a page neither write files nor run
-  programs. The app's own pages (Artifacts) live on claude.ai, so the preview would be uploaded, and
-  cannot answer into the conversation either. It runs only for this Mac (127.0.0.1) and takes only
-  the choices it offers, never a path or a command.
+  call each time, so make.py keeps its progress up to date (each step, a bar, about how long is left)
+  for the page to show, and sends a Mac notification when a clip is ready; while a burst is developed
+  and no photo is done yet, it names what it is doing, as nearly a minute at 0 read as stuck (the
+  owner, 2026-12). v0.4 wrote a page of its own for this; the workbench shows it, so it went.
+- **A page that won't open is an error, not a way round it** (the owner, 2026-12-07: "no need for a
+  fallback: if it breaks, it is an error to fix"). The settings menu in the chat and the old progress page stayed as a
+  fallback while the page was new; two ways to do one thing drift apart, and the fallback would hide
+  the failure. The check says so; Claude says it plainly and offers to report it.
+- **The page is the workbench, served by a small web server on the user's own Mac; the chat stays
+  for handing over files and talking** (decided with the owner, 2026-12-07). After the files go in,
+  the page holds the photos with the clip's frame drawn on them, the problems, every setting with
+  every option, Start, the progress, the clip played, and "change and make again"; Start begins the
+  clip at once, and Claude hears of it through a command it waits on in the background. Why: the
+  user's switching between chat and page, and a menu of many defaults is what a page does well and a
+  chat badly. A page alone cannot reach the conversation: Claude hears only what is typed and what
+  its own commands print, and a browser lets a page neither write files nor run programs. The app's
+  own pages (Artifacts) live on claude.ai, so the photos would be uploaded, and cannot answer into the
+  conversation either. It runs only for this Mac (127.0.0.1), for a page opened from its link or a
+  command holding its token, and takes only the choices it offers, never a path or a command:
+  Claude's part (where the clip goes, the bird) comes in a file.
+- **The page is an editing tool, not a chat** (the owner, on its first version: "still looks like a
+  chat, not a photography tool"): dark and neutral, as a photo editor is, so colour reads true; the
+  clips on the left, the photo in the middle with the clip's frame on it, every frame below, short
+  controls on the right with the chosen one's whole phrase under it. The frame drawn is the one
+  follow.py will take, worked out on the check's photos (a burst; a video's is rough and says so).
+- **Words in the chat, choices on the page; no text box on the page.** A reply would land in the
+  chat, Claude's permission prompts show only there, and a page sending free text to an agent that
+  runs commands would break "choices only, never a command". The page says whether Claude is
+  listening, so a user's words never go unheard unknowingly. Nothing is confirmed in the chat: not
+  the start ("reply OK"), not the bird ("Snail Kite?"), not a point: the page has the button, the
+  name to change and the photo to click (the owner, 2026-12-07: "there is a page, so why confirm
+  in the chat?"). "Start" or "stop" typed anyway is done, never invited: refusing a clear request reads
+  as broken, and the page shows the one state.
+- **The page says "AI", and names the model beside whether it hears** ("AI online · Claude Opus
+  5.5"), as Claude reports it when it puts a clip on the page; in the chat Claude says "I" (the owner,
+  2026-12-07). "AI fill" stays: it is AI too, and the label is there to say "not as shot". Whether it
+  hears is one of three: online, busy (what you ask waits), offline with "check the chat" (most often
+  a permission question waits there, or the chat is closed).
+- **Each clip says which of four steps it is at** (check, set up, make, the clip) above its photo, and
+  in one line what to do now; the clip list uses the same words (the owner, 2026-12-07: "can the user tell
+  clearly which step they are at?"). The steps of making stay listed below the bar. Every text is at least 13 px and
+  4.5:1 against what it sits on, held by a test: the first workbench had 11 px labels and a grey at
+  3.3:1.
+- **Four camera framings, named by what moves:** Follow (跟拍), Bird centred (鸟居中), Tripod (三脚架),
+  Your pan (保留运镜), each with a line "In the picture: …" under it. Names from what editing tools and
+  film call them (Premiere's "smooth motion", Final Cut's tripod mode, 跟镜头 / 固定镜头); the first
+  names left "follow" and "body centred", "the camera's pan" and "as shot" hard to tell apart (the
+  owner). "As shot" went into "Your pan": they differ only in the shake, and no one keeps shake on
+  purpose; where it can't be taken out, it comes out as shot anyway (below).
+- **What a choice can't deliver is said before making, not after** (the owner, 2026-12-07: "as shot is the
+  same as can't do it: say so before making"). Your pan over water or plain sky: the camera's movement can't be
+  told from the scene's, so the shake stays. The check measures it before making, as follow.py does,
+  on frames in a row (a video) or the photos (a burst), and the page asks first, alone: don't make it
+  (the default) or make it as shot. On the owl the measure agreed (0 % far apart; made: pan kept,
+  jerk 0.0 px) and on the flock over surf (34 %; made: as shot), TRIALS.md.
+- **A click on the bird calibrates any framing, in any photo** (the owner: "it needn't all be right, but can
+  the user get a chance to correct it?"): held still, the frame is centred where they clicked; followed, the clicked
+  bird is the one followed (the detector picks it there and follows it both ways); their own pan, the
+  frame moves there. The check runs again from it, and the frame drawn on every photo moves, so the
+  user sees the result before making. Dragging the frame itself is later (ROADMAP.md).
+- **Slow motion carries over between bursts only** (the owner): a burst is a second or two, a video
+  many times its frames, so a burst's choice carried into a video would turn a quick clip into a long
+  run nobody asked for.
+- **With the chat closed, the page still makes a clip, and says the AI hasn't looked at it.** The page
+  runs on for up to 30 minutes; blocking it would strand a user who closed the chat by mistake. The
+  automatic checks run either way; what is missing is Claude's look at the made frames (it catches
+  see-through wings the judge passes) and its report, so the version says that.
+- **A page closed is opened again by the next check.** It is the place the work is done, so closing it
+  is most likely a slip; it says when it closes, and a page silent for half an hour counts as closed.
+- **What Claude adds shows on the page, and changes nothing by itself.** A request is set and said
+  back in the user's words; unclear, one question with choices; not a setting, "Bird2Clip doesn't do
+  this" and a one-off, marked unchecked. Claude's own idea is a suggestion beside its setting, taken
+  only by the user's click; what it saw is a note pinned to the photo or moment. Why: the user stays
+  in control, and can tell what was measured from what Claude judged.
+- **The page asks Claude only within a scope:** about this photo or moment, why a problem, settings to
+  suggest. Each is a model call over the whole conversation, so buttons, not a box.
+- **What Claude did badly by hand became controls:** a start and an end on the filmstrip, a click on
+  the bird (the check runs again there), the bird from eBird's list, Stop. Each is surer than a guess
+  read off a grid, and costs no model call. The timeline of a made clip only shows where each frame
+  came from (real, AI fill, repeated: why, on pointing at it); it changes nothing.
 - **A new conversation starts with /bird2clip, once; the conversation that installed it goes on
   to the clips, and a new one is suggested after 3 clips.** v0.4.0's first-time message said both
   "paste it here" and "start a new conversation": the owner read it as contradictory and stayed, and

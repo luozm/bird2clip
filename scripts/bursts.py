@@ -255,7 +255,7 @@ def save_jpegs(run: list[dict], out: Path) -> list[Path]:
 
 def detect(*args: str) -> subprocess.Popen:
     try:
-        return subprocess.Popen(["uv", "run", "-q", str(HERE / "detect.py"), *args],
+        return subprocess.Popen(["sh", str(HERE / "run.sh"), "detect.py", *args],
                                 stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
     except FileNotFoundError:
         fail("uv is not installed (the bird detector runs with it)")
@@ -334,7 +334,7 @@ def cmd_export(a) -> None:
         made = [dev / p.name for p in jpgs]
         (out / "develop.json").write_text(json.dumps(dict(lift=a.lift, detail=a.detail, frames=[
             dict(raw=f["path"], jpeg=str(p), out=str(m)) for f, p, m in zip(run, jpgs, made)])))
-        if subprocess.run(["uv", "run", str(HERE / "develop.py"), str(out / "develop.json")]).returncode != 0:
+        if subprocess.run(["sh", str(HERE / "run.sh"), "develop.py", str(out / "develop.json")]).returncode != 0:
             fail("developing the RAWs failed (the message is above); without --develop the camera's JPEGs are used")
         jpgs = made
     frames_dir = out / "frames"
@@ -352,7 +352,11 @@ def cmd_export(a) -> None:
                            capture_output=True, text=True).stdout.split()
     # the detector runs beside the encode, on the same pictures
     boxes = out / "boxes.json"
-    det = detect(str(frames_dir / "%04d.jpg"), "-o", str(boxes), "--overwrite")
+    seed = []
+    if a.seed and a.seed_photo:                            # the bird the user clicked, in that photo: followed from there
+        k = next((m["slot"] for m in manifest if m["real"] and m["name"] == a.seed_photo), None)
+        seed = ["--seed", a.seed, "--seed-frame", str(k)] if k is not None else []   # a photo left out: as found
+    det = detect(str(frames_dir / "%04d.jpg"), "-o", str(boxes), "--overwrite", *seed)
     clip = out / "clip.mp4"
     seq = subprocess.run([sys.executable, str(FFMPEG_SKILL / "scripts" / "sequence.py"), "--dir", str(frames_dir),
                           "--pattern", "%04d.jpg", "--fps", str(fps), "--quality", "14", "--preset", "veryfast",
@@ -396,6 +400,8 @@ def main() -> None:
     e.add_argument("--detail", type=float, default=0.6,
                    help="with --develop: how much of the camera's fine detail goes back after the denoise: 0.6 (default), "
                         "1 lighter noise reduction (more feather detail and grain), 0.3 stronger (smoother)")
+    e.add_argument("--seed", help="FX,FY, shares of the photo: where the user clicked on the bird to follow (with --seed-photo)")
+    e.add_argument("--seed-photo", help="the photo --seed was given in, its name without extension")
     e.add_argument("--json", action="store_true")
     a = ap.parse_args()
     cmd_list(a) if a.cmd == "list" else cmd_export(a)

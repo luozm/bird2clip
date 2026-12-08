@@ -18,11 +18,11 @@ user reads to this table.
 | perched / flying / mixed | | perched / in flight / both | 停着的 / 飞着的 / 都有 | |
 | lock, held still | | steady, as if on a tripod | 稳住，像架了三脚架 | |
 | a smaller window (hold2) | | in a smaller frame | 裁小一点 | 画面小一点 |
-| follow | | the camera follows the bird | 画面跟随鸟 | 镜头跟着鸟 |
-| missed frames filled (RIFE) | | skipped frames, filled by AI | 漏拍的帧，AI 补上 | |
-| made frames, slow motion | | slow motion, new frames made in between | 慢动作，AI 插帧 | |
-| a made frame held (judge) | | a bad AI frame, swapped for a real one | AI 补坏的帧，换成真实的一帧 | |
-| developed from the RAW / camera JPEG | | from the RAW (cleaner) / camera JPEGs (quick) | 用 RAW 出片（更干净）/ 相机直出（快） | |
+| follow | | the camera follows the bird (Follow) | 跟拍：画面跟着鸟走 | 镜头跟着鸟 |
+| missed frames filled (RIFE) | | skipped frames, filled by AI (AI fill) | 漏拍的帧，AI 补帧 | |
+| made frames, slow motion | | slow motion, new frames made in between by AI | 慢动作，AI 补帧 | AI 插帧 |
+| a made frame held (judge) | | a bad AI frame, swapped for the real one beside it | AI 补坏了，换成了旁边的原帧 | |
+| developed from the RAW / camera JPEG | | from the RAW (cleaner) / camera JPEGs (quick) | 用 RAW 出片（更干净）/ 相机JPEG直出（快） | 相机直出 |
 | --denoise normal | | normal noise reduction | 标准降噪 | 降噪标准 |
 | bird lift, dark bird opened | | dark bird brightened | 深色的鸟提亮 | |
 | lift measured per clip | | brightened, measured per clip | 提亮多少，每条按鸟的亮度单独定 | 每条单独测 |
@@ -45,36 +45,51 @@ user reads to this table.
 | several birds | | several birds: the frame may jump from one to another | 好几只鸟：镜头可能从一只跳到另一只 | |
 | spread wings wider than the frame | | spread wings wider than the frame: a wing tip cut in N photos | 翅膀张开比画面还宽：有 N 张会裁掉翅尖 | |
 | a flight under 15 fps, not at all | | these may work better posted as photos | 这组当照片发可能更好 | |
-| held steady at 1440, the camera moves past the photo's edge | | the camera moved too much to hold 1440 steady; 1080 can | 相机晃得太多，清晰度 1440 稳不住，1080 可以 | |
+| held steady at 1440, the camera moves past the photo's edge | | the camera moved too much: at 1440 the picture shakes; 1080 holds steady | 相机晃得太多：清晰度 1440 时画面会晃，1080 稳得住 | 稳不住 |
 | --frame whole, its room problem | | the whole bird, off centre at times | 整只鸟都在，有时偏到一边 | |
 | --frame body | | the body held in the middle, in a smaller frame (a wing tip cut in N photos) | 鸟身保持在画面中间，画面裁小一点（有 N 张会裁掉翅尖） | |
-| --frame pan | | the camera's own pan kept, its shake taken out, a little cropped | 保留镜头本来的移动，去掉抖动，四边裁掉一点 | |
-| --frame as-shot | | as shot | 原样 | |
-| pan_unmeasured | | the background and the birds both move, so the camera's shake can't be measured: kept as it is | 背景和鸟同时在动，测不出相机怎么晃：只能维持原样 | |
+| --frame pan | | your own camera movement kept, its shake taken out, a little cropped (Your pan) | 保留运镜：跟着你拍时的镜头走，去掉手抖，四边裁掉一点 | |
+| --frame as-shot, and pan_unmeasured in the report | | as shot, shake and all | 原片，带着拍摄时的抖动 | |
+| pan_unmeasured, asked first on the page | | The shake can't be taken out: over water or plain sky the camera's movement can't be measured: it would come out as shot, shake and all · Skip this one (default) / Make it as shot | 去不了手抖：水面、天空上量不出镜头是怎么动的：做出来就是原片，带着拍摄时的抖动 · 跳过这条（默认）/ 照原片做 | |
 | --fill off by itself, in flight under 15 fps | | skipped frames left as they are: AI frames break at this rate | 漏拍的帧保持原样：帧率太低，AI 补帧会出错 | |
 | the check's Last time | | your last choice | 你上次的选择 | |
-| the settings menu's title | | Bird2Clip · settings for this clip / these clips | Bird2Clip · 这段视频的设置 / 这几段视频的设置 | |
-| the check's sheet, as the preview | | the bird large on top, every photo small below; the green box is the bird I'll follow | 上面是鸟的大图，下面是每一张的小图；绿框是我要跟的鸟 | |
-| the check's sheet, on the progress page | | the preview is on the progress page | 预览图在进度页上 | 预览图已经看过了 |
 | Ask first: better posted as photos | | better posted as photos | 这组建议当照片发 | |
 | not making it (the default) / making it anyway | | don't make it, post the photos (default) / make it anyway | 不做，当照片发（默认）/ 照样做 | |
-| the settings, numbered, defaults only | | the rest as default (a number to change one; "all" for every option) | 其余照默认做（要改哪项回编号；回“全部”，列出每一项的所有选项） | |
 | Not offered: slow motion, in flight under 15 fps | | slow motion: not for this burst, as AI frames break at this rate | 慢动作：这组做不了，帧率太低，AI 补的帧会坏 | |
 | Not carried over from last time | | last time you chose …; not this time, as … | 上次选了……；这次不沿用，因为…… | |
-| Picture: the RAWs need Adobe DNG Converter, not installed | | this camera's RAWs need Adobe's free DNG Converter first / camera JPEGs for now (default) / install DNG Converter first | 这台相机的 RAW 要先装 Adobe 的免费工具 DNG Converter 才能用 RAW 出片 / 先用相机直出（默认）/ 先装 DNG Converter | |
-| the progress page, one per session | | the same page for every clip today | 今天每段视频都在同一个网页上 | |
-| the progress page, waiting after a check | | Waiting for your answer · Checked. Waiting for your answer in the chat with Claude. | 等你回复 · 提前检查过了。等你在对话里回复 Claude。 | |
-| the progress page, a clip done | | Claude tells you in the chat what was done. | 做了什么，Claude 会在对话里说。 | |
-| the progress page's follow step | | Following the bird | 让画面跟随鸟 | |
-| the progress page, developing before the first photo | | getting ready: finding the bird, matching the camera's colour | 准备中：先找鸟，再对好相机的颜色 | |
+| Picture: the RAWs need Adobe DNG Converter, not installed | | this camera's RAWs need Adobe's free DNG Converter first / camera JPEGs for now (default) / install DNG Converter first | 这台相机的 RAW 要先装 Adobe 的免费工具 DNG Converter 才能用 RAW 出片 / 先用相机JPEG直出（默认）/ 先装 DNG Converter | |
+| the workbench page, one per conversation | | the same page for every clip today | 今天每条片子都在同一个网页上 | |
+| the page's progress, the follow step | | Following the bird | 让画面跟随鸟 | |
+| the page's progress, developing before the first photo | | getting ready: finding the bird, matching the camera's colour | 准备中：先找鸟，再对好相机的颜色 | |
 | after each clip | | just send it here, no need to type /bird2clip again | 直接发过来就行，不用再输 /bird2clip | |
-| --bird X,Y, in the report | | the frame set where you pointed | 画面从你指的位置定 | |
+| --point (the user's click), in the report | | set where you clicked on the bird / following the bird you clicked | 从你点的位置定 / 跟拍你点的那只 | |
 | after 3 clips, and after install | claude-app | a new conversation: quicker, and less usage. There, type /bird2clip, then drag the files in | 新开一个对话，更快、更省额度。在新对话里输 /bird2clip，再把文件拖进来 | 为了快一点 |
 | what make.py doesn't do, made by Claude on a yes | | Bird2Clip doesn't do this. I can make a one-off version (exactly how), but it won't go through Bird2Clip's checks (the whole bird, a steady picture, AI frames not broken), so it may have problems. Make it? · Done: this version is a one-off, not checked: please look closely (-unchecked at the end of its name). · Shall I report the need to Bird2Clip's developer? | Bird2Clip 没有这个功能。我可以临时做一版（具体怎么做），但它不会经过 Bird2Clip 的检查（鸟是否完整、画面稳不稳、AI 补的帧有没有坏），可能有问题。要做吗？ · 做完：这一版是临时做的，没有经过检查，请你仔细看（文件名末尾的 -unchecked 就是“未检查”）。 · 要不要把这个需求报给 Bird2Clip 的开发者？ | 手动做, 手工做 |
-| Bird point (the circle) | | is the circled one your bird? | 圈出来的是你要的那只鸟吗？ | |
 | --ref-time, where the bird is found | | set the frame where the bird is found (0:02) | 从找到鸟的那一刻（0:02）开始定画面 | |
 | names.py's last line (--names) | | bird names: English / English + Chinese / Chinese + English | 鸟名：英文 / 英文 + 中文 / 中文 + 英文 | |
 | setup's ask: the tools by name | | uv, Python, ffmpeg, ffprobe, ExifTool, the frame maker (RIFE), the bird finder (YOLO11), the RAW denoiser (RawNIND) | uv、Python、ffmpeg、ffprobe、ExifTool、补帧工具 RIFE、识别鸟的模型 YOLO11、RAW 降噪工具 RawNIND | |
+| the workbench page | | the page (in your browser) | 网页（浏览器里） | 进度页 |
+| the page's buttons | | Make clip · Skip this one (when it isn't made by default) · Change and make again · Stop | 制作 · 跳过这条（默认不做时） · 改设置，再做一版 · 停止 | |
+| framing, on the page | | Camera: Follow · Bird centred · Tripod · Your pan; below it, "In the picture: …" | 镜头：跟拍 · 鸟居中 · 三脚架 · 保留运镜；下面一句“画面里：……” | 跟随鸟, 鸟身居中, 只防抖 |
+| picture, on the page | | From: RAW / Camera JPEG · Noise reduction: Lighter / Normal / Stronger | 出片：RAW / 相机JPEG直出 · 降噪：轻一点 / 标准 / 重一点 | |
+| dark bird, on the page | | Off / Softer / Measured | 不提亮 / 轻一点 / 按亮度定 | |
+| motion, on the page | | Skipped frames: AI fill / As they are · Perched burst: 30 fps by AI / As shot · Slow motion: Off / 2x · AI frames: Checked / As made | 漏拍的帧：AI 补帧 / 保持原样 · 停着那组：AI 补到 30 帧 / 原样 · 慢动作：不做 / 2 倍 · AI 补的帧：每帧检查 / 不检查 | |
+| output, on the page | | Sound: Off / Kept · Place and time: Removed / Kept | 声音：静音 / 保留 · 地点和时间：去除 / 保留 | 不放进成片 |
+| the clip's frame drawn on the photo | | Frame · Frame (rough) · ✓ Show frame · ✓ Show bird box · red line: part of the bird outside the photo · grey line: the bird not found | 取景框 · 取景框（大致） · ✓ 显示取景框 · ✓ 显示鸟框 · 红线：鸟的部分超出照片边缘 · 灰线：没找到鸟 | |
+| the quick look's problems, on the page | | Part of the bird outside the photo · The frame can't keep up · Wings wider than the frame · Several birds · At 1440 the picture shakes | 鸟的部分超出照片边缘 · 画面跟不住 · 翅膀比画面还宽 · 好几只鸟 · 清晰度 1440 时画面会晃 | |
+| whether the AI hears the page, and which model it is | | AI online · AI busy · AI offline · check the chat; · Claude Opus 5.5 | AI 在线 · AI 在忙 · AI 离线 · 去对话里看看；· Claude Opus 5.5 | Claude 在听 |
+| Claude's suggestion (bench.py suggest) | | AI suggests · Take it / No · AI's suggestion | AI 建议 · 采用 / 不用 · AI 建议的 | |
+| Claude's notes (bench.py note) | | AI's notes | AI 的批注 | |
+| the page's questions to Claude | | Ask AI about this · Ask AI about this moment · Why? · Ask AI for suggestions | 问 AI 这一张 · 问 AI 这一刻 · 为什么？ · 请 AI 建议设置 | |
+| the filmstrip's start and end | | Start here · End here · Use all | 从这张开始 · 到这张结束 · 全部都用 | |
+| a click on the bird, on the page (any framing) | | Frame wrong? Click the bird · Click on the bird in the photo (Esc: cancel) · You clicked here · Now: the frame is set from where you clicked (the whole clip) | 框不对？点一下鸟 · 在大图上点一下鸟（Esc 取消） · 你点的位置 · 现在：已按你点的位置重新取景（整段都按它） | 点出鸟的位置 |
+| a bird from eBird's list, on the page | | Change bird name… · Type a bird's name | 改鸟名… · 输入鸟名 | 换一种鸟 |
+| a version made by hand, on the page | | unchecked | 未检查 | |
+| the AI, on the page (Claude in the chat says "I") | | the AI | AI | |
+| a clip's four steps, on the page and in its list | | Check · Set up · Make · Clip (Stopped · Skipped) · Now: … · making (2/6): … | 检查 · 选设置 · 制作 · 成片（停了 · 跳过了） · 现在：…… · 正在做（2/6）：…… | 待设置 |
+| a version the AI hasn't looked at (the chat closed) | | The AI hasn't looked at this version: the automatic checks all ran, but the AI didn't look it over afterwards. | AI 没看过这一版：自动检查都做了，但 AI 没有再看一眼。 | |
+| the page won't open | | the page couldn't open: (what happened); shall I report it to Bird2Clip's developer? | 网页打不开：（出了什么问题）；要不要报告给 Bird2Clip 的开发者？ | |
+| the clip's timeline (look only) | | Real frame · AI fill · Repeated frame (why, on pointing at it) | 原帧 · AI 补帧 · 重复帧（指上去说为什么） | 换回真实 |
 | OUT | mac | the Movies folder, in Bird2Clip | Movies（影片）里的 Bird2Clip 文件夹 | |
 | Movies | mac | Movies | Movies（影片） | 影片 |
 | Finder | mac | Finder | Finder（访达） | 访达 |

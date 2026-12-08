@@ -126,13 +126,13 @@ def changelog_form() -> list[str]:
 
 
 USERS_READ = ["SKILL.md", "references/talk.md", "references/zh.md", "README.md", "README.zh-CN.md",
-              "assets/guide/index.html", "assets/guide/install.txt", "scripts/_progress.py"]
+              "assets/guide/index.html", "assets/guide/install.txt", "scripts/_progress.py", "scripts/bench.py", "scripts/bench.html"]
 
 
 def words() -> list[str]:
     rows = [[c.strip() for c in line.strip().strip("|").split("|")] for line in read("references/terms.md").splitlines()
             if line.startswith("|") and not line.startswith("|---")][1:]
-    forms = sorted({c for r in rows for c in r[2:4] if c}, key=len, reverse=True)
+    forms = sorted({c for r in rows for c in r[2:4] if len(c) > 2}, key=len, reverse=True)   # "AI" alone would mask "AI 插帧"
     never = [(w, r[3] or r[2]) for r in rows if len(r) > 4 for w in r[4].split(", ") if w]
     texts = [(f, read(f)) for f in USERS_READ + listed(".github/ISSUE_TEMPLATE")]
     log = read("CHANGELOG.md")

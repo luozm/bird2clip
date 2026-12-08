@@ -37,7 +37,7 @@ CELL = 196              # the sheet: 8 frames a row, 1568 px wide
 
 
 class Recorder:
-    """Stands in for the progress page in a check: keeps the plan, shows nothing."""
+    """Stands in for the progress a make keeps, in a check: keeps the plan, shows nothing."""
     summary = ""
 
     def __init__(self):
@@ -149,8 +149,8 @@ def first_ask(p: dict, names: list[str] | None, unit) -> str | None:
     mid = [say_frames(s, names, unit) for s in p["edge"] if s["where"] == "middle"]
     if mid:
         why.append(f"the bird is cut by the photo's edge in the middle: {', '.join(mid)}; leaving them out would make a jump")
-    return ("better posted as photos: " + "; ".join(why) + ". Ask this alone, first, in the question dialog: not making "
-            "it, posted as photos (the default), or making it anyway; only then the problems below and the settings"
+    return ("better posted as photos: " + "; ".join(why) + ". The page asks this alone, first: not making it, posted as "
+            "photos (the default), or making it anyway; say it first, in its words, with its default"
             ) if why else None
 
 
@@ -214,8 +214,45 @@ def lines_of(p: dict, names: list[str] | None, unit, ends: dict, video: bool = F
     if p["several"] >= max(2, 0.3 * p["found"]):
         out.append(f"several birds in {p['several']} of {p['found']} {'moments' if video else 'frames'}: by default the "
                    "camera's own pan kept, its shake out, a little cropped (--frame pan; where moving water or the flock keeps "
-                   "the camera's movement from being measured, it comes out as shot, and the report says so); or as shot "
-                   "(--frame as-shot); or following one bird, which may jump to another (--flying)")
+                   "the camera's movement from being measured, the page says so before anything is made); or following one "
+                   "bird, the one the user clicks on the page (--flying)")
+    return out
+
+
+def offer_problems(p: dict, at, ends: dict, video: bool = False) -> list[dict]:
+    """The problems lines_of says, as data for the workbench page (bench.py words them): each kind,
+    where, and each choice as the settings it sets, the default first. at(s): a span as the user
+    reads it (photos 5-6, or 0:03.2); ends[where](s): the setting that leaves that end out, or None."""
+    out = []
+    for s in p["edge"]:
+        n = s["last"] - s["first"] + 1
+        if s["where"] == "middle":
+            if video:
+                out.append(dict(kind="edge_middle", at=at(s), n=n, span=[s["first"], s["last"]]))
+            continue
+        e = ends[s["where"]](s)
+        out.append(dict(kind="edge", where=s["where"], at=at(s), n=n, span=[s["first"], s["last"]], choices=(
+            [dict(id="leave", set={e[0]: e[1]}), dict(id="keep", set={e[0]: None})] if e else [])))
+    for s in [] if video else p["missing"]:
+        if s["where"] == "middle" and s["last"] - s["first"] + 1 < max(3, 0.1 * p["frames"]):
+            continue
+        e = ends[s["where"]](s) if s["where"] != "middle" else None
+        out.append(dict(kind="missing", where=s["where"], at=at(s), n=s["last"] - s["first"] + 1, span=[s["first"], s["last"]], choices=(
+            [dict(id="keep", set={e[0]: None}), dict(id="leave", set={e[0]: e[1]})] if e else [])))
+    if video and p["missing"]:
+        out.append(dict(kind="video_missing", found=p["found"], of=p["frames"]))
+    if p.get("wide"):
+        out.append(dict(kind="wide", n=len(p["wide"]), of=p["found"], frames=p["wide"],
+                        choices=[dict(id="make", set={}), dict(id="skip", set={"skip": True})]))
+    r = p["room"]
+    if r:
+        out.append(dict(kind="room", pinned=r["pinned"], of=p["frames"], tips=r["tips_lost"], tips_of=r["of"], smaller=r["smaller"],
+                        enlarged=r["enlarged"], body=body_ok(r), choices=(
+                            [dict(id="body", set={"framing": "body"}), dict(id="whole", set={"framing": "follow"})] if body_ok(r)
+                            else [dict(id="whole", set={"framing": "follow"}), dict(id="skip", set={"skip": True})])))
+    if p["several"] >= max(2, 0.3 * p["found"]):
+        out.append(dict(kind="several", n=p["several"], of=p["found"], choices=[
+            dict(id="pan", set={"framing": "pan"}), dict(id="follow", set={"framing": "follow"})]))
     return out
 
 
@@ -226,7 +263,7 @@ def estimate(planned: list[tuple]) -> str:
 
 
 GREEN, RED = (40, 200, 60), (230, 30, 30)
-SHEET = ("the user's preview, on the progress page, which the check opens: the bird large on top, every frame below; "
+SHEET = ("what you look at (the user sees every photo on the workbench page, the frame drawn on it): the bird large on top, every frame below; "
          "green: the bird found; red: cut by the photo's edge; no box: the detector missed it there, shown large where it "
          "was in the nearest frame (look before saying it isn't there)")
 BIG, LARGE = 4, 1568 // 2   # the bird large in up to 4 frames, 2 a row; one source pixel shown at most 1.5x
@@ -378,9 +415,19 @@ def marked(ref: Path, point: tuple, dst: Path) -> Path:
     return dst
 
 
-def detect(run, pattern: str, out: Path) -> dict:
-    run("finding the bird", ["uv", "run", "-q", BC / "detect.py", pattern, "-o", out, "--overwrite", "--width", "1600"])
+def detect(run, pattern: str, out: Path, seed: tuple | None = None) -> dict:
+    """The bird in each picture; seed (FX,FY, k): followed from the one the user clicked in picture k."""
+    run("finding the bird", ["sh", BC / "run.sh", "detect.py", pattern, "-o", out, "--overwrite", "--width", "1600"]
+        + (["--seed", seed[0], "--seed-frame", str(seed[1]), "--seed-step", "0.4"] if seed else []))   # moments far apart
     return json.loads(out.read_text())
+
+
+def point_of(a, k: int, at) -> dict | None:
+    """Where the user clicked on the bird (make.py --point), as the page shows it again: shares, and where."""
+    if not a.point:
+        return None
+    fx, fy = (float(v) for v in a.point.split(","))
+    return dict(x=fx, y=fy, at=at, k=k)
 
 
 def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned: list, shape: str, size, run) -> list[str]:
@@ -394,12 +441,13 @@ def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned
         link = seq / f"{i + 1:04d}.jpg"
         link.unlink(missing_ok=True)
         link.symlink_to(p)
-    doc = detect(run, str(seq / "%04d.jpg"), check / "boxes.json")
+    names = [Path(f["name"]).stem for f in frames]
+    k_point = names.index(a.point_at) if a.point and a.point_at in names else 0
+    doc = detect(run, str(seq / "%04d.jpg"), check / "boxes.json", (a.point, k_point) if a.point else None)
     SW, SH = Image.open(jpegs[0]).size
     OW, OH = size
     flying = True if a.flying else False if a.perched else None
     p = problems_of(doc["boxes"], doc.get("birds", []), SW, SH, OW, OH, row["fps"], flying, doc.get("centres"))
-    names = [Path(f["name"]).stem for f in frames]
     ends = {"start": lambda s: f"--first {names[s['last'] + 1]}" if s["last"] + 1 < len(names) else "nothing left",
             "end": lambda s: f"--last {names[s['first'] - 1]}" if s["first"] > 0 else "nothing left"}
     shot = frames[0]["t"]
@@ -409,7 +457,7 @@ def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned
     probs = lines_of(p, names, lambda i: f"frame {i + 1}", ends)
     if (ask := first_ask(p, names, lambda i: f"frame {i + 1}")):
         out.append(f"Ask first: {ask}")
-    out += ["Problems (in the question dialog, each with its choices, the default first):"] + [f"- {x}" for x in probs] \
+    out += ["Problems (the page shows each with its choices, the default first; say each in a line):"] + [f"- {x}" for x in probs] \
         if probs else ["Problems: none found"]
     if p["slow"]:
         out.append(f"Not offered: slow motion, and skipped frames filled by AI (in flight under {SLOW_FLIGHT} fps, AI frames "
@@ -422,7 +470,26 @@ def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned
     out.append(f"Time: {estimate(planned)}")
     labels = [f"{i + 1} {n[-4:]}" for i, n in enumerate(names)]
     out.append(f"Sheet: {sheet(jpegs, doc['boxes'], labels, check / 'sheet.jpg')} ({SHEET})")
+    photos = lambda s: f"{s['first'] + 1}" if s["first"] == s["last"] else f"{s['first'] + 1}–{s['last'] + 1}"  # noqa: E731
+    data_ends = {"start": lambda s: ("first", names[s["last"] + 1]) if s["last"] + 1 < len(names) else None,
+                 "end": lambda s: ("last", names[s["first"] - 1]) if s["first"] > 0 else None}
+    why = ([dict(kind="slow", fps=p["slow"])] if p["slow"] else []) + (
+        [dict(kind="edge_middle", at=", ".join(photos(s) for s in mid))]
+        if (mid := [s for s in p["edge"] if s["where"] == "middle"]) else [])
+    write_offer(check, dict(kind="burst", source=str(folder), first=names[0], last=names[-1], names=names, frames=row["frames"],
+                            missed=row["missed"], fps=row["fps"], shot=f"{shot:%Y-%m-%d %H:%M}", size=[SW, SH],
+                            camera=row.get("camera"), flying=flying, slow_flight=bool(p["slow"]), ask_first=why or None,
+                            times=[round((f["t"] - shot).total_seconds(), 3) for f in frames],
+                            problems=offer_problems(p, photos, data_ends), sheet=str(check / "sheet.jpg"),
+                            point=point_of(a, k_point, a.point_at)))
     return out
+
+
+def write_offer(check: Path, offer: dict) -> None:
+    """The check as data, for the workbench page: what was found and what each choice sets."""
+    tmp = check / "offer.json.tmp"
+    tmp.write_text(json.dumps(offer, indent=1, default=str))
+    tmp.replace(check / "offer.json")
 
 
 def samples(src: Path, t0: float, t1: float, n: int, dst: Path) -> list[tuple[float, Path]]:
@@ -481,6 +548,50 @@ def drift(src: Path, info: dict, t0: float, t1: float, ref_t: float, point: tupl
     return ts, np.array([pos[k] for k in range(len(grabs))])
 
 
+PAN_FRAMES = 120        # the camera's movement is measured on this many frames in a row, from the middle
+
+
+def pan_measured(offer: dict, check: Path) -> dict:
+    """Whether the camera's own pan can be told from its shake in this video (follow.py --mode pan): measured
+    before anything is made, on PAN_FRAMES frames in a row from the middle of the part kept, about 1750 px wide
+    as follow.py measures, the bird masked out by its box from the check's moments. Where it can't (moving
+    water, a flock, plain sky), "the camera's pan kept" would come out as shot: said before, not after."""
+    src, fps = Path(offer["source"]), float(offer["fps"])
+    t0, t1 = offer.get("t0") or 0.0, offer.get("t1") or offer["seconds"]
+    span_ = min(t1 - t0, PAN_FRAMES / fps)
+    start = max(t0, (t0 + t1) / 2 - span_ / 2)
+    d = check / "pan"
+    d.mkdir(exist_ok=True)
+    clip = d / "clip.mp4"
+    w = min(1750, offer["size"][0]) // 2 * 2
+    r = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-y", "-ss", f"{start:.3f}", "-i", str(src), "-t", f"{span_:.3f}",
+                        "-map", "0:v:0", "-an", "-vf", f"scale={w}:-2", "-c:v", "libx264", "-crf", "12", "-preset", "veryfast",
+                        str(clip)], capture_output=True, text=True)
+    if r.returncode != 0 or not clip.exists():
+        return dict(ok=None, error="the video could not be read")
+    n = int(subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries",
+                            "stream=nb_read_packets", "-of", "csv=p=0", str(clip)], capture_output=True, text=True).stdout.strip() or 0)
+    try:
+        boxes = json.loads((check / "boxes.json").read_text())["boxes"]
+    except (OSError, ValueError, KeyError):
+        boxes = []
+    ts = offer.get("times") or []
+    found = [(t, b) for t, b in zip(ts, boxes) if b]
+    rows = []
+    for i in range(n):                                  # each frame: the bird's box at the nearest moment the check found it
+        t = start + i / fps
+        rows.append(min(found, key=lambda tb: abs(tb[0] - t))[1] if found else [0.0, 0.0, 0.01, 0.01])
+    (d / "boxes.json").write_text(json.dumps(dict(boxes=rows)))
+    r = subprocess.run(["sh", str(BC / "run.sh"), "follow.py", str(clip), "--boxes", str(d / "boxes.json"), "--size", f"{w}x{w}",
+                        "--mode", "pan", "--path-only", "--render", str(d / "path.mp4"), "--overwrite"],
+                       capture_output=True, text=True, stdin=subprocess.DEVNULL)
+    try:
+        rep = json.loads(r.stdout[r.stdout.index("{"):])
+    except ValueError:
+        return dict(ok=None, error=(r.stderr or r.stdout).strip()[-200:])
+    return dict(ok=not rep.get("pan_unmeasured"), agreement=rep.get("agreement"), frames=n, start=round(start, 2))
+
+
 def video(a, src: Path, info: dict, work: Path, planned: list, size_of, run, stop) -> list[str]:
     check = work / "check"
     t0, t1 = a.t0 or 0.0, a.t1 or info["seconds"]
@@ -495,7 +606,9 @@ def video(a, src: Path, info: dict, work: Path, planned: list, size_of, run, sto
         link = seq / f"{i + 1:04d}.jpg"
         link.unlink(missing_ok=True)
         link.symlink_to(p)
-    doc = detect(run, str(seq / "%04d.jpg"), check / "boxes.json")
+    t_point = float(a.point_at or 0) if a.point else None
+    k_point = min(range(len(ts)), key=lambda i: abs(ts[i] - t_point)) if a.point else 0
+    doc = detect(run, str(seq / "%04d.jpg"), check / "boxes.json", (a.point, k_point) if a.point else None)
     SW, SH = info["w"], info["h"]
     flying = True if a.flying else False if a.perched else None
     shape = a.shape or ("4:3" if a.flying else "3:4")
@@ -512,13 +625,18 @@ def video(a, src: Path, info: dict, work: Path, planned: list, size_of, run, sto
            + (f"; looked at {t0:g}-{t1:g} s" if a.t0 is not None or a.t1 is not None else ""),
            f"Bird: found at {p['found']} of {len(ts)} moments, every {(t1 - t0) / n:.1f} s"]
     probs = lines_of(p, None, lambda i: f"at {stamp(i)}", ends, video=True)
+    at = lambda s: stamp(s["first"]) if s["first"] == s["last"] else f"{stamp(s['first'])}–{stamp(s['last'])}"  # noqa: E731
+    data_ends = {"start": lambda s: ("from", round(ts[s["last"] + 1], 1)) if s["last"] + 1 < len(ts) else None,
+                 "end": lambda s: ("to", round(ts[s["first"] - 1], 1)) if s["first"] > 0 else None}
+    held = []                                      # the held-steady problems, as data
     point_pic = None
     if flying is not True:                         # held steady: where the frame is set, and its room
         ref_i = min(range(len(ts)), key=lambda i: abs(ts[i] - max(a.ref_time, t0)))
         b = doc["boxes"][ref_i]
         if a.bird:
             point = tuple(float(v) for v in a.bird.split(","))
-            point_pic = marked(got[ref_i][1], (point[0] * 1600 / SW, point[1] * 1600 / SW), check / "bird_point.jpg")
+            if not a.point:                        # given by Claude, not clicked by the user: shown to them to confirm
+                point_pic = marked(got[ref_i][1], (point[0] * 1600 / SW, point[1] * 1600 / SW), check / "bird_point.jpg")
         elif b:
             point = ((b[0] + b[2]) / 2 * SW, (b[1] + b[3]) / 2 * SH)
         elif any(doc["boxes"]):                    # found at another moment: the frame can be set there
@@ -526,16 +644,18 @@ def video(a, src: Path, info: dict, work: Path, planned: list, size_of, run, sto
             b = doc["boxes"][k]
             point = ((b[0] + b[2]) / 2 * SW, (b[1] + b[3]) / 2 * SH)
             probs.append(f"the detector found no bird where the frame is set ({stamp(ref_i)}), but did at {stamp(k)}: "
-                         f"set it there (--ref-time {ts[k]:.1f}), or give the bird's centre (--bird X,Y; the check marks it "
-                         "for the user to confirm)")
+                         f"set it there (--ref-time {ts[k]:.1f}), or the user clicks on the bird, on the page")
+            held.append(dict(kind="ref_moved", at=stamp(ref_i), found=stamp(k), choices=[
+                dict(id="there", set={"ref_time": round(ts[k], 1)}), dict(id="point", set={"ask": "point"})]))
         else:
             point = None
             ref = check / "ref.png"
             run("reading the reference frame", ["ffmpeg", "-v", "error", "-nostdin", "-y", "-ss", max(a.ref_time, t0), "-i", src,
                                                  "-frames:v", "1", "-update", "1", ref])
+            grid_of(ref, check / "ref_grid.jpg")
             probs.append(f"no bird found where the frame is set ({stamp(ref_i)}): too small for the detector, or not there. "
-                         f"Look at {grid_of(ref, check / 'ref_grid.jpg')} (source pixels marked) and check again with "
-                         "--bird X,Y, its centre: the user is shown the point and asked before anything is made")
+                         "The page asks the user to click on it, and nothing is made before they do")
+            held.append(dict(kind="no_bird", at=stamp(ref_i), blocks=True))
         if point:
             sizes = [size_of(shape, v) for v in ([a.short] if a.short else [1440, 1080])]
             sizes = [(w, h) for w, h in sizes if w <= SW and h <= SH]
@@ -549,7 +669,11 @@ def video(a, src: Path, info: dict, work: Path, planned: list, size_of, run, sto
                              + (f"{fits} leaves room (--short {fits}), or keep {min(sizes[0])} with those seconds slipping"
                                 if fits else "no size leaves room: by default the camera's own pan kept, its shake out "
                                 "(--frame pan); or the part that fits (--from/--to); or follow the bird (--flying)"))
-    out += ["Problems (in the question dialog, each with its choices, the default first):"] + [f"- {x}" for x in probs] \
+                held.append(dict(kind="video_room", size=min(sizes[0]), fits=fits, seconds=round(len(bad) / 4, 1),
+                                 at=f"{dts[bad[0]]:.1f}–{dts[bad[-1]]:.1f}", choices=(
+                                     [dict(id="smaller", set={"size": str(fits)}), dict(id="keep", set={"size": str(min(sizes[0]))})]
+                                     if fits else [dict(id="pan", set={"framing": "pan"}), dict(id="follow", set={"framing": "follow"})])))
+    out += ["Problems (the page shows each with its choices, the default first; say each in a line):"] + [f"- {x}" for x in probs] \
         if probs else ["Problems: none found"]
     if point_pic:
         out.append(f"Bird point: {point_pic} (the circle): show it to the user and ask, this point, another, or stop")
@@ -559,4 +683,10 @@ def video(a, src: Path, info: dict, work: Path, planned: list, size_of, run, sto
     part = lambda i, r: video_part(src, ts[i], SW, SH, r, check / f"large-{i + 1}.jpg")
     out.append(f"Sheet: {sheet([q for _, q in got], doc['boxes'], [stamp(i) for i in range(len(ts))], check / 'sheet.jpg', (SW, SH), part)}"
                f" (moments through the video; {SHEET})")
+    write_offer(check, dict(kind="video", source=str(src), seconds=round(info["seconds"], 2), fps=info["fps"], size=[SW, SH],
+                            audio=info["audio"], shot=shot, flying=flying, t0=a.t0, t1=a.t1, ref_time=a.ref_time, bird=a.bird,
+                            times=[round(t, 2) for t in ts],
+                            point_pic=str(point_pic) if point_pic else None, slow_flight=False, ask_first=None,
+                            problems=offer_problems(p, at, data_ends, video=True) + held, sheet=str(check / "sheet.jpg"),
+                            point=point_of(a, k_point, t_point)))
     return out
