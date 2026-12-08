@@ -16,7 +16,7 @@ setup.sh 的 `ask:` 就是安装时跟用户说的全部：用用户的话说出
 
 工具装好后不等用户问就说（新用户问“能做什么”时也一样）：
 
-> Bird2Clip 装好了。它能把拍鸟的视频或 RAW 连拍做成能直接发的短片：画面稳、动作顺，没有声音（配乐在 App 里加）。
+> Bird2Clip 装好了。它能把拍鸟视频或 RAW 连拍做成可直接发布的短片：画面稳定、动作流畅，默认静音（配乐在 App 里加）。
 >
 > **告诉我做哪些：**
 > - **连拍**：在 Finder（访达）里每组选一张，按 Option-Command-C，粘贴到这里。在 Lightroom 里：右键 → Show in Finder（在访达中显示）。
@@ -29,7 +29,7 @@ setup.sh 的 `ask:` 就是安装时跟用户说的全部：用用户的话说出
 >
 > 以后新开对话时：先输 /bird2clip，再发照片或视频。
 
-setup.sh 的 `ready:` 里有 Adobe DNG Converter 时，最后加一句：“你装了 Adobe DNG Converter，需要它的相机的 RAW 也能用 RAW 出片。”
+setup.sh 的 `ready:` 里有 Adobe DNG Converter 时，最后加一句：“你装了 Adobe DNG Converter，需要它的相机的 RAW 也能进行 RAW 显影。”
 
 用户想看效果才打开介绍页。
 
@@ -42,7 +42,7 @@ setup.sh 的 `ready:` 里有 Adobe DNG Converter 时，最后加一句：“你�
 > **第 2 组在网页上了**（还是之前那个网页）。提前检查过了：最后一张鸟的部分超出照片边缘，默认去掉。我看是食螺鸢（Snail Kite），
 > 不对的话在网页上改鸟名。大约 6 分钟。在网页上按“制作”；想用话说的，就在这里跟我说。
 
-- 有 `Ask first` 时只说这一件，照它的说法和默认：“**建议以照片发布**：每秒只有 10 张，做成片会一顿一顿。网页上可以选：
+- 有 `Ask first` 时只说这一件，照它的说法和默认：“**建议以照片发布**：每秒只有 10 张，做成视频会卡顿。网页上可以选：
   不制作，以照片发布（默认），或者仍然制作。”
 - 每个问题一行，说清默认怎么处理，用 terms.md 的说法；不列设置。“这几张没找到鸟”要先看过预览图、确实没有鸟才说；没有问题就说
   “提前检查过了，没发现问题”。用户回“全部”，照网页卡片列出每一项（offer 打印的那几行，用 terms.md 的说法）。不要说你替用户看过预览图。
@@ -62,9 +62,9 @@ setup.sh 的 `ready:` 里有 Adobe DNG Converter 时，最后加一句：“你�
 
 ## Adobe DNG Converter
 
-有些相机的 RAW，要经过 Adobe 的免费工具 DNG Converter 才能用 RAW 出片。检查的 `Picture:`（或 `bursts.py list` 的 `develop:`）说到时，
+有些相机的 RAW，要经过 Adobe 的免费工具 DNG Converter 才能进行 RAW 显影。检查的 `Picture:`（或 `bursts.py list` 的 `develop:`）说到时，
 网页会在问题里问：先用机内 JPEG（默认），或者先装 DNG Converter。对话里说一句：“**这台相机的 RAW 要先装 Adobe 的免费工具
-DNG Converter 才能用 RAW 出片**（Bird2Clip 读 RAW 用的开源工具还不认识这台相机的 RAW 格式），现在先用机内 JPEG。”
+DNG Converter 才能进行 RAW 显影**（Bird2Clip 读 RAW 用的开源工具还不认识这台相机的 RAW 格式），现在先用机内 JPEG。”
 
 用户选了先装（等待会告诉你）：
 
@@ -74,7 +74,7 @@ DNG Converter 才能用 RAW 出片**（Bird2Clip 读 RAW 用的开源工具还�
 > 2. 打开下载的文件，按提示一步步装好，它会装进 Applications（应用程序）。中间会要 Mac 开机密码，那是 Adobe 的安装程序要的。
 > 3. 装好回来说“好了”，我检查一下能不能找到它。
 
-用户说“好了”，就运行 setup.sh：`ready:` 里有 Adobe DNG Converter，就说“找到了，这组用 RAW 出片”，把这一组重新检查、重新放上网页（网页上就能选 RAW 了），接着做；
+用户说“好了”，就运行 setup.sh：`ready:` 里有 Adobe DNG Converter，就说“找到了，这组用 RAW 显影”，把这一组重新检查、重新放上网页（网页上就能选 RAW 了），接着做；
 没有，就问它是不是在 Applications（应用程序）里。装好以后就不再提它，也不说哪台相机的 RAW 能直接读、哪台不能。
 
 ## 开始跑之前
@@ -86,7 +86,7 @@ DNG Converter 才能用 RAW 出片**（Bird2Clip 读 RAW 用的开源工具还�
 每做好一条就说，再做下一条：
 
 > **第 1 条好了**：1-snail-kite-landing.mp4，2 秒，4:3，在 Movies（影片）里的 Bird2Clip 文件夹，已在 Finder（访达）里打开。
-> - 做了：用 RAW 出片，标准降噪；跟拍；漏拍 11 帧 AI 补帧，每帧检查，没有换的；深色的鸟提亮，暗部约 +1.4 EV（色阶 27 → 48），
+> - 做了：RAW 显影，降噪：标准；跟拍；漏拍的 11 帧由 AI 补帧，逐帧检查，没有换的；深色的鸟提亮，暗部约 +1.4 EV（色阶 27 → 48），
 >   最黑的部分保持不动；
 >   饱和度 +15%，没加对比度；没有声音。
 > - 鸟每一帧都不出框，背景几乎不动。
