@@ -6,8 +6,8 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 ## Unreleased
 
 ### Headline
-- The page shows the clip's photos with its frame, the problems the check found and every setting; above the photo, which step the clip is at and what to do now. Press Make clip there, follow the progress, and play the clip; "Change settings and remake" if it isn't right. The settings are no longer asked in the chat: ask for anything in words there, and the page shows it; the AI's suggestions and notes change nothing until you take them.
-  网页上有照片和取景框、检查发现的问题和全部设置；照片上方显示当前步骤和下一步操作。在网页上按“制作”，查看进度，完成后直接播放；不满意可以“修改设置，重新制作”。设置不再在对话里逐项询问；文字要求在对话里告诉 Claude，网页同步显示；AI 的建议和批注，采用后才会生效。
+- After Claude checks the footage, the page opens in your browser: the photos with the clip's frame, the problems the check found and every setting, with the clip's step and what to do now above the photo. Press Make clip there, follow the progress, and play the clip; "Change settings and remake" if it isn't right. The settings are no longer asked in the chat: ask for anything in words there, and the page shows it; the AI's suggestions and notes change nothing until you take them.
+  Claude 检查素材后，浏览器会打开网页：照片和取景框、检查发现的问题、全部设置都在上面，照片上方显示当前步骤和下一步操作。在网页上按“制作”，查看进度，完成后直接播放；不满意可以“修改设置，重新制作”。设置不再在对话里逐项询问；文字要求在对话里告诉 Claude，网页同步显示；AI 的建议和批注，采用后才会生效。
   picture: workbench_en.jpg workbench_zh.jpg
 
 ### New

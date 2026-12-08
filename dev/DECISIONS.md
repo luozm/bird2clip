@@ -407,9 +407,10 @@ Add an entry when you make a choice the next person might undo without knowing w
   release proposal (the one users notice most, or what they add up to), so it never has to be
   made up early. Either way `cut` and the release refuse a vX.Y.0 without one, so the choice is
   made, and `preview` shows the owner the notes before anything moves. The notes open with it, its
-  title the summary in bold, and list the New entries after it as its pieces. The title is a few
-  words, checked: the first, a 25-character sentence (每条片子现在都在浏览器的网页上设置、制作和播放),
-  stressed nothing either.
+  title the summary in bold, and list the New entries after it as its pieces. The title names what
+  a user sees first after updating, as they will see it: the owner chose 全新网页界面, the new UI,
+  over a 25-character sentence of what the page does (每条片子现在都在浏览器的网页上设置、制作和播放),
+  which stressed nothing either. Its length is checked; what it says is judgment, in CLAUDE.md.
 - **Version numbers are chosen at release, not planned.** Users never choose one; a number serves
   the trial log, a report and what changed between releases, and none of these needs the next number
   early. A planned number is one more thing to keep in step with the ROADMAP, and holds a fix back

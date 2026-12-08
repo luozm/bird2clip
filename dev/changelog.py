@@ -17,8 +17,8 @@ count.
 
 A headline is what a release is for: one entry at most, which a minor release (vX.Y.0) must have,
 written when work with one goal begins, or at the release proposal for small changes gathered. Its
-summary at release is the headline's title, a few words naming it (8 English words, 12 Chinese
-characters at most), and the entry says what it holds; an indented `picture: EN.jpg ZH.jpg` line
+summary at release is the headline's title, a few words naming what users see first after updating
+(8 English words, 12 Chinese characters at most), and the entry says what they now do differently; an indented `picture: EN.jpg ZH.jpg` line
 under it names a picture of it in assets/guide/. The notes open with it, the summary in bold and the picture under it, and list
 the New entries after it as "Also new", its pieces.
 """
@@ -95,8 +95,9 @@ def title(version: str, en: str, zh: str) -> None:
     """A minor release's summary is its headline's title: a few words, not a sentence."""
     n_en, n_zh = len(en.split()), len(zh.strip("。. "))
     if re.fullmatch(r"v\d+\.\d+\.0", version) and (n_en > 8 or n_zh > 12):
-        sys.exit(f"error: {version}'s summary is its headline's title: a few words naming it, at most 8 in "
-                 f"English and 12 characters in Chinese (here {n_en} and {n_zh}); the headline's entry says the rest")
+        sys.exit(f"error: {version}'s summary is its headline's title: what users see first after updating, "
+                 f"named as they will see it, in at most 8 English words and 12 Chinese characters (here {n_en} "
+                 f"and {n_zh}); the headline's entry says the rest (CLAUDE.md, step 4)")
 
 
 def section(version: str) -> tuple[dict, list[dict]]:
