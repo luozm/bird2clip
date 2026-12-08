@@ -5,9 +5,12 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+### Headline
+- The page shows the clip's photos with its frame, the problems the check found and every setting; above the photo, which step the clip is at and what to do now. Press Make clip there, follow the progress, and play the clip; "Change settings and remake" if it isn't right. Ask for anything in words in the chat: the page shows it, and the AI's suggestions and notes change nothing until you take them.
+  网页上有照片和取景框、检查发现的问题和全部设置；照片上方显示当前步骤和下一步操作。在网页上按“制作”，查看进度，完成后直接播放；不满意可以“修改设置，重新制作”。文字要求在对话里告诉 Claude，网页同步显示；AI 的建议和批注，采用后才会生效。
+  picture: workbench_en.jpg workbench_zh.jpg
+
 ### New
-- Each clip is set up and made on a page in your browser: its photos with the clip's frame, the problems the check found, every setting, and Make clip; then the progress, and the finished clip played on the page, with "Change settings and remake". Above the photo, the page shows the clip's step (Check, Set up, Make, Clip) and what to do now. Requests in words go in the chat and show on the page; the AI's suggestions and notes appear beside the setting or on the photo they concern, and change nothing until you take them.
-  每条片子都在浏览器的网页上设置和制作：照片上标出取景框，列出检查发现的问题、全部设置和“制作”按钮；制作时显示进度，完成后可在网页上直接播放，也可以“修改设置，重新制作”。照片上方显示当前步骤（检查、选设置、制作、成片）和下一步操作。文字要求在对话里告诉 Claude，网页同步显示；AI 的建议和批注显示在相应设置旁或对应的照片上，采用后才会生效。
 - When the frame is off, pick the bird on the photo, in any framing: Tripod sets the frame there, Follow and Bird centred follow the bird you picked, Your pan moves the frame there. Before anything is made, the frame on every photo shows the result.
   取景框不准时，可在大图上点选鸟的位置，适用于所有镜头：三脚架将取景框定在该处，跟拍和鸟居中跟随你点选的那只鸟，保留运镜将取景框移到该处。制作前，每张照片上的取景框会同步更新。
 - Four camera framings: Follow, Bird centred, Tripod and Your pan, each with a line saying what moves in the picture. Where Your pan can't remove the shake (over water or plain sky), the page says so before making, and by default the clip is not made.

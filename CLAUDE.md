@@ -42,7 +42,9 @@ A problem that comes back gets a test or a check, not more text. Text only for j
    owner's OK); both READMEs and the guide page when the feature shows. Add an entry under
    Unreleased in CHANGELOG.md, chosen by what users notice: **New** (something they can now do, or
    a default that changed) or **Fixed** (a problem they could have hit), each an English line and
-   a Chinese one under it; **Small** (they may notice, need not be told), English only. A change
+   a Chinese one under it; **Small** (they may notice, need not be told), English only. The change
+   a minor release is for goes under **Headline**, written when that work begins (one; the notes
+   open with it, its `picture:` under it), its pieces under New. A change
    users don't get at all (tests, CI, dev/, a refactor) says `Changelog: none (why)` in the commit
    message instead; the hook asks for one or the other. Changed is not right:
    say what the code gives rather than copy it, run every command a doc shows, and read what a doc
@@ -64,10 +66,11 @@ when; at the end of each piece of work, propose one if it is due, with what it c
 - as the second part up (v0.3.0): finished work users notice (a feature, a default, how Claude talks);
 - never for what users don't get (CLAUDE.md, dev/, CI, tests), nor halfway through a piece of work.
 
-With the proposal, show the notes as they would go out: `python3 dev/changelog.py cut v0.2.1
-"summary" "摘要"` moves Unreleased's entries, as they are, under the version, after one summary
-sentence in each language saying what matters most in it; then put New and Fixed in order of
-importance, words untouched, and print `python3 dev/changelog.py notes v0.2.1`. On a yes: commit
+With the proposal, show the notes as they would go out: `python3 dev/changelog.py preview v0.2.1
+"summary" "摘要"` prints them and changes nothing, after one summary sentence in each language
+saying what matters most (in a minor release, the headline's title); put New and Fixed in order of
+importance first, words untouched. On a yes, `cut` with the same words moves Unreleased's entries,
+as they are, under the version; `notes v0.2.1` prints them again. Then commit
 (`release: v0.2.1`), push, and when CI passes run `sh dev/release.sh v0.2.1`; it checks the entries
 are word for word the ones Unreleased held, none added, changed or dropped. It tags main and publishes the release, the notes and the install bundle, and refuses
 unless CI passed and, when the scripts, vendor/, SKILL.md or references/ changed since the last

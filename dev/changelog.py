@@ -1,5 +1,6 @@
 """CHANGELOG.md: read it, check its form, and make a release's notes from it.
 
+  python3 dev/changelog.py preview v0.3.0 "English summary" "中文摘要"  # the notes cut would give; changes nothing
   python3 dev/changelog.py cut v0.2.1 "English summary" "中文摘要"   # Unreleased moved under v0.2.1
   python3 dev/changelog.py ready v0.2.1    # what dev/release.sh asks before it releases
   python3 dev/changelog.py notes v0.2.0    # the notes it publishes
@@ -9,9 +10,16 @@ After `cut`, New and Fixed entries may be put in order of importance by hand; `r
 they are, word for word, the entries Unreleased last held, none added, changed or dropped.
 
 Form: `## Unreleased` first, then `## vX.Y.Z · YYYY-MM-DD` sections, newest first. A version opens
-with two summary lines, English then Chinese. Entries sit under `### New`, `### Fixed` or
-`### Small`, each `- English`; a New or Fixed entry goes on with an indented Chinese line, as the
-notes give both. Small entries stay out of the notes but for their count.
+with two summary lines, English then Chinese. Entries sit under `### Headline`, `### New`,
+`### Fixed` or `### Small`, each `- English`; a Headline, New or Fixed entry goes on with an
+indented Chinese line, as the notes give both. Small entries stay out of the notes but for their
+count.
+
+A headline is the one change a release is for, written when that work begins: one entry at most,
+which a minor release (vX.Y.0) must have. Its summary at release is the headline's title, and the
+entry says what it holds; an indented `picture: EN.jpg ZH.jpg` line under it names a picture of it in
+assets/guide/. The notes open with it, the summary in bold and the picture under it, and list
+the New entries after it as "Also new", its pieces.
 """
 from __future__ import annotations
 
@@ -22,10 +30,13 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-GROUPS = {"New": "新内容", "Fixed": "修复", "Small": None}
+GROUPS = {"Headline": None, "New": "新内容", "Fixed": "修复", "Small": None}
+BOTH = ("Headline", "New", "Fixed")      # entries with a Chinese line, in the notes
+PICTURE = re.compile(r"^  picture: (\S+\.(?:jpg|png|webp)) (\S+\.(?:jpg|png|webp))$")
 HAN = re.compile(r"[一-鿿]")
 HEAD = re.compile(r"^## (Unreleased|v\d+\.\d+\.\d+ · \d{4}-\d{2}-\d{2})$")
 SITE = "https://luozm.github.io/bird2clip/"
+RAW = "https://github.com/luozm/bird2clip/raw"     # + /TAG/path: the picture as released, for good
 
 
 def parse(text: str) -> tuple[list[dict], list[str]]:
@@ -46,6 +57,8 @@ def parse(text: str) -> tuple[list[dict], list[str]]:
             sec["groups"].setdefault(group, [])
         elif line.startswith("- ") and group:
             sec["groups"][group].append([line[2:].strip(), None])
+        elif PICTURE.match(line) and group == "Headline" and sec["groups"][group]:
+            sec["picture"] = PICTURE.match(line).groups()
         elif line.startswith("  ") and group and sec["groups"][group] and HAN.search(line):
             sec["groups"][group][-1][1] = line.strip()
         elif group is None and sec["title"] != "Unreleased":
@@ -60,9 +73,21 @@ def parse(text: str) -> tuple[list[dict], list[str]]:
             bad.append(f"{where}: opens with two summary lines, English then Chinese")
         for g, entries in s["groups"].items():
             for en, zh in entries:
-                if GROUPS.get(g) and not zh:
+                if g in BOTH and not zh:
                     bad.append(f"{where}: a {g} entry has no Chinese line: {en[:60]}")
+        if len(s["groups"].get("Headline", [])) > 1:
+            bad.append(f"{where}: one Headline entry at most, the change the release is for; its pieces go under New")
+        if s["title"] == "Unreleased":
+            bad += [f"{where}: picture: no assets/guide/{n}" for n in s.get("picture", ())
+                    if not (ROOT / "assets/guide" / n).exists()]
     return out, bad
+
+
+def headline(sec: dict, version: str) -> None:
+    """A minor release leads with what it is for."""
+    if re.fullmatch(r"v\d+\.\d+\.0", version) and len(sec["groups"].get("Headline", [])) != 1:
+        sys.exit(f"error: CHANGELOG.md: {version} is a minor release: it leads with what it is for, one entry "
+                 "under `### Headline` in Unreleased (its title is the release's summary; its pieces go under New)")
 
 
 def section(version: str) -> tuple[dict, list[dict]]:
@@ -98,37 +123,61 @@ def ready(version: str) -> None:
     if secs[1] is not sec:
         sys.exit(f"error: CHANGELOG.md: {version} is not the newest section, right under Unreleased")
     want = last_unreleased()
+    headline(sec, version)
     if want is not None and entries(sec) != want:
         sys.exit(f"error: CHANGELOG.md: {version}'s entries are not the ones Unreleased held: "
                  "a release may reorder them, not add, change or drop one")
 
 
-def cut(version: str, en: str, zh: str) -> None:
-    """Move Unreleased's entries, as they are, under a new section for this version: first of all,
-    the bird names brought up to eBird's newest, so that goes out in this release's notes."""
-    if subprocess.run([sys.executable, str(ROOT / "dev/names.py"), "--check"]).returncode:
-        sys.exit(1)
-    p = ROOT / "CHANGELOG.md"
-    text = p.read_text()
+def cut_text(text: str, version: str, en: str, zh: str) -> str:
+    """CHANGELOG.md with Unreleased's entries, as they are, under a new section for this version."""
+    unreleased = parse(text)[0][0]
+    if not any(unreleased["groups"].values()):
+        sys.exit("error: CHANGELOG.md: Unreleased is empty; nothing to release")
+    headline(unreleased, version)
     start = text.index("## Unreleased\n") + len("## Unreleased\n")
     end = text.find("\n## ", start)
     body = text[start:end if end >= 0 else len(text)].strip("\n")
-    if not body:
-        sys.exit("error: CHANGELOG.md: Unreleased is empty; nothing to release")
     head = f"## {version} · {datetime.date.today():%Y-%m-%d}\n\n{en}\n{zh}\n\n{body}\n"
-    p.write_text(text[:start] + "\n" + head + (text[end:] if end >= 0 else ""))
+    return text[:start] + "\n" + head + (text[end:] if end >= 0 else "")
+
+
+def cut(version: str, en: str, zh: str) -> None:
+    """Move Unreleased's entries under this version: first of all, the bird names brought up to
+    eBird's newest, so that goes out in this release's notes."""
+    if subprocess.run([sys.executable, str(ROOT / "dev/names.py"), "--check"]).returncode:
+        sys.exit(1)
+    p = ROOT / "CHANGELOG.md"
+    p.write_text(cut_text(p.read_text(), version, en, zh))
+
+
+def preview(version: str, en: str, zh: str) -> str:
+    """The notes `cut` with these words would give, before anything is moved."""
+    secs, _ = parse(cut_text((ROOT / "CHANGELOG.md").read_text(), version, en, zh))
+    return render(secs[1], version)
 
 
 def notes(version: str) -> str:
-    sec, _ = section(version)
+    return render(section(version)[0], version)
+
+
+def render(sec: dict, version: str) -> str:
     link = "https://github.com/luozm/bird2clip/blob/main/CHANGELOG.md"
     small = len(sec["groups"].get("Small", []))
-    en = [sec["summary"][0], ""]
-    zh = [sec["summary"][1], ""]
+    top = sec["groups"].get("Headline", [])
+    en = [f"**{sec['summary'][0]}**", ""]
+    zh = [f"**{sec['summary'][1]}**", ""]
+    for e, z in top:
+        en += [e, ""]
+        zh += [z, ""]
+    if sec.get("picture"):
+        en += [f"![{sec['summary'][0]}]({RAW}/{version}/assets/guide/{sec['picture'][0]})", ""]
+        zh += [f"![{sec['summary'][1]}]({RAW}/{version}/assets/guide/{sec['picture'][1]})", ""]
     for g in ("New", "Fixed"):
         if sec["groups"].get(g):
-            en += [f"**{g}**", *(f"- {e}" for e, _ in sec["groups"][g]), ""]
-            zh += [f"**{GROUPS[g]}**", *(f"- {z}" for _, z in sec["groups"][g]), ""]
+            also = g == "New" and top
+            en += [f"**{'Also new' if also else g}**", *(f"- {e}" for e, _ in sec["groups"][g]), ""]
+            zh += [f"**{'其他新内容' if also else GROUPS[g]}**", *(f"- {z}" for _, z in sec["groups"][g]), ""]
     if small:
         en.append(f"And {small} smaller change{'s' if small > 1 else ''}: see the [changelog]({link}).")
         zh.append(f"另有 {small} 处小改动，见 [CHANGELOG]({link})。")
@@ -144,6 +193,8 @@ if __name__ == "__main__":
         ready(sys.argv[2])
     elif sys.argv[1:2] == ["cut"] and len(sys.argv) == 5:
         cut(*sys.argv[2:5])
+    elif sys.argv[1:2] == ["preview"] and len(sys.argv) == 5:
+        print(preview(*sys.argv[2:5]), end="")
     elif sys.argv[1:2] == ["check"]:
         problems = parse((ROOT / "CHANGELOG.md").read_text())[1]
         print("\n".join(f"error: CHANGELOG.md: {p}" for p in problems) or "changelog: PASS")
