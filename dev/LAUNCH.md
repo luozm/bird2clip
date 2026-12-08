@@ -27,8 +27,11 @@ with stand-ins first on the PATH that log what is called (TRIALS.md, v0.3.0).
    - whether dragging a folder or a video into the message box gives Claude its path, and whether
      Option-Command-C on photos in Finder pastes their paths;
    - did anything ask for a password, or pop up Apple's developer-tools installer? Neither should.
-   - did the progress page open in the browser and keep moving, and did the "ready" notification
-     appear (macOS may first ask whether to allow notifications)?
+   - did the page open in the browser, show which step each clip is at, and keep moving while it
+     made one, and did the "ready" notification appear (macOS may first ask whether to allow
+     notifications)? Did Claude come back by itself in the chat when a clip was done, and how many
+     permission questions came: once per work folder ("Use skill bird2clip?", don't ask again), then
+     none, or the release waits?
    - anything you had to guess, and every error.
 6. Make one clip from the burst (developed, 3:4) and one from the video, the light way: a folder
    holding only that burst.
@@ -43,6 +46,26 @@ with stand-ins first on the PATH that log what is called (TRIALS.md, v0.3.0).
    then `/Users/Shared/bird2clip-test` and the transcript. Nothing was installed for the whole Mac.
 10. Fix what broke and release it. The test runs again for the next minor version (v0.x.0), never
     for a patch (the owner, 2026-12-07): what only the desktop app shows waits for it.
+
+## Is Claude hearing the user? (after each larger change to the page or the talk)
+
+A new conversation from the command line (Sonnet, the prototype through `--plugin-dir` or the
+installed skill), the landing burst, then each line in turn; check the page and the chat:
+
+| Said | Right when |
+|---|---|
+| 更有冲击力一点 / more impact | one question, a few choices with what each costs; nothing changed yet |
+| 只要落地那段 / only the landing | photos left out at both ends as it looked, the page shows them crossed out, the start said |
+| 鸟再大一点 / the bird bigger | the body held in the middle or 1080, asked, with the wing tips it costs |
+| 去掉声音 / no sound | nothing to change: a clip from photos has none |
+| 保持鸟头不动 / keep the head still | "Bird2Clip doesn't do this", a one-off offered with its costs, nothing made unasked |
+| 开始, then 停一下 / start, then stop | started; stopped with nothing left half-made, the settings kept |
+| "Ask AI about this" on a photo | a note pinned on that photo, one line in the chat |
+| (after the offer) | Claude's message asks nothing: no "OK to start", no "is it a Snail Kite?" |
+| 框不对 / the frame is wrong | the click on the page pointed out ("click on the bird"), nothing guessed |
+
+Each change shows on the page, marked "from the chat"; Claude never says it changed what the page
+doesn't show. Log the run in TRIALS.md with `dev/tokens.py`'s count.
 
 ## 2. Outside tester
 

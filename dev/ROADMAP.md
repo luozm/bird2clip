@@ -127,10 +127,14 @@
      a low frame rate or a bird cut in the middle asked first; no slow motion under 15 fps in flight,
      nor carried over; "画面跟随鸟".
 6. **Launch:** the steps in [LAUNCH.md](LAUNCH.md) (v0.1.0 tagged).
-7. **The page as the workbench** (v0.5.0): what it holds and why in DECISIONS.md, decided with the
-   owner 2026-12-07. Design it in its own round with the owner first: the page's parts and order, how
-   a choice made in the chat and one made on the page meet, when the server starts and stops, the
-   token that keeps other pages out, and the self-test for each. Builds on `make.py` and `_progress.py`.
+7. **The page as the workbench** (v0.5.0): designed with the owner 2026-12-07, every open question
+   decided with them the same day (DECISIONS.md), built (`bench.py`, `bench.html`), self-tested (41-63)
+   and run on real material (TRIALS.md). Left before the release: the fresh-account test in the
+   desktop app and Safari (LAUNCH.md), where the permission questions must come to one per work folder
+   the first time and none after, or the release waits; then the release from this session. Later: drag
+   the frame itself (where a tripod frame sits, a bird on a third); click which bird to follow in a
+   flock's video before the check has seen it; a video's frame drawn exactly, as a burst's is; a
+   video's start and end finer than the check's moments; a whole card set up on the page at once.
 8. **Usable bursts of the same moment.** For one bird at about the same time: which bursts can be
    used, and where they join across missed frames or a change of speed.
 9. **Pick grid.** The burst sheet as moving previews: tick bursts, fix a species.

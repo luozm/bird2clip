@@ -562,3 +562,161 @@ No places, names or file paths.
   stayed); the new card appeared and went from running to done in place, the preview still shown.
   The editor's own browser reloads a page whose file changes, so it can't show this.
 - On the made-up 10 fps RAWs, a make with --slow 2 stopped at once.
+
+## 2026-12 · after v0.4.1 · Sony A7 V, Nikon Z50 II · the workbench prototype: checked in the chat, set up and started on the page
+
+- Landing (51 RAWs): the check opened the page with its preview; `bench.py offer` put the card up:
+  no problems, about 6 minutes. 2x slow motion chosen on the page (the time went to about 7), 3:4
+  set from the chat and shown on the card marked "from the chat", 4:3 again on the page, Start on
+  the page. The page's server made it in 439 s: +1.4 EV (35 -> 60 of 255), bird whole 62/62, 4.1 s,
+  the same as from the chat. A `bench.py wait` run in the background returned the report and woke
+  the conversation, which looked at the sheet and put its words on the card.
+- Osprey (18 NEFs, 10 fps): the card led with "Better posted as photos", the rest hidden until
+  "Make it anyway"; then the last photo left out by default, the frame that can't keep up, slow
+  motion greyed "not for this burst". The first Start stopped at once: FileNotFoundError, the
+  server's own Python gone, as the background wait started at the same moment (below). Made again
+  from the card after the fix: 17 frames, 1.7 s, the photo's edge cutting the bird in 3 of 17, 132 s.
+- Every `uv run script.py` gives that script's environment a new folder, with Homebrew's uv 0.11.19
+  and setup's 0.13.13, with a lockfile or frozen too; `uv sync --script` then `uv run --no-sync`
+  keeps it. A script starting its own Python again and again for 12 s while the same script started
+  25 times: v0.4.1's run.sh crashed it (and uv failed to remove the folder); with run.sh making each
+  environment once and then UV_NO_SYNC, 0 of 219 failed. The detector's "No module named
+  'torch._tensor'" above, with two checks at once, is the same thing.
+- Owl video, a Chinese page: the problems in Chinese (定画面的那一刻没找到鸟, 0:02.3 找到了; 清晰度 1440
+  稳不住，1080 可以), 1080 pressed. The landing's 2x slow motion came as "your last choice", which made
+  the 12 s video about 19 minutes.
+- In the editor's browser (Chromium): the clip plays on its card; at 1440 px wide the preview stays
+  on the left beside the choices. Safari not tried.
+
+## 2026-12 · after v0.4.1 · Sony A7 V · the workbench prototype in a new Claude Code conversation (Sonnet, command line)
+
+- "/bird2clip" and one landing photo: Claude checked the setup, listed the burst, checked it, named
+  the bird through names.py, put the clip on the page, started `bench.py wait` in the background by
+  itself, and said: on the page, no problems found, about 6 minutes, the bird to confirm, "Choose
+  there and press Start, or tell me here". 1 min 18 s. It said the bird was very dark and the
+  brightening off (the last choice then, left by a self-test run: since fixed, a test no longer
+  writes the user's choices).
+- "Use the camera JPEGs, it's quicker. And brighten the dark bird.": `bench.py set`, shown on the
+  card marked "from the chat"; it said about 2 minutes now. It ran `--help` and searched bench.py for
+  the setting names first; the card it prints now names each value as `set` takes it.
+- Start pressed on the page: made by the page in about 2 minutes, then the background command ended
+  and Claude, asked nothing, looked at the sheet and two frames, wrote "after each clip", showed it
+  in Finder and put its words on the card. "Change and make again" on the page, 3:4, Start: saved
+  as -v2 beside the first; Claude reported it and compared the two unasked.
+- Its "Worth a look: the tail around 1.4 s is a little soft" is talk.md's example word for word,
+  but it opened the frames at 1.4 s, and the tail is soft there: talk.md's example came from this
+  burst. Another burst would tell copying from seeing.
+- 18 model calls, 5 images, 1.16 M tokens read from cache for the clip, its change from the chat
+  and its remake (dev/tokens.py). The setting names and `told` folded into the next wait would save
+  three calls.
+- A test for the environment race (48): with v0.4.1's run.sh, 11 of 503 steps of the running
+  script failed while the same script started 105 times; with the new one, 0 of 507.
+
+## 2026-12 · after v0.4.1 · Sony A7 V · the workbench as an editing tool, and Claude's part on it: a Chinese conversation on Sonnet, fixed requests
+
+- The owner on the first page: "still looks like a chat, not a photography tool". Rebuilt as an
+  editor: dark, the clips on the left, the photo with the clip's frame drawn on it, a filmstrip of
+  every photo, short controls on the right. Then agreed with the owner: words in the chat, choices on
+  the page; Claude's suggestions wait for the user's click; Claude's notes pinned to a photo or a
+  moment; three questions the page can put to Claude; Stop; start and end on the filmstrip; a click
+  on the bird; the bird from eBird's list; the page says whether Claude is listening.
+- "/bird2clip 把这组连拍做成短片" and the landing photo: on the page in 34 s, its message in Chinese
+  with the bird to confirm and about 4 minutes.
+- "更有冲击力一点": one question, three choices with what each costs (2x slow motion, recommended;
+  the body held in the middle, a wing tip cut at times; contrast, not brightening the bird), "the
+  page is unchanged". "1 和 2": both set, marked "from the chat" on the page, about 5 minutes said.
+- "只要落地那段": it left out the first 16 photos and said where it now starts, offering photo 25
+  instead. To see the photos it took 8 steps: help texts, a search of bench.py, a contact sheet
+  made with Homebrew's ffmpeg, which a photographer's Mac doesn't have. Since: `bench.py look` (the
+  bird large in the photos asked for, numbered and named as the page has them) and the card names
+  the photos. Again in a new conversation: one sheet, then first and last set (photos 12 to 38, a
+  different cut from the first run's 17 to the end), and 2x slow motion as a suggestion, not made;
+  3 commands, 25 s.
+- "去掉声音": nothing to change, a clip from photos has no sound. "能不能让鸟头一直保持在同一个位置不动":
+  Bird2Clip doesn't do it; a one-off from 35 photos offered, with what it costs (a wing cut, the head
+  still shaking where a guess is off, the background moving), not made.
+- "Ask Claude about this" pressed on photo 25 on the page: Claude woke by itself, looked, pinned a
+  note on that photo, one line in the chat. "好，开始做" started it from the chat; "等一下，先停下来"
+  stopped it: no file in Movies, no step left running, the settings kept.
+- 36 model calls, 5 images, 3.1 M tokens read from cache for the whole session of nine requests
+  (dev/tokens.py); 18 of the calls were commands, 8 of them the hunt above.
+- On this Mac: a stop halfway leaves nothing (the clip is written under a hidden name and put in
+  place at the end); a click on the owl in the Chinese page checked the video again from there in
+  about 20 s, the user's choices kept.
+
+## 2026-12 · after v0.4.1 · Sony A7 V, Nikon Z50 II · the workbench before release: every kind made from the page, a narrow window, normal permissions
+
+- The page went blank after a one-line edit (a quote broken in its script) while all self-tests
+  passed: they read the page's data, not its script. Test 45 now has Node parse the script.
+- Beside Claude's window (860 px) the viewer was a narrow strip and the photo bar's buttons cut off;
+  now the clip list shrinks to its pictures with a dot for each clip's state, and the bar scrolls.
+- Four checks started at the same moment (a 5 fps perched burst from the photo library, the owl
+  video, the sanderling video, the landing with Adobe DNG Converter hidden): all four finished.
+- All four started on the page at once, made one after another: the perched burst held still and
+  smoothed 5 -> 30 fps by AI, none swapped, background jerk 0.0, 149 s, its made frames reading as
+  photos; the owl held steady at 1080 from 0:02.3, lock PASS (jump 4.6 px, drift 4.5 px), 20 weak
+  matches flagged; the flock as shot, its pan unmeasurable over water, as before; the landing from
+  camera JPEGs, the RAWs needing the converter, bird whole 62/62. On the page, "Install DNG
+  Converter first" told Claude and held Start until Claude acts.
+- A video showed the problems of both following and holding still at once; now only those of the
+  framing chosen. Two problems setting the same framing (the flock: the frame can't keep up, several
+  birds) now show the choice in step.
+- The frame drawn before making, guessed from the bird's size, overlapped the made clip's frame by
+  0.84 (median) and 0.67 (worst) on the landing, 0.81 and 0.61 on the osprey. Worked out by follow.py
+  itself on the check's photos (`--path-only`, 10 s for 51 photos), 0.90 throughout, and it says
+  whether the bird stays whole; the page draws that one for a burst once it is ready.
+- Developing and reading camera JPEGs learned one speed between them ("export"), so a time after a
+  JPEG run read wrong for RAWs; now each its own. Before the steps were planned, the page showed
+  91 % done while finding the burst; now nothing until they are.
+- A new Sonnet conversation with Claude Code's normal permissions, the skill at a path like an
+  installed one: the first turn ran without a prompt; the clip made from the page woke Claude, and
+  its first command (a frame to look at) waited on a permission question in the chat, whose "don't
+  ask again" covered only that exact command. The page said "busy". Now: the page shows the clip in
+  Finder itself (one command fewer), and 20 s after Claude was told something and went quiet it says
+  "Claude isn't listening: it may be asking you something in the chat"; what no wait delivered comes
+  with Claude's next command. Loading the skill again from a later turn asks "Use skill?" once, with
+  "don't ask again for it in this folder"; whether its tools then run without prompts for that turn
+  was not tried: that answer is the user's to give.
+
+## 2026-12 · after v0.4.1 · Sony A7 V, Nikon Z50 II · v0.5.0 as decided: a click on the bird, the shake asked first, four steps, a real conversation
+
+- The shake measured before making, on a video's 120 frames in a row from the middle, as follow.py
+  does: the owl 0 % of steps far apart (median 0.2 px), so its pan can be kept; made with the
+  camera's pan: kept, background jerk 0.0 / 4.0 px. The sanderlings over surf 34 % (median 4.9 px):
+  not, as the made clip had found (as shot). About 20 s each, in the background when that framing is
+  chosen. The landing burst, on its photos: measured; a click moved its frame to where it was clicked
+  (held at the photo's edge).
+- A click on the owl at 0:06.8, where the check had found no bird at 0:00.8: checked again from there,
+  then made at 1080: lock PASS (largest jump 4.5 px, drift 6.1 px), the report saying the frame was set
+  where the user clicked. On the landing burst, checked again in about 5 s.
+- The flock, followed from a click on the middle sanderling at 2.18 s: the detector's own way (the
+  surest bird, near the last) hopped between birds, 13 jumps over 5 % of the picture in 261 frames, one
+  onto a sliver at the edge. Held to the clicked bird (overlap first, then distance; never further than
+  0.12 of the picture in a frame, nor a third or three times its size): 8 small jumps, the largest 0.11
+  where two birds overlap, the bird followed from frame 40 to 110; later the camera reframes, so no one
+  bird runs through this clip (bird whole 196/261). Self-test 64 holds it on made-up candidates.
+- A held-still video cut to start later set its frame at the source's moment inside the cut clip,
+  that many seconds late; now the moment chosen.
+- A new conversation, Sonnet 5.5, Chinese, the skill through `--plugin-dir`, its tools allowed for the
+  session (the permission questions are the fresh-account test's): after the check Claude asked
+  nothing ("我看是食螺鸢（Snail Kite），不对的话在网页上改鸟名 … 在网页上按“制作”"); "更有冲击力一点":
+  one question, three choices with their costs, nothing changed; "1和2": the bird centred and 2x slow
+  motion, set; "只要落地那段": photos 14–38 after a look at them; Make pressed on the page; "问 AI 这一张"
+  on photo 25: a note there, but "press Make" said while it was being made, so the page's question now
+  tells Claude where the clip is; done: Claude reported by itself, a see-through wing pinned at 0.83 s;
+  "改成 3:4 竖版" on the made clip failed once (a setting on a done clip) before Claude opened the next
+  version, which a change asked in the chat now does itself; "开始", then "停一下": started, stopped,
+  nothing half-made. The owl video: named Great Horned Owl, two problems with their defaults, nothing
+  asked. It loaded the skill again before each later turn's first command, 8 times. names.py printed an
+  error from run.sh's new environment step (no packages, no header): now skipped, and tested.
+- Every text on the page measured in the browser: none under 13 px or 4.5:1. The guide's pictures of
+  the page made from a copy of the session without the day shot.
+- The self-test's uninstall of a developer's checkout stopped that checkout's running page and make
+  (it killed a clip being made); now only an installed skill's are stopped.
+- A fresh reviewer, given eight screenshots and asked to read them as a first-time photographer, found
+  two step counts at once while making ("3 制作" above, "第 2 步，共 6 步" beside it), a main button
+  reading "不做", "清晰度 1440 稳不住" read as a riddle, a video's moment shown out of the moments'
+  count, show/hide switches read as actions, unexplained red lines under photos, clip names cut off,
+  and no number on the narrow list's pictures. Each is changed: "正在做（2/6）：…" without a time,
+  "跳过这条" in grey, "清晰度 1440 时画面会晃 / 1080 稳得住", "0:06.8 / 0:12.0", "✓ 显示取景框", a line
+  saying what the red and grey lines mean, the bird on its own line, the clip's number on its picture.
