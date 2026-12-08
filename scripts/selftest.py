@@ -1370,7 +1370,7 @@ def bench_clip_checks(tmp: Path) -> list:
              f"not named -unchecked: exit {refused}; named so: exit {adopted}; versions {[v['unchecked'] for v in vers]}")]
 
 
-PLAYWRIGHT = "playwright==1.65.3"     # drives WebKit, Safari's engine, as it ships it
+PLAYWRIGHT, WEBKIT = "playwright==1.65.3", "webkit-2388"     # WebKit, Safari's engine, as that Playwright ships it
 SAFARI = r"""
 import json, sys
 from playwright.sync_api import sync_playwright
@@ -1402,11 +1402,9 @@ print(json.dumps(out))
 """
 
 
-def webkit() -> Path | None:
-    """WebKit as Playwright ships it, on the developer's Mac (`uv run --with PLAYWRIGHT python -m playwright
-    install webkit`, once); not on CI."""
-    found = sorted((Path.home() / "Library/Caches/ms-playwright").glob("webkit-*"))
-    return found[-1] if found else None
+def webkit() -> bool:
+    """That WebKit build, on the Mac that releases; nowhere else needed (not in the bundle, skipped on CI)."""
+    return (Path.home() / "Library/Caches/ms-playwright" / WEBKIT).is_dir()
 
 
 def safari_checks(tmp: Path) -> list:
@@ -1534,7 +1532,8 @@ def main() -> None:
             results.append((None, f"{n} {name} check(s)", "no bird detector here"))
             continue
         if checks is safari_checks and not webkit():
-            results.append((None, f"{n} {name} check(s)", "no WebKit, Safari's engine, here"))
+            results.append((None, f"{n} {name} check(s)", f"no WebKit, Safari's engine, here; once, about 100 MB: "
+                                                            f"uv run --with {PLAYWRIGHT} python -m playwright install webkit"))
             continue
         passed = CACHE / f"pass-{fingerprint(name, paths)}"
         if changed is not None and passed.exists():
