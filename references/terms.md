@@ -22,8 +22,8 @@ user reads to this table.
 | missed frames filled (RIFE) | | skipped frames, filled by AI (AI fill) | 漏拍的帧，AI 补帧 | |
 | made frames, slow motion | | slow motion, new frames made in between by AI | 慢动作，AI 补帧 | AI 插帧 |
 | a made frame held (judge) | | a bad AI frame, swapped for the real one beside it | AI 补坏了，换成了旁边的原帧 | |
-| developed from the RAW / camera JPEG | | from the RAW (cleaner) / camera JPEGs (quick) | 用 RAW 出片（更干净）/ 相机JPEG直出（快） | 相机直出 |
-| --denoise normal | | normal noise reduction | 标准降噪 | 降噪标准 |
+| developed from the RAW / camera JPEG | | from the RAW (cleaner) / in-camera JPEGs (quick) | 用 RAW（更干净）/ 机内 JPEG（快） | 相机直出, 相机JPEG直出 |
+| --denoise normal / lighter / stronger | | noise reduction: standard / low / high | 降噪：标准 / 弱 / 强 | 降噪标准, 降噪轻一点, 降噪重一点 |
 | bird lift, dark bird opened | | dark bird brightened | 深色的鸟提亮 | |
 | lift measured per clip | | brightened, measured per clip | 提亮多少，每条按鸟的亮度单独定 | 每条单独测 |
 | its dark tones +1.4 EV (27 -> 48 of 255) | | its dark tones about +1.4 EV (27 → 48 of 255) | 暗部约 +1.4 EV（色阶 27 → 48） | |
@@ -57,7 +57,7 @@ user reads to this table.
 | not making it (the default) / making it anyway | | don't make it, post the photos (default) / make it anyway | 不做，当照片发（默认）/ 照样做 | |
 | Not offered: slow motion, in flight under 15 fps | | slow motion: not for this burst, as AI frames break at this rate | 慢动作：这组做不了，帧率太低，AI 补的帧会坏 | |
 | Not carried over from last time | | last time you chose …; not this time, as … | 上次选了……；这次不沿用，因为…… | |
-| Picture: the RAWs need Adobe DNG Converter, not installed | | this camera's RAWs need Adobe's free DNG Converter first / camera JPEGs for now (default) / install DNG Converter first | 这台相机的 RAW 要先装 Adobe 的免费工具 DNG Converter 才能用 RAW 出片 / 先用相机JPEG直出（默认）/ 先装 DNG Converter | |
+| Picture: the RAWs need Adobe DNG Converter, not installed | | this camera's RAWs need Adobe's free DNG Converter first / in-camera JPEGs for now (default) / install DNG Converter first | 这台相机的 RAW 要先装 Adobe 的免费工具 DNG Converter 才能用 RAW 出片 / 先用机内 JPEG（默认）/ 先装 DNG Converter | |
 | the workbench page, one per conversation | | the same page for every clip today | 今天每条片子都在同一个网页上 | |
 | the page's progress, the follow step | | Following the bird | 让画面跟随鸟 | |
 | the page's progress, developing before the first photo | | getting ready: finding the bird, matching the camera's colour | 准备中：先找鸟，再对好相机的颜色 | |
@@ -71,8 +71,8 @@ user reads to this table.
 | the workbench page | | the page (in your browser) | 网页（浏览器里） | 进度页 |
 | the page's buttons | | Make clip · Skip this one (when it isn't made by default) · Change and make again · Stop | 制作 · 跳过这条（默认不做时） · 改设置，再做一版 · 停止 | |
 | framing, on the page | | Camera: Follow · Bird centred · Tripod · Your pan; below it, "In the picture: …" | 镜头：跟拍 · 鸟居中 · 三脚架 · 保留运镜；下面一句“画面里：……” | 跟随鸟, 鸟身居中, 只防抖 |
-| picture, on the page | | From: RAW / Camera JPEG · Noise reduction: Lighter / Normal / Stronger | 出片：RAW / 相机JPEG直出 · 降噪：轻一点 / 标准 / 重一点 | |
-| dark bird, on the page | | Off / Softer / Measured | 不提亮 / 轻一点 / 按亮度定 | |
+| picture, on the page | | Source: RAW / In-camera JPEG · Noise reduction: Low / Standard / High | 图像来源：RAW / 机内 JPEG · 降噪：弱 / 标准 / 强 | 出片：RAW |
+| dark bird, on the page | | Dark bird brightening: Off / Low / Standard (Standard: how much, from how dark the bird is) | 深色的鸟提亮：关 / 弱 / 标准（标准：提亮多少，按鸟有多暗来定） | 按亮度定 |
 | motion, on the page | | Skipped frames: AI fill / As they are · Perched burst: 30 fps by AI / As shot · Slow motion: Off / 2x · AI frames: Checked / As made | 漏拍的帧：AI 补帧 / 保持原样 · 停着那组：AI 补到 30 帧 / 原样 · 慢动作：不做 / 2 倍 · AI 补的帧：每帧检查 / 不检查 | |
 | output, on the page | | Sound: Off / Kept · Place and time: Removed / Kept | 声音：静音 / 保留 · 地点和时间：去除 / 保留 | 不放进成片 |
 | the clip's frame drawn on the photo | | Frame · Frame (rough) · ✓ Show frame · ✓ Show bird box · red line: part of the bird outside the photo · grey line: the bird not found | 取景框 · 取景框（大致） · ✓ 显示取景框 · ✓ 显示鸟框 · 红线：鸟的部分超出照片边缘 · 灰线：没找到鸟 | |

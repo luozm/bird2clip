@@ -25,6 +25,7 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 - A page you closed opens again with the next photos; with the chat closed, a clip made on the page says the AI hasn't looked at it.
 - The separate progress page is gone: progress shows on the page; if the page can't open, Claude says so and offers to report it.
 - Text on the page is larger and has more contrast.
+- Settings are named as camera menus name them: noise reduction and the dark bird's brightening Low / Standard / High; the source RAW or in-camera JPEG.
 
 ## v0.4.1 · 2026-12-07
 

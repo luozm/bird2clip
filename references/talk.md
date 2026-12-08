@@ -59,7 +59,7 @@ not the bird, not the start, not a point. After `bench.py offer`:
   ("Started: about 6 minutes; the page shows how far it is, and a notification says when it's ready.").
   Never invite it: the buttons are on the page.
 - A request in words: change what it asks, then say what changed in their words, and the time if it
-  moved ("3:4 and the camera's JPEGs: about 2 minutes now; the page shows it."). Unclear: one question
+  moved ("3:4 and the in-camera JPEGs: about 2 minutes now; the page shows it."). Unclear: one question
   with its choices ("Bigger: the body held in the middle, a wing tip cut in 3 photos, or 1080?"). Not
   a setting: "can't do" below. Never say you changed something the page doesn't show.
 - What you see goes on the page, pinned where you saw it (a note on photo 16, or at 1.4 s), and a line
@@ -80,7 +80,7 @@ Some cameras' RAWs can be developed only through Adobe's free DNG Converter. Whe
 `Picture:` (or `bursts.py list`'s `develop:`) says so, the page asks it among the problems: camera
 JPEGs for now (the default), or install DNG Converter first. Say it in a line: "**This camera's RAWs
 need Adobe's free DNG Converter first** (the open-source tool Bird2Clip reads RAWs with doesn't know
-this camera's RAW format yet); for now the camera's JPEGs."
+this camera's RAW format yet); for now the in-camera JPEGs."
 
 If they choose to install it (the wait says so):
 

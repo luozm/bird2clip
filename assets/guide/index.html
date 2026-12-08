@@ -329,7 +329,7 @@ html[lang="zh"] [data-zh] { display: revert; }
           <img src="develop_jpg.jpg" alt="The camera's JPEG">
           <div class="top"><img src="develop_dev.jpg" alt="Developed from the RAW"></div>
           <div class="handle"></div>
-          <span class="lab l"><span data-en>Camera JPEG</span><span data-zh>相机JPEG直出</span></span>
+          <span class="lab l"><span data-en>In-camera JPEG</span><span data-zh>机内 JPEG</span></span>
           <span class="lab r"><span data-en>Developed</span><span data-zh>RAW 出片</span></span>
           <input type="range" min="0" max="100" value="50" aria-label="Compare the camera's JPEG and the developed frame">
         </div>
@@ -372,10 +372,10 @@ html[lang="zh"] [data-zh] { display: revert; }
   <p class="kicker"><span data-en>Each clip's page shows these; change or turn off any there, or tell Claude. Nothing else changes the picture.</span><span data-zh>每条短片的网页上都列着这些，哪项都能改或关掉，也可以跟 Claude 说。不在单子上的，一概不做。</span></p>
   <table class="settings">
     <tr><th></th><th><span data-en>Default</span><span data-zh>默认</span></th><th><span data-en>Or</span><span data-zh>也可以</span></th></tr>
-    <tr><td><span data-en>Picture</span><span data-zh>出片</span></td><td><span data-en>from the RAW, noise reduction</span><span data-zh>用 RAW，降噪</span></td><td><span data-en>lighter or stronger; camera JPEGs (quick, no noise reduction)</span><span data-zh>降噪轻一点或重一点；相机JPEG直出（快，不降噪）</span></td></tr>
+    <tr><td><span data-en>Source</span><span data-zh>图像来源</span></td><td><span data-en>RAW, noise reduction standard</span><span data-zh>RAW，降噪：标准</span></td><td><span data-en>noise reduction low or high; in-camera JPEGs (quick, no noise reduction)</span><span data-zh>降噪：弱或强；机内 JPEG（快，不降噪）</span></td></tr>
     <tr><td><span data-en>Shape</span><span data-zh>画幅</span></td><td><span data-en>4:3 flying, 3:4 perched; 1440</span><span data-zh>飞着 4:3，停着 3:4；清晰度 1440</span></td><td>9:16; 1080</td></tr>
     <tr><td><span data-en>Camera</span><span data-zh>镜头</span></td><td><span data-en>Follow a flying bird; Tripod for a perched one</span><span data-zh>飞着的跟拍，停着的用三脚架</span></td><td><span data-en>Bird centred (a tighter frame); Your pan (your own camera movement, its shake taken out). Frame not right: click on the bird</span><span data-zh>鸟居中（框更紧）；保留运镜（跟着你拍时的镜头走，去掉手抖）。框不对：在大图上点一下鸟</span></td></tr>
-    <tr><td><span data-en>Dark bird</span><span data-zh>深色的鸟</span></td><td><span data-en>brightened, measured per clip</span><span data-zh>提亮多少，每条按鸟的亮度单独定</span></td><td><span data-en>softer; off</span><span data-zh>轻一点；不提亮</span></td></tr>
+    <tr><td><span data-en>Dark bird brightening</span><span data-zh>深色的鸟提亮</span></td><td><span data-en>standard: how much, from how dark the bird is</span><span data-zh>标准：提亮多少，按鸟有多暗来定</span></td><td><span data-en>low; off</span><span data-zh>弱；关</span></td></tr>
     <tr><td><span data-en>Saturation</span><span data-zh>饱和度</span></td><td>+15 %</td><td><span data-en>none; more</span><span data-zh>不加；多加</span></td></tr>
     <tr><td><span data-en>Contrast</span><span data-zh>对比度</span></td><td><span data-en>+12 %; none if the bird is brightened (it would darken it)</span><span data-zh>+12%；鸟提亮了就不加（会压暗）</span></td><td><span data-en>add; remove</span><span data-zh>加上；去掉</span></td></tr>
     <tr><td><span data-en>Skipped frames</span><span data-zh>漏拍的帧</span></td><td><span data-en>filled by AI, each checked; in a flight under 15 frames a second, left as shot (AI frames break)</span><span data-zh>AI 补帧，每帧检查；飞着、每秒不到 15 张的不补（AI 补帧会出错）</span></td><td><span data-en>left as shot</span><span data-zh>保持原样</span></td></tr>

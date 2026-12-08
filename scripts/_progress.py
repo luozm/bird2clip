@@ -22,7 +22,7 @@ TIMES = SHARE / "times.json"            # each step's time against its estimate,
 WORDS = {
     "en": dict(
         min="{n} min", sec="{n} s", notify_ok="{f} is ready", notify_bad="{f} stopped",
-        find="Finding the burst", develop="Developing {n} photos from the RAW", jpegs="Reading the camera's {n} JPEGs",
+        find="Finding the burst", develop="Developing {n} photos from the RAW", jpegs="Reading the {n} in-camera JPEGs",
         follow="Following the bird", hold="Holding it steady", fill="Filling the {n} frames the camera skipped",
         smooth="Smoothing to {fps} frames a second", slow="Making it slow motion", dark="Brightening the dark bird",
         finish="Colour and finishing", check="Checking the clip", trim="Cutting out the part you chose",
@@ -31,7 +31,7 @@ WORDS = {
     ),
     "zh": dict(
         min="{n} 分钟", sec="{n} 秒", notify_ok="做好了：{f}", notify_bad="停了：{f}",
-        find="找到这组连拍", develop="用 RAW 出片（{n} 张）", jpegs="读取相机JPEG直出（{n} 张）",
+        find="找到这组连拍", develop="用 RAW 出片（{n} 张）", jpegs="读取机内 JPEG（{n} 张）",
         follow="让画面跟随鸟", hold="稳住画面", fill="AI 补帧：相机漏拍的 {n} 帧", smooth="AI 补到每秒 {fps} 帧",
         slow="做慢动作", dark="深色的鸟提亮", finish="调色、收尾", check="检查成片", trim="剪出你要的片段",
         bird="找鸟", hold2="稳住画面（裁小一点）",
