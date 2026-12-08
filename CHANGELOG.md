@@ -6,15 +6,17 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 ## Unreleased
 
 ### Headline
-- The page shows the clip's photos with its frame, the problems the check found and every setting; above the photo, which step the clip is at and what to do now. Press Make clip there, follow the progress, and play the clip; "Change settings and remake" if it isn't right. Ask for anything in words in the chat: the page shows it, and the AI's suggestions and notes change nothing until you take them.
-  网页上有照片和取景框、检查发现的问题和全部设置；照片上方显示当前步骤和下一步操作。在网页上按“制作”，查看进度，完成后直接播放；不满意可以“修改设置，重新制作”。文字要求在对话里告诉 Claude，网页同步显示；AI 的建议和批注，采用后才会生效。
+- The page shows the clip's photos with its frame, the problems the check found and every setting; above the photo, which step the clip is at and what to do now. Press Make clip there, follow the progress, and play the clip; "Change settings and remake" if it isn't right. The settings are no longer asked in the chat: ask for anything in words there, and the page shows it; the AI's suggestions and notes change nothing until you take them.
+  网页上有照片和取景框、检查发现的问题和全部设置；照片上方显示当前步骤和下一步操作。在网页上按“制作”，查看进度，完成后直接播放；不满意可以“修改设置，重新制作”。设置不再在对话里逐项询问；文字要求在对话里告诉 Claude，网页同步显示；AI 的建议和批注，采用后才会生效。
   picture: workbench_en.jpg workbench_zh.jpg
 
 ### New
 - When the frame is off, pick the bird on the photo, in any framing: Tripod sets the frame there, Follow and Bird centred follow the bird you picked, Your pan moves the frame there. Before anything is made, the frame on every photo shows the result.
   取景框不准时，可在大图上点选鸟的位置，适用于所有镜头：三脚架将取景框定在该处，跟拍和鸟居中跟随你点选的那只鸟，保留运镜将取景框移到该处。制作前，每张照片上的取景框会同步更新。
-- Four camera framings: Follow, Bird centred, Tripod and Your pan, each with a line saying what moves in the picture. Where Your pan can't remove the shake (over water or plain sky), the page says so before making, and by default the clip is not made.
-  镜头分为四种：跟拍、鸟居中、三脚架、保留运镜，每种下方有一句说明画面中哪些部分在动。选择保留运镜时，如果水面或天空导致无法去除手抖，网页会在制作前说明，默认不制作。
+- On the page, set where the clip starts and ends on the row of small photos under it, change the bird's name from eBird's list, and ask the AI about any photo.
+  在网页上，可以在大图下方的一排小图中设定起点和终点，从 eBird 名录中修改鸟名，也可以就任意一张照片询问 AI。
+- Where Your pan can't take out the shake (over water or plain sky), the page says so before anything is made, and by default the clip isn't made.
+  选择保留运镜时，如果水面或天空导致无法去除手抖，网页会在制作前说明，默认不制作。
 
 ### Fixed
 - When two steps start at the same moment (two checks at once, or a check while a clip is being made), neither stops any more with an error about a missing Python or module.
@@ -23,12 +25,11 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
   三脚架镜头的视频剪掉开头后，现在在选定的时刻确定取景框，不再向后偏移被剪掉的秒数。
 
 ### Small
-- Slow motion chosen last time is offered again on a burst, never on a video.
+- The separate progress page is gone: progress shows on the page; if the page can't open, Claude says so and offers to report it.
+- Settings are named as camera menus name them: Camera Follow / Bird centred / Tripod / Your pan, each with a line saying what moves in the picture; Noise reduction Low / Standard / High; Dark bird brightening Off / Low / Standard; Source RAW / In-camera JPEG; Resolution 1440p / 1080p; Frame rate 30 fps by AI / As shot; Slow motion Off / 2x; AI frame check On / Off. Chinese messages use photographers' standard words (RAW 显影, 停栖 / 飞行) rather than colloquial ones.
 - The page calls the assistant "AI", and shows which model it is and whether it is online.
 - A page you closed opens again with the next photos; with the chat closed, a clip made on the page says the AI hasn't looked at it.
-- The separate progress page is gone: progress shows on the page; if the page can't open, Claude says so and offers to report it.
-- Text on the page is larger and has more contrast.
-- Settings are named as camera menus name them: Noise reduction Low / Standard / High; Dark bird brightening Off / Low / Standard; Source RAW / In-camera JPEG; Resolution 1440p / 1080p; Frame rate 30 fps by AI / As shot; Slow motion Off / 2x; AI frame check On / Off. Chinese messages use photographers' standard words (RAW 显影, 停栖 / 飞行) rather than colloquial ones.
+- Slow motion chosen last time is offered again on a burst, never on a video.
 - The guide is shorter: what sets Bird2Clip apart, three steps with a picture of the page, the examples, every setting one click away.
 
 ## v0.4.1 · 2026-12-07
