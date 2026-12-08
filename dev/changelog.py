@@ -16,9 +16,10 @@ indented Chinese line, as the notes give both. Small entries stay out of the not
 count.
 
 A headline is what a release is for: one entry at most, which a minor release (vX.Y.0) must have,
-written when work with one goal begins, or at the release proposal for small changes gathered. Its summary at release is the headline's title, and the
-entry says what it holds; an indented `picture: EN.jpg ZH.jpg` line under it names a picture of it in
-assets/guide/. The notes open with it, the summary in bold and the picture under it, and list
+written when work with one goal begins, or at the release proposal for small changes gathered. Its
+summary at release is the headline's title, a few words naming it (8 English words, 12 Chinese
+characters at most), and the entry says what it holds; an indented `picture: EN.jpg ZH.jpg` line
+under it names a picture of it in assets/guide/. The notes open with it, the summary in bold and the picture under it, and list
 the New entries after it as "Also new", its pieces.
 """
 from __future__ import annotations
@@ -90,6 +91,14 @@ def headline(sec: dict, version: str) -> None:
                  "under `### Headline` in Unreleased (its title is the release's summary; its pieces go under New)")
 
 
+def title(version: str, en: str, zh: str) -> None:
+    """A minor release's summary is its headline's title: a few words, not a sentence."""
+    n_en, n_zh = len(en.split()), len(zh.strip("。. "))
+    if re.fullmatch(r"v\d+\.\d+\.0", version) and (n_en > 8 or n_zh > 12):
+        sys.exit(f"error: {version}'s summary is its headline's title: a few words naming it, at most 8 in "
+                 f"English and 12 characters in Chinese (here {n_en} and {n_zh}); the headline's entry says the rest")
+
+
 def section(version: str) -> tuple[dict, list[dict]]:
     secs, bad = parse((ROOT / "CHANGELOG.md").read_text())
     if bad:
@@ -124,6 +133,7 @@ def ready(version: str) -> None:
         sys.exit(f"error: CHANGELOG.md: {version} is not the newest section, right under Unreleased")
     want = last_unreleased()
     headline(sec, version)
+    title(version, *sec["summary"])
     if want is not None and entries(sec) != want:
         sys.exit(f"error: CHANGELOG.md: {version}'s entries are not the ones Unreleased held: "
                  "a release may reorder them, not add, change or drop one")
@@ -135,6 +145,7 @@ def cut_text(text: str, version: str, en: str, zh: str) -> str:
     if not any(unreleased["groups"].values()):
         sys.exit("error: CHANGELOG.md: Unreleased is empty; nothing to release")
     headline(unreleased, version)
+    title(version, en, zh)
     start = text.index("## Unreleased\n") + len("## Unreleased\n")
     end = text.find("\n## ", start)
     body = text[start:end if end >= 0 else len(text)].strip("\n")

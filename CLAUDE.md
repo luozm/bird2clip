@@ -69,7 +69,7 @@ when; at the end of each piece of work, propose one if it is due, with what it c
 
 With the proposal, show the notes as they would go out: `python3 dev/changelog.py preview v0.2.1
 "summary" "摘要"` prints them and changes nothing, after one summary sentence in each language
-saying what matters most (in a minor release, the headline's title); put New and Fixed in order of
+saying what matters most (in a minor release, the headline's title: a few words); put New and Fixed in order of
 importance first, words untouched. On a yes, `cut` with the same words moves Unreleased's entries,
 as they are, under the version; `notes v0.2.1` prints them again. Then commit
 (`release: v0.2.1`), push, and when CI passes run `sh dev/release.sh v0.2.1`; it checks the entries
