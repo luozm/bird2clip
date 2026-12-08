@@ -5,6 +5,10 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+### Fixed
+- Two of Bird2Clip's steps starting at the same moment (two checks at once, or a check while a clip is being made) no longer stop one of them with an error about a missing Python or module.
+  Bird2Clip 的两个步骤同时开始时（同时检查两组，或者一边做片一边检查下一组），不会再有一个因为找不到 Python 或模块而报错停下。
+
 ## v0.4.1 · 2026-12-07
 
 RAW bursts that need Adobe DNG Converter no longer stop with an error when it isn't installed; a burst better posted as photos is asked about first; the settings are shorter to read, and the progress page no longer flashes.

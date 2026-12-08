@@ -43,6 +43,9 @@ Uninstall (setup.sh --uninstall), in a made-up home folder:
 Own Python (run.sh), with logging stand-ins for the developer-tools stubs first on the PATH;
 skipped where Bird2Clip's Python is not installed, as on CI, and dev/release.sh refuses a skip:
 17. scripts run on Bird2Clip's own Python and run none of them.
+48. a script still running keeps its Python while the same script starts again and again (a check
+    while the page makes a clip): its environment is made once, not anew on every run; a script with
+    no packages runs as it is, saying nothing more.
 Bird names (names.py), on eBird's list and made-up Macs:
 18. a bird is named as eBird names it, whatever spelling or old name it is given by, and in file
     names by its English name, plain;
@@ -419,6 +422,54 @@ def python_checks(tmp: Path) -> list:
              f"exit {[r.returncode for r in runs]}; called: {[c[:40] for c in called] or 'none'}")]
 
 
+RACE = """# /// script
+# requires-python = ">=3.10"
+# dependencies = []
+# ///
+import subprocess, sys, time
+if sys.argv[1:] != ["quick"]:
+    n, bad, t0 = 0, 0, time.time()
+    while time.time() - t0 < 6:
+        n += 1
+        try:
+            bad += subprocess.run([sys.executable, "-c", "pass"]).returncode != 0
+        except OSError:
+            bad += 1
+    print(f"{n} {bad}")
+"""
+
+
+def environment_checks(tmp: Path) -> list:
+    """uv made a script's environment anew on every run, under a run of it still going (TRIALS.md)."""
+    from _tools import SHARE
+    what = "a script still running keeps its Python while the same script starts again and again"
+    here, share = tmp / "scripts", tmp / "share"
+    here.mkdir()
+    shutil.copy(HERE / "run.sh", here / "run.sh")
+    (here / "race.py").write_text(RACE)
+    (share / "bin").mkdir(parents=True)
+    if (SHARE / "bin/python").exists():
+        (share / "bin/python").symlink_to(SHARE / "bin/python")
+    elif sys.platform == "darwin":
+        return [(None, what, "Bird2Clip's Python is not installed here: sh scripts/setup.sh --install")]
+    env = {**os.environ, "BIRD2CLIP_MODELS": str(share)}
+    subprocess.run(["sh", str(here / "run.sh"), "race.py", "quick"], env=env, capture_output=True)   # made once
+    long = subprocess.Popen(["sh", str(here / "run.sh"), "race.py"], env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                            text=True)
+    starts = 0
+    while long.poll() is None:
+        subprocess.run(["sh", str(here / "run.sh"), "race.py", "quick"], env=env, capture_output=True)
+        starts += 1
+    out = long.stdout.read().strip().splitlines()
+    n, bad = (int(x) for x in out[-1].split()) if out and re.fullmatch(r"\d+ \d+", out[-1]) else (0, -1)
+    (here / "plain.py").write_text("print('plain')\n")                # no packages, no header: nothing to make for it
+    plain = subprocess.run(["sh", str(here / "run.sh"), "plain.py"], env=env, capture_output=True, text=True)
+    return [(bad == 0 and n > 0 and starts >= 5 and plain.stdout.strip() == "plain" and not plain.stderr.strip(), what
+             + "; one with no packages runs as it is, saying nothing more",
+             f"{starts} starts beside it; its steps: {n}, failed: "
+             f"{bad if bad >= 0 else (out[-1] if out else 'no output')[:120]}; no packages: {(plain.stdout + plain.stderr).strip()[:80]}")]
+
+
 def follow_on(tmp: Path, name: str, moves: np.ndarray, boxes: list, *flags: str) -> dict:
     """follow.py on a made-up clip with the bird's boxes given (shares of the frame)."""
     src = tmp / name / "clip.mp4"
@@ -716,6 +767,7 @@ GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("setup", ["setup.sh"], setup_checks, 5),
           ("uninstall", ["setup.sh"], uninstall_checks, 3),
           ("own-python", ["run.sh"], python_checks, 1),
+          ("environments", ["run.sh"], environment_checks, 1),
           ("finish", ["finish.py"], finish_checks, 2),
           ("report-words", ["make.py"], words_checks, 2),
           ("whole-clip", ["make.py"], clip_checks, 4),

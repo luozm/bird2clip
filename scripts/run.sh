@@ -23,4 +23,24 @@ elif [ "$(uname)" = Darwin ]; then
 fi
 script=$1
 shift
+# A plain `uv run` makes the script's environment anew every time, under any run of the same
+# script still going: two checks at once, or a check while the page makes a clip, and the first
+# one's next step finds no Python (TRIALS.md). So each script's environment is made once, again
+# only when its packages change (its header's checksum, kept per script path), and reused as it
+# is (UV_NO_SYNC, which the scripts it starts inherit). The scripts start each other through here.
+sum=$(sed -n '/^# \/\/\/ script$/,/^# \/\/\/$/p' "$here/$script" | shasum | cut -c1-16)
+stamp="$share/synced/$(printf '%s' "$here/$script" | shasum | cut -c1-16)"
+# a script with no packages (no header) has no environment of its own to make
+if grep -q '^# /// script$' "$here/$script" && [ "$(cat "$stamp" 2>/dev/null)" != "$sum" ]; then
+  mkdir -p "$share/synced"
+  n=0
+  until mkdir "$stamp.lock" 2>/dev/null; do    # one at a time: a second waits, then finds it made
+    n=$((n + 1)); [ $n -lt 600 ] || rm -rf "$stamp.lock"; sleep 0.2
+  done
+  if [ "$(cat "$stamp" 2>/dev/null)" != "$sum" ]; then
+    "$uv" sync -q --script "$here/$script" && printf '%s' "$sum" > "$stamp"
+  fi
+  rmdir "$stamp.lock"
+fi
+export UV_NO_SYNC=1
 exec "$uv" run -q "$here/$script" "$@"
