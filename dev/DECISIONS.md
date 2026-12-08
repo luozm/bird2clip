@@ -358,6 +358,11 @@ Add an entry when you make a choice the next person might undo without knowing w
   pages name 小红书 and 视频号. Neither puts a platform in the title: the clips suit any app.
 - **Code tab, Local, is the only mode named.** Chat, claude.ai and Cowork can't reach the photos or
   run the tools (Cowork runs a Linux VM without the Mac's GPU).
+- **The guide says each thing once, as what Bird2Clip does.** No answer to a doubt nobody raised
+  ("nothing else changes the picture", "real clips", "you post it yourself"), no other tool named or
+  hedged against, no example chat beside the steps and the picture of the page, the settings table
+  folded (the page shows them). At 9.5 screens it said "no editor" four times and the music twice;
+  the owner read it as long and defensive. Now about 6.5.
 
 ## Tests and docs
 

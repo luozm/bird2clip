@@ -26,6 +26,7 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 - The separate progress page is gone: progress shows on the page; if the page can't open, Claude says so and offers to report it.
 - Text on the page is larger and has more contrast.
 - Settings are named as camera menus name them: noise reduction and the dark bird's brightening Low / Standard / High; the source RAW or in-camera JPEG; resolution 1440p / 1080p; frame rate, slow motion and the AI frame check On / Off. Chinese messages use photographers' standard words (RAW 显影, 停栖 / 飞行) rather than colloquial ones.
+- The guide is shorter: what sets Bird2Clip apart, three steps with a picture of the page, the examples, every setting one click away.
 
 ## v0.4.1 · 2026-12-07
 

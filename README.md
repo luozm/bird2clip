@@ -40,7 +40,7 @@ You need an **Apple Silicon Mac** and a **paid Claude plan**.
 
 Each clip opens on a page in your browser with these, beside its photos and the clip's frame drawn on
 them; change or turn off any there, and pick the bird on the photo when the frame isn't right; say the rest to
-Claude in the chat. Nothing else changes the picture. Above the photo, the page says which step the clip
+Claude in the chat. Above the photo, the page says which step the clip
 is at (check, set up, make, the clip) and what to do now.
 
 | | Default | Or |
@@ -92,7 +92,7 @@ Claude can write either for you: ask it to *"write a Bird2Clip camera report"*.
 - **How long it takes:** listing a folder's bursts, seconds; a 12-second video held still, about a
   minute; a 2-second burst developed and finished, about 5 minutes.
 - **Limits:** it fills only short gaps (about 0.1 s), so it won't join bursts shot seconds apart into
-  one clip; arrange those in the app. It doesn't put music in the file or post anything, and leaves out where and when you filmed unless you choose to keep it on the page (a nest stays hidden).
+  one clip; arrange those in the app.
 - **Which model:** Sonnet for most clips (the same clips as Opus, on less of your plan); Opus for
   hard cases (a bird that's hard to spot, a whole card of bursts); Haiku for simple ones.
 - **Why it works the way it does:** [dev/DECISIONS.md](dev/DECISIONS.md); measurements in
