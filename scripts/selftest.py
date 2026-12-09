@@ -51,6 +51,8 @@ Update (setup.sh --update), from a made-up release, in a made-up home folder:
 Own Python (run.sh), with logging stand-ins for the developer-tools stubs first on the PATH;
 skipped where Bird2Clip's Python is not installed, as on CI, and dev/release.sh refuses a skip:
 17. scripts run on Bird2Clip's own Python and run none of them.
+A step stopped (_tools.py), as the page's Stop stops it:
+68. it takes its temporary folders with it (a step without the handler would leave them).
 48. a script still running keeps its Python while the same script starts again and again (a check
     while the page makes a clip): its environment is made once, not anew on every run; a script with
     no packages runs as it is, saying nothing more.
@@ -145,6 +147,7 @@ from __future__ import annotations
 
 import hashlib
 import shutil
+import signal
 import io
 import json
 import os
@@ -556,6 +559,37 @@ def update_checks(tmp: Path) -> list:
                     f"{said.get('updated')}, new {said.get('new')}, beside it {beside}, settings kept {kept}, "
                     f"page {'stopped' if stopped else 'still running'}"))
     return results
+
+
+STEP = """
+import sys, tempfile, time, shutil
+from pathlib import Path
+if sys.argv[2] == "ours":
+    sys.path.insert(0, sys.argv[1])
+    import _tools  # noqa: F401
+with tempfile.TemporaryDirectory(prefix="bird2clip-step-") as a:
+    b = tempfile.mkdtemp(prefix="bird2clip-step-")
+    try:
+        (Path(a) / "frame.npy").write_bytes(b"x" * 1000)
+        print(a, b, flush=True)
+        time.sleep(60)
+    finally:
+        shutil.rmtree(b, ignore_errors=True)
+"""
+
+
+def stop_checks(tmp: Path) -> list:
+    left = {}
+    for how in ("ours", "plain"):
+        p = subprocess.Popen([sys.executable, "-c", STEP, str(HERE), how], stdout=subprocess.PIPE, text=True,
+                             start_new_session=True, env={**os.environ, "TMPDIR": str(tmp)})
+        dirs = p.stdout.readline().split()
+        os.killpg(p.pid, signal.SIGTERM)                       # as the page's Stop does
+        p.wait(timeout=10)
+        left[how] = [Path(d).name for d in dirs if Path(d).exists()]
+    return [(len(left["plain"]) == 2 and not left["ours"],
+             "a step stopped from the page takes its temporary folders with it",
+             f"left behind: {left['ours'] or 'nothing'}; a step without it would leave {len(left['plain'])}")]
 
 
 STUBS = ["python3", "python", "install_name_tool", "xcrun", "cc", "clang", "git", "make"]
@@ -1471,6 +1505,7 @@ GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("update", ["setup.sh"], update_checks, 2),
           ("own-python", ["run.sh"], python_checks, 1),
           ("environments", ["run.sh"], environment_checks, 1),
+          ("stop-cleanup", ["_tools.py"], stop_checks, 1),
           ("finish", ["finish.py"], finish_checks, 2),
           ("report-words", ["make.py"], words_checks, 2),
           ("whole-clip", ["make.py"], clip_checks, 4),

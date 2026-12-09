@@ -21,6 +21,8 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
   有新版时，Claude 会在对话开始时告诉你这一版的重点，你同意后再更新；设置和成片都保留，旧版文件不会残留。
 
 ### Fixed
+- A clip stopped while its RAW photos were being developed no longer leaves gigabytes of temporary files on your Mac.
+  中途停止正在进行 RAW 显影的片子，不再在 Mac 上留下几 GB 的临时文件。
 - When two steps start at the same moment (two checks at once, or a check while a clip is being made), neither stops any more with an error about a missing Python or module.
   两个步骤同时开始时（同时检查两组，或制作时检查下一组），不再因找不到 Python 或模块而报错中止。
 - A Tripod video trimmed at the start now sets its frame at the chosen moment, no longer offset by the seconds trimmed.

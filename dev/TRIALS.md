@@ -736,3 +736,8 @@ No places, names or file paths.
   last release and a bundle of it marked v0.5.1: the installed copy offered v0.5.1, took it and kept
   the settings; a bundle not newer was not offered, a broken one not taken (exit 1 both); from v0.4.1,
   which can't update itself, "not tried".
+- The owner's Mac ran out of space; among what had piled up, two folders of developed frames
+  (5.1 GB) that RAW development had left in the Mac's temporary folder when a make was stopped: a
+  step killed outright skipped its clean-up. Now a stopped step ends as an error does. The landing
+  burst (Sony A7 V), stopped 34 s in with 3.5 GB of frames on disk: make.py ended at once, the
+  step developing a frame finished it and was gone within 20 s, its folder with it.
