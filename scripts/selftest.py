@@ -140,6 +140,10 @@ The page in Safari's engine (WebKit, as Playwright ships it), on a made-up burst
 not installed, as on CI, and dev/release.sh refuses a skip:
 67. it opens with its pass, shows its steps and Make clip, wide and narrow, with no error and nothing
     wider than the window; it plays the clip made; leaving it says it closed.
+The clips' working files (bench.py), in a made-up work folder:
+69. when the page's server stops, by itself or asked, make.py's working files go from the clips'
+    folders and nothing else: not the page's photos, small files, a link or what it points at, a
+    folder not a clip's, a clip's output, a linked folder.
 Each need is checked once, at the cheapest level that proves it.
 Writes only to a temporary folder. Exit 0 when none fails.
 """
@@ -1157,6 +1161,67 @@ def bench_checks(tmp: Path) -> list:
                      "them", f"sheet {sheet.name if sheet else seen.stdout.strip()[:80]}; photo 40 of 20: exit {beyond}; card: {said55.strip().splitlines()[-2:] if said55 else None}")]
 
 
+def tidy_checks(tmp: Path) -> list:
+    sys.path.insert(0, str(HERE))
+    import bench as Bn
+    outside = tmp / "elsewhere"
+    outside.mkdir()
+    (outside / "photo.jpg").write_text("the user's")
+    (outside / "clip.json").write_text("{}")
+    (outside / "framed.mp4").write_text("not Bird2Clip's to delete")
+    results = []
+    for how in ("idle", "stop"):
+        work = tmp / how
+        env = {**os.environ, "BIRD2CLIP_QUIET": "1", "BIRD2CLIP_BENCH_IDLE": "3" if how == "idle" else "600",
+               "BIRD2CLIP_MODELS": str(tmp / "share")}
+        made_up_offer(work / "1")
+        bench_up(work, env)
+        c1 = work / "1"
+        for name in Bn.SCRATCH:                               # what make.py leaves, files and folders
+            if name in ("burst", "sheet_frames", "cut"):
+                (c1 / name / "frames").mkdir(parents=True)
+                (c1 / name / "frames" / "0001.png").write_bytes(b"x" * 1000)
+            elif name != "g.mp4":
+                (c1 / name).write_bytes(b"x" * 1000)
+        (c1 / "burst" / "link.jpg").symlink_to(outside / "photo.jpg")     # a link inside: the link goes, not what it points at
+        (c1 / "g.mp4").symlink_to(outside / "framed.mp4")                 # a link by a working file's name: left alone
+        for small in ("poster.jpg", "frames.json", "make.log"):
+            (c1 / small).write_text("kept")
+        (work / "2" / "burst").mkdir(parents=True)                        # a folder that is not a clip's
+        (work / "2" / "framed.mp4").write_text("kept")
+        (work / "3").mkdir()                                              # a clip whose output sits where a working file would
+        c3 = json.loads((c1 / "clip.json").read_text())
+        c3["versions"] = [dict(out=str(work / "3" / "slow.mp4"))]
+        (work / "3" / "clip.json").write_text(json.dumps(c3))
+        (work / "3" / "slow.mp4").write_text("the user's clip")
+        (work / "4").symlink_to(outside)                                  # a clip folder that is a link
+        if how == "idle":
+            t0 = time.time()
+            while (work / "bench.json").exists() and time.time() - t0 < 30:
+                time.sleep(0.5)
+        else:
+            subprocess.run([sys.executable, str(HERE / "bench.py"), "stop", str(work)], capture_output=True, env=env)
+            time.sleep(1)
+        gone = sorted(n for n in Bn.SCRATCH if not (c1 / n).exists() and not (c1 / n).is_symlink())
+        kept = {
+            "check": (c1 / "check" / "offer.json").exists() and any((c1 / "check" / "seq").iterdir()),
+            "small files": all((c1 / f).read_text() == "kept" for f in ("poster.jpg", "frames.json", "make.log")),
+            "a link by its name": (c1 / "g.mp4").is_symlink() and (outside / "framed.mp4").exists(),
+            "what a link pointed at": (outside / "photo.jpg").read_text() == "the user's",
+            "a folder not a clip's": (work / "2" / "burst").is_dir() and (work / "2" / "framed.mp4").exists(),
+            "a clip's output": (work / "3" / "slow.mp4").read_text() == "the user's clip",
+            "a linked clip folder": (outside / "framed.mp4").exists() and (outside / "clip.json").exists(),
+        }
+        results.append((gone == sorted(n for n in Bn.SCRATCH if n != "g.mp4") and all(kept.values()), how,
+                        f"deleted {len(gone)} of make.py's {len(Bn.SCRATCH) - 1} working files; kept: "
+                        f"{[k for k, v in kept.items() if v]}; lost: {[k for k, v in kept.items() if not v] or 'nothing'}"))
+    return [(all(ok for ok, _, _ in results),
+             "when the page's server stops, by itself or asked, make.py's working files go from the clips' folders and "
+             "nothing else: not the page's photos, small files, a link or what it points at, a folder not a clip's, a "
+             "clip's output, a linked folder",
+             "; ".join(f"{how}: {d}" for _, how, d in results))]
+
+
 def made_up_video(d: Path, **extra) -> dict:
     """A checked video as make.py --check leaves it, with no video behind it: several birds, followed by default."""
     from PIL import Image
@@ -1517,7 +1582,8 @@ GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("workbench", ["bench.py"], bench_checks, 11),
           ("workbench-page", ["bench.py", "bench.html", "_track.py"], page_checks, 8),
           ("workbench-clip", ["bench.py", "make.py"], bench_clip_checks, 4),
-          ("workbench-safari", ["bench.py", "bench.html"], safari_checks, 1)]
+          ("workbench-safari", ["bench.py", "bench.html"], safari_checks, 1),
+          ("workbench-tidy", ["bench.py"], tidy_checks, 1)]
 
 
 def reach(entries: list[str]) -> set[str]:

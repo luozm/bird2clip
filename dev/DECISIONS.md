@@ -411,6 +411,13 @@ Add an entry when you make a choice the next person might undo without knowing w
   a user sees first after updating, as they will see it: the owner chose 全新网页界面, the new UI,
   over a 25-character sentence of what the page does (每条片子现在都在浏览器的网页上设置、制作和播放),
   which stressed nothing either. Its length is checked; what it says is judgment, in CLAUDE.md.
+- **A clip's working files go when the page's server stops, and only those.** They sit in the
+  conversation's temporary folder, which only a restart clears, and Macs go weeks without one: five
+  test conversations had left 0.2-0.8 GB each, a RAW burst 1-2 GB, and the owner's Mac filled up.
+  Deleted then, not after each clip, so a remake right after is no slower. Only names make.py
+  writes (`SCRATCH` in bench.py), only in a folder holding its clip.json, never through a link,
+  never a clip's output or source, and not while a step is still ending; check/ stays, as the
+  page's photos are links into it. Anything else is left for the restart.
 - **Claude offers each update, at a conversation's start; nothing updates by itself.** Users had no
   way to learn a new version was out short of revisiting the guide, and the notes sat on GitHub. The
   offer has to ship in the version users install, or they never hear of the next, so it came with

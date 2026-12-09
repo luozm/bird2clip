@@ -21,6 +21,8 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
   有新版时，Claude 会在对话开始时告诉你这一版的重点，你同意后再更新；设置和成片都保留，旧版文件不会残留。
 
 ### Fixed
+- Making clips no longer eats your Mac's free space: once the page is closed and nothing is being made, each clip's working frames and in-between videos are deleted. Your clips, the page's photos and the notes on what was done stay; changing settings and remaking after that develops the photos again.
+  做片子不再越用越占空间：网页关闭、没有在制作时，每条片子的中间帧和中间视频会被删除；成片、网页上的照片和处理说明都保留。之后再修改设置重新制作，会重新显影。
 - A clip stopped while its RAW photos were being developed no longer leaves gigabytes of temporary files on your Mac.
   中途停止正在进行 RAW 显影的片子，不再在 Mac 上留下几 GB 的临时文件。
 - When two steps start at the same moment (two checks at once, or a check while a clip is being made), neither stops any more with an error about a missing Python or module.

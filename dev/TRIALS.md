@@ -741,3 +741,7 @@ No places, names or file paths.
   step killed outright skipped its clean-up. Now a stopped step ends as an error does. The landing
   burst (Sony A7 V), stopped 34 s in with 3.5 GB of frames on disk: make.py ended at once, the
   step developing a frame finished it and was gone within 20 s, its folder with it.
+- The clean-up when the page's server stops, on a copy of a real test conversation's work folder (the
+  landing burst made, a video checked): 714 MB to 227 MB, the burst's frames, the sheet's frames and
+  four in-between videos gone; the check's photos, posters, logs and notes kept, the original
+  untouched. Loaded from the copy, the page shows both clips as before: 51 photos, the made version.

@@ -28,7 +28,8 @@ The server answers only on 127.0.0.1, and only a page opened from its link (a co
 the token in WORK/bench.json, SameSite=Strict) or a command holding the token; it checks the Host
 and Origin headers. A request carries choices it offered, never a path or a command: Claude's
 part comes in a file (WORK/<n>/claude.json). It stops by itself after IDLE seconds with no page
-open and nothing to make. BIRD2CLIP_QUIET=1 opens no browser.
+open and nothing to make, and on `stop`, and then deletes make.py's working files from the clips'
+folders (tidy). BIRD2CLIP_QUIET=1 opens no browser.
 """
 from __future__ import annotations
 
@@ -1662,11 +1663,50 @@ def frame_image(check: Path, k: int, size: str) -> Path | None:
     return dst
 
 
+# What make.py leaves in a clip's folder that nothing reads once the clip is made: the burst's
+# frames and the videos between its steps (hundreds of MB a clip, kept in the conversation's
+# temporary folder until the Mac restarts). Only these names, only in a clip folder of this work
+# folder (its clip.json there), never through a link, never a clip's output or source; check/ (the
+# page's photos) and every small file stay, so the page shows the clip as before. A remake makes them again.
+SCRATCH = ("burst", "sheet_frames", "cut", "framed.mp4", "filled.mp4", "smooth.mp4", "locked.mp4", "open.mp4",
+           "slow.mp4", "g.mp4", "graded.mp4")
+
+
+def tidy(work: Path) -> list[str]:
+    """Delete make.py's working files from each clip's folder; what was deleted, as CLIP/NAME."""
+    gone, root = [], work.resolve()
+    for d in sorted(work.iterdir()) if work.is_dir() and not work.is_symlink() else []:
+        if d.is_symlink() or not d.is_dir() or d.resolve().parent != root or not (d / "clip.json").is_file():
+            continue
+        try:
+            c = json.loads((d / "clip.json").read_text())
+            keep = {Path(v["out"]).resolve() for v in c.get("versions", []) if v.get("out")}
+            keep |= {Path(c["offer"]["source"]).resolve()} if c.get("offer", {}).get("source") else set()
+        except (OSError, ValueError, KeyError, TypeError):
+            continue                                   # a clip it can't read is left as it is
+        for name in SCRATCH:
+            p = d / name
+            if p.is_symlink() or not p.exists() or p.resolve().parent != d.resolve():
+                continue
+            r = p.resolve()
+            if any(k == r or r in k.parents or k in r.parents for k in keep):
+                continue
+            try:
+                shutil.rmtree(p) if p.is_dir() else p.unlink()
+                gone.append(f"{d.name}/{name}")
+            except OSError:
+                pass
+    return gone
+
+
 def stop_server(b: Bench) -> None:
-    if b.proc and b.proc.poll() is None:
+    making = b.proc and b.proc.poll() is None
+    if making:
         b.proc.terminate()
     time.sleep(0.2)
     (b.work / "bench.json").unlink(missing_ok=True)
+    if not making:                                     # a step still ending could write as they go
+        print(f"tidied: {', '.join(tidy(b.work)) or 'nothing'}", flush=True)
     os._exit(0)
 
 
@@ -1697,8 +1737,9 @@ def serve(work: Path, lang: str) -> None:
             gone = not work.is_dir() or not info.exists() or json.loads(info.read_text()).get("pid") != os.getpid()
             quiet = time.time() - b.page_at > IDLE and b.making is None and b.jobs.empty()
             if gone or quiet:
-                if not gone:
+                if not gone:                           # its own folder, quiet: another server's is never touched
                     info.unlink(missing_ok=True)
+                    print(f"tidied: {', '.join(tidy(work)) or 'nothing'}", flush=True)
                 os._exit(0)
 
     threading.Thread(target=idle, daemon=True).start()
