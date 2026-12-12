@@ -124,14 +124,17 @@ def body_ok(r: dict) -> bool:
     return r["tips_lost"] <= r["of"] / 3 and r["enlarged"] <= 1.25
 
 
-def last_choices(p: dict | None = None) -> tuple[str, str]:
-    """What the user chose last time, other than the defaults (make.py keeps it), to offer again; and
-    what of it this check rules out, not carried over: in a flight under 15 fps, slow motion and
-    skipped frames filled by AI (AI frames break at so wide a gap)."""
+def last_choices(p: dict | None = None, video: bool = False) -> tuple[str, str]:
+    """What the user chose last time, other than the defaults (make.py keeps it), as the page offers it
+    again; and what of it this check rules out, not carried over: in a flight under 15 fps, slow motion
+    and skipped frames filled by AI (AI frames break at so wide a gap). Never the framing, which is
+    the bird's (an older settings file may hold it), nor slow motion on a video, which slows a lot:
+    the fresh-account test carried both to an owl video through Claude (TRIALS.md, 2026-12-11)."""
     try:
         last = json.loads((TOOLS / "settings.json").read_text()).get("last") or {}
     except (OSError, ValueError):
         last = {}
+    last = {k: v for k, v in last.items() if k != "--frame" and not (video and k == "--slow")}
     out = {"--slow", "--fill"} if p and p.get("slow") else set()
     said = lambda d: " ".join(k if v is True else f"{k} {v}" for k, v in d.items())  # noqa: E731
     return (said({k: v for k, v in last.items() if k not in out}),
@@ -464,7 +467,7 @@ def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned
                    "break at so wide a gap): list them as not for this burst, saying why")
     last, dropped = last_choices(p)
     if last:
-        out.append(f"Last time the user chose: {last} (offer them as their last choice)")
+        out.append(f"Last time the user chose: {last} (the page sets these itself: pass none of them to bench.py offer)")
     if dropped:
         out.append(f"Not carried over from last time: {dropped} (ruled out above: say so in a few words)")
     out.append(f"Time: {estimate(planned)}")
@@ -481,7 +484,7 @@ def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned
                             camera=row.get("camera"), flying=flying, slow_flight=bool(p["slow"]), ask_first=why or None,
                             times=[round((f["t"] - shot).total_seconds(), 3) for f in frames],
                             problems=offer_problems(p, photos, data_ends), sheet=str(check / "sheet.jpg"),
-                            point=point_of(a, k_point, a.point_at)))
+                            point=point_of(a, k_point, a.point_at), checked_shape=shape))
     return out
 
 
@@ -677,8 +680,8 @@ def video(a, src: Path, info: dict, work: Path, planned: list, size_of, run, sto
         if probs else ["Problems: none found"]
     if point_pic:
         out.append(f"Bird point: {point_pic} (the circle): show it to the user and ask, this point, another, or stop")
-    if (last := last_choices()[0]):
-        out.append(f"Last time the user chose: {last} (offer them as their last choice)")
+    if (last := last_choices(video=True)[0]):
+        out.append(f"Last time the user chose: {last} (the page sets these itself: pass none of them to bench.py offer)")
     out.append(f"Time: {estimate(planned)}")
     part = lambda i, r: video_part(src, ts[i], SW, SH, r, check / f"large-{i + 1}.jpg")
     out.append(f"Sheet: {sheet([q for _, q in got], doc['boxes'], [stamp(i) for i in range(len(ts))], check / 'sheet.jpg', (SW, SH), part)}"
@@ -688,5 +691,5 @@ def video(a, src: Path, info: dict, work: Path, planned: list, size_of, run, sto
                             times=[round(t, 2) for t in ts],
                             point_pic=str(point_pic) if point_pic else None, slow_flight=False, ask_first=None,
                             problems=offer_problems(p, at, data_ends, video=True) + held, sheet=str(check / "sheet.jpg"),
-                            point=point_of(a, k_point, t_point)))
+                            point=point_of(a, k_point, t_point), checked_shape=shape))
     return out

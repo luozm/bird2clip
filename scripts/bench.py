@@ -14,6 +14,7 @@ talking; a choice made in either shows in both (DECISIONS.md).
   bench.py start WORK/2                             # as if Start were pressed on the page
   bench.py told WORK/2 "what Claude said"           # shown on the clip's card
   bench.py open WORK                                # the page again, when the user closed it
+  bench.py marks WORK                               # the photos the user marked, when they speak of "these"
   bench.py status WORK | bench.py stop WORK
 
 offer puts the check (WORK/2/check/offer.json) on the page with Claude's part: where the clip
@@ -151,8 +152,8 @@ SETTINGS = {
     "size": ["1440", "1080"],
     "picture": ["raw", "raw-lighter", "raw-stronger", "jpeg"],
     "dark": ["off", "softer", "on"],
-    "saturation": ["off", "on"],
-    "contrast": ["off", "auto"],
+    "saturation": ["off", "low", "on", "high"],
+    "contrast": ["off", "low", "auto", "high"],
     "fill": ["ai", "as-shot"],
     "smooth": ["ai", "as-shot"],
     "slow": ["off", "2"],
@@ -172,8 +173,9 @@ LABELS = {
                             "raw-stronger": "RAW, noise reduction: high", "jpeg": "In-camera JPEGs (quick, no noise reduction)"}),
         dark=("Dark bird brightening", dict(on="Standard: how much, from how dark the bird is", softer="Low: less, closer to how it was shot",
                                             off="Off: not brightened")),
-        saturation=("Saturation", dict(on="+15 %", off="None")),
-        contrast=("Contrast", dict(auto="+12 %, none on a brightened bird", off="None")),
+        saturation=("Saturation", dict(off="Off", low="Low", on="Standard", high="High")),
+        contrast=("Contrast", dict(off="Off", low="Low; none when the bird is brightened", auto="Standard; none when the bird is brightened",
+                                   high="High; none when the bird is brightened")),
         fill=("Skipped frames", {"ai": "{missed} filled by AI", "as-shot": "Left as they are, the frame before repeated"}),
         smooth=("Frame rate", {"ai": "Smoothed {fps} → 30 frames a second by AI", "as-shot": "As shot, {fps} frames a second"}),
         slow=("Slow motion", {"off": "Off", "2": "2x, new frames made in between"}),
@@ -191,8 +193,8 @@ LABELS = {
         picture=("图像来源", {"raw": "RAW，降噪：标准", "raw-lighter": "RAW，降噪：弱",
                           "raw-stronger": "RAW，降噪：强", "jpeg": "机内 JPEG（快，不降噪）"}),
         dark=("深色的鸟提亮", dict(on="标准：提亮多少，按鸟有多暗来定", softer="弱：提亮少一些，更接近拍摄时", off="关：不提亮")),
-        saturation=("饱和度", dict(on="+15%", off="不加")),
-        contrast=("对比度", dict(auto="+12%，鸟提亮了就不加", off="不加")),
+        saturation=("饱和度", dict(off="关", low="低", on="标准", high="高")),
+        contrast=("对比度", dict(off="关", low="低；深色的鸟提亮时不加", auto="标准；深色的鸟提亮时不加", high="高；深色的鸟提亮时不加")),
         fill=("漏拍的帧", {"ai": "{missed} 帧由 AI 补上", "as-shot": "保持原样，用上一帧顶上"}),
         smooth=("帧率", {"ai": "AI 从每秒 {fps} 帧补到 30 帧", "as-shot": "保持原帧率，每秒 {fps} 帧"}),
         slow=("慢动作", {"off": "关", "2": "2 倍，AI 补帧"}),
@@ -201,13 +203,29 @@ LABELS = {
         place=("拍摄地点和时间", dict(off="从成片里去除，鸟巢不会被找到", on="保留")),
     ),
 }
+def step(v, key: str) -> str:
+    """A grade amount as the page's step: Off at 1, else the nearest of make.py's (an older version kept +15 % as on)."""
+    import make as M
+    levels = M.SATURATION if key == "saturation" else M.CONTRAST
+    page = {"standard": "on" if key == "saturation" else "auto", "low": "low", "high": "high"}
+    return "off" if float(v) == 1 else page[min(levels, key=lambda k: abs(levels[k] - float(v)))]
+
+
+def grade_flag(value: str, key: str) -> list[str]:
+    """The page's step as make.py's flag; Standard is make.py's default."""
+    import make as M
+    levels = M.SATURATION if key == "saturation" else M.CONTRAST
+    amount = {"off": 1.0, "low": levels["low"], "high": levels["high"]}.get(value)
+    return [f"--{key}", f"{amount:g}"] if amount is not None else []
+
+
 # make.py's remembered flags (settings.json "last") as these settings; framing is the bird's, never carried
 LAST = {"--shape": lambda v: ("shape", str(v)), "--short": lambda v: ("size", str(v)),
         "--slow": lambda v: ("slow", "2" if v else "off"), "--jpeg": lambda v: ("picture", "jpeg"),
         "--denoise": lambda v: ("picture", "raw" if v == "normal" else f"raw-{v}"),
         "--lift": lambda v: ("dark", "off" if float(v) == 0 else "softer" if float(v) < 1 else "on"),
-        "--saturation": lambda v: ("saturation", "off" if float(v) == 1 else "on"),
-        "--contrast": lambda v: ("contrast", "off" if float(v) == 1 else "auto"),
+        "--saturation": lambda v: ("saturation", step(v, "saturation")),
+        "--contrast": lambda v: ("contrast", step(v, "contrast")),
         "--fill": lambda v: ("fill", "as-shot" if v == "off" else "ai"), "--smooth": lambda v: ("smooth", "as-shot" if v == "off" else "ai"),
         "--judge": lambda v: ("judge", "off" if v == "off" else "on"), "--sound": lambda v: ("sound", "on"),
         "--keep-metadata": lambda v: ("place", "on")}
@@ -321,8 +339,7 @@ def flags_of(clip: dict) -> list[str]:
         f += ["--sound"] if ch.get("sound") == "on" and o.get("audio") else []
         f += ["--keep-metadata"] if ch.get("place") == "on" else []
     f += {"softer": ["--lift", "0.5"], "off": ["--lift", "0"]}.get(ch.get("dark"), [])
-    f += ["--saturation", "1"] if ch.get("saturation") == "off" else []
-    f += ["--contrast", "1"] if ch.get("contrast") == "off" else []
+    f += grade_flag(ch.get("saturation", "on"), "saturation") + grade_flag(ch.get("contrast", "auto"), "contrast")
     f += ["--slow", "2"] if ch.get("slow") == "2" else []
     f += ["--judge", "off"] if shown("judge", clip) and ch.get("judge") == "off" else []
     pt = o.get("point")
@@ -529,6 +546,21 @@ class Bench:
         with (self.work / "bench-events.jsonl").open("a") as f:
             f.write(json.dumps(dict(kind=kind, clip=cid, text=text, at=time.time())) + "\n")
 
+    def set_lang(self, lang: str) -> None:
+        """The page's language, as the user switched it there: this page only; the next conversation's
+        follows what the user writes first (the owner, 2026-12-12)."""
+        with self.lock:
+            self.lang = lang
+            f = self.work / "bench.json"
+            try:
+                i = json.loads(f.read_text())
+                tmp = self.work / "bench.json.tmp"
+                tmp.write_text(json.dumps(dict(i, lang=lang)))
+                os.chmod(tmp, 0o600)
+                tmp.replace(f)
+            except (OSError, ValueError):
+                pass
+
     def listening(self) -> str:
         """Whether Claude hears the page: its wait is running (listening); it was just told something
         or is looking at a new check (busy); or neither (away: the conversation closed, or a limit)."""
@@ -583,9 +615,13 @@ class Bench:
                     c["status"] = "offered"
                     for k, (v, by) in ((old or {}).get("carry") or {}).items():
                         set_one(c, k, v, by)     # what the user chose stays through a new check
+                    if offer.get("checked_shape") and c["chosen"].get("shape") not in (None, offer["checked_shape"]):
+                        c["status"], c["recheck"] = "rechecking", "shape"     # checked for another shape: its problems differ
+                        threading.Thread(target=self.recheck, args=(d.name,), daemon=True).start()
                 c.update(id=d.name, key=list(key), versions=(old or {}).get("versions", []),
-                         started=(old or {}).get("started", time.time()))
-                for k in ("notes", "suggest", "bird_pick", "out_pick", "carry"):
+                         started=(old or {}).get("started", time.time()),
+                         bird0=(old or {}).get("bird0", None if offer.get("point") else offer.get("bird")))  # Claude's, not a pick's
+                for k in ("notes", "suggest", "bird_pick", "out_pick", "carry", "marks"):
                     if old and k in old:
                         c[k] = old[k]
                 if c.get("bird_pick"):
@@ -721,8 +757,8 @@ class Bench:
             if claude_only and by != "chat":
                 return 403, "Claude's words come from Claude"
             if what == "set":
-                if st in ("done", "stopped") and by == "chat":     # a change asked for in the chat after a version: the next one
-                    c["status"] = st = "offered"
+                if st in ("done", "stopped") and (by == "chat" or body.get("accept")):   # asked in the chat, or the AI's
+                    c["status"] = st = "offered"                    # suggestion taken, after a version: the next one
                 if st not in ("offered",):
                     return 409, (f"clip {cid} is being made: stop it, or change it once it is done" if st in
                                  ("making", "queued") else f"clip {cid} is {st}: bench.py again {cid} first, then set")
@@ -730,10 +766,14 @@ class Bench:
                 sug = (c.get("suggest") or {}).get(key)
                 if body.get("accept") and by == "page" and sug and str(sug["value"]) == str(value):
                     by = "suggest"
+                shape_was = c["chosen"].get("shape")
                 if not isinstance(key, str) or not set_one(c, key, value, by):
                     return 400, "not a choice this clip offers"
+                if key == "shape" and c["chosen"].get("shape") != shape_was:     # its problems differ: the check again
+                    c["status"], c["recheck"] = "rechecking", "shape"
+                    threading.Thread(target=self.recheck, args=(cid,), daemon=True).start()
                 c.setdefault("suggest", {}).pop(key, None)
-                if c.get("error") == "point":
+                if c.get("error") in ("point", "shape"):
                     c["error"] = ""
                 if by in ("page", "chat", "suggest") and key not in ("bird",):
                     c.setdefault("carry", {})[key] = [c["chosen"].get(key) if not re.fullmatch(r"p\d+", key) else value, by]
@@ -807,54 +847,64 @@ class Bench:
                 return 200, "shown"
             elif what in ("told", "note"):
                 text = str(body.get("text", "")).strip()[:1200]
-                frame, at = body.get("frame"), body.get("at")
+                frame, at, prob = body.get("frame"), body.get("at"), body.get("problem")
                 if not text or (frame is not None and not (isinstance(frame, int) and 1 <= frame <= len(frames_of(c, self.work)))) \
-                        or (at is not None and not (isinstance(at, (int, float)) and at >= 0)):
-                    return 400, "a note needs words, and a photo number or a time that exists"
+                        or (at is not None and not (isinstance(at, (int, float)) and at >= 0)) \
+                        or (prob is not None and not (isinstance(prob, int) and 0 <= prob < len(c.get("problems", [])))):
+                    return 400, "a note needs words, and a photo number, a time or a problem that exists"
                 ver = len(c["versions"]) - 1 if (at is not None or what == "told") else None
-                notes = [n for n in c.get("notes", []) if not (what == "told" and n.get("general") and n.get("version") == ver)]
-                notes.append(dict(text=text, frame=frame, at=at, version=ver, general=frame is None and at is None, t=time.time()))
+                notes = [n for n in c.get("notes", []) if not (what == "told" and n.get("general") and n.get("version") == ver)
+                         and not (prob is not None and n.get("problem") == prob)]
+                notes.append(dict(text=text, frame=frame, at=at, version=ver, problem=prob,
+                                  general=frame is None and at is None and prob is None, t=time.time()))
                 c["notes"] = notes[-40:]
-                c.pop("pending", None)
+                if what == "note":
+                    (c.get("asking") or {}).pop(f"why:{prob}" if prob is not None else "suggest", None)
+                if frame is not None and frame - 1 in (c.get("marks") or []):      # answered: its mark has done its work
+                    c["marks"] = [k for k in c["marks"] if k != frame - 1]
             elif what == "suggest":
                 key, value, why = body.get("key"), body.get("value"), str(body.get("why", "")).strip()[:300]
                 probe = dict(c, chosen=dict(c["chosen"]), by=dict(c["by"]))
-                if st not in ("offered", "checked") or not isinstance(key, str) or not set_one(probe, key, value, "chat") or not why:
+                # after a version too, for the next one: refused there, Claude asked in the chat instead (TRIALS.md, 2026-12-11)
+                if st not in ("offered", "checked", "done", "stopped", "skipped") or not isinstance(key, str) \
+                        or not set_one(probe, key, value, "chat") or not why:
                     return 400, "a suggestion is a choice this clip offers, with why"
                 c.setdefault("suggest", {})[key] = dict(value=value, why=why)
-                c.pop("pending", None)
+                (c.get("asking") or {}).pop("suggest", None)
             elif what == "ask":
                 if self.listening() == "away":
                     return 409, "Claude is not listening: the conversation is closed or waiting"
                 ask = body.get("what")
-                frames = frames_of(c, self.work)
-                if ask == "frame" and isinstance(body.get("frame"), int) and 0 <= body["frame"] < len(frames):
-                    k = body["frame"]
-                    seq = sorted((self.work / cid / "check" / "seq").glob("*.jpg"))[k]
-                    text = (f"Clip {cid}: the user asks you to look at {'photo' if c['offer']['kind'] == 'burst' else 'the moment'} "
-                            f"{k + 1} ({frames[k].get('name') or frames[k]['label']}): bench.py look {self.work / cid} --photos {k + 1} "
-                            f"(the whole photo: {seq.resolve()}). "
-                            f"Answer on the page: bench.py note {self.work / cid} --frame {k + 1} \"...\" (and bench.py suggest, "
-                            "if a setting would help). One line in the chat.")
-                elif ask == "moment" and c["versions"] and isinstance(body.get("at"), (int, float)):
-                    v, t = c["versions"][-1 if body.get("version") is None else int(body["version"])], float(body["at"])
-                    text = (f"Clip {cid}: the user asks you to look at its clip at {t:.2f} s ({Path(v['out']).name}). Open that frame "
-                            f"(fs.py look ... --at {t:.2f} --width 1920 -o {self.work / cid}/at_{t:.2f}.png) and answer on the page: "
-                            f"bench.py note {self.work / cid} --at {t:.2f} \"...\". One line in the chat.")
-                elif ask == "why" and isinstance(body.get("problem"), int) and 0 <= body["problem"] < len(c["problems"]):
-                    p = c["problems"][body["problem"]]
-                    text = (f"Clip {cid}: the user asks why: \"{problem_text(p, self.lang, c['offer'])}\". Answer on the page, plainly, "
-                            f"with what each choice costs: bench.py note {self.work / cid} \"...\". One line in the chat.")
+                if ask == "why" and isinstance(body.get("problem"), int) and 0 <= body["problem"] < len(c["problems"]):
+                    p, i = c["problems"][body["problem"]], body["problem"]
+                    text = (f"Clip {cid}: the user asks why: \"{problem_text(p, self.lang, c['offer'])}\". Answer on the page, under "
+                            f"that problem, plainly, with what each choice costs: bench.py note {self.work / cid} --problem {i} \"...\". "
+                            "One line in the chat.")
                 elif ask == "suggest":
                     text = (f"Clip {cid}: the user asks for your suggestions. Look at the preview and the settings; for each change "
                             f"worth making, bench.py suggest {self.work / cid} KEY=VALUE \"why, from what you saw\" (at most 3). "
                             f"None worth making: bench.py note {self.work / cid} \"...\" saying so. One line in the chat.")
                 else:
                     return 400, "not something the page asks Claude"
-                c["pending"] = dict(what=ask, t=time.time())
+                c.setdefault("asking", {})["suggest" if ask == "suggest" else f"why:{body['problem']}"] = time.time()
                 now = {"making": "being made now (pressed on the page)", "queued": "queued to be made", "done": "made",
                        "offered": "set up, not started"}.get(st, st)
                 self.event("asked", cid, text + f" The clip is {now}: say nothing that assumes otherwise.")
+            elif what == "mark":                       # the user points at photos; their words come in the chat
+                k, on = body.get("frame"), bool(body.get("on"))
+                if not (isinstance(k, int) and 0 <= k < len(frames_of(c, self.work))):
+                    return 400, "a mark is on one of the photos or moments"
+                marks = set(c.get("marks") or [])
+                marks.add(k) if on else marks.discard(k)
+                c["marks"] = sorted(marks)
+            elif what == "unmark":
+                c["marks"] = []
+            elif what == "unpoint":                    # back to where the bird was found
+                if st != "offered" or not (c.get("point") or c["offer"].get("point")):
+                    return 400, "no bird picked to undo"
+                c["point"] = None
+                c["status"], c["recheck"] = "rechecking", "unpoint"
+                threading.Thread(target=self.recheck, args=(cid,), daemon=True).start()
             elif what == "point":
                 fr, o = frames_of(c, self.work), c["offer"]
                 k, x, y = body.get("frame"), body.get("x"), body.get("y")
@@ -864,7 +914,7 @@ class Bench:
                     return 400, "a point is a place in one of the photos or moments"
                 at = (o.get("times") or [0] * len(fr))[k] if o["kind"] == "video" else (o.get("names") or [""] * len(fr))[k]
                 c["point"] = dict(x=round(x / SW, 4), y=round(y / SH, 4), at=at, k=k)
-                c["status"] = "rechecking"
+                c["status"], c["recheck"] = "rechecking", "point"
                 threading.Thread(target=self.recheck, args=(cid,), daemon=True).start()
             else:
                 return 404, "no such action"
@@ -926,16 +976,22 @@ class Bench:
                 self.save(cid)
 
     def recheck(self, cid: str) -> None:
-        """The check again, from the point the user clicked on the bird, so its problems (the room to hold
-        it steady) are measured there; the user's choices stay."""
+        """The check again, for the shape chosen and from the point the user clicked on the bird, so its
+        problems (the room to hold it steady, wings wider than the frame) are measured for what will be
+        made: the osprey of the fresh-account test was checked at 4:3 and set at 9:16, and its frame was
+        narrower than its wings with nothing said (TRIALS.md, 2026-12-11). The user's choices stay."""
         with self.lock:
             c = self.clips.get(cid)
             if c is None or c["status"] != "rechecking":
                 return
-            p, o, ch = c["point"], c["offer"], c["chosen"]
+            o, ch = c["offer"], c["chosen"]
+            p = c["point"] if "point" in c else o.get("point")     # None: the pick undone
             cmd = ["sh", str(BC / "run.sh"), "make.py", o["source"], "--check", "--work", str(self.work / cid), "--no-page",
-                   "--lang", self.lang, "--point", f"{p['x']:.4f},{p['y']:.4f}",
-                   "--point-at", f"{p['at']:g}" if o["kind"] == "video" else str(p["at"]), "--shape", ch.get("shape", "4:3")]
+                   "--lang", self.lang, "--shape", ch.get("shape", "4:3")]
+            if p:
+                cmd += ["--point", f"{p['x']:.4f},{p['y']:.4f}", "--point-at", f"{p['at']:g}" if o["kind"] == "video" else str(p["at"])]
+            elif c.get("bird0"):                        # where Claude put the bird, kept when the shape changes or a pick is undone
+                cmd += ["--bird", c["bird0"]]
             cmd += {True: ["--flying"], False: ["--perched"]}.get(o.get("flying"), [])   # as first checked: a video neither
             if o["kind"] == "burst":
                 cmd += ["--first", o["first"], "--last", o["last"]]
@@ -953,11 +1009,12 @@ class Bench:
                 c["status"] = "offered"
                 self.save(cid)
                 self.scan()
-                self.event("note", cid, f"Clip {cid}: the user clicked on the bird on the page ({p['x']:.2f},{p['y']:.2f} of "
-                           f"{'the moment at ' + format(p['at'], 'g') + ' s' if o['kind'] == 'video' else 'photo ' + str(p['k'] + 1)}),"
-                           " and it was checked again from there. Nothing to do unless they ask.")
+                if c.get("recheck") == "point":
+                    self.event("note", cid, f"Clip {cid}: the user clicked on the bird on the page ({p['x']:.2f},{p['y']:.2f} of "
+                               f"{'the moment at ' + format(p['at'], 'g') + ' s' if o['kind'] == 'video' else 'photo ' + str(p['k'] + 1)}),"
+                               " and it was checked again from there. Nothing to do unless they ask.")
             else:                                       # the page says so in plain words; the log keeps why
-                c["status"], c["error"] = "offered", "point"
+                c["status"], c["error"] = "offered", c.get("recheck", "point")
                 (self.work / cid / "recheck.log").write_text(r.stdout + r.stderr)
                 self.save(cid)
 
@@ -1100,8 +1157,7 @@ UI = {
         away_t="The AI can't hear this page: it is most likely waiting for you to allow something in the chat, or the chat is closed.",
         say_hint="Anything else: tell the AI in the chat.", start_here="Set as start", end_here="Set as end", all_frames="Select all",
         point="Pick the bird", pointing="Click on the bird in the photo (Esc: cancel)", clicked="You picked here",
-        ask_frame="Ask AI about this", ask_moment="Ask AI about this moment", ask_why="Why?",
-        ask_suggest="Ask AI for suggestions", asked_wait="Asked the AI; the answer comes here.", suggested="AI suggests",
+        ask_why="Why?", ask_suggest="Ask AI for suggestions", suggested="AI suggests",
         take="Take it", dismiss="No", by_suggest="AI's suggestion", notes_title="AI's notes", stop="Stop",
         unchecked="unchecked", unchecked_note="This version is a one-off, not checked: please look closely.",
         unseen="The AI hasn't looked at this version: the automatic checks all ran, but the AI didn't look it over afterwards.",
@@ -1112,6 +1168,13 @@ UI = {
         st_check="Check", st_set="Set up", st_make="Make", st_done="Clip", st_stopped="Stopped", st_skipped="Skipped",
         now="Now: ", now_check="checking, about a minute", now_review="checked; the AI is looking at the preview",
         now_recheck="checking again from where you picked, a few seconds", now_point="pick the bird in the photo first",
+        now_recheck_shape="checking again for the new shape, a few seconds",
+        now_recheck_auto="checking again from where the bird was found, a few seconds",
+        mark="Mark", marked_n="{n} marked", clear_marks="Clear marks", colon=": ",
+        mark_hint="After marking, tell the AI in the chat what to do with them",
+        pick_prompt="Click on the bird", undo_pick="Undo pick", older_notes="{n} earlier", fewer_notes="Show less", answering="The AI is answering…",
+        answer="AI's answer", not_in_clip="This photo is not in this version",
+        now_recheck_shape_failed="checking again for the new shape didn't work: choose the shape again",
         now_wait_ai="waiting for the AI's answer", now_measure="measuring how the camera moved, a few seconds",
         now_skip="by default this one isn't made: press “Skip” below, or choose “Make anyway” on the right",
         now_skip_shake="the shake can't be taken out, so by default it isn't made: “Skip” below, or “Make as shot” on the right, or another camera framing",
@@ -1137,7 +1200,7 @@ UI = {
         why_held="AI 补坏了，换成了旁边的原帧", why_repeat="漏拍的帧选了保持原样，用上一帧顶上",
         gap="漏拍 {n} 帧", out="去掉", cut="超出边缘", notfound="没找到鸟",
         gone="这个页面已经停了。在对话里把下一组照片或视频发给 AI，它会再开一个。",
-        made_with="设置", none_found="提前检查过了，没发现问题。", last="你上次的选择",
+        made_with="设置", none_found="已提前检查，未发现问题。", last="你上次的选择",
         chat="对话里改的", photo="第 {n} 张", clip="第 {n} 条", source="照片", result="成片", queued_after="等第 {n} 条",
         facts_b="{n} 张 · 每秒 {fps} 张 · {shot}", facts_v="{s} 秒 · 每秒 {fps} 帧 · {shot}",
         listening="AI 在线", busy="AI 在忙", away="AI 离线 · 去对话里看看",
@@ -1145,8 +1208,7 @@ UI = {
         away_t="AI 听不到网页了：多半是在对话里等你点确认，或者对话已经关了。",
         say_hint="想要别的：在对话里跟 AI 说。", start_here="设为起点", end_here="设为终点", all_frames="全选",
         point="点选鸟的位置", pointing="在大图上点选鸟（Esc 取消）", clicked="你点选的位置",
-        ask_frame="问 AI 这一张", ask_moment="问 AI 这一刻", ask_why="为什么？",
-        ask_suggest="请 AI 建议设置", asked_wait="已经问了 AI，回答会出现在这里。", suggested="AI 建议",
+        ask_why="为什么？", ask_suggest="请 AI 建议设置", suggested="AI 建议",
         take="采用", dismiss="不用", by_suggest="AI 建议的", notes_title="AI 的批注", stop="停止",
         unchecked="未检查", unchecked_note="这一版是临时做的，没有经过检查，请你仔细看。",
         unseen="AI 没看过这一版：自动检查都做了，但 AI 没有再看一眼。", seeing="AI 正在看这一版……",
@@ -1156,6 +1218,13 @@ UI = {
         st_check="检查", st_set="选设置", st_make="制作", st_done="成片", st_stopped="已停止", st_skipped="已跳过",
         now="现在：", now_check="检查中，大约 1 分钟", now_review="检查好了，AI 在看预览图",
         now_recheck="从你点选的位置重新检查，十几秒", now_point="先在大图上点选鸟",
+        now_recheck_shape="正在按新的画幅重新检查，约十几秒",
+        now_recheck_auto="正在按自动识别的位置重新检查，约十几秒",
+        mark="标记", marked_n="已标记 {n} 张", clear_marks="清除标记", colon="：",
+        mark_hint="标记后，可在对话中说明需要如何处理",
+        pick_prompt="点击照片中的鸟", undo_pick="撤销点选", older_notes="之前的 {n} 条", fewer_notes="收起", answering="AI 正在回答…",
+        answer="AI 的回答", not_in_clip="这张照片不在此版成片中",
+        now_recheck_shape_failed="按新的画幅检查未成功：请重新选择画幅",
         now_wait_ai="等 AI 回答", now_measure="正在量镜头是怎么动的，十几秒",
         now_skip="这组默认不制作：按右下角「跳过」；要制作，在右边选「仍然制作」",
         now_skip_shake="去不了手抖，默认不制作：按右下角「跳过」；要制作，在右边选「按原片制作」，或者换一种镜头",
@@ -1179,7 +1248,8 @@ SHORT = {
         source=("Source", {"raw": "RAW", "jpeg": "In-camera JPEG"}),
         denoise=("Noise reduction", {"raw-lighter": "Low", "raw": "Standard", "raw-stronger": "High"}),
         dark=("Dark bird brightening", {"off": "Off", "softer": "Low", "on": "Standard"}),
-        saturation=("Saturation", {"off": "Off", "on": "+15 %"}), contrast=("Contrast", {"off": "Off", "auto": "Auto"}),
+        saturation=("Saturation", {"off": "Off", "low": "Low", "on": "Standard", "high": "High"}),
+        contrast=("Contrast", {"off": "Off", "low": "Low", "auto": "Standard", "high": "High"}),
         fill=("Skipped frames", {"ai": "AI fill", "as-shot": "As they are"}),
         smooth=("Frame rate", {"ai": "30 fps by AI", "as-shot": "As shot"}),
         slow=("Slow motion", {"off": "Off", "2": "2x"}), judge=("AI frame check", {"on": "On", "off": "Off"}),
@@ -1191,7 +1261,8 @@ SHORT = {
         source=("图像来源", {"raw": "RAW", "jpeg": "机内 JPEG"}),
         denoise=("降噪", {"raw-lighter": "弱", "raw": "标准", "raw-stronger": "强"}),
         dark=("深色的鸟提亮", {"off": "关", "softer": "弱", "on": "标准"}),
-        saturation=("饱和度", {"off": "关", "on": "+15%"}), contrast=("对比度", {"off": "关", "auto": "自动"}),
+        saturation=("饱和度", {"off": "关", "low": "低", "on": "标准", "high": "高"}),
+        contrast=("对比度", {"off": "关", "low": "低", "auto": "标准", "high": "高"}),
         fill=("漏拍的帧", {"ai": "AI 补帧", "as-shot": "保持原样"}),
         smooth=("帧率", {"ai": "AI 补到 30 帧/秒", "as-shot": "保持原帧率"}),
         slow=("慢动作", {"off": "关", "2": "2 倍"}), judge=("补帧检查", {"on": "开", "off": "关"}),
@@ -1309,7 +1380,7 @@ def control(key: str, c: dict, lang: str, locked: bool, title_key: str | None = 
     if sug and key == "picture":                     # on the row it changes: the source for JPEGs, else the noise reduction
         here = "source" if sug["value"] == "jpeg" or c["chosen"].get("picture") == "jpeg" else "denoise"
         sug = sug if here == title_key else None
-    if sug and not locked:
+    if sug and (not locked or c["status"] in ("done", "stopped", "skipped")):     # after a clip: for the next version
         sk = ("source" if sug["value"] in ("jpeg", "raw") and title_key == "source" else "denoise") if key == "picture" else key
         lab = SHORT[lang][sk][1].get(str(sug["value"]), str(sug["value"]))
         row["suggest"] = dict(label=lab, why=sug["why"], key=key, value=sug["value"])
@@ -1362,6 +1433,25 @@ def issue_view(p: dict, i: int, c: dict, lang: str) -> dict:
                 index=i, suggest=sug)
 
 
+def times_in(o: dict, chosen: dict, frames: list[dict], kinds: list[str], fps: float) -> list:
+    """Where each photo (or moment) the page shows is in a version, in seconds; None where it is not in it.
+    A burst's photos in that version are its real frames, in order; a video's moments move by its start
+    and its slow motion."""
+    if o["kind"] == "burst":
+        names = o.get("names") or []
+        a = names.index(chosen.get("first") or o.get("first")) if (chosen.get("first") or o.get("first")) in names else 0
+        b = names.index(chosen.get("last") or o.get("last")) if (chosen.get("last") or o.get("last")) in names else len(names) - 1
+        real = [i for i, k in enumerate(kinds) if k == "real"]
+        out = [None] * len(frames)
+        for j, k in enumerate(range(a, min(b, len(frames) - 1) + 1)):
+            out[k] = round(real[j] / (fps or 30), 3) if j < len(real) else None
+        return out
+    t0 = float(chosen.get("from", o.get("t0")) or 0)
+    t1 = float(chosen.get("to", o.get("t1")) or o.get("seconds") or 0)
+    slow = 2 if chosen.get("slow") == "2" else 1
+    return [round((f["t"] - t0) * slow, 3) if t0 <= f["t"] <= t1 else None for f in frames]
+
+
 def stage_of(c: dict, v: dict, lang: str, making: str | None, queued: list[str], pan) -> tuple[int, str, str, bool]:
     """Where the clip is of its four steps (check, set up, make, the clip), the word the list shows for it,
     and what to do now, in a line; whether it went wrong."""
@@ -1370,7 +1460,7 @@ def stage_of(c: dict, v: dict, lang: str, making: str | None, queued: list[str],
     if st == "checked":
         return 0, S[0], U["now_review"], False
     if st == "rechecking":
-        return 0, S[0], U["now_recheck"], False
+        return 0, S[0], U[{"shape": "now_recheck_shape", "unpoint": "now_recheck_auto"}.get(c.get("recheck"), "now_recheck")], False
     if st == "asked":
         return 1, S[1], U["now_wait_ai"], False
     if st == "queued":
@@ -1389,12 +1479,12 @@ def stage_of(c: dict, v: dict, lang: str, making: str | None, queued: list[str],
         return 1, U["st_skipped"], U["now_skipped"], False
     if any(p.get("blocks") and p["kind"] == "no_bird" and relevant(p, c) for p in c.get("problems", [])):
         return 1, S[1], U["now_point"], False
-    if c.get("pending") and time.time() - c["pending"].get("t", 0) < 900:
+    if any(time.time() - t < 900 for t in (c.get("asking") or {}).values()):
         return 1, S[1], U["now_wait_ai"], False
     if pan is None:
         return 1, S[1], U["now_measure"], False
-    if c.get("error") == "point":
-        return 1, S[1], U["now_recheck_failed"], True
+    if c.get("error") in ("point", "shape"):
+        return 1, S[1], U["now_recheck_failed" if c["error"] == "point" else "now_recheck_shape_failed"], True
     if pan is False and ch.get("shake", "skip") == "skip" and not (ch.get("ask_first") == "skip" or ch.get("skip")):
         return 1, S[1], U["now_skip_shake"], False
     if ch.get("ask_first") == "skip" or ch.get("skip") or (pan is False and ch.get("shake", "skip") == "skip"):
@@ -1413,6 +1503,9 @@ def clip_view(c: dict, lang: str, making: str | None, queued: list[str], work: P
                     U["facts_v"].format(s=f'{o["seconds"]:.1f}', fps=f'{o["fps"]:.3g}', shot=o.get("shot") or "")).rstrip(" ·"),
              size=o["size"], fps=o["fps"], frames=frames, nframes=len(frames), seconds=o.get("seconds"),
              point=dict(o["point"]) if o.get("point") else None)
+    if st == "rechecking" and "point" in c:             # the pick shows at once, not after the check again
+        v["point"] = dict(c["point"]) if c["point"] else None
+    v["rechecking"] = c.get("recheck") if st == "rechecking" else None
     ch = c.get("chosen") or {}
     pan = bench.pan_of(c) if bench and ch and st in ("offered", "skipped") else True
     try:
@@ -1444,18 +1537,21 @@ def clip_view(c: dict, lang: str, making: str | None, queued: list[str], work: P
             pass
         v["versions"].append(dict(k=k, name=Path(ver["out"]).name, url=f"/file/{cid}/clip/{k}", poster=f"/file/{cid}/poster/{k}",
                                   made_with=made_with(ver["chosen"], c, lang), kinds=kinds, fps=kfps,
+                                  at=times_in(o, ver.get("chosen") or {}, frames, kinds, kfps),
                                   unchecked=bool(ver.get("unchecked")), how=ver.get("how", ""),
                                   seen=bool(ver.get("unchecked")) or any(n.get("general") and n.get("version") == k for n in notes)))
     mid = len(frames) // 2
     v["thumb"] = v["versions"][-1]["poster"] if v["versions"] else (f"/file/{cid}/frame/{mid}/t" if frames else None)
     v["notes"] = [dict(text=n["text"], frame=n.get("frame"), at=n.get("at"), version=n.get("version"), general=n.get("general"),
+                       problem=n.get("problem"),
                        where=(U["photo"].format(n=n["frame"]) if o["kind"] == "burst" else frames[n["frame"] - 1]["label"]) if n.get("frame")
                        else U["at_time"].format(t=f'{n["at"]:g}') if n.get("at") is not None else "")
                   for n in notes if not n.get("frame") or n["frame"] <= len(frames)]
-    pend = c.get("pending")
-    v["pending"] = bool(pend and time.time() - pend.get("t", 0) < 900)
+    v["asking"] = sorted(k for k, t in (c.get("asking") or {}).items() if time.time() - t < 900)
+    v["marks"] = [k for k in c.get("marks") or [] if k < len(frames)]
     v["can_trim"] = st == "offered"
     v["can_point"] = st == "offered" and bool(frames)
+    v["can_unpoint"] = st == "offered" and bool(o.get("point"))
     if st == "making":
         try:
             pj = json.loads((work / cid / "progress.json").read_text())
@@ -1633,8 +1729,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
             assert isinstance(body, dict)
         except (ValueError, AssertionError):
             return self.send(400, "bad json")
-        m = re.fullmatch(r"/clip/([A-Za-z0-9_-]{1,40})/(set|start|skip|again|finder|told|note|suggest|dismiss|bird|cancel|ask|point)",
-                         self.path)
+        m = re.fullmatch(r"/clip/([A-Za-z0-9_-]{1,40})/(set|start|skip|again|finder|told|note|suggest|dismiss|bird|cancel|ask|point|"
+                         r"mark|unmark|unpoint)", self.path)
+        if self.path == "/lang" and body.get("lang") in UI:           # the page's own switch: this page only
+            self.bench.set_lang(body["lang"])
+            return self.send(200, body["lang"])
         if self.path == "/stop" and self.headers.get("X-Bird2Clip-Token"):
             self.send(200, "stopping")
             return threading.Thread(target=stop_server, args=(self.bench,), daemon=True).start()
@@ -1711,6 +1810,7 @@ def stop_server(b: Bench) -> None:
     if making:
         b.proc.terminate()
     time.sleep(0.2)
+    (b.work / "bench-lang").write_text(b.lang)          # a page opened again later, by `open`, comes in the same language
     (b.work / "bench.json").unlink(missing_ok=True)
     if not making:                                     # a step still ending could write as they go
         print(f"tidied: {', '.join(tidy(b.work)) or 'nothing'}", flush=True)
@@ -1779,6 +1879,18 @@ def call(work: Path, method: str, path: str, body: dict | None = None) -> tuple[
         return e.code, e.read().decode()
     except OSError as e:
         return 0, str(e)
+
+
+def waiting(work: Path) -> bool:
+    """Whether a bench.py wait of another process is running for this session."""
+    try:
+        other = int((work / "bench-wait.pid").read_text())
+        if other == os.getpid():
+            return False
+        os.kill(other, 0)
+        return True
+    except (OSError, ValueError):
+        return False
 
 
 def ensure(work: Path, lang: str = "en", show: bool = True) -> dict:
@@ -2001,6 +2113,7 @@ def main() -> None:
     where = p.add_mutually_exclusive_group()
     where.add_argument("--frame", type=int, help="the photo (or moment) it is about, numbered from 1 as the page does")
     where.add_argument("--at", type=float, help="the time in the clip, seconds")
+    where.add_argument("--problem", type=int, help="the problem the user asked why about, as the question names it")
     p = sub.add_parser("look", help="the bird large in the photos asked for, numbered as the page numbers them, named")
     p.add_argument("clip")
     p.add_argument("--photos", default="", help='"17-30", "25" or "5,9,12" (default: all, at most 40)')
@@ -2013,6 +2126,9 @@ def main() -> None:
     p.add_argument("--told", nargs=2, metavar=("CLIP", "TEXT"), help="first, your words on that clip's card")
     p = sub.add_parser("stop")
     p.add_argument("work")
+    p = sub.add_parser("marks", help="the photos the user marked on the page, per clip; --clear N once you acted on clip N's")
+    p.add_argument("work")
+    p.add_argument("--clear", metavar="CLIP")
     p = sub.add_parser("open", help="open the page again")
     p.add_argument("work")
     p.add_argument("--lang", choices=["en", "zh"], default="en")
@@ -2020,11 +2136,38 @@ def main() -> None:
 
     if a.cmd == "serve":
         return serve(Path(a.work).resolve(), a.lang)
-    if a.cmd in ("wait", "stop", "status", "open"):
+    if a.cmd in ("wait", "stop", "status", "open", "marks"):
         work = Path(a.work).expanduser().resolve()
+        if a.cmd == "marks":
+            if a.clear:
+                code, msg = call(work, "POST", f"/clip/{a.clear}/unmark", {})
+                print(f"clip {a.clear}: its marks cleared on the page" if code == 200 else f"error: {msg}")
+                return
+            call(work, "GET", "/state")
+            said = False
+            for f in sorted(work.glob("*/clip.json")):
+                c = json.loads(f.read_text())
+                marks = c.get("marks") or []
+                if not marks:
+                    continue
+                frames = frames_of(c, work)
+                burst = c["offer"]["kind"] == "burst"
+                names = ", ".join(f"{k + 1}" + (f" ({frames[k].get('name')})" if burst and frames[k].get("name") else
+                                                 f" ({frames[k]['label']})" if not burst else "") for k in marks if k < len(frames))
+                print(f"Clip {c['id']}: the user marked {'photos' if burst else 'moments'} {names}; see them: "
+                      f"bench.py look {f.parent} --photos {','.join(str(k + 1) for k in marks)}. Once you acted on them: "
+                      f"bench.py marks {work} --clear {c['id']} (a note on one with --frame clears its mark)")
+                said = True
+            if not said:
+                print("No photo is marked on the page: the user means something else; ask which, in one question.")
+            return
         if a.cmd == "open":
             (work / "bench-opened").unlink(missing_ok=True)
-            i = ensure(work, (info_of(work) or {}).get("lang", a.lang))
+            try:
+                last = (work / "bench-lang").read_text().strip()
+            except OSError:
+                last = a.lang
+            i = ensure(work, (info_of(work) or {}).get("lang", last if last in UI else a.lang))
             print(f"the page is open: http://127.0.0.1:{i['port']}/")
             return
         if a.cmd == "stop":
@@ -2050,14 +2193,9 @@ def main() -> None:
         if a.told:                                      # the words first, even if another wait is running
             call(work, "POST", f"/clip/{a.told[0]}/told", dict(text=a.told[1]))
         pid = work / "bench-wait.pid"
-        try:
-            other = int(pid.read_text())
-            if other != os.getpid():
-                os.kill(other, 0)
-                print("Already waiting in another command: no need to start another.")
-                return
-        except (OSError, ValueError):
-            pass
+        if waiting(work):
+            print("Already waiting in another command: no need to start another.")
+            return
         pid.write_text(str(os.getpid()))
         try:
             for e in wait_for(work):
@@ -2077,8 +2215,10 @@ def main() -> None:
         print(f"{look(d, a.photos)} (the bird large, each photo's number as the page shows it, and its name)")
         return
     if a.cmd == "offer":
+        # the bird's name alone: a scientific name after it (as names.py printed it before) is not shown
+        bird_name = re.sub(r"\s*·\s*[A-Z][a-z]+ [a-z]+(?: [a-z]+)?$", "", a.bird_name.strip())
         claude = dict(out=str(Path(a.output).expanduser().resolve()), motion="flying" if a.flying else "perched",
-                      bird=a.bird_name, bird_en=english_of(a.bird_name), gone=[g for g in a.gone.split(",") if g],
+                      bird=bird_name, bird_en=english_of(bird_name), gone=[g for g in a.gone.split(",") if g],
                       set=parse_sets(a.set))
         if Path(claude["out"]).suffix.lower() != ".mp4":
             print("error: -o must end in .mp4")
@@ -2097,9 +2237,12 @@ def main() -> None:
         ensure(work, lang)
         code, _ = call(work, "GET", "/state")
         c = json.loads((d / "clip.json").read_text())
-        print(f"On the page: clip {cid}" + (f", {a.bird_name}" if a.bird_name else "") + ", waiting for the user's Start "
+        print(f"On the page: clip {cid}" + (f", {bird_name}" if bird_name else "") + ", waiting for the user's Start "
               "(or their answer in the chat).")
         print("\n".join(menu(c, lang, d / "burst")))
+        # a second wait returns at once, and wakes Claude for nothing (TRIALS.md, 2026-12-11)
+        print("Wait: already running in the background; don't start another." if waiting(work) else
+              f"Wait: none running; start one in the background: bench.py wait {work}")
         return
     if i is None:
         ensure(work, lang)
@@ -2129,7 +2272,8 @@ def main() -> None:
     elif a.cmd in ("told", "cancel", "suggest", "note"):
         k, _, v = getattr(a, "pair", "").partition("=")
         body = {"told": dict(text=getattr(a, "text", "")), "cancel": {}, "suggest": dict(key=k, value=v, why=getattr(a, "why", "")),
-                "note": dict(text=getattr(a, "text", ""), frame=getattr(a, "frame", None), at=getattr(a, "at", None))}[a.cmd]
+                "note": dict(text=getattr(a, "text", ""), frame=getattr(a, "frame", None), at=getattr(a, "at", None),
+                             problem=getattr(a, "problem", None))}[a.cmd]
         code, msg = call(work, "POST", f"/clip/{cid}/{a.cmd}", body)
         if code != 200:
             print(f"error: {msg}")

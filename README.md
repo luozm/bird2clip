@@ -36,6 +36,9 @@ You need an **Apple Silicon Mac** and a **paid Claude plan**.
 
 3. **Claude guides you from there.**
 
+English and Chinese: the conversation and the page use the language you write in; switch the page's language
+at its top right.
+
 ### Every setting, before anything runs
 
 Each clip opens on a page in your browser with these, beside its photos and the clip's frame drawn on
@@ -49,8 +52,8 @@ is at (check, set up, make, the clip) and what to do now.
 | Shape, resolution | 4:3 flying, 3:4 perched; 1440p | 9:16; 1080p |
 | Camera | Follow a flying bird; Tripod for a perched one | Bird centred (a tighter frame); Your pan (your own camera movement, its shake taken out; asked first where water or sky keep the shake from being measured) |
 | Dark bird brightening | standard: how much, from how dark the bird is | low; off |
-| Saturation | +15 % | off |
-| Contrast | +12 %; none if the bird is brightened (it would darken it) | off |
+| Saturation | standard | off; low; high |
+| Contrast | standard; none when the bird is brightened (it would darken it) | off; low; high |
 | Skipped frames | filled by AI, each checked; in a flight under 15 frames a second, left as shot (AI frames break) | left as shot |
 | Frame rate (a perched burst at 5 fps) | 30 fps by AI | as shot |
 | AI frame check | on: each checked, a bad one swapped for the real one beside it | off |

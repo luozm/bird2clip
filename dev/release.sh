@@ -1,7 +1,8 @@
 #!/bin/sh
 # Release: tag main, publish the release on GitHub with its notes, the install bundle, which the
-# install line fetches as "the latest release", and latest.txt (its version and title), which an
-# installed copy reads to offer the update; then republish the guide page from the tag.
+# install line fetches as "the latest release", latest.txt (its version and title), which an
+# installed copy reads to offer the update, and RIFE's binary and model, which setup fetches from the
+# latest release (scripts/install_rife.sh); then republish the guide page from the tag.
 #
 #   sh dev/release.sh v0.2.1
 #
@@ -43,9 +44,11 @@ python3 dev/changelog.py notes "$v" > "$tmp/notes.md"
 python3 dev/changelog.py latest "$v" > "$tmp/latest.txt"
 git tag -a "$v" -m "$v"
 git archive --format=tar.gz --prefix=bird2clip/ -o "$tmp/bird2clip.tar.gz" "$v"
+sh scripts/install_rife.sh --pack "$tmp/rife-ncnn-vulkan-20221029-macos-v4.6.zip" >/dev/null || { git tag -d "$v"; exit 1; }
 [ "$(tar -xzOf "$tmp/bird2clip.tar.gz" bird2clip/VERSION)" = "$v" ] || { git tag -d "$v"; echo "error: the bundle's VERSION is not $v"; exit 1; }
 [ -z "$last" ] || sh dev/upgrade.sh "$last" "$tmp/bird2clip.tar.gz" "$tmp/latest.txt" || { git tag -d "$v"; exit 1; }
 git push -q origin "$v"
-gh release create "$v" --title "Bird2Clip ${v#v}" --notes-file "$tmp/notes.md" --latest "$tmp/bird2clip.tar.gz" "$tmp/latest.txt"
+gh release create "$v" --title "Bird2Clip ${v#v}" --notes-file "$tmp/notes.md" --latest "$tmp/bird2clip.tar.gz" "$tmp/latest.txt" \
+  "$tmp/rife-ncnn-vulkan-20221029-macos-v4.6.zip"
 gh workflow run pages.yml --ref main -f tag="$v"
 echo "released $v ($sha): the install line now gets it; Releases shows it as Latest; the guide page is being republished"

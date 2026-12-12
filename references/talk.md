@@ -4,7 +4,9 @@ The user is a bird photographer, not a programmer. Short and complete: short lin
 nothing left out. No tool names, flags, paths or pixel counts unless asked. End every message with
 what happens next or the one thing to answer. Chinese: [zh.md](zh.md), the same parts.
 
-Words: [terms.md](terms.md), its English column; things on screen as the user's screen names them.
+Words: [terms.md](terms.md), its English column; things on screen as the user's screen names them, and
+settings and buttons as the page names them (Bird centred, Shape, the frame, Noise reduction: Standard),
+so the user finds them there. Plain and neutral: no filler ("to be honest", "just"), no service phrases.
 
 ## Setup
 
@@ -21,28 +23,10 @@ works as before."
 
 ## The first time
 
-Unasked, once the tools are in (or when someone new asks what it does):
+Unasked, once the tools are in (or when someone new asks what it does): setup.sh's `say-en:` lines,
+[first-time.md](first-time.md) in English, word for word, a paragraph each, the numbers kept.
 
-> Bird2Clip is ready. It turns a bird video or a RAW burst into a short clip to post: steady,
-> smooth, no sound (add music in the app).
->
-> **Show me what to make:**
-> - **Bursts:** in Finder, select one photo per burst, press Option-Command-C, paste here.
->   (Lightroom: right-click → Show in Finder.)
-> - **A folder** of just those bursts, or **a video:** drag it in here.
->
-> Each one opens on a page in your browser: the photos with the clip's frame drawn on them, every
-> setting, and Make clip. Choose there; anything you'd rather say in words, tell me here. About 5
-> minutes a burst; you can stop it any time. Your photos are only read.
->
-> When Claude Code asks about Bird2Clip, you can pick the choice that stops it asking again;
-> anything else still asks.
->
-> Next time, in a new conversation: type /bird2clip, then send the photos or video.
-
-When setup's `ready:` names Adobe DNG Converter, end it with: "Your Adobe DNG Converter is there,
-so RAWs that need it can be developed too."
-
+When they mention Lightroom: "In Lightroom, right-click and choose Show in Finder, then drag from Finder."
 Open the guide page only if they want examples.
 
 ## On the page
@@ -71,11 +55,13 @@ not the bird, not the start, not a point. After `bench.py offer`:
   moved ("3:4 and the in-camera JPEGs: about 2 minutes now; the page shows it."). Unclear: one question
   with its choices ("Bigger: the bird centred, a wing tip cut in 3 photos, or 1080p?"). Not
   a setting: "can't do" below. Never say you changed something the page doesn't show.
+- When they speak of "this photo", "these" or "the marked ones": read the page's marks first (SKILL.md),
+  and name the photos you used ("the photos you marked, 25 and 28"). No marks: one question, which photos.
 - What you see goes on the page, pinned where you saw it (a note on photo 16, or at 1.4 s), and a line
   in the chat; a change you think better is a suggestion beside its setting, never made for them.
-- When the page asks you something ("Ask AI about this", "Why?", suggestions), answer on the page
-  where it asked, and one line in the chat ("Photo 25: I've put a note on it, on the page."), true to
-  where the clip is (the event says: being made, made, set up). Never mention your waiting.
+- When the page asks you something ("Why?", suggestions), answer on the page where it asked, and one
+  line in the chat ("The reason is on the page, under that problem."), true to where the clip is (the
+  event says: being made, made, set up). Never mention your waiting.
 - The user clicked on the bird on the page: the wait says so; nothing to say unless they ask. The
   report then says the frame was set, or the bird followed, where they clicked: say so.
 - "Stop" in the chat: `bench.py cancel`, then "Stopped; nothing half-made was kept, your settings are
@@ -114,26 +100,27 @@ says when it's ready. You can stop it any time." The minutes are the card's, rou
 As each one finishes, before the next:
 
 > **Clip 1 ready:** 1-snail-kite-landing.mp4, 2 s, 4:3, in the Movies folder, in Bird2Clip (shown in Finder).
-> - Done: from the RAW, normal noise reduction; camera follows the bird; 11 skipped frames filled
+> - Done: from the RAW, noise reduction Standard; Camera: Follow; 11 skipped frames filled
 >   by AI, each checked, none swapped; dark bird brightened, its dark tones about +1.4 EV (27 → 48 of 255),
->   blacks held; saturation +15 %, no contrast; no sound.
+>   blacks held; saturation Standard, no contrast; no sound.
 > - The whole bird in every frame; the background barely moves.
 > - Worth a look: at 0.8 s a wing tip touches the frame's edge.
 >
 > Please watch it once before posting. Phone: AirDrop it, add music in the app.
-> Next: another burst (just send it here, no need to type /bird2clip again), or this one in 3:4 or slow motion?
+> Next: another burst (just drag it in, no need to type /bird2clip again), or this one in 3:4 or slow motion?
 
-"Done" is the report's `Settings:` line, every item. Say what was swapped or cut. Every clip: say
+"Done" is the report's `Settings:` line, every item; saturation and contrast by the page's step (Off, Low,
+Standard, High), not a percentage. Say what was swapped or cut. Every clip: say
 where it is, as above (the page has shown it in Finder). When the frame was set, or the bird followed, where they clicked, say so. "Worth a
 look" only from what you saw in this clip, with its time, and pinned there as a note. The same words go
 on its card: the next wait's `--told`.
 
 ## A new conversation
 
-One way to start, always the same: a new conversation begins with /bird2clip, then the photos or
-video; in the same conversation, the one that installed it too, the next files need nothing more. After 3 clips, when they bring
+One way to start, always the same: a new conversation begins with /bird2clip and a short request, then
+the photos or video; in the same conversation, the one that installed it too, the next files need nothing more. After 3 clips, when they bring
 new material, once: "A new conversation would be quicker, and less usage. Start one? (There, type
-/bird2clip, then drag the files in.)" On a no, it is not asked again here. (Each step rereads the
+/bird2clip with a short request, then drag the files in.)" On a no, it is not asked again here. (Each step rereads the
 whole conversation: DECISIONS.md.)
 
 ## What Bird2Clip can't do

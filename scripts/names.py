@@ -170,7 +170,8 @@ def main() -> None:
         r = names.look(given)
         if "bird" in r:
             sci, en, _ = names.birds[r["bird"]]
-            print(f"{show(names.birds[r['bird']], form)} · {sci}\n  in the clip's file name: {slug(en)} (always English; not a setting)")
+            print(f"{show(names.birds[r['bird']], form)}\n  scientific name: {sci} (for telling birds apart; not shown to the user)"
+                  f"\n  in the clip's file name: {slug(en)} (always English; not a setting)")
             continue
         c = r["candidates"]
         if not c:

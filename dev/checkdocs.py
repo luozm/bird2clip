@@ -31,7 +31,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ["CLAUDE.md", "SKILL.md", "README.md", "README.zh-CN.md", "dev/PRODUCT.md", "dev/DECISIONS.md",
         "dev/ROADMAP.md", "dev/TEST-MATERIAL.md", "dev/LAUNCH.md", "references/talk.md", "references/zh.md",
-        "references/chain.md", "references/lessons.md", "assets/guide/install.txt"]   # not terms.md: its words are for reuse
+        "references/chain.md", "references/lessons.md", "references/first-time.md",
+        "assets/guide/install.txt"]   # not terms.md: its words are for reuse
 WORDS, HAN = 10, 16
 KNOWN = {                                # copies older than this check, per pair of docs: only shrinks
     ("SKILL.md", "references/talk.md"): 1,
@@ -125,7 +126,7 @@ def changelog_form() -> list[str]:
     return [f"CHANGELOG.md: {p}" for p in parse(read("CHANGELOG.md"))[1]]
 
 
-USERS_READ = ["SKILL.md", "references/talk.md", "references/zh.md", "README.md", "README.zh-CN.md",
+USERS_READ = ["SKILL.md", "references/talk.md", "references/zh.md", "references/first-time.md", "README.md", "README.zh-CN.md",
               "assets/guide/index.html", "assets/guide/install.txt", "scripts/_progress.py", "scripts/bench.py", "scripts/bench.html"]
 
 

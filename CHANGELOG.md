@@ -13,14 +13,30 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 ### New
 - When the frame is off, pick the bird on the photo, in any framing: Tripod sets the frame there, Follow and Bird centred follow the bird you picked, Your pan moves the frame there. Before anything is made, the frame on every photo shows the result.
   取景框不准时，可在大图上点选鸟的位置，适用于所有镜头：三脚架将取景框定在该处，跟拍和鸟居中跟随你点选的那只鸟，保留运镜将取景框移到该处。制作前，每张照片上的取景框会同步更新。
-- On the page, set where the clip starts and ends on the row of small photos under it, change the bird's name from eBird's list, and ask the AI about any photo.
-  在网页上，可以在大图下方的一排小图中设定起点和终点，从 eBird 名录中修改鸟名，也可以就任意一张照片询问 AI。
+- On the page, set where the clip starts and ends on the row of small photos under it, and change the bird's name from eBird's list.
+  在网页上，可以在大图下方的一排小图中设定起点和终点，也可以从 eBird 名录中修改鸟名。
+- Mark photos on the page, then say in the chat what to do with them: Claude names the photos it used, and the marks clear once it has acted on them.
+  可以在网页上标记照片，再在对话中说明需要如何处理：Claude 会写明用了哪几张，处理完成后标记自动清除。
+- Saturation and contrast each have four steps: Off, Low, Standard, High.
+  饱和度和对比度各有四档：关、低、标准、高。
+- Switch the page between English and Chinese at its top right; the page starts in the language you write in.
+  网页右上角可切换中文和英文；网页默认使用你输入的语言。
 - Where Your pan can't take out the shake (over water or plain sky), the page says so before anything is made, and by default the clip isn't made.
   选择保留运镜时，如果水面或天空导致无法去除手抖，网页会在制作前说明，默认不制作。
 - When a new version is out, Claude says so at the start of a conversation, with what it brings, and updates on your yes: your settings and clips stay, and nothing of the old version is left behind.
   有新版时，Claude 会在对话开始时告诉你这一版的重点，你同意后再更新；设置和成片都保留，旧版文件不会残留。
 
 ### Fixed
+- After a shape is changed on the page, the clip is checked again for it: wings wider than a 9:16 frame are said before anything is made, no longer found in the clip.
+  在网页上换画幅后，会按新的画幅重新检查：翅膀比 9:16 画面还宽时，制作前就会说明，不再等成片出来才发现。
+- The camera chosen for one clip is no longer carried to the next, and slow motion chosen for a burst no longer to a video.
+  上一条片子选的镜头不再沿用到下一条，连拍选的慢动作也不再沿用到视频。
+- Claude's answer to "Why?" now shows on the page, under the problem; while the AI answers, the page says so where you asked.
+  “为什么？”的回答现在会显示在网页上该问题的下方；AI 回答期间，网页会在你提问的位置显示“AI 正在回答…”。
+- The AI can suggest settings after a clip is made, for the next version.
+  成片完成后，AI 也可以为下一版建议设置。
+- Right after installing, Claude tells you how to start, in the same words every time.
+  安装完成后，Claude 每次都会用同样的说明告诉你如何开始。
 - Changing settings and remaking a RAW clip no longer develops its photos again: with the same noise reduction and dark bird brightening, the photos developed for the last version are used. The progress no longer shows every photo developed from the start.
   修改设置重新制作 RAW 片子时，不再重新处理 RAW：降噪和深色的鸟提亮没变，就直接用上一版处理好的照片；进度也不会一开始就显示全部处理完。
 - Making clips no longer eats your Mac's free space: once the page is closed and nothing is being made, each clip's working frames and in-between videos are deleted. Your clips, the page's photos and the notes on what was done stay; changing settings and remaking after that develops the photos again.
@@ -37,8 +53,12 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 - Settings are named as camera menus name them: Camera Follow / Bird centred / Tripod / Your pan, each with a line saying what moves in the picture; Noise reduction Low / Standard / High; Dark bird brightening Off / Low / Standard; Source RAW / In-camera JPEG; Resolution 1440p / 1080p; Frame rate 30 fps by AI / As shot; Slow motion Off / 2x; AI frame check On / Off. Chinese messages use photographers' standard words (RAW 处理, 停栖 / 飞行) rather than colloquial ones.
 - The page calls the assistant "AI", and shows which model it is and whether it is online.
 - A page you closed opens again with the next photos; with the chat closed, a clip made on the page says the AI hasn't looked at it.
-- Slow motion chosen last time is offered again on a burst, never on a video.
 - RAW photos develop faster, on the Mac's graphics chip, the pictures unchanged; skipped frames are filled by AI faster too.
+- Picking the bird: the photo says to click on the bird, shows at once that it is checking again, and the pick can be undone.
+- In a made clip, clicking a small photo moves the clip to that moment; the switch between the photos and the clip is clearer, and the page's toggles no longer jump to another line.
+- Of the AI's notes, the newest shows and the older ones fold away; birds are named by their common name only, without the scientific one.
+- Claude writes in plain written language and names each setting as the page does; it no longer sends an empty reply while waiting for the page.
+- The guide's first step: type /bird2clip with a short request, then drag the photos or video in from Finder; it says Chinese and English both work.
 - The guide is shorter: what sets Bird2Clip apart, three steps with a picture of the page, the examples, every setting one click away.
 
 ## v0.4.1 · 2026-12-07

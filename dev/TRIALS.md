@@ -772,3 +772,40 @@ No places, names or file paths.
   old clip, 45 dB on average frame by frame and 33 dB at the lowest, frame 78, which side by side
   shows no difference: the bird's boxes moved by 0.00003 of the photo, and the frame with them. The
   second version, Bird centred, the same settings otherwise: "developed before: 51 photos", 122 s.
+
+## 2026-12 · what the fresh-account test of v0.5.0-rc9 found, fixed · Sony A7 V video, owl · Nikon Z50 II video, sanderlings · the page in Safari's engine (WebKit, headless)
+
+- The owl, checked and put on the page in Chinese. Switched to English and back: every label, the bird's
+  name as Claude gave it. Two moments marked: "已标记 2 张 · 清除标记" with the hint under the photos, the
+  Mark switch 64 px wide ticked or not (the "Show frame" switch had jumped a line in rc9); `bench.py marks`
+  listed them with how to look and to clear; a note on one cleared its mark, `--clear` the other.
+- Three notes: the newest shown, "之前的 2 条" unfolded them and "收起" folded them.
+- "为什么？" on the first problem: "AI 正在回答…" under it at once; Claude's wait returned the question
+  with `note --problem 0`; the answer showed under the problem as "AI 的回答". In rc9 it was stored and
+  never shown: the page drew only notes on a photo or a moment.
+- Pick the bird: the photo dimmed, "点击照片中的鸟" on it; on the click the circle at once and "从你点选的
+  位置重新检查，十几秒" on the photo, checked again in about 20 s; "撤销点选" took it back the same way.
+- The shape changed on the page, 3:4 to 4:3: "正在按新的画幅重新检查", then the problems of 4:3 (none; at
+  3:4 the 1440p frame had slipped for 1.8-5.2 s).
+- Found on the way, fixed, and in the self-test (53, 72, 73) or tried again here: undoing a pick kept it, as a
+  video's pick is stored as the bird's point and was passed on as Claude's; a new check dropped the marks;
+  a suggestion made after a clip was taken by the server but not drawn; a page opened again with `bench.py
+  open` after its server had stopped came in English; the suggestion's colon was English in Chinese. In the
+  self-test, a check asked for at 4:3 in the offer had run again without Claude's point for the bird, so
+  the page waited for a click: the self-test hung there.
+- Made, Tripod, 4:3, 1440p, 12 s: stopped 20 s in, nothing in the output folder, no step running, "已停止";
+  started again, 188 s, Lock PASS (largest jump 4.0 px). The page showed 照片 / 成片 as a switch; a small
+  photo clicked in the clip moved the clip to its moment (3.75 s, 0.75 s), the clip still shown.
+- The sanderlings, Your pan by default: after about 20 s of measuring, "去不了手抖" first and alone, 跳过
+  (default) / 按原片制作 (rc9's step 8, not reached there).
+- The page closed: the server said so (closed: true), which is what has the next check open it again (rc9's
+  step 9; the browser itself not opened here).
+- Saturation and contrast, the four steps, on 1.5 s of each video graded as make.py grades it (dark bird off,
+  so contrast applies). The owl: mean saturation 47 / 57 / 63 / 70 (Off, Low, Standard, High), luma spread
+  33.0 / 35.1 / 37.0 / 39.5, under 5 of 255 0.00 / 0.02 / 0.09 / 0.30 % of pixels; side by side High reads
+  warmer and deeper with no shadow crushed, Low halfway to Standard. The sanderlings, grey sand and sea: the
+  steps change the contrast (spread 17.3 to 20.7) more than the colour.
+- Install. RIFE as Bird2Clip's own zip: 18 MB (the program, the model, the licence), packed from the installed
+  copy after its SHA-256 check, installed from it into an empty folder and run. curl's own retry, on a
+  connection cut halfway, asked again from byte 0; setup.sh now asks again from where it stopped (self-test
+  76). The first-time message: 6 lines in each language, 7 with the converter, word for word (self-test 75).

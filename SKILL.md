@@ -18,34 +18,32 @@ Source folders are the photo library: read from them, write only to `WORK` and `
 
 ## Setup (Apple Silicon Mac)
 
-`sh BC/setup.sh` checks and prints its plan, one line each; only its `ask:` is for the user: say it in their
-words, nothing added, and run its `next:` on their yes. `stop:` means this Mac can't run Bird2Clip. Right
-after the skill is installed, and when the tools are in, go straight on to the first-time message: the user
-never asks "what now?". To remove Bird2Clip: `--uninstall`, the same way. In each conversation, before its
-first check: `--update`, the same way (talk.md, Updates), its `not now:` on a no; after `--update --yes`,
-load this skill again (it changed) before going on.
+`sh BC/setup.sh`, right after the skill is installed, checks and prints its plan, one line each; only its `ask:`
+is for the user: say it in their words, nothing added, and run its `next:` on their yes. `stop:` means this Mac
+can't run Bird2Clip. When the tools are in, its `say-` lines in the user's language are the first-time message:
+say them word for word, unasked. To remove Bird2Clip: `--uninstall`, the same way. In each conversation, before
+its first check: `--update`, the same way (talk.md, Updates), its `not now:` on a no; after `--update --yes`, load
+this skill again (it changed) before going on.
 
 ## 1. Say what it can do
 
-Talk as [references/talk.md](references/talk.md) says (Chinese: [references/zh.md](references/zh.md)),
-in the user's language and [terms.md](references/terms.md)'s words: no tool names; Finder（访达）. Every reply ends with what happens next or the
-one thing to answer. Someone new: its "first time" message, which shows how to give you photos.
-Before any work, say what this skill can do with what they gave. Every choice is made on the page
-(section 2), each setting with its default; what the request already answers, set it there, don't ask again;
-nothing is confirmed in the chat. Shape per clip: **4:3** for wide action (flight, a landing, spread wings),
+Talk as [references/talk.md](references/talk.md) says (Chinese: [references/zh.md](references/zh.md)), in the
+user's language and [terms.md](references/terms.md)'s words: no tool names; Finder（访达）. Every reply ends with
+what happens next or the one thing to answer. Someone new: [first-time.md](references/first-time.md). Before any
+work, say what this skill can do with what they gave. Every choice is made on the page (section 2), each setting
+with its default; what the request already answers, set it there, don't ask again; nothing is confirmed in the chat. Shape per clip: **4:3** for wide action (flight, a landing, spread wings),
 **3:4** for an upright perched bird. Something it can't do: talk.md's "can't do".
 
-- **A video**: hold a perched bird tripod-still, or follow a flying bird with a smooth virtual
-  camera that keeps the whole bird in frame, or its body centred when the check offers it (follow on video is tested on burst frames only:
-  say so); trim to a span; shape **4:3**, **3:4** or **9:16**, 1080 or **1440** on the short side
-  when the crop holds that many real pixels; **2x slow motion** (RIFE: real frames kept,
-  in-betweens made); gentle colour lift; **a dark bird opened up**; sound **muted** (default) or kept.
-- **Bursts** (a folder of Sony, Canon or Nikon RAWs: `.ARW`, `.CR3`, `.NEF`): a list of the folder's
-  bursts with time, frames, frame rate, missed frames, flying or perched, species; each chosen burst
-  as **its own clip**, perched ones held still and smoothed to 30 fps with RIFE, flight ones followed
-  (a real take-off is untested: say so), frames the camera missed remade with RIFE; **developed from
-  the RAW** (default: AI denoise, a dark bird opened up) or the camera's own JPEG (quick); 2x slow
-  motion; shape, size, colour lift.
+- **A video**: hold a perched bird tripod-still, or follow a flying bird with a smooth virtual camera that keeps
+  the whole bird in frame, or its body centred when the check offers it (follow on video is tested on burst frames
+  only: say so); trim to a span; shape **4:3**, **3:4** or **9:16**, 1080 or **1440** on the short side when the
+  crop holds that many real pixels; **2x slow motion** (RIFE: real frames kept, in-betweens made); gentle colour
+  lift; **a dark bird opened up**; sound **muted** (default) or kept.
+- **Bursts** (a folder of Sony, Canon or Nikon RAWs: `.ARW`, `.CR3`, `.NEF`): a list of the folder's bursts with
+  time, frames, frame rate, missed frames, flying or perched, species; each chosen burst as **its own clip**,
+  perched ones held still and smoothed to 30 fps with RIFE, flight ones followed (a real take-off is untested: say
+  so), frames the camera missed remade with RIFE; **developed from the RAW** (default: AI denoise, a dark bird
+  opened up) or the camera's own JPEG (quick); 2x slow motion; shape, size, colour lift.
 - **Not offered**: joining bursts into one clip (seconds apart, so a cut jumps: the user arranges clips in RedNote); filling pauses over about 0.1 s in flight.
 
 Name the species as `sh BC/run.sh names.py "English / Latin"` prints it (eBird's, never your own
@@ -55,37 +53,37 @@ translation; `--lang zh` if the user writes Chinese); the page shows it, and the
 
 The light way: one photo from each burst they want, a folder holding only those bursts, or a video.
 
-1. **Bursts:** `sh BC/run.sh bursts.py list FOLDER --sheet WORK/bursts` (photos: `--with` their names,
-   per folder; it makes the folder), one look at its sheet (two crops of the bird per burst):
-   species, and flying, perched or mixed. A `develop:` line (the check's `Picture:`): those RAWs as camera
-   JPEGs, the converter offered (talk.md). Canon RAWs: camera JPEGs (developing them is untested).
+1. **Bursts:** `sh BC/run.sh bursts.py list FOLDER --sheet WORK/bursts` (photos: `--with` their names, per folder;
+   it makes the folder), one look at its sheet (two crops of the bird per burst): species, and flying, perched or
+   mixed. A `develop:` line (the check's `Picture:`): those RAWs as camera JPEGs, the converter offered (talk.md).
+   Canon RAWs: camera JPEGs (developing them is untested).
 2. **Check first**, each clip: `sh BC/run.sh make.py SRC --check --work WORK/<n>` (SRC: the photo given, standing for
    its burst, the folder, or the video; a burst `--flying` or `--perched` from your look, a video neither; Chinese
-   `--lang zh`). It opens the page, one per conversation (again if the user closed it); an `error:` that it can't:
+   `--lang zh`). It opens the page, one per conversation (closed since: `bench.py open WORK`); an `error:` that it can't:
    talk.md's "on the page", no way round it. Look at its sheet once: the bird they meant? Where the detector found
    none, is it really gone? `Check:` has the day shot.
 3. **Put it on the page**, numbered in `OUT` in the order shot: `sh BC/run.sh bench.py offer WORK/<n> -o OUT/<n>-<bird>-<what>.mp4 --flying --bird-name "<name>" --ai "<your model's name>"`
    (`<bird>`: names.py's file name; `<what>`: flight, landing, perched...; `--gone start,end` where you looked and
    the bird isn't there; `KEY=VALUE` for what the user already asked, as `shape=3:4 slow=2`). It prints the card
-   as the page shows it, every change to the look a setting with its default, never applied unsaid. Then
-   `sh BC/run.sh bench.py wait WORK` **in the background** (it returns when you must act), and talk.md's "on the
-   page" message: nothing asked.
+   as the page shows it, every change to the look a setting with its default, never applied unsaid. If its `Wait:`
+   says none is running, `sh BC/run.sh bench.py wait WORK` **in the background** (it returns when you must act).
+   Then talk.md's "on the page" message: nothing asked.
 4. **In the chat**, words; on the page, choices. A request: `sh BC/run.sh bench.py set WORK/<n> KEY=VALUE` (the page
    shows it; to choose photos, `bench.py look WORK/<n> --photos 17-30`), then one line saying what changed, in their
    words; unclear, one question with choices; not a setting, talk.md's "can't do" (a one-off made by hand:
    `bench.py adopt WORK/<n> FILE "how"`). "OK" or "stop" said anyway: `bench.py start` or `cancel` (never invite it).
+   "These", "this one": `bench.py marks WORK` first (the photos they marked on the page); say which you used.
    Never make.py yourself for a clip on the page. The user clicks on the bird there; never a point of your own.
-5. **When wait returns**, act on each line, then wait again in the background (after a clip, with your
-   words for its card: `sh BC/run.sh bench.py wait WORK --told <n> "..."`):
-   - `done`, with the report: look at its sheet once: each made frame should read as a photo (the judge
-     misses see-through wings). Open a frame at full size only where the sheet or a `flagged:` points:
+5. **When wait returns**, act on each line, then wait again in the background (after a clip, with your words for
+   its card: `sh BC/run.sh bench.py wait WORK --told <n> "..."`):
+   - `done`, with the report: look at its sheet once: each made frame should read as a photo (the judge misses
+     see-through wings). Open a frame at full size only where the sheet or a `flagged:` points:
      `sh BC/run.sh fs.py look OUT/... --at T --width 1920 -o WORK/<n>/at_T.png` (T = frame / fps). Tell the user as
      talk.md's "after each clip" does (the page has shown it in Finder).
    - `stopped`, with an `error:` line: do what it says; read `WORK/<n>/make.log` only if it doesn't.
-   - `asked`: what the user asked on the page (look at a photo or a moment, why, suggestions, the converter):
-     answer on the page, where it belongs: `bench.py note WORK/<n> "..." --frame N` (or `--at T`) for what you saw,
-     `bench.py suggest WORK/<n> KEY=VALUE "why"` for a change worth making (at most 3, each from what you saw; the
-     user takes it or not, never you); one line in the chat.
+   - `asked`: what the user asked on the page (why, suggestions, the converter): answer on the page, as the line
+     says: `bench.py note WORK/<n> "..." --problem I` for why, `bench.py suggest WORK/<n> KEY=VALUE "why"` for a
+     change worth making (at most 3, each from what you saw; the user takes it or not, never you); one line in the chat.
 6. After 3 clips, new material gets talk.md's "new conversation"; after a stop (a usage limit), on "continue", only
    the clips not yet in `OUT`.
 

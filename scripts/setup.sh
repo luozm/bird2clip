@@ -12,8 +12,10 @@
 #
 # The plan, one line each: version; stop (this Mac cannot run it); ready (with Adobe DNG Converter
 # when it is there); install (with sizes); ask (the one question for the user, naming the tools, and
-# all they are told about it); next (the command to run on their yes, or the first-time message). --install also
-# prints installing / installed / error lines.
+# all they are told about it); next (the command to run on their yes, or the first-time message, printed
+# word for word as say-en / say-zh from references/first-time.md: the conversation that installs
+# Bird2Clip has not read the skill, and once said its own words instead). --install also prints
+# installing / installed / error lines.
 # What is installed, from where, how big: tools.txt beside this file. Each download is checked
 # against the SHA-256 its maker publishes before anything is put in place. All of it, and uv's
 # downloads (run.sh), stays in one folder, so removing Bird2Clip leaves nothing else behind.
@@ -25,6 +27,7 @@
 # older copy runs stays this small.
 set -u
 here=$(cd "$(dirname "$0")" && pwd)
+. "$here/_get.sh"
 share="${BIRD2CLIP_MODELS:-$HOME/.local/share/bird2clip}"
 list="${BIRD2CLIP_TOOLS:-$here/tools.txt}"
 bin="$share/bin"
@@ -71,13 +74,24 @@ plan() {
   fi
   if [ -n "$todo" ]; then echo "next: sh $here/setup.sh --install"
   elif [ -n "${after_update:-}" ]; then echo "next: tell the user what is new, then go on with what they asked"
-  else echo "next: the first-time message (references/talk.md)"; fi
+  else echo "next: say the first-time message below to the user now, word for word, in their language (say-en or say-zh)"
+    say en; say zh; fi
   [ -z "$stop" ]
+}
+
+say() {   # the first-time message in one language, one say-LANG line each; the converter's line, when it is
+  # there, before its last line (what to do now)
+  awk -v want="## $1" -v conv="## converter-$1" -v dng="$([ -x "$dng" ] && echo 1)" '
+    /^## / { sec = ($0 == want) ? "m" : ($0 == conv && dng == "1") ? "c" : ""; next }
+    sec == "m" && NF { m[++n] = $0 } sec == "c" && NF { c = $0 }
+    END { for (i = 1; i < n; i++) print m[i]; if (c != "") print c; if (n) print m[n] }' \
+    "$here/../references/first-time.md" | sed "s/^/say-$1: /"
 }
 
 fetch() {   # name, what it becomes, address, SHA-256
   f="$tmp/download"
-  curl -fsSL -o "$f" "$3" </dev/null || { echo "error: $1: could not download $3"; return 1; }
+  rm -f "$f"
+  get "$3" "$f" || { echo "error: $1: could not download $3"; return 1; }
   got=$(shasum -a 256 "$f" | cut -d' ' -f1)
   [ "$got" = "$4" ] || { echo "error: $1: the download does not match its published SHA-256; nothing was installed"; return 1; }
   d="$share/pkg/$1-$(echo "$4" | cut -c1-12)"
@@ -103,8 +117,8 @@ install() {
     have "$name" "$dest" && continue
     echo "installing: $name"
     case "$src" in
-      https://*|file://*) fetch "$name" "$dest" "$src" "$sum" ;;
-      "sh "*) BIRD2CLIP_RIFE="$share/rife-ncnn-vulkan" sh "$here/${src#sh }" </dev/null >"$tmp/log" 2>&1 \
+      https://*|file://*|http://127.0.0.1:*) fetch "$name" "$dest" "$src" "$sum" ;;     # 127.0.0.1: the self-test's
+      "sh "*) BIRD2CLIP_RIFE="$share/rife-ncnn-vulkan" BIRD2CLIP_RELEASES="$releases" sh "$here/${src#sh }" </dev/null >"$tmp/log" 2>&1 \
                 || { echo "error: $name: $(tail -1 "$tmp/log")"; false; } ;;
       "run "*) BIRD2CLIP_MODELS="$share" sh "$here/run.sh" ${src#run } </dev/null >"$tmp/log" 2>&1 \
                 || { echo "error: $name: $(tail -1 "$tmp/log")"; false; } ;;

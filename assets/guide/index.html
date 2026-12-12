@@ -225,7 +225,8 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
   <p class="kicker"><span data-en>Everything runs on your Mac; your photos are only read, never uploaded.</span><span data-zh>全部在你的 Mac 本地处理，原片只读取，不改动、不上传。</span></p>
   <ol class="how">
     <li><h3><span data-en>Give Claude your footage</span><span data-zh>把素材交给 Claude</span></h3>
-      <p><span data-en>In a new conversation, type /bird2clip, then give Claude one photo from each burst you want, or a video.</span><span data-zh>新建对话，输入 /bird2clip，然后每组连拍选一张照片，或选一段视频，发给 Claude。</span></p></li>
+      <p><span data-en>Start a new conversation, type /bird2clip with a short request (for example, "make a clip"), then drag the photos or video in from Finder; one photo per burst is enough.</span><span data-zh>在新对话中输入 /bird2clip，并写一句要求（例如“制作短片”），然后从 Finder（访达）拖入照片或视频；连拍每组拖入一张即可。</span></p>
+      <p class="note"><span data-en>From Lightroom: right-click a photo, choose Show in Finder, then drag it in from Finder.</span><span data-zh>使用 Lightroom 时，右键选择 Show in Finder（在访达中显示），再从 Finder（访达）拖入。</span></p></li>
     <li><h3><span data-en>Choose on the page</span><span data-zh>在网页上设置</span></h3>
       <p><span data-en>Claude checks the footage, then opens each clip on a page in your browser: its photos with the clip's frame, what may go wrong, every setting. Frame not right? Pick the bird on the photo. Then press Make clip. Anything else, tell Claude.</span><span data-zh>Claude 检查素材后，在浏览器里为每条片子打开网页：照片上标出取景框，列出检查发现的问题和全部设置。取景框不准时，点选鸟的位置；设置好后按“制作”。其他要求直接告诉 Claude。</span></p></li>
     <li><h3><span data-en>Get clips ready to post</span><span data-zh>得到成片</span></h3>
@@ -233,6 +234,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
   </ol>
   <figure class="bench"><span data-en><img src="workbench_en.jpg" alt="The page: the clips on the left, a photo with the clip's frame drawn on it, every photo below, the settings on the right, and which step the clip is at" loading="lazy"></span><span data-zh><img src="workbench_zh.jpg" alt="网页：左边是片段，中间是照片和画在上面的取景框，下面是每一张，右边是设置，上方写着这条走到了哪一步" loading="lazy"></span>
     <figcaption><span data-en>The page each clip opens on: which step it is at, its photos with the frame, every setting, and Make clip.</span><span data-zh>每条片子打开的网页：走到了哪一步、照片和取景框、每项设置，还有“制作”按钮。</span></figcaption></figure>
+  <p class="note"><span data-en>English and Chinese: the conversation and the page use the language you write in; switch the page's language at its top right.</span><span data-zh>支持中文和英文：对话与网页使用你输入的语言，网页右上角可切换。</span></p>
 </section>
 
 <!-- 4. What you can make, by what you shot -->
@@ -319,8 +321,8 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
     <tr><td><span data-en>Shape, resolution</span><span data-zh>画幅、分辨率</span></td><td><span data-en>4:3 flying, 3:4 perched; 1440p</span><span data-zh>飞行 4:3，停栖 3:4；1440p</span></td><td><span data-en>9:16; 1080p</span><span data-zh>9:16；1080p</span></td></tr>
     <tr><td><span data-en>Camera</span><span data-zh>镜头</span></td><td><span data-en>Follow a flying bird; Tripod for a perched one</span><span data-zh>飞行的鸟：跟拍；停栖的鸟：三脚架</span></td><td><span data-en>Bird centred (a tighter frame); Your pan (your own camera movement, its shake taken out)</span><span data-zh>鸟居中（取景更紧）；保留运镜（保留拍摄时的运镜，去除手抖）</span></td></tr>
     <tr><td><span data-en>Dark bird brightening</span><span data-zh>深色的鸟提亮</span></td><td><span data-en>standard: how much, from how dark the bird is</span><span data-zh>标准：提亮多少，按鸟有多暗来定</span></td><td><span data-en>low; off</span><span data-zh>弱；关</span></td></tr>
-    <tr><td><span data-en>Saturation</span><span data-zh>饱和度</span></td><td><span data-en>+15 %</span><span data-zh>+15%</span></td><td><span data-en>off</span><span data-zh>关</span></td></tr>
-    <tr><td><span data-en>Contrast</span><span data-zh>对比度</span></td><td><span data-en>+12 %; none if the bird is brightened (it would darken it)</span><span data-zh>+12%；已提亮的鸟不加（避免压暗）</span></td><td><span data-en>off</span><span data-zh>关</span></td></tr>
+    <tr><td><span data-en>Saturation</span><span data-zh>饱和度</span></td><td><span data-en>standard</span><span data-zh>标准</span></td><td><span data-en>off; low; high</span><span data-zh>关；低；高</span></td></tr>
+    <tr><td><span data-en>Contrast</span><span data-zh>对比度</span></td><td><span data-en>standard; none when the bird is brightened (it would darken it)</span><span data-zh>标准；深色的鸟提亮时不加（避免压暗）</span></td><td><span data-en>off; low; high</span><span data-zh>关；低；高</span></td></tr>
     <tr><td><span data-en>Skipped frames</span><span data-zh>漏拍的帧</span></td><td><span data-en>filled by AI, each checked; in a flight under 15 frames a second, left as shot (AI frames break)</span><span data-zh>AI 补帧，逐帧检查；飞行中低于每秒 15 张的连拍不补（补帧易出错）</span></td><td><span data-en>left as shot</span><span data-zh>保持原样</span></td></tr>
     <tr><td><span data-en>Frame rate (a perched burst at 5 fps)</span><span data-zh>帧率（每秒 5 张的停栖连拍）</span></td><td><span data-en>30 fps by AI</span><span data-zh>AI 补到每秒 30 帧</span></td><td><span data-en>as shot</span><span data-zh>保持原帧率</span></td></tr>
     <tr><td><span data-en>AI frame check</span><span data-zh>补帧检查</span></td><td><span data-en>on: each checked, a bad one swapped for the real one beside it</span><span data-zh>开：逐帧检查，补坏的帧换回相邻原帧</span></td><td><span data-en>off</span><span data-zh>关</span></td></tr>

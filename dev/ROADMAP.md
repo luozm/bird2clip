@@ -129,9 +129,15 @@
 6. **Launch:** the steps in [LAUNCH.md](LAUNCH.md) (v0.1.0 tagged).
 7. **The page as the workbench** (v0.5.0): designed with the owner 2026-12-07, every open question
    decided with them the same day (DECISIONS.md), built (`bench.py`, `bench.html`), self-tested (41-63)
-   and run on real material (TRIALS.md). Left before the release: the fresh-account test in the
-   desktop app and Safari (LAUNCH.md), where the permission questions must come to one per work folder
-   the first time and none after, or the release waits; then the release from this session. Later: drag
+   and run on real material (TRIALS.md). The fresh-account test ran on 2026-12-11 (no permission
+   question; what it found is being fixed: TRIALS.md). Left before the release: those fixes run on real
+   material, the untested steps (stop mid-make, a click on the owl, the sanderlings' shake question, a
+   page closed and opened again) run here, a short re-test of what changed by the owner, then the
+   release from this session. After v0.5.0: marks on the made clip too, where an AI frame went
+   wrong, and a button that puts the camera's frame back there (DECISIONS.md, photos marked); how big the bird is in the frame, shown under each camera
+   choice, so "bigger" is seen before choosing; develop only the part of each photo the clip uses (a
+   9:16 clip uses about a third: the denoise 1.32 s a photo to 0.37 s), which a changed frame or shape
+   must then develop again. Later: drag
    the frame itself (where a tripod frame sits, a bird on a third); click which bird to follow in a
    flock's video before the check has seen it; a video's frame drawn exactly, as a burst's is; a
    video's start and end finer than the check's moments; a whole card set up on the page at once.

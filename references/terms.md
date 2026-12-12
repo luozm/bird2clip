@@ -35,8 +35,8 @@ user reads to this table.
 | background jerk, Lock: PASS | | the background barely moves / steady | 背景几乎不动 / 很稳 | |
 | checks pass, warn subtitles and audio | | checked; no sound, as planned | 都检查过了；没有声音，是故意的 | |
 | sheet (bursts.py list --sheet) | | the preview, each burst's bird | 预览图 | 抽图 |
-| make.py --check | | a quick look first | 先快速看一遍 | |
-| Problems: none found | | checked beforehand: no problems found | 提前检查过了，没发现问题 | |
+| make.py --check | | a quick look first | 提前检查 | |
+| Problems: none found | | checked beforehand: no problems found | 已提前检查，未发现问题 | |
 | the bird is cut by the photo's edge | | part of the bird is outside the photo | 鸟的部分超出照片边缘 | |
 | leave them out (--first / --last) | | leave out the first / last N photos | 去掉开头 / 结尾的 N 张 | |
 | the detector found no bird | | the bird isn't found in these | 这几张没找到鸟 | |
@@ -62,9 +62,9 @@ user reads to this table.
 | the page's progress, the follow step | | Following the bird | 让画面跟随鸟 | |
 | the page's progress, developing before the first photo | | getting ready: finding the bird, matching the camera's colour | 准备中：先找鸟，再对好相机的颜色 | |
 | the page's progress, a remake taking the photos developed before | | The {n} photos developed last time | 沿用上次处理好的 RAW（{n} 张） | |
-| after each clip | | just send it here, no need to type /bird2clip again | 直接发过来就行，不用再输 /bird2clip | |
+| after each clip | | just drag it in, no need to type /bird2clip again | 直接拖入即可，无需再输入 /bird2clip | |
 | --point (the user's click), in the report | | set where you picked the bird / following the bird you picked | 从你点选的位置定 / 跟拍你点选的那只 | |
-| after 3 clips, and after install | claude-app | a new conversation: quicker, and less usage. There, type /bird2clip, then drag the files in | 新开一个对话，更快、更省额度。在新对话里输 /bird2clip，再把文件拖进来 | 为了快一点 |
+| after 3 clips, and in the guide | claude-app | a new conversation: quicker, and less usage. There, type /bird2clip with a short request, then drag the files in | 新建对话会更快，也更节省额度。在新对话中输入 /bird2clip 并写一句要求，再拖入文件 | 为了快一点 |
 | what make.py doesn't do, made by Claude on a yes | | Bird2Clip doesn't do this. I can make a one-off version (exactly how), but it won't go through Bird2Clip's checks (the whole bird, a steady picture, AI frames not broken), so it may have problems. Make it? · Done: this version is a one-off, not checked: please look closely (-unchecked at the end of its name). · Shall I report the need to Bird2Clip's developer? | Bird2Clip 没有这个功能。我可以临时做一版（具体怎么做），但它不会经过 Bird2Clip 的检查（鸟是否完整、画面稳不稳、AI 补的帧有没有坏），可能有问题。要做吗？ · 做完：这一版是临时做的，没有经过检查，请你仔细看（文件名末尾的 -unchecked 就是“未检查”）。 · 要不要把这个需求报给 Bird2Clip 的开发者？ | 手动做, 手工做 |
 | --ref-time, where the bird is found | | set the frame where the bird is found (0:02) | 从找到鸟的那一刻（0:02）开始定画面 | |
 | names.py's last line (--names) | | bird names: English / English + Chinese / Chinese + English | 鸟名：英文 / 英文 + 中文 / 中文 + 英文 | |
@@ -74,17 +74,20 @@ user reads to this table.
 | framing, on the page | | Camera: Follow · Bird centred · Tripod · Your pan; below it, "In the picture: …" | 镜头：跟拍 · 鸟居中 · 三脚架 · 保留运镜；下面一句“画面里：……” | 跟随鸟, 鸟身居中, 只防抖 |
 | picture, on the page | | Source: RAW / In-camera JPEG · Noise reduction: Low / Standard / High | 图像来源：RAW / 机内 JPEG · 降噪：弱 / 标准 / 强 | 出片：RAW |
 | dark bird, on the page | | Dark bird brightening: Off / Low / Standard (Standard: how much, from how dark the bird is) | 深色的鸟提亮：关 / 弱 / 标准（标准：提亮多少，按鸟有多暗来定） | 按亮度定 |
-| saturation and contrast, on the page | | Saturation: Off / +15 % · Contrast: Off / Auto | 饱和度：关 / +15% · 对比度：关 / 自动 | |
+| saturation and contrast, on the page and in the chat | | Saturation: Off / Low / Standard / High · Contrast: Off / Low / Standard / High (none when the bird is brightened) | 饱和度：关 / 低 / 标准 / 高 · 对比度：关 / 低 / 标准 / 高（深色的鸟提亮时不加） | 对比度：自动 |
 | motion, on the page | | Frames and slow motion: Skipped frames: AI fill / As they are · Frame rate: 30 fps by AI / As shot · Slow motion: Off / 2x · AI frame check: On / Off | 补帧与慢动作：漏拍的帧：AI 补帧 / 保持原样 · 帧率：AI 补到 30 帧/秒 / 保持原帧率 · 慢动作：关 / 2 倍 · 补帧检查：开 / 关 | 停着那组 |
 | output, on the page | | Sound: Off / Kept · Place and time: Removed / Kept | 声音：静音 / 保留 · 地点和时间：去除 / 保留 | 不放进成片 |
 | the clip's frame drawn on the photo | | Frame · Frame (rough) · ✓ Show frame · ✓ Show detection box · red line: part of the bird outside the photo · grey line: the bird not found | 取景框 · 取景框（大致） · ✓ 显示取景框 · ✓ 显示识别框 · 红线：鸟的部分超出照片边缘 · 灰线：没找到鸟 | 鸟框 |
 | the quick look's problems, on the page | | Part of the bird outside the photo · The frame can't keep up with the bird · Wings wider than the frame · Several birds in the picture · At 1440p the picture isn't steady | 鸟的部分超出照片边缘 · 取景框跟不上鸟 · 翅膀比画面还宽 · 画面里有多只鸟 · 分辨率 1440p 时画面不稳定 | |
 | whether the AI hears the page, and which model it is | | AI online · AI busy · AI offline · check the chat; · Claude Opus 5.5 | AI 在线 · AI 在忙 · AI 离线 · 去对话里看看；· Claude Opus 5.5 | Claude 在听 |
 | Claude's suggestion (bench.py suggest) | | AI suggests · Take it / No · AI's suggestion | AI 建议 · 采用 / 不用 · AI 建议的 | |
-| Claude's notes (bench.py note) | | AI's notes | AI 的批注 | |
-| the page's questions to Claude | | Ask AI about this · Ask AI about this moment · Why? · Ask AI for suggestions | 问 AI 这一张 · 问 AI 这一刻 · 为什么？ · 请 AI 建议设置 | |
+| Claude's notes (bench.py note) | | AI's notes · {n} earlier · Show less | AI 的批注 · 之前的 {n} 条 · 收起 | |
+| the page's questions to Claude | | Why? · Ask AI for suggestions · The AI is answering… · AI's answer | 为什么？ · 请 AI 建议设置 · AI 正在回答… · AI 的回答 | |
+| photos the user marks, for a request in the chat | | Mark · {n} marked · Clear marks · After marking, tell the AI in the chat what to do with them | 标记 · 已标记 {n} 张 · 清除标记 · 标记后，可在对话中说明需要如何处理 | |
+| the page's language, this page only | | English / 中文 | English / 中文 | |
 | the filmstrip's start and end | | Set as start · Set as end · Select all | 设为起点 · 设为终点 · 全选 | 从这张开始, 到这张结束, 全部都用 |
-| a click on the bird, on the page (any framing) | | Pick the bird · Click on the bird in the photo (Esc: cancel) · You picked here · Now: the frame is set from where you picked the bird, for the whole clip | 点选鸟的位置 · 在大图上点选鸟（Esc 取消） · 你点选的位置 · 现在：已按你点选的位置重新取景，适用于整段 | 框不对？点一下鸟 |
+| a click on the bird, on the page (any framing) | | Pick the bird · Click on the bird in the photo (Esc: cancel) · Click on the bird · You picked here · Undo pick · Now: the frame is set from where you picked the bird, for the whole clip | 点选鸟的位置 · 在大图上点选鸟（Esc 取消） · 点击照片中的鸟 · 你点选的位置 · 撤销点选 · 现在：已按你点选的位置重新取景，适用于整段 | 框不对？点一下鸟 |
+| the quick look again, on the page (a pick undone, a new shape) | | checking again from where the bird was found, a few seconds · checking again for the new shape, a few seconds · checking again for the new shape didn't work: choose the shape again | 正在按自动识别的位置重新检查，约十几秒 · 正在按新的画幅重新检查，约十几秒 · 按新的画幅检查未成功：请重新选择画幅 | |
 | a bird from eBird's list, on the page | | Change bird name… · Type a bird's name | 改鸟名… · 输入鸟名 | 换一种鸟 |
 | a version made by hand, on the page | | unchecked | 未检查 | |
 | the AI, on the page (Claude in the chat says "I") | | the AI | AI | |
@@ -94,7 +97,7 @@ user reads to this table.
 | after --update --yes | | Updated to v0.6.0. What's new: (its title): … | 已更新到 v0.6.0。这一版的重点：（标题），…… | |
 | an update that failed | | The update didn't go through: (why). The version you have works as before. | 更新没有成功：（原因）。旧版照常能用。 | |
 | the page won't open | | the page couldn't open: (what happened); shall I report it to Bird2Clip's developer? | 网页打不开：（出了什么问题）；要不要报告给 Bird2Clip 的开发者？ | |
-| the clip's timeline (look only) | | Real frame · AI fill · Repeated frame (why, on pointing at it) | 原帧 · AI 补帧 · 重复帧（指上去说为什么） | 换回真实 |
+| the clip's timeline (look only) | | Real frame · AI fill · Repeated frame (why, on pointing at it) · This photo is not in this version | 原帧 · AI 补帧 · 重复帧（指上去说为什么） · 这张照片不在此版成片中 | 换回真实 |
 | OUT | mac | the Movies folder, in Bird2Clip | Movies（影片）里的 Bird2Clip 文件夹 | |
 | Movies | mac | Movies | Movies（影片） | 影片 |
 | Finder | mac | Finder | Finder（访达） | 访达 |

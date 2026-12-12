@@ -69,14 +69,25 @@ h4 { margin: 0; padding: 12px 12px 6px; font-size: 13px; letter-spacing: .4px; c
 #steps .now-l { margin-left: 18px; color: var(--text); min-width: 0; flex: 1 1 260px; }
 #steps .now-l.bad { color: var(--bad); }
 #steps .now-l span { color: var(--faint); }
-#tabs { display: flex; gap: 2px; padding: 6px 10px 0; background: var(--panel); border-bottom: 1px solid var(--line); min-height: 37px; }
-.tab { background: none; border: 0; color: var(--dim); padding: 6px 14px; border-radius: 5px 5px 0 0; cursor: pointer; }
-.tab.on { background: #0c0c0c; color: var(--text); }
-.tab.unc { color: var(--warn); }
+#tabs { display: flex; padding: 8px 12px; background: var(--panel); border-bottom: 1px solid var(--line); min-height: 48px; }
+#tabs:empty { display: none; }
+.tabs { display: inline-flex; border: 1px solid #555; border-radius: 7px; overflow: hidden; background: #161616; }
+.tab { background: none; border: 0; border-right: 1px solid #444; color: #dcdcdc; padding: 6px 18px; cursor: pointer; font-weight: 600; }
+.tab:last-child { border-right: 0; }
+.tab:hover { background: #2a2a2a; }
+.tab.on { background: var(--btn); color: #fff; }
+.tab.unc { color: var(--warn); } .tab.on.unc { color: #fff; }
 #stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; padding: 14px; position: relative; }
 #stage svg, #stage video { width: 100%; height: 100%; display: block; }
 #stage video { object-fit: contain; background: #000; }
 #svg.pointing { cursor: crosshair; }
+#svg.pointing #img { opacity: .72; }
+.ov { position: absolute; top: 22px; right: 22px; display: flex; gap: 6px; z-index: 2; }
+.ov .tg { background: rgba(28,28,28,.88); }
+.tg .ck { display: inline-block; width: 1.1em; text-align: left; }
+.msg { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); z-index: 2; max-width: 70%; text-align: center;
+  background: rgba(0,0,0,.8); color: #fff; padding: 8px 16px; border-radius: 7px; font-weight: 600; pointer-events: none; }
+.msg.busy { color: #cfe2ff; }
 .empty { color: var(--dim); font-size: 16px; max-width: 440px; text-align: center; line-height: 1.6; }
 #vbar { min-height: 40px; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; padding: 5px 12px;
   border-top: 1px solid var(--line); background: var(--panel); color: var(--dim); white-space: nowrap; }
@@ -123,7 +134,13 @@ h4 { margin: 0; padding: 12px 12px 6px; font-size: 13px; letter-spacing: .4px; c
 .notes .n { padding: 6px 0; border-top: 1px solid #333; color: #dcdcdc; }
 .notes .n:first-of-type { border-top: 0; }
 .notes .w { color: var(--accent); cursor: pointer; margin-right: 6px; white-space: nowrap; }
-.pend { color: #b5d3ff; padding: 10px 14px; }
+.pend { color: #b5d3ff; margin-top: 6px; }
+.ans { margin-top: 8px; padding-top: 7px; border-top: 1px dashed #555; color: #dcdcdc; white-space: pre-wrap; }
+.ans b { display: block; color: var(--faint); font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+.older { margin-top: 4px; }
+.lang { display: inline-flex; border: 1px solid #4a4a4a; border-radius: 6px; overflow: hidden; }
+.lang button { background: none; border: 0; color: var(--dim); padding: 2px 10px; cursor: pointer; }
+.lang button.on { background: #3e4652; color: #fff; }
 .say { color: var(--faint); font-size: 13px; padding: 10px 14px 14px; }
 .foot { border-top: 1px solid var(--line); padding: 12px 14px; background: var(--panel2); }
 .est { display: flex; justify-content: space-between; color: var(--dim); margin-bottom: 8px; }
@@ -172,6 +189,9 @@ h4 { margin: 0; padding: 12px 12px 6px; font-size: 13px; letter-spacing: .4px; c
 .fr .n { font-size: 13px; color: var(--dim); display: flex; justify-content: space-between; }
 .fr .pin { position: absolute; top: 19px; right: 4px; width: 11px; height: 11px; border-radius: 50%; background: var(--accent); border: 2px solid #111; }
 .fr .clk { position: absolute; top: 19px; left: 4px; width: 12px; height: 12px; border-radius: 50%; border: 2px solid #ff6bd6; }
+.fr .mkd { position: absolute; top: 72px; left: 4px; padding: 0 5px; border-radius: 4px; background: var(--warn); color: #111;
+  font-size: 13px; line-height: 18px; font-weight: 700; }
+.marks { color: var(--warn); } .marks .link { margin-left: 8px; } .marks .hint { display: inline; margin-left: 10px; }
 .gap { flex: none; width: 8px; height: 78px; margin-top: 19px; border-radius: 2px;
   background: repeating-linear-gradient(-45deg, var(--ai) 0 3px, transparent 3px 6px); }
 #gone { display: none; position: fixed; left: 50%; top: 54px; transform: translateX(-50%); background: #4a211e; color: var(--bad);
@@ -196,7 +216,7 @@ h4 { margin: 0; padding: 12px 12px 6px; font-size: 13px; letter-spacing: .4px; c
 </head>
 <body>
 <header><span class="brand">Bird2Clip</span><span id="head"></span><span class="sp"></span><span id="job"></span>
-<span id="listen"></span></header>
+<span id="langsw"></span><span id="listen"></span></header>
 <aside id="clips"><h4 id="clipsT"></h4><div id="list"></div></aside>
 <main id="viewer"><div id="steps"></div><div id="tabs"></div><div id="stage"></div><div id="vbar"></div></main>
 <aside id="insp"><div id="bsearch"><input id="bq" autocomplete="off" spellcheck="false"><div id="bres"></div></div>
@@ -205,7 +225,7 @@ h4 { margin: 0; padding: 12px 12px 6px; font-size: 13px; letter-spacing: .4px; c
 <div id="gone"></div>
 <script>
 var S = null, U = {}, sel = null, known = {}, frame = 0, view = "src", showBird = true, showCrop = true, timer = null, fails = 0;
-var drawn = {}, pointing = false;                                   // what each panel shows now: redrawn only when it changes
+var drawn = {}, pointing = false, older = false;                    // what each panel shows now: redrawn only when it changes
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
   return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
 function $(id) { return document.getElementById(id); }
@@ -255,6 +275,8 @@ function draw() {
   $("listen").className = L;
   $("listen").title = U[L + "_t"] || "";
   put("listen", "<i></i>" + esc(U[L]) + (S.ai ? ' <span class="model">· ' + esc(S.ai) + "</span>" : ""));
+  put("langsw", '<span class="lang">' + [["en", "English"], ["zh", "中文"]].map(function (l) {      // this page only
+    return '<button data-lang="' + l[0] + '" class="' + (S.lang === l[0] ? "on" : "") + '">' + l[1] + "</button>"; }).join("") + "</span>");
   put("job", S.job ? esc(S.job.title) + ' <span class="bar"><i style="width:' + Math.round(100 * S.job.fraction) + '%"></i></span> ' +
     esc(S.job.left) : "");
   drawSteps(c); drawTabs(c); drawStrip(c); drawStage(c); drawInsp(c);
@@ -274,12 +296,13 @@ function drawSteps(c) {
 
 function drawTabs(c) {
   if (!c) return put("tabs", "");
-  var t = '<button class="tab' + (view === "src" ? " on" : "") + '" data-view="src">' + esc(U.source) + "</button>";
+  if (!c.versions.length) return put("tabs", "");             // nothing made yet: only the photos
+  var t = '<span class="tabs"><button class="tab' + (view === "src" ? " on" : "") + '" data-view="src">' + esc(U.source) + "</button>";
   c.versions.forEach(function (v) {
     t += '<button class="tab' + (view === v.k ? " on" : "") + (v.unchecked ? " unc" : "") + '" data-view="' + v.k + '">' +
       esc(U.result) + (c.versions.length > 1 ? " v" + (v.k + 1) : "") + (v.unchecked ? " · " + esc(U.unchecked) : "") + "</button>";
   });
-  put("tabs", t);
+  put("tabs", t + "</span>");
 }
 
 function drawStage(c) {
@@ -290,8 +313,7 @@ function drawStage(c) {
     put("stage", '<video id="vid" src="' + esc(v.url) + '" controls autoplay loop muted playsinline></video>');
     put("vbar", "<b>" + esc(v.name) + '</b> <button class="link" data-act="finder" data-version="' + v.k + '">' +
       esc(U.finder) + "</button>" + (v.unchecked ? '<span class="unc-note">' + esc(U.unchecked_note) + " " + esc(v.how) + "</span>" : "") +
-      '<span class="sp"></span><button class="mini" data-act="ask-moment"' + (away ? " disabled" : "") + ">" +
-      esc(U.ask_moment) + "</button>");
+      '<span class="sp"></span><span id="vmsg" class="unc-note"></span>');
     return;
   }
   if (!c.frames.length) { put("vbar", ""); return put("stage", '<div class="empty">' + esc(c.now || "") + "</div>"); }
@@ -305,21 +327,29 @@ function drawStage(c) {
     '<rect id="box" fill="none" stroke-width="2" vector-effect="non-scaling-stroke"></rect>' +
     '<circle id="clk" fill="none" stroke="#ff6bd6" stroke-width="3" vector-effect="non-scaling-stroke" r="' + Math.round(W / 60) + '"></circle>' +
     '<text id="clkl" fill="#ffc2f0" font-weight="700" font-size="' + Math.round(W / 42) + '" paint-order="stroke" stroke="#000" stroke-width="' +
-    Math.round(W / 250) + '"></text></svg>');
+    Math.round(W / 250) + '"></text></svg>' +
+    // on the photo, where the eye is: what clicking does now, or what is being done after a click
+    (pointing ? '<div class="msg">' + esc(U.pick_prompt) + "</div>" : c.rechecking ? '<div class="msg busy">' + esc(c.now) + "</div>" : "") +
+    '<div class="ov">' + toggle("crop", showCrop, U.show_crop) + toggle("bird", showBird, U.show_boxes) + "</div>");
   if (pointing) {
     put("vbar", '<span class="hintbar">' + esc(U.pointing) + '</span><span class="sp"></span><button class="tg go on" data-act="point">' +
       esc(U.point) + "</button>");
   } else {
+    var marked = (c.marks || []).indexOf(frame) >= 0;
     put("vbar", '<button class="ico" data-act="play">' + (timer ? "❚❚" : "▶") + "</button>" +
       '<span id="fno"></span><span class="sp"></span>' +
       (c.can_trim ? '<button class="mini plain" data-act="from">' + esc(U.start_here) + '</button><button class="mini plain" data-act="to">' +
         esc(U.end_here) + '</button><button class="mini plain" data-act="all">' + esc(U.all_frames) + "</button>" : "") +
       (c.can_point ? '<button class="tg go" data-act="point">' + esc(U.point) + "</button>" : "") +
-      '<button class="mini" data-act="ask-frame"' + (away ? " disabled" : "") + ">" + esc(U.ask_frame) + "</button>" +
-      '<button class="tg' + (showCrop ? " on" : "") + '" data-act="crop">' + (showCrop ? "✓ " : "") + esc(U.show_crop) + "</button>" +
-      '<button class="tg' + (showBird ? " on" : "") + '" data-act="bird">' + (showBird ? "✓ " : "") + esc(U.show_boxes) + "</button>");
+      (c.can_unpoint ? '<button class="mini plain" data-act="unpoint">' + esc(U.undo_pick) + "</button>" : "") +
+      toggle("mark", marked, U.mark));
   }
   drawFrame();
+}
+
+function toggle(act, on, label) {          // a switch whose width doesn't change when it is ticked
+  return '<button class="tg' + (on ? " on" : "") + '" data-act="' + act + '"><span class="ck">' + (on ? "✓" : "") + "</span>" +
+    esc(label) + "</button>";
 }
 
 function drawFrame() {
@@ -353,6 +383,8 @@ function drawFrame() {
     (f.out ? "  ·  " + U.out : "") + (f.cut ? "  ·  " + U.cut : "") + (!f.box ? "  ·  " + U.notfound : "") +
     (showCrop && c.crop_exact && c.whole ? "  ·  " + c.whole : "");
   document.querySelectorAll(".fr").forEach(function (el) { el.classList.toggle("sel", +el.dataset.f === frame); });
+  var mb = document.querySelector('#vbar [data-act="mark"]');
+  if (mb) { var m = (c.marks || []).indexOf(frame) >= 0; mb.classList.toggle("on", m); mb.firstChild.textContent = m ? "✓" : ""; }
   var on = document.querySelector('.fr[data-f="' + frame + '"]');
   if (on && (timer || drawFrame.jump)) on.scrollIntoView({block: "nearest", inline: "center"});
   drawFrame.jump = false;
@@ -362,7 +394,7 @@ function drawStrip(c) {
   if (!c) { put("tlrow", ""); return put("film", ""); }
   var v = view !== "src" && c.versions[view];
   if (v && v.kinds.length) {
-    var why = {real: U.real, made: U.made, held: U.repeat + ": " + U.why_held, repeat: U.repeat + ": " + U.why_repeat};
+    var why = {real: U.real, made: U.made, held: U.repeat + U.colon + U.why_held, repeat: U.repeat + U.colon + U.why_repeat};
     put("tlrow", '<div id="tl">' + v.kinds.map(function (k) { return '<i class="k-' + esc(k) + '" title="' + esc(why[k] || k) + '"></i>'; }).join("") +
       '<div class="ph" id="ph"></div>' + (c.notes || []).filter(function (n) { return n.at != null && n.version === v.k; }).map(function (n) {
         var d = v.kinds.length / (v.fps || 30);
@@ -372,7 +404,10 @@ function drawStrip(c) {
         return '<span class="lg"><i class="k-' + g[0] + '"></i>' + esc(U[g[0]]) + "</span>"; }).join(""));
   } else {
     var cuts = c.frames.some(function (f) { return f.cut; }), nfs = c.frames.some(function (f) { return !f.box; });
-    put("tlrow", (cuts ? '<span class="lg"><i class="ln-cut"></i>' + esc(U.cut_l) + "</span>" : "") +
+    var nm = (c.marks || []).length;
+    put("tlrow", (nm ? '<span class="marks">' + esc(U.marked_n.replace("{n}", nm)) + '<button class="link" data-act="unmark">' +
+        esc(U.clear_marks) + '</button><span class="hint">' + esc(U.mark_hint) + "</span></span>" : "") +
+      (cuts ? '<span class="lg"><i class="ln-cut"></i>' + esc(U.cut_l) + "</span>" : "") +
       (nfs ? '<span class="lg"><i class="ln-nf"></i>' + esc(U.nf_l) + "</span>" : ""));
   }
   $("tlrow").style.display = drawn.tlrow ? "" : "none";
@@ -385,7 +420,8 @@ function drawStrip(c) {
       (hit[k] && !f.cut ? " hit" : "") + '" data-f="' + k + '"><div class="n"><span>' + esc(f.label) + "</span>" +
       '</div><img loading="lazy" src="/file/' + esc(c.id) + "/frame/" + k +
       '/t" alt="">' + (pin[k] ? '<span class="pin" title="' + esc(pin[k]) + '"></span>' : "") +
-      (c.point && c.point.k === k ? '<span class="clk" title="' + esc(U.clicked) + '"></span>' : "") + '<div class="fl"></div></div>';
+      (c.point && c.point.k === k ? '<span class="clk" title="' + esc(U.clicked) + '"></span>' : "") +
+      ((c.marks || []).indexOf(k) >= 0 ? '<span class="mkd">' + esc(U.mark) + "</span>" : "") + '<div class="fl"></div></div>';
   }).join(""));
 }
 
@@ -406,18 +442,22 @@ function drawInsp(c) {
   if (c.bird) h += '<div class="sec"><h4>' + esc(U.bird) + '</h4><div style="font-size:15px">' + esc(c.bird) + "</div>" +
     (c.status === "offered" ? '<button class="link" data-act="bird-search" style="margin-top:6px">' + esc(U.change_bird) + "</button>" : "") +
     "</div>";
-  var asking = S.listening !== "away";
+  var asking = S.listening !== "away", waits = c.asking || [], notes = c.notes || [];
   if (c.groups && c.open) {
     h += '<div class="sec"><h4>' + esc(U.issues) + "</h4>" + (c.issues.length ? c.issues.map(function (p) {
       var pointIt = !locked && (p.blocks || p.choices.some(function (o) { return o.value === "point" && o.on; }));
+      var ans = notes.filter(function (n) { return n.problem === p.index; }).slice(-1)[0];      // the answer to "why?", here
+      var wait = waits.indexOf("why:" + p.index) >= 0;
       return '<div class="issue' + (p.info ? " info" : "") + '"><div class="it">' + esc(p.title) +
-        (asking && !locked ? ' <button class="link" data-act="ask-why" data-i="' + p.index + '">' + esc(U.ask_why) + "</button>" : "") +
+        (asking && !locked && !wait ? ' <button class="link" data-act="ask-why" data-i="' + p.index + '">' + esc(U.ask_why) + "</button>" : "") +
         '</div><div class="id">' + esc(p.detail) + "</div>" + (p.choices.length ? seg(p.choices, locked) + hintOf(p.choices) : "") +
         (pointIt ? '<button class="tg go" data-act="point" style="margin-top:8px">' + esc(U.point) + "</button>" : "") +
-        sugOf(p.suggest) + "</div>";
+        sugOf(p.suggest) + (wait ? '<div class="pend">' + esc(U.answering) + "</div>" : "") +
+        (ans ? '<div class="ans"><b>' + esc(U.answer) + "</b>" + esc(ans.text) + "</div>" : "") + "</div>";
     }).join("") : '<div class="ok">' + esc(c.none_found) + "</div>") + "</div>";
-    if (!locked) h += '<div class="sec" style="padding-top:12px"><button class="mini" data-act="ask-suggest"' + (asking ? "" : " disabled") +
-      ">" + esc(U.ask_suggest) + "</button></div>";
+    var sw = waits.indexOf("suggest") >= 0;
+    if (!locked) h += '<div class="sec" style="padding-top:12px"><button class="mini" data-act="ask-suggest"' + (asking && !sw ? "" : " disabled") +
+      ">" + esc(U.ask_suggest) + "</button>" + (sw ? '<div class="pend">' + esc(U.answering) + "</div>" : "") + "</div>";
     else if (c.locked_note) h += '<div class="note">' + esc(c.locked_note) + "</div>";
     c.groups.forEach(function (g) {
       h += '<div class="sec"><h4>' + esc(g.title) + "</h4>" + g.rows.map(function (r) {
@@ -428,13 +468,17 @@ function drawInsp(c) {
       }).join("") + "</div>";
     });
   }
-  if (c.pending) h = '<div class="pend">' + esc(U.asked_wait) + "</div>" + h;
-  var notes = (c.notes || []).filter(function (n) { return !n.general || n.version === (view === "src" ? c.versions.length - 1 : view); });
-  if (notes.length) h = '<div class="told notes"><b>' + esc(U.notes_title) + "</b>" + notes.slice().reverse().map(function (n) {
+  // a version's notes (what was done, what the AI saw in it) with that version; on the photos, the newest
+  // note shows and the earlier ones fold away: one already read does not stay in the way
+  var shown = notes.filter(function (n) { return n.problem == null && (vv ? n.version === vv.k : n.version == null); }).reverse();
+  var rest = vv ? 0 : Math.max(0, shown.length - 1);
+  if (!vv && !older) shown = shown.slice(0, 1);
+  if (shown.length) h = '<div class="told notes"><b>' + esc(U.notes_title) + "</b>" + shown.map(function (n) {
     var text = n.general ? n.text.split(/[；;]\s*/).filter(function (x) { return x.trim(); }).map(esc).join("<br>") : esc(n.text);
     return '<div class="n">' + (n.where ? '<span class="w" data-note-frame="' + (n.frame || "") + '" data-note-at="' +
       (n.at == null ? "" : n.at) + '" data-note-version="' + (n.version == null ? "" : n.version) + '">' + esc(n.where) + "</span>" : "") +
-      text + "</div>"; }).join("") + "</div>" + h;
+      text + "</div>"; }).join("") + (rest ? '<button class="link older" data-act="older">' +
+      esc(older ? U.fewer_notes : U.older_notes.replace("{n}", rest)) + "</button>" : "") + "</div>" + h;
   h += '<div class="say">' + esc(U.say_hint) + "</div>";
   put("ibody", h);
   var f = "";
@@ -453,7 +497,7 @@ function drawInsp(c) {
 }
 function sugOf(g) {
   if (!g) return "";
-  return '<div class="sug">' + esc(U.suggested) + ": <b>" + esc(g.label) + '</b> <span class="why">· ' + esc(g.why) + "</span>" +
+  return '<div class="sug">' + esc(U.suggested) + esc(U.colon) + "<b>" + esc(g.label) + '</b> <span class="why">· ' + esc(g.why) + "</span>" +
     '<button data-key="' + esc(g.key) + '" data-value="' + esc(g.value) + '" data-accept="1">' + esc(U.take) + "</button>" +
     '<button class="no" data-dismiss="' + esc(g.key) + '">' + esc(U.dismiss) + "</button></div>";
 }
@@ -478,11 +522,26 @@ function setPointing(on) {
 }
 
 document.addEventListener("click", function (e) {
-  var el = e.target.closest("[data-clip],[data-f],[data-view],[data-key],[data-act],[data-dismiss],[data-note-frame],[data-sci]");
+  var el = e.target.closest("[data-clip],[data-f],[data-view],[data-key],[data-act],[data-dismiss],[data-note-frame],[data-sci],[data-lang]");
   if (!el || el.disabled) return;
   var c = cur();
   if (el.dataset.clip) { pick(el.dataset.clip); drawn = {}; drawFrame.jump = true; return draw(); }
-  if (el.dataset.f !== undefined) { frame = +el.dataset.f; if (view !== "src") { view = "src"; drawn = {}; draw(); } return drawFrame(); }
+  if (el.dataset.f !== undefined) {
+    frame = +el.dataset.f;
+    var vv = view !== "src" && c.versions[view], vd = $("vid");
+    if (vv && vd) {                                              // in a version: its moment, not back to the settings
+      var t = vv.at && vv.at[frame];
+      document.querySelectorAll(".fr").forEach(function (x) { x.classList.toggle("sel", +x.dataset.f === frame); });
+      if ($("vmsg")) $("vmsg").textContent = t == null ? U.not_in_clip : "";
+      if (t != null) { vd.pause(); vd.currentTime = t; }
+      return;
+    }
+    return drawFrame();
+  }
+  if (el.dataset.lang) {
+    return fetch("/lang", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({lang: el.dataset.lang})}).then(poll);
+  }
   if (el.dataset.view !== undefined) { stop(); pointing = false; view = el.dataset.view === "src" ? "src" : +el.dataset.view; drawn = {}; return draw(); }
   if (el.dataset.key) {
     if (el.dataset.value === "point") setPointing(true);           // "I'll click on it": the photo takes the click
@@ -503,15 +562,17 @@ document.addEventListener("click", function (e) {
   if (a === "all") return post(c.id, "set", {key: c.kind === "burst" ? "first" : "from", value: null}).then(function () {
     return post(c.id, "set", {key: c.kind === "burst" ? "last" : "to", value: null}); });
   if (a === "point") return setPointing(!pointing);
-  if (a === "ask-frame") return post(c.id, "ask", {what: "frame", frame: frame});
-  if (a === "ask-moment") { var vd = $("vid"); return post(c.id, "ask", {what: "moment", at: vd ? vd.currentTime : 0, version: view}); }
+  if (a === "mark") return post(c.id, "mark", {frame: frame, on: (c.marks || []).indexOf(frame) < 0});
+  if (a === "unmark") return post(c.id, "unmark");
+  if (a === "unpoint") return post(c.id, "unpoint");
+  if (a === "older") { older = !older; drawn.ibody = null; return drawInsp(c); }
   if (a === "ask-why") return post(c.id, "ask", {what: "why", problem: +el.dataset.i});
   if (a === "ask-suggest") return post(c.id, "ask", {what: "suggest"});
   if (a === "bird-search") { $("bsearch").style.display = "block"; $("bq").placeholder = U.search_bird; $("bq").value = ""; $("bres").innerHTML = "";
     return $("bq").focus(); }
   if (a === "play") return play();
-  if (a === "crop") { showCrop = !showCrop; drawn.vbar = null; return drawStage(c); }
-  if (a === "bird") { showBird = !showBird; drawn.vbar = null; return drawStage(c); }
+  if (a === "crop") { showCrop = !showCrop; return drawStage(c); }
+  if (a === "bird") { showBird = !showBird; return drawStage(c); }
   if (a === "finder") return post(c.id, "finder", {version: +el.dataset.version});
   if (a) { stop(); return post(c.id, a); }
 });
@@ -521,6 +582,8 @@ document.addEventListener("click", function (e) {             // clicking on the
   var q = p.matrixTransform(svg.getScreenCTM().inverse());
   if (q.x < 0 || q.y < 0 || q.x > c.size[0] || q.y > c.size[1]) return;
   pointing = false; drawn.stage = drawn.vbar = null;
+  c.point = {k: frame, x: q.x / c.size[0], y: q.y / c.size[1]}; c.rechecking = "point"; c.now = U.now_recheck;
+  drawStage(c);
   post(c.id, "point", {frame: frame, x: Math.round(q.x), y: Math.round(q.y)});
 });
 var bt = null;

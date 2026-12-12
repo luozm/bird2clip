@@ -128,6 +128,10 @@ Add an entry when you make a choice the next person might undo without knowing w
 - **The lift's strength is set per burst, from how dark the bird is,** and a developed burst gets no
   contrast in the grade. A fixed lift left a backlit wing black, and the grade's contrast crushed what
   it opened. One amount per burst, so it cannot flicker.
+- **Saturation and contrast in four steps: Off, Low, Standard, High,** as camera menus give them, no
+  percentages and no slider (the owner, 2026-12-12): a percentage means nothing to a photographer, and
+  each step is tried on real clips before it is offered. Standard is the amount the owner approved on
+  the overcast owl (+15 % and +12 %); contrast is still never added to a brightened bird, at any step.
 - **The camera JPEG's finest detail goes back after the denoise** (0.6 of it, everywhere). The denoiser
   left 30 % of a pale wing's fine detail; the photographer found the bird less clear than the burst.
 - **Sony, Canon and Nikon RAWs only, for now.** They are what it has been proven on.
@@ -193,7 +197,11 @@ Add an entry when you make a choice the next person might undo without knowing w
 - **The install line is in the page's language** (帮我安装 Bird2Clip：… on the Chinese pages), so
   Claude's very first reply, and all after it, come in that language.
 - **Chinese or English: whichever the user writes in, not asked.** A question that the first message
-  already answers is one too many.
+  already answers is one too many. The page keeps the language of the first message and has a switch
+  (English / 中文) for that page only; the Mac's own language is not read (the owner, 2026-12-12: users
+  would think it looks too widely). The fresh-account test's first message was files alone, so the page
+  came in English: the guide's first step now asks for a short request with /bird2clip, and says both
+  languages work.
 - **One command per clip (`make.py`), the steps by hand in `references/chain.md`.** Each model call
   re-reads the whole conversation, and every image looked at stays in it, so a Pro user could hit the
   usage limit mid-job. `make.py` prints only the report, logs the rest, and makes one sheet to look at;
@@ -216,22 +224,36 @@ Add an entry when you make a choice the next person might undo without knowing w
   [zh.md](../references/zh.md)): a first message saying how to hand over a folder or a video, how long
   before a long run (the code's estimate), a plain report after each clip (no tool names or pixel counts), what to do next,
   and how to carry on after a stop. Until there is a page to click, this is all a new user sees.
+- **Claude writes plain written language, with the page's names.** Short, complete sentences; no filler
+  ("to be honest", 说实话) and no service phrases (您好, 为您处理); 你, not 您; each setting and button by
+  its name on the page, so a choice offered in the chat is found there (the owner, 2026-12-12, choosing
+  between Claude's own replies from the fresh-account test and the same replies rewritten). The
+  colloquial style had Claude describe a setting in its own words ("the bird bigger, always in the
+  middle") where the page said "Bird centred".
+- **The first-time message is setup.sh's to print, word for word** ([first-time.md](../references/first-time.md)):
+  the fresh-account test's install conversation had not loaded the skill, and summed up on its own
+  without how to give it photos. Three numbered steps and what to do now, nothing else: the owner
+  found the eight-point message slow to read (2026-12-12); what it dropped is on the page, in the
+  guide, or said when it comes up (Lightroom, a new conversation after 3 clips).
 - **Bird2Clip never edits the user's permission settings.** The skill's `allowed-tools` covers its
   tools only in the turn it is called; the "OK" after the proposal is a new turn, where each tool
   asks again. Setup once offered to add rules to `~/.claude/settings.json`: that text is what the
   outside tester's install had flagged as instruction-shaped, changing permissions is what safety
-  checks distrust, and she declined it. Claude Code's own prompt can stop asking, and the
-  first-time message says so: at most one more allow per photo folder.
+  checks distrust, and she declined it. Claude Code's own prompt can stop asking; the first-time
+  message no longer says so, as the fresh-account test of v0.5.0 met no prompt at all (the owner, 2026-12-12).
 - **In each later turn Claude loads the skill again before its first command.** A skill's tools run
   unasked only in the turn it is loaded in, by the user or by Claude (Claude Code's skills docs), and
   with the page most turns are later ones: a clip done, a question from the page. A permission
   question waiting in the chat stalls the page where the user is not looking (TRIALS.md), and its
   "don't ask again" covers only that exact command. Loading the skill asks once, with a "don't ask
   again" of its own; the page says when Claude has gone quiet, in case a question waits anyway.
-- **A burst is picked by one of its photos.** Putting the wanted bursts in a folder meant dragging
-  photos in Finder, which on the same disk moves the originals out of their folder. One photo per
-  burst (Option-Command-C copies their paths) needs no copying and is how a photographer already
-  points at a picture; `bursts.py list --with` and `make.py PHOTO` find the burst around it.
+- **A burst is picked by one of its photos, dragged into the chat.** Putting the wanted bursts in a
+  folder meant dragging photos in Finder, which on the same disk moves the originals out of their
+  folder. One photo per burst needs no copying and is how a photographer already points at a
+  picture; `bursts.py list --with` and `make.py PHOTO` find the burst around it. Dragged into the
+  chat, a file or folder becomes its full path, nothing uploaded or moved (the fresh-account test);
+  Option-Command-C, said before, was a shortcut the owner did not know, and `@` reaches only Claude
+  Code's work folder (the owner, 2026-12-12).
 - **The user sees the photos Claude reads** (every photo on the page; Claude reads them as a sheet),
   so "these three kites" means the same birds to both, and the species can be checked by eye. The check's sheet
   shows the bird large, cut from the full-size frames where it is cut or missed and through the
@@ -304,10 +326,18 @@ Add an entry when you make a choice the next person might undo without knowing w
   the user get a chance to correct it?"): held still, the frame is centred where they clicked; followed, the clicked
   bird is the one followed (the detector picks it there and follows it both ways); their own pan, the
   frame moves there. The check runs again from it, and the frame drawn on every photo moves, so the
-  user sees the result before making. Dragging the frame itself is later (ROADMAP.md).
+  user sees the result before making. Dragging the frame itself is later (ROADMAP.md). The photo says to
+  click on the bird and dims, shows at once that it is checking again, and the pick can be undone.
+- **A shape changed is checked again for it,** on the page or in the offer, the user's choices and the
+  bird's place kept. The check measures the frame for one shape: the fresh-account test's osprey was
+  checked at 4:3 and set at 9:16, where its spread wings were wider than the frame in 8 of 18 photos,
+  and nothing was said before making.
 - **Slow motion carries over between bursts only** (the owner): a burst is a second or two, a video
   many times its frames, so a burst's choice carried into a video would turn a quick clip into a long
-  run nobody asked for.
+  run nobody asked for. The camera framing never carries over: it belongs to the bird. The page sets
+  last choices itself; the check's "last time" line once told Claude to pass them in the offer, and
+  so carried Bird centred and 2x slow motion from a kite burst to an owl video (fresh-account test,
+  2026-12-11): Claude now passes none.
 - **With the chat closed, the page still makes a clip, and says the AI hasn't looked at it.** The page
   runs on for up to 30 minutes; blocking it would strand a user who closed the chat by mistake. The
   automatic checks run either way; what is missing is Claude's look at the made frames (it catches
@@ -319,8 +349,16 @@ Add an entry when you make a choice the next person might undo without knowing w
   this" and a one-off, marked unchecked. Claude's own idea is a suggestion beside its setting, taken
   only by the user's click; what it saw is a note pinned to the photo or moment. Why: the user stays
   in control, and can tell what was measured from what Claude judged.
-- **The page asks Claude only within a scope:** about this photo or moment, why a problem, settings to
-  suggest. Each is a model call over the whole conversation, so buttons, not a box.
+- **The page asks Claude only where the answer leads to a choice:** why a problem (answered under it),
+  settings to suggest. Each is a model call over the whole conversation, so buttons, not a box. "Ask AI
+  about this photo" went (the owner, 2026-12-12): it sent which photo but not what for, so Claude
+  described it ("good for a cover") and nothing followed, and the owner did not know when to use it.
+- **Photos are marked on the page; what to do with them is said in the chat.** The mark says which
+  photos, the user's words what for, so Claude's answer can lead somewhere; no photo numbers to learn
+  (the owner did not know the small photos had them). A mark wakes no one: Claude reads the marks when
+  the user speaks of "these", names the photos it used, and clears them once it has acted (its answer
+  stays pinned to the photo). Marks belong to their clip. Marking a moment of the made clip, with "use
+  the real frame here", is next (ROADMAP.md): it needs a new step in making.
 - **What Claude did badly by hand became controls:** a start and an end on the filmstrip, a click on
   the bird (the check runs again there), the bird from eBird's list, Stop. Each is surer than a guess
   read off a grid, and costs no model call. The timeline of a made clip only shows where each frame

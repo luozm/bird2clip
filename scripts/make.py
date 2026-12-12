@@ -59,11 +59,16 @@ import _check  # noqa: E402
 import _developed  # noqa: E402
 
 DETAIL = {"normal": 0.6, "lighter": 1.0, "stronger": 0.3}  # --denoise: how much of the JPEG's finest detail goes back
+# the grade's steps, as the page names them (Off is 1): Standard is the gentle grade the owner approved
+# on a flat, overcast owl (lessons.md); Low and High either side of it, looked at on real clips (TRIALS.md)
+SATURATION = {"low": 1.08, "standard": 1.15, "high": 1.25}
+CONTRAST = {"low": 1.06, "standard": 1.12, "high": 1.20}
 SHEET, ROW, CROPS = 1568, 8, 8                      # the sheet's width; whole frames in the top row; bird crops
 FRAMES = {"whole": "the camera follows the bird", "body": "the body held in the middle, in a smaller frame",
           "pan": "the camera's own pan kept, its shake taken out", "as-shot": "as shot, the middle of the photo"}
 KEPT = ["shape", "short", "slow", "jpeg", "denoise", "lift", "saturation", "contrast", "colour", "fill", "smooth", "judge",
-        "sound", "keep_metadata", "frame"]                 # the choices offered again next time, as the user's last
+        "sound", "keep_metadata"]                          # the choices offered again next time, as the user's last;
+                                                           # never the framing, which is the bird's (DECISIONS.md)
 LOG: Path
 P: Progress
 
@@ -285,9 +290,12 @@ def main() -> None:
                     help="how far to open a dark bird, measured per clip: 1 (default), 0.5 softer, 0 none; a bird that is not dark is left alone")
     ap.add_argument("--denoise", choices=["normal", "lighter", "stronger"], default="normal",
                     help="developed burst: noise reduction (lighter keeps more feather detail and grain; stronger is smoother)")
-    ap.add_argument("--saturation", type=float, default=1.15, help="colour: 1.15 (default, +15 %%), 1 none")
+    ap.add_argument("--saturation", type=float, default=SATURATION["standard"],
+                    help=f"colour: {SATURATION['standard']:g} (default, Standard), 1 none; the page's Low and High: "
+                         f"{SATURATION['low']:g}, {SATURATION['high']:g}")
     ap.add_argument("--contrast", type=float,
-                    help="colour: default 1.12 with slightly deeper blacks, or none where the bird was brightened; 1 none")
+                    help=f"colour: default {CONTRAST['standard']:g} with slightly deeper blacks, 1 none; the page's Low and High: "
+                         f"{CONTRAST['low']:g}, {CONTRAST['high']:g}; none where the bird was brightened, whatever is asked")
     ap.add_argument("--colour", choices=["on", "off"], default="on", help="off: no colour change at all")
     ap.add_argument("--frame", choices=list(FRAMES), default="whole",
                     help="whole: the whole bird in the frame (default); body: the body held in the middle in a smaller "
@@ -801,8 +809,9 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
     g, graded = work / "g.mp4", work / "graded.mp4"
     P.start("finish")
     sat = a.saturation if a.colour == "on" else 1.0
-    con = 1.0 if a.colour == "off" else a.contrast if a.contrast is not None else 1.0 if opened_bird else 1.12
-    deep = a.colour == "on" and a.contrast is None and not opened_bird        # the gentle grade's slightly deeper blacks
+    asked = 1.0 if a.colour == "off" else a.contrast if a.contrast is not None else CONTRAST["standard"]
+    con = 1.0 if opened_bird else asked              # contrast would darken a brightened bird again: none, at any step
+    deep = a.colour == "on" and con != 1                                     # the gentle grade's slightly deeper blacks
     grade = ([] if sat == 1 else ["--saturation", f"{sat:g}"]) + ([] if con == 1 else ["--contrast", f"{con:g}"]) \
         + (["--lift", "-0.02"] if deep else [])
     if grade:
@@ -814,11 +823,12 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
         run("labelling the colour", [sys.executable, FS / "color.py", clip, "--retag", "bt709", "-o", graded, "--overwrite"])
         steps.append("no colour change")
     pct = lambda v: f"{(v - 1) * 100:+.0f} %"  # noqa: E731
+    named = lambda v, levels: next((f" ({k.title()})" for k, x in levels.items() if abs(x - v) < 1e-6), "")  # noqa: E731
     settings.append("colour: off" if not grade else "colour: " + ", ".join(
-        ([f"saturation {pct(sat)}"] if sat != 1 else [])
-        + ([f"contrast {pct(con)}" + (" with slightly deeper blacks" if deep else "")] if con != 1 else
+        ([f"saturation {pct(sat)}{named(sat, SATURATION)}"] if sat != 1 else [])
+        + ([f"contrast {pct(con)}{named(con, CONTRAST)}" + (" with slightly deeper blacks" if deep else "")] if con != 1 else
            ["no added contrast" + (" (the bird was brightened, and contrast would darken it again)"
-                                   if opened_bird and a.contrast is None else "")])))
+                                   if opened_bird and asked != 1 else "")])))
 
     out.parent.mkdir(parents=True, exist_ok=True)
     if out.exists() and not a.overwrite:

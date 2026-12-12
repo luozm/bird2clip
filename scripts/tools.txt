@@ -1,7 +1,8 @@
 # What setup.sh installs into Bird2Clip's tools folder (scripts/_tools.py), in this order, one line
 # each, tab-separated: name; what it becomes in the folder; where it comes from (an address, or one
 # of our scripts); the SHA-256 its maker publishes (- for a script, which checks its own); the space
-# it takes once installed, in bytes, for the question to the user. Pinned: a new version is a new
+# it takes once installed, in bytes, for the question to the user (each download is no bigger: RIFE
+# comes from Bird2Clip's own release, not RIFE's 416 MB one). Pinned: a new version is a new
 # line, tried on real clips.
 uv	bin/uv	https://github.com/astral-sh/uv/releases/download/0.13.13/uv-aarch64-apple-darwin.tar.gz	9e859ab62a9ad9a37ad8f33bb6982fd1529f1d6cd166355b77eb30fec703a5e5	29089792
 python3.13	bin/python	https://github.com/astral-sh/python-build-standalone/releases/download/20261201/cpython-3.13.18%2B20261201-aarch64-apple-darwin-install_only_stripped.tar.gz	268742d897c489ab565f7d6d00079ddf27cf5960abae4901dfb9abe51a774474	75403264
