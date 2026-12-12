@@ -22,11 +22,11 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ### Fixed
 - Changing settings and remaking a RAW clip no longer develops its photos again: with the same noise reduction and dark bird brightening, the photos developed for the last version are used. The progress no longer shows every photo developed from the start.
-  修改设置重新制作 RAW 片子时，不再重新显影：降噪和深色的鸟提亮没变，就直接用上一版显影好的照片；进度也不会一开始就显示全部显影完。
+  修改设置重新制作 RAW 片子时，不再重新处理 RAW：降噪和深色的鸟提亮没变，就直接用上一版处理好的照片；进度也不会一开始就显示全部处理完。
 - Making clips no longer eats your Mac's free space: once the page is closed and nothing is being made, each clip's working frames and in-between videos are deleted. Your clips, the page's photos and the notes on what was done stay; changing settings and remaking after that develops the photos again.
-  做片子不再越用越占空间：网页关闭、没有在制作时，每条片子的中间帧和中间视频会被删除；成片、网页上的照片和处理说明都保留。之后再修改设置重新制作，会重新显影。
+  做片子不再越用越占空间：网页关闭、没有在制作时，每条片子的中间帧和中间视频会被删除；成片、网页上的照片和处理说明都保留。之后再修改设置重新制作，会重新处理 RAW。
 - A clip stopped while its RAW photos were being developed no longer leaves gigabytes of temporary files on your Mac.
-  中途停止正在进行 RAW 显影的片子，不再在 Mac 上留下几 GB 的临时文件。
+  中途停止正在进行 RAW 处理的片子，不再在 Mac 上留下几 GB 的临时文件。
 - When two steps start at the same moment (two checks at once, or a check while a clip is being made), neither stops any more with an error about a missing Python or module.
   两个步骤同时开始时（同时检查两组，或制作时检查下一组），不再因找不到 Python 或模块而报错中止。
 - A Tripod video trimmed at the start now sets its frame at the chosen moment, no longer offset by the seconds trimmed.
@@ -34,7 +34,7 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ### Small
 - The separate progress page is gone: progress shows on the page; if the page can't open, Claude says so and offers to report it.
-- Settings are named as camera menus name them: Camera Follow / Bird centred / Tripod / Your pan, each with a line saying what moves in the picture; Noise reduction Low / Standard / High; Dark bird brightening Off / Low / Standard; Source RAW / In-camera JPEG; Resolution 1440p / 1080p; Frame rate 30 fps by AI / As shot; Slow motion Off / 2x; AI frame check On / Off. Chinese messages use photographers' standard words (RAW 显影, 停栖 / 飞行) rather than colloquial ones.
+- Settings are named as camera menus name them: Camera Follow / Bird centred / Tripod / Your pan, each with a line saying what moves in the picture; Noise reduction Low / Standard / High; Dark bird brightening Off / Low / Standard; Source RAW / In-camera JPEG; Resolution 1440p / 1080p; Frame rate 30 fps by AI / As shot; Slow motion Off / 2x; AI frame check On / Off. Chinese messages use photographers' standard words (RAW 处理, 停栖 / 飞行) rather than colloquial ones.
 - The page calls the assistant "AI", and shows which model it is and whether it is online.
 - A page you closed opens again with the next photos; with the chat closed, a clip made on the page says the AI hasn't looked at it.
 - Slow motion chosen last time is offered again on a burst, never on a video.

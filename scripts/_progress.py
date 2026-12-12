@@ -32,8 +32,8 @@ WORDS = {
     ),
     "zh": dict(
         min="{n} 分钟", sec="{n} 秒", notify_ok="已完成：{f}", notify_bad="已停止：{f}",
-        find="找到这组连拍", develop="RAW 显影（{n} 张）", jpegs="读取机内 JPEG（{n} 张）",
-        again="沿用上次显影的照片（{n} 张）",
+        find="找到这组连拍", develop="RAW 处理（{n} 张）", jpegs="读取机内 JPEG（{n} 张）",
+        again="沿用上次处理好的 RAW（{n} 张）",
         follow="让画面跟随鸟", hold="稳住画面", fill="AI 补帧：相机漏拍的 {n} 帧", smooth="AI 补到每秒 {fps} 帧",
         slow="做慢动作", dark="深色的鸟提亮", finish="调色、收尾", check="检查成片", trim="剪出你要的片段",
         bird="找鸟", hold2="稳住画面（裁小一点）",

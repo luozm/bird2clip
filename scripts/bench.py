@@ -133,7 +133,7 @@ WORDS = {
         ref_moved="定画面的那一刻（{at}）没找到鸟，{found} 找到了。",
         r_there="从找到鸟的那一刻（{found}）开始定画面", r_point="我在大图上点选鸟",
         no_bird="定画面的那一刻（{at}）没找到鸟：在大图上点选鸟。",
-        converter="这台相机的 RAW 要先装 Adobe 的免费工具 DNG Converter 才能进行 RAW 显影。",
+        converter="这台相机的 RAW 要先装 Adobe 的免费工具 DNG Converter 才能进行 RAW 处理。",
         c_jpeg="先用机内 JPEG", c_install="先装 DNG Converter（AI 在对话里教你）",
         shake="去不了手抖",
         shake_why="水面、天空上量不出镜头是怎么动的：做出来就是原片，带着拍摄时的抖动。",

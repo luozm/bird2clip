@@ -57,14 +57,14 @@
 
 ## 支持哪些相机
 
-- **已经测过**：索尼 A7 V（视频和 RAW 显影）、尼康 Z50 II（RAW 显影）、佳能 R8（RAW 连拍，暂不支持 RAW 显影）。
+- **已经测过**：索尼 A7 V（视频和 RAW 处理）、尼康 Z50 II（RAW 处理）、佳能 R8（RAW 连拍，暂不支持 RAW 处理）。
   以上都在 Apple 芯片的 Mac 上测试。
 - **暂不支持**：竖拍连拍。
 
 ## 接下来
 
 - **更多用法**：Claude 免费版（以插件形式），以及 Claude Code 以外的其他 AI 应用。
-- **更多相机和品牌**：富士、OM System、松下等；佳能 RAW 显影；竖拍连拍；手机视频；JPEG 和 HEIF 连拍。
+- **更多相机和品牌**：富士、OM System、松下等；佳能 RAW 处理；竖拍连拍；手机视频；JPEG 和 HEIF 连拍。
 - **更多电脑**：Windows 和 Intel 芯片的 Mac。
 
 **帮我们测一测。** 大多数索尼、佳能、尼康相机应该都能用，我们也想支持所有品牌，只是手上的相机太少，测不过来。
@@ -80,7 +80,7 @@
   只装一次，都装在它自己的文件夹里：不用输密码，不用 Homebrew，也不会弹窗要你安装 Apple 的命令行开发者工具。
   对 Claude 说“卸载 Bird2Clip”即可全部删除，成片保留。每个下载都固定版本、核对校验值，清单和大小见
   [scripts/tools.txt](scripts/tools.txt)。LibRaw 读不了的 RAW（目前是索尼 A7 V 和尼康 Z50 II）要经过免费的
-  [Adobe DNG Converter](https://helpx.adobe.com/camera-raw/using/adobe-dng-converter.html) 才能进行 RAW 显影：
+  [Adobe DNG Converter](https://helpx.adobe.com/camera-raw/using/adobe-dng-converter.html) 才能进行 RAW 处理：
   某组连拍用得上时，Claude 会提起，并说清怎么装。它的安装程序会要密码；用机内 JPEG 就不用。
 - **耗时**：列出一个文件夹的连拍，十几秒；稳定一段 12 秒的视频，约 1 分钟；一组 2 秒的连拍从 RAW 到成片，约 5 分钟。
 - **限制**：只能补极短的间隔（约 0.1 秒），相隔几秒的两组连拍无法接成一条，请在发布平台内自行拼接。
