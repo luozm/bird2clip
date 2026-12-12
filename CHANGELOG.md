@@ -21,6 +21,8 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
   有新版时，Claude 会在对话开始时告诉你这一版的重点，你同意后再更新；设置和成片都保留，旧版文件不会残留。
 
 ### Fixed
+- Changing settings and remaking a RAW clip no longer develops its photos again: with the same noise reduction and dark bird brightening, the photos developed for the last version are used. The progress no longer shows every photo developed from the start.
+  修改设置重新制作 RAW 片子时，不再重新显影：降噪和深色的鸟提亮没变，就直接用上一版显影好的照片；进度也不会一开始就显示全部显影完。
 - Making clips no longer eats your Mac's free space: once the page is closed and nothing is being made, each clip's working frames and in-between videos are deleted. Your clips, the page's photos and the notes on what was done stay; changing settings and remaking after that develops the photos again.
   做片子不再越用越占空间：网页关闭、没有在制作时，每条片子的中间帧和中间视频会被删除；成片、网页上的照片和处理说明都保留。之后再修改设置重新制作，会重新显影。
 - A clip stopped while its RAW photos were being developed no longer leaves gigabytes of temporary files on your Mac.
@@ -36,6 +38,7 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 - The page calls the assistant "AI", and shows which model it is and whether it is online.
 - A page you closed opens again with the next photos; with the chat closed, a clip made on the page says the AI hasn't looked at it.
 - Slow motion chosen last time is offered again on a burst, never on a video.
+- RAW photos develop faster, on the Mac's graphics chip, the pictures unchanged; skipped frames are filled by AI faster too.
 - The guide is shorter: what sets Bird2Clip apart, three steps with a picture of the page, the examples, every setting one click away.
 
 ## v0.4.1 · 2026-12-07

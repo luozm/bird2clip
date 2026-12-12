@@ -61,6 +61,7 @@ user reads to this table.
 | the workbench page, one per conversation | | the same page for every clip today | 今天每条片子都在同一个网页上 | |
 | the page's progress, the follow step | | Following the bird | 让画面跟随鸟 | |
 | the page's progress, developing before the first photo | | getting ready: finding the bird, matching the camera's colour | 准备中：先找鸟，再对好相机的颜色 | |
+| the page's progress, a remake taking the photos developed before | | The {n} photos developed last time | 沿用上次显影的照片（{n} 张） | |
 | after each clip | | just send it here, no need to type /bird2clip again | 直接发过来就行，不用再输 /bird2clip | |
 | --point (the user's click), in the report | | set where you picked the bird / following the bird you picked | 从你点选的位置定 / 跟拍你点选的那只 | |
 | after 3 clips, and after install | claude-app | a new conversation: quicker, and less usage. There, type /bird2clip, then drag the files in | 新开一个对话，更快、更省额度。在新对话里输 /bird2clip，再把文件拖进来 | 为了快一点 |

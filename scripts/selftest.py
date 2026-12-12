@@ -144,6 +144,12 @@ The clips' working files (bench.py), in a made-up work folder:
 69. when the page's server stops, by itself or asked, make.py's working files go from the clips'
     folders and nothing else: not the page's photos, small files, a link or what it points at, a
     folder not a clip's, a clip's output, a linked folder.
+A remake's RAW photos (_developed.py, bursts.py export), on made-up developed photos:
+70. a remake with the same noise reduction and brightening, of the same photos or fewer, takes the
+    photos developed before; another setting, a photo not developed or gone, or changed developing
+    code develops again, with no photo of the earlier run left for the progress to count.
+In-between frames written as a clip (interp.py), on made-up frames with a gap where frames were dropped:
+71. the clip holds the same frames, at the same rate and in the same colour, as sequence.py makes.
 Each need is checked once, at the cheapest level that proves it.
 Writes only to a temporary folder. Exit 0 when none fails.
 """
@@ -1564,6 +1570,61 @@ def converter_checks(tmp: Path) -> list:
              "a make with --slow on a flight under 15 fps stops before it starts", slow[:110])]
 
 
+def developed_checks(tmp: Path) -> list:
+    import _developed as D
+    out = tmp / "burst"
+    (out / "dev").mkdir(parents=True)
+    names = [f"DSC{i:05d}" for i in range(100, 110)]
+    for n in names:
+        (out / "dev" / f"{n}.jpg").write_bytes(b"made up")
+    D.record(out, names, 1.0, 0.6)
+    same = D.ready(out, names[0], names[-1], 1.0, 0.6) and D.ready(out, names[2], names[7], 1.0, 0.6)
+    other = [D.ready(out, names[0], names[-1], 0.5, 0.6), D.ready(out, names[0], names[-1], 1.0, 0.3),
+             D.ready(out, "DSC00099", names[-1], 1.0, 0.6), D.ready(out, names[5], names[2], 1.0, 0.6)]
+    (out / "dev" / f"{names[4]}.jpg").unlink()
+    other.append(D.ready(out, names[0], names[-1], 1.0, 0.6))
+    (out / "dev" / f"{names[4]}.jpg").write_bytes(b"made up")
+    r = json.loads((out / D.RECORD).read_text())
+    (out / D.RECORD).write_text(json.dumps(dict(r, code="an older developer")))
+    other.append(D.ready(out, names[0], names[-1], 1.0, 0.6))
+    D.forget(out)
+    left = sorted(p.name for p in (out / "dev").iterdir())
+    return [(same and not any(other) and not left and not (out / D.RECORD).exists(),
+             "a remake with the same settings, of the same photos or fewer, takes the photos developed before; "
+             "another setting, a photo not developed or gone, or changed code develops again, from an empty folder",
+             f"same: {same}; others taken: {sum(other)} of {len(other)}; left after forget: {left or 'none'}")]
+
+
+def inbetween_checks(tmp: Path) -> list:
+    import interp
+    from fractions import Fraction
+    frames = tmp / "frames"
+    frames.mkdir()
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=322x240:rate=30", "-frames:v", "12",
+                    "-pix_fmt", "rgb24", str(frames / "%06d.png")], check=True)
+    for k in (4, 5):                                   # made frames dropped: a gap in the numbering
+        (frames / f"{k:06d}.png").unlink()
+    ours, theirs = tmp / "ours.mp4", tmp / "theirs.mp4"
+    doc = interp.encode(frames, Fraction(30), 14, ours)
+    subprocess.run([sys.executable, str(ROOT / "vendor/ffmpeg-skill/scripts/sequence.py"), "--dir", str(frames),
+                    "--pattern", "*.png", "--fps", "30", "--quality", "14", "-o", str(theirs), "--overwrite"],
+                   capture_output=True, check=True)
+
+    def frames_of(f: Path) -> list[str]:
+        r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(f), "-f", "framemd5", "-"], capture_output=True, text=True)
+        return [l.split(",")[-1].strip() for l in r.stdout.splitlines() if l and not l.startswith("#")]
+
+    def tags(f: Path) -> str:
+        return subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                               "stream=width,height,r_frame_rate,pix_fmt,color_space,color_transfer,color_primaries,color_range",
+                               "-of", "csv=p=0", str(f)], capture_output=True, text=True).stdout.strip()
+    a, b = frames_of(ours), frames_of(theirs)
+    left = sorted(p.name for p in frames.iterdir() if not p.name.endswith(".png"))
+    return [(doc.get("status") == "completed" and a == b and len(a) == 10 and tags(ours) == tags(theirs) and not left,
+             "in-between frames written as a clip: the same frames, rate and colour as sequence.py makes",
+             f"{len(a)} frames, {'the same' if a == b else 'not the same'}; {tags(ours)} against {tags(theirs)}")]
+
+
 GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("setup", ["setup.sh"], setup_checks, 5),
           ("uninstall", ["setup.sh"], uninstall_checks, 3),
@@ -1583,7 +1644,9 @@ GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("workbench-page", ["bench.py", "bench.html", "_track.py"], page_checks, 8),
           ("workbench-clip", ["bench.py", "make.py"], bench_clip_checks, 4),
           ("workbench-safari", ["bench.py", "bench.html"], safari_checks, 1),
-          ("workbench-tidy", ["bench.py"], tidy_checks, 1)]
+          ("workbench-tidy", ["bench.py"], tidy_checks, 1),
+          ("developed-before", ["_developed.py", "bursts.py"], developed_checks, 1),
+          ("in-between", ["interp.py"], inbetween_checks, 1)]
 
 
 def reach(entries: list[str]) -> set[str]:

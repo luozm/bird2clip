@@ -32,6 +32,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction
 from pathlib import Path
 
@@ -39,7 +40,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _tools  # noqa: F401,E402  (our ffmpeg and ExifTool first on the PATH)
 
 RIFE = Path(os.environ.get("BIRD2CLIP_RIFE") or _tools.SHARE / "rife-ncnn-vulkan")
-FFMPEG_SKILL = Path(__file__).resolve().parents[1] / "vendor/ffmpeg-skill"
 
 
 def fail(msg: str) -> None:
@@ -52,6 +52,41 @@ def rife(binary: Path, model: Path, p: Path, q: Path, out: Path, t: float) -> No
                        capture_output=True, text=True)
     if r.returncode != 0 or not out.exists():
         fail(f"RIFE failed on {out.name}: {r.stderr.strip()[-300:]}")
+
+
+def rife_each(binary: Path, model: Path, jobs: list[tuple]) -> None:
+    """rife() on each (p, q, out, t), four at once: each start loads RIFE anew, about half a second,
+    and side by side they overlap (22 frames: 16.8 s one at a time, 6.2 s four at once, the same
+    frames; TRIALS.md, 2026-12-12)."""
+    with ThreadPoolExecutor(4) as ex:
+        list(ex.map(lambda j: rife(binary, model, *j), jobs))
+
+
+def encode(frames: Path, fps: Fraction, crf: int, out: Path) -> dict:
+    """The PNG frames as an H.264 clip: the command sequence.py writes for RGB frames (BT.709, the
+    same scaling and tags), read in order by ffmpeg itself. sequence.py first decodes every frame to
+    check it and reads them as a list, 14 s for 123 frames at 1440x2560 where this takes 3 s, the
+    same frames (scripts/selftest.py). RIFE wrote them a moment ago: a broken one fails the encode."""
+    first = sorted(frames.glob("*.png"))
+    pr = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+                         "-of", "csv=p=0", str(first[0])], capture_output=True, text=True)
+    w, h = (int(v) // 2 * 2 for v in pr.stdout.strip().split(","))
+    # the frames are numbered in order, with gaps where made frames were dropped: renumbered by links
+    seq = frames / "seq"
+    seq.mkdir()
+    for k, f in enumerate(first):
+        os.link(f, seq / f"{k:06d}.png")
+    rate = f"{fps.numerator}/{fps.denominator}"
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", "-nostdin", "-y", "-protocol_whitelist", "file",
+                        "-framerate", rate, "-i", str(seq / "%06d.png"),
+                        "-vf", f"scale=out_color_matrix=bt709:out_range=tv,format=yuv444p,scale={w}:{h},setsar=1,fps={rate}",
+                        "-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p",
+                        "-movflags", "+faststart", "-x264-params", "colorprim=bt709:transfer=bt709:colormatrix=bt709",
+                        "-an", str(out)], capture_output=True, text=True)
+    shutil.rmtree(seq, ignore_errors=True)
+    if r.returncode != 0 or not out.exists():
+        return {"status": "failed", "error": r.stderr[-800:]}
+    return {"status": "completed", "wrote": [str(out)]}
 
 
 def folder_rife(binary: Path, model: Path, src: Path, dst: Path, n: int, k: int) -> list[Path]:
@@ -75,7 +110,7 @@ def judge(binary: Path, model: Path, tmp: Path, made: list[dict], files: list[Pa
     if fill:
         for m in made:
             m["rev"] = rev / m["made"].name
-            rife(binary, model, m["q"], m["p"], m["rev"], 1 - m["t"])
+        rife_each(binary, model, [(m["q"], m["p"], m["rev"], 1 - m["t"]) for m in made])
     else:                                        # the real frames backward: one folder run makes every copy
         back, out = rev / "in", rev / "out"
         back.mkdir(), out.mkdir()
@@ -153,7 +188,7 @@ def main() -> None:
                     fail(f"frame {i} has no real frame on one side to make it from")
                 p, q = before[-1], after[0]
                 made.append(dict(i=i, made=dst / f"{i:06d}.png", p=files[p], q=files[q], t=(i - p) / (q - p)))
-                rife(binary, model, files[p], files[q], made[-1]["made"], made[-1]["t"])
+            rife_each(binary, model, [(m["p"], m["q"], m["made"], m["t"]) for m in made])
             for i in real:
                 os.link(files[i], dst / f"{i:06d}.png")
             k, out_fps, frames_out = 1, fps, n
@@ -198,13 +233,7 @@ def main() -> None:
                     if not (kept[0] <= i <= kept[1]):
                         (dst / f"{i:06d}.png").unlink(missing_ok=True)
         frames_now = len(list(dst.glob("*.png")))
-        seq = subprocess.run([sys.executable, str(FFMPEG_SKILL / "scripts" / "sequence.py"), "--dir", str(dst),
-                              "--pattern", "*.png", "--fps", f"{float(out_fps):g}", "--quality", str(a.quality),
-                              "-o", str(out), "--overwrite", "--json-brief"], capture_output=True, text=True)
-        try:
-            doc = json.loads(seq.stdout[seq.stdout.index("{"):])
-        except ValueError:
-            doc = {"status": "failed", "error": seq.stderr[-800:]}
+        doc = encode(dst, out_fps, a.quality, out)
         new = sum(1 for m in made if kept[0] <= m["i"] <= kept[1]) - len(held_frames)
         report = {"status": doc.get("status"), "output": str(out), "wrote": doc.get("wrote"),
                   "frames_in": n, "frames_out": frames_now, "new_frames": new,

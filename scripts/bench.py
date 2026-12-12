@@ -461,24 +461,31 @@ def fresh(offer: dict, claude: dict, last: dict) -> dict:
     return clip
 
 
-def plan_of(clip: dict, lang: str) -> list[tuple]:
+def plan_of(clip: dict, lang: str, burst: Path | None = None) -> list[tuple]:
+    """The steps a make would run, as set now; burst: the clip's burst folder, where photos developed
+    before for these settings are taken as they are (_developed.py)."""
     import make as M
+    import _developed
     o, ch = clip["offer"], clip["chosen"]
     slow = 2 if ch.get("slow") == "2" else None
     lift = {"on": 1.0, "softer": 0.5, "off": 0.0}[ch.get("dark", "on")]
     if o["kind"] == "burst":
         fill = "on" if shown("fill", clip) and ch.get("fill") == "ai" else "off"
-        return M.burst_plan(lang, o["frames"], o["missed"], o["fps"], ch.get("picture", "jpeg") != "jpeg",
+        developed = ch.get("picture", "jpeg") != "jpeg"
+        denoise = {"raw-lighter": "lighter", "raw-stronger": "stronger"}.get(ch.get("picture"), "normal")
+        again = bool(developed and burst and _developed.ready(burst, ch.get("first") or o["first"], ch.get("last") or o["last"],
+                                                               lift, M.DETAIL[denoise]))
+        return M.burst_plan(lang, o["frames"], o["missed"], o["fps"], developed,
                             motion_of(clip) == "perched", ch.get("smooth", "on") if ch.get("smooth") != "as-shot" else "off",
-                            fill, lift, slow)
+                            fill, lift, slow, again=again)
     return M.video_plan(lang, o["seconds"], o["fps"], ch.get("from", o.get("t0")), ch.get("to", o.get("t1")),
                         motion_of(clip) == "perched" and ch.get("framing") not in ("pan", "as-shot"), bool(o.get("bird")),
                         lift, slow)
 
 
-def seconds_of(clip: dict, lang: str) -> float:
+def seconds_of(clip: dict, lang: str, burst: Path | None = None) -> float:
     from _progress import tuned
-    return sum(tuned(k, e) for k, _, e, _ in plan_of(clip, lang))
+    return sum(tuned(k, e) for k, _, e, _ in plan_of(clip, lang, burst))
 
 
 # ---------------------------------------------------------------- the server
@@ -1493,7 +1500,7 @@ def clip_view(c: dict, lang: str, making: str | None, queued: list[str], work: P
     v["can_make"] = st == "offered" and not blocked(c) and pan is not None
     v["make_label"] = U["skip_make"] if skip else U["make"]
     try:
-        v["time"] = "" if skip else U["time"].format(t=span(lang, seconds_of(c, lang)))
+        v["time"] = "" if skip else U["time"].format(t=span(lang, seconds_of(c, lang, work / cid / "burst")))
     except Exception:                                   # noqa: BLE001  (an estimate must never break the page)
         v["time"] = ""
     if st in ("done", "stopped", "skipped"):
@@ -1851,7 +1858,7 @@ def look(d: Path, which: str) -> Path:
     return out
 
 
-def menu(clip: dict, lang: str) -> list[str]:
+def menu(clip: dict, lang: str, burst: Path | None = None) -> list[str]:
     """The card as text, for Claude to say what the page shows, or all of it to someone not looking at the page."""
     o, ch = clip["offer"], clip["chosen"]
     out = []
@@ -1895,7 +1902,7 @@ def menu(clip: dict, lang: str) -> list[str]:
     else:
         out.append(f"The video, 0 to {o['seconds']:g} s; now from {ch.get('from', o.get('t0')) or 0:g} to "
                    f"{ch.get('to', o.get('t1')) or o['seconds']:g} s: from=S and to=S cut it; bench.py look shows its moments")
-    out.append(f"Time: {w(lang, 'about', t=span(lang, seconds_of(clip, lang)))}. In brackets: as set now; "
+    out.append(f"Time: {w(lang, 'about', t=span(lang, seconds_of(clip, lang, burst)))}. In brackets: as set now; "
                "bench.py set takes the KEY=VALUE before each.")
     return out
 
@@ -2092,7 +2099,7 @@ def main() -> None:
         c = json.loads((d / "clip.json").read_text())
         print(f"On the page: clip {cid}" + (f", {a.bird_name}" if a.bird_name else "") + ", waiting for the user's Start "
               "(or their answer in the chat).")
-        print("\n".join(menu(c, lang)))
+        print("\n".join(menu(c, lang, d / "burst")))
         return
     if i is None:
         ensure(work, lang)
@@ -2104,7 +2111,7 @@ def main() -> None:
                 sys.exit(1)
         c = json.loads((d / "clip.json").read_text())
         print("Set, and shown on the page:")
-        print("\n".join(menu(c, lang)))
+        print("\n".join(menu(c, lang, d / "burst")))
     elif a.cmd == "start":
         code, msg = call(work, "POST", f"/clip/{cid}/start")
         if code != 200:
@@ -2118,7 +2125,7 @@ def main() -> None:
             sys.exit(1)
         c = json.loads((d / "clip.json").read_text())
         print(f"Clip {cid} is on the page again, with the settings it was last made with:")
-        print("\n".join(menu(c, lang)))
+        print("\n".join(menu(c, lang, d / "burst")))
     elif a.cmd in ("told", "cancel", "suggest", "note"):
         k, _, v = getattr(a, "pair", "").partition("=")
         body = {"told": dict(text=getattr(a, "text", "")), "cancel": {}, "suggest": dict(key=k, value=v, why=getattr(a, "why", "")),

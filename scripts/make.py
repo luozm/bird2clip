@@ -56,7 +56,9 @@ SHAPES = {"4:3": (4, 3), "3:4": (3, 4), "9:16": (9, 16)}
 sys.path.insert(0, str(BC))
 from _progress import Progress, say  # noqa: E402
 import _check  # noqa: E402
+import _developed  # noqa: E402
 
+DETAIL = {"normal": 0.6, "lighter": 1.0, "stronger": 0.3}  # --denoise: how much of the JPEG's finest detail goes back
 SHEET, ROW, CROPS = 1568, 8, 8                      # the sheet's width; whole frames in the top row; bird crops
 FRAMES = {"whole": "the camera follows the bird", "body": "the body held in the middle, in a smaller frame",
           "pan": "the camera's own pan kept, its shake taken out", "as-shot": "as shot, the middle of the photo"}
@@ -379,16 +381,18 @@ def fill_default(flying: bool, fps: float) -> str:
 
 
 def burst_plan(L: str, n_: int, m_: int, f_: float, developed: bool, perched: bool, smooth: str, fill: str, lift: float,
-               slow, dev: Path | None = None) -> list[tuple]:
+               slow, dev: Path | None = None, again: bool = False) -> list[tuple]:
     """A burst's steps, each (key, label, seconds as estimated, count): what the page's progress and
-    the check's time follow, and the workbench's, as a setting changes."""
+    the check's time follow, and the workbench's, as a setting changes. again: the photos are
+    developed already, for these settings (_developed.py), and are taken as they are."""
     k_ = (30 if 30 % f_ == 0 else f_ * -(-24 // f_)) // f_ if perched and f_ < 30 else 1
     if smooth == "off":
         k_ = 1
     made_ = (n_ + m_ - 1) * k_ + 1
     final_ = (made_ - 1) * (slow or 1) + 1
-    plan = [("export" if developed else "jpegs", say(L, "develop" if developed else "jpegs", n=n_),   # each its own speed
-             5.2 * n_ + 25 if developed else 0.25 * n_ + 8,
+    plan = [("again", say(L, "again", n=n_), 0.25 * n_ + 8, None) if again else
+            ("export" if developed else "jpegs", say(L, "develop" if developed else "jpegs", n=n_),   # each its own speed
+             2.7 * n_ + 25 if developed else 0.25 * n_ + 8,
              (dev, n_) if developed and dev else None),
             ("frame", say(L, "hold" if perched else "follow"), 0.35 * (n_ + m_) + 6, None)]
     plan += [("fill", say(L, "fill", n=m_), 4 + 1.5 * m_, None)] if m_ and fill == "on" else []
@@ -576,7 +580,8 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
                  "so wide a gap")
         if a.fill is None:                             # under 15 fps in flight, AI frames break: left as shot
             a.fill, a.fill_auto = fill_default(bool(a.flying), f_), True
-        P.plan(burst_plan(L, n_, m_, f_, developed, bool(a.perched), a.smooth, a.fill, a.lift, a.slow, b / "dev"))
+        again = developed and _developed.ready(b, first, last, a.lift, DETAIL[a.denoise])
+        P.plan(burst_plan(L, n_, m_, f_, developed, bool(a.perched), a.smooth, a.fill, a.lift, a.slow, b / "dev", again))
         if a.check:
             lines = _check.burst(a, src, first, last, row, work, P.planned, shape, size_of(shape, a.short or 1440), run)
             if need:                                   # the page offers the camera's JPEGs, or the converter
@@ -586,8 +591,8 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
         cmd = [sys.executable, BC / "bursts.py", "export", src, "--first", first, "--last", last, "-o", b]
         cmd += ["--seed", a.point, "--seed-photo", a.point_at] if a.point and a.point_at else []
         if developed:
-            cmd += ["--develop", "--lift", a.lift, "--detail", {"normal": 0.6, "lighter": 1.0, "stronger": 0.3}[a.denoise]]
-        P.start("export" if developed else "jpegs")
+            cmd += ["--develop", "--lift", a.lift, "--detail", DETAIL[a.denoise]]
+        P.start("again" if again else "export" if developed else "jpegs")
         r = run("exporting the burst", cmd)
         doc = json.loads((b / "burst.json").read_text())
         fps, held = doc["fps"], doc["held"]

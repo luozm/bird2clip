@@ -56,6 +56,16 @@ Add an entry when you make a choice the next person might undo without knowing w
 - **RAWs are developed on request: RawNIND denoise on the sensor data, then matched to the camera's
   own JPEG.** The photographer's Lightroom edit showed the camera JPEG with our lift was far behind.
   One tone curve and one colour fit per burst, from six frames, so the burst cannot flicker.
+- **A remake takes the photos developed for the last version, when its noise reduction and dark-bird
+  brightening are the same,** and develops the whole run again otherwise, so a clip's photos keep one
+  tone curve. Developing was most of every remake: the owner's fresh-account test (2026-12-11) waited
+  minutes for a second version that changed only the framing.
+- **Developing runs on the Mac's GPU, as the denoiser already did,** with the same formulas: the CPU
+  half of each photo (tone, colour, detail) was the larger half, and nothing had decided it; it had
+  simply never been timed by step. Not done: developing only the part of the photo the clip uses,
+  which would halve it again but makes every change of framing or shape develop anew; nor
+  starting to develop before Make is pressed (the owner, 2026-12-12: the Mac would work unasked,
+  for photos the user may not want made).
 - **Adobe DNG Converter for RAWs LibRaw does not know** (Sony A7 V compressed, Nikon Z50 II). It is free,
   runs locally, and is the only tool that read them; an exception to "open-source only", the photographer's call.
 - **A dark bird is opened with its blacks held and its local contrast raised,** fitted to the

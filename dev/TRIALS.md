@@ -745,3 +745,30 @@ No places, names or file paths.
   landing burst made, a video checked): 714 MB to 227 MB, the burst's frames, the sheet's frames and
   four in-between videos gone; the check's photos, posters, logs and notes kept, the original
   untouched. Loaded from the copy, the page shows both clips as before: 51 photos, the made version.
+
+## 2026-12 · after the fresh-account test of v0.5.0-rc9 · Sony A7 V · RAW burst, landing · "why is it so slow, and can it be faster?"
+
+- The owner's test (rc9, Safari, Claude desktop app, default permissions): no permission prompt; Claude
+  came back by itself when each clip was done. The first version of the landing took 420 s to make,
+  the second, which changed only the framing, 405 s: it developed all 51 RAWs again, and the page
+  showed 51/51 from the start, as the photos of the first version were still in the folder it counted.
+- Remade here on the old code, 9:16, AI fill, 2x slow motion: 411 s, of which the export 259 s (the
+  developing alone 229 s), AI fill 44 s (22 separate starts of RIFE, one per frame, half a second each),
+  slow motion 70 s, the rest 38 s. Of one photo's developing, the denoiser on the GPU took 1.2 s and
+  the tone, colour and detail on the CPU about 2.5 s. In slow motion, sequence.py took 14 s of the 71 s
+  to write 123 frames that ffmpeg reading them in order writes in 3 s, the same frames (PSNR inf):
+  it decodes every frame first to check it, then reads them as a list.
+- Tried and left: batching the denoiser's tiles (22 ms a tile at batch 1, 2 or 6), half precision
+  (19 ms a tile, for a risk to the picture), Apple's hardware encoder (the encode itself is 3 s of 123
+  frames; at the same size it scored SSIM 0.9934 against libx264's 0.9959). Developing only the clip's
+  part of each photo would denoise it in 0.37 s instead of 1.32 s; not done (DECISIONS.md).
+- The developing on the GPU, the 51 RAWs: 138 s, against 229 s on the CPU; at most 4.3 GB of memory,
+  against 8.6 GB. Every JPEG against the CPU's: 7 of 255 apart at most, 0.0002 on average, more
+  than 2 apart in 0.00012 % of the pixels. Two photos at once took 155 s, three 135 s. On Apple's GPU
+  np.interp's search (torch.searchsorted) took 7.5 s a photo, so the tone curve is a table there.
+- RIFE side by side: 22 frames one at a time 16.8 s, two 8.9 s, four 6.2 s, six 4.5 s, every frame
+  the same bytes.
+- The whole clip on the new code: 267 s (export 157 s, AI fill 16 s, slow motion 59 s); against the
+  old clip, 45 dB on average frame by frame and 33 dB at the lowest, frame 78, which side by side
+  shows no difference: the bird's boxes moved by 0.00003 of the photo, and the frame with them. The
+  second version, Bird centred, the same settings otherwise: "developed before: 51 photos", 122 s.

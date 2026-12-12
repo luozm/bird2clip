@@ -42,6 +42,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _tools  # noqa: F401,E402  (our ffmpeg and ExifTool first on the PATH)
+import _developed  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 
@@ -330,12 +331,18 @@ def cmd_export(a) -> None:
     jpgs = save_jpegs(run, out / "jpg")
     if a.develop:
         dev = out / "dev"
-        dev.mkdir(exist_ok=True)
         made = [dev / p.name for p in jpgs]
-        (out / "develop.json").write_text(json.dumps(dict(lift=a.lift, detail=a.detail, frames=[
-            dict(raw=f["path"], jpeg=str(p), out=str(m)) for f, p, m in zip(run, jpgs, made)])))
-        if subprocess.run(["sh", str(HERE / "run.sh"), "develop.py", str(out / "develop.json")]).returncode != 0:
-            fail("developing the RAWs failed (the message is above); without --develop the camera's JPEGs are used")
+        names = [Path(f["name"]).stem for f in run]
+        if _developed.ready(out, names[0], names[-1], a.lift, a.detail):
+            print(f"developed before: {len(made)} photos, the same settings", file=sys.stderr)
+        else:
+            _developed.forget(out)
+            dev.mkdir(exist_ok=True)
+            (out / "develop.json").write_text(json.dumps(dict(lift=a.lift, detail=a.detail, frames=[
+                dict(raw=f["path"], jpeg=str(p), out=str(m)) for f, p, m in zip(run, jpgs, made)])))
+            if subprocess.run(["sh", str(HERE / "run.sh"), "develop.py", str(out / "develop.json")]).returncode != 0:
+                fail("developing the RAWs failed (the message is above); without --develop the camera's JPEGs are used")
+            _developed.record(out, names, a.lift, a.detail)
         jpgs = made
     frames_dir = out / "frames"
     frames_dir.mkdir(exist_ok=True)

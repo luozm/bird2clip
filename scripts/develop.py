@@ -25,6 +25,13 @@ the trees just around it) rise, so there is no edge around the bird to see. How 
 burst (how_far): enough to bring the bird's dark tones to 45 of 255, so a backlit black wing opens
 as far as a dark bird against trees.
 
+Everything a whole photo goes through after the RAW is read (the denoiser, the colour, the tone
+curve, the detail put back) runs on the Mac's GPU, with PyTorch, one photo at a time; reading,
+the bird's lift and writing the JPEG run on the CPU beside it, three photos at once. The same
+formulas as on the CPU (toned, focus): on a 51-photo landing the JPEGs written differ by 7 of 255 at
+most, in 1 pixel of a million, and it took 135 s where the CPU took 229 s (TRIALS.md, 2026-12-12).
+Without a GPU, PyTorch runs the same on the CPU.
+
 Denoise: RawNIND's Bayer model (GPL-3.0, published by the darktable project), installed with its
 packages by setup.sh (tools.txt) and checked; downloaded here only if it is missing. RAWs LibRaw
 does not know (the Sony A7 V's compressed ones, the Nikon Z50 II) go through Adobe DNG Converter
@@ -56,6 +63,11 @@ from bursts import ADOBE, libraw_knows  # noqa: E402
 import cv2  # noqa: E402
 import numpy as np  # noqa: E402
 import rawpy  # noqa: E402
+import torch  # noqa: E402
+import torch.nn.functional as TF  # noqa: E402
+
+DEV = "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
+GPU = threading.RLock()                           # one photo's GPU work at a time; the CPU's beside it
 
 MODEL = SHARE / "rawnind-bayer.onnx"
 URL = "https://github.com/darktable-org/darktable-ai/releases/download/release-5.6.0/rawdenoise-nind.dtmodel"
@@ -63,6 +75,8 @@ SHA256 = "d71b5f1e727c85a359e6f74dca9e2016c9d8fc3e2f7ac3e9b347d80ceca969af"
 TILE, EDGE = 512, 48                              # the model's fixed input (Bayer quads), and the overlap thrown away
 SATURATION, DETAIL = 1.25, .6                     # detail: how much of the camera JPEG's finest detail goes back
 XYZ = np.array([[.4124564, .3575761, .1804375], [.2126729, .7151522, .0721750], [.0193339, .1191920, .9503041]])
+KT = torch.tensor(K, dtype=torch.float32, device=DEV)
+CURVE_STEPS = 65536                               # the tone curve as a table: np.interp's search is slow on Apple's GPU
 
 
 def model_file() -> Path:
@@ -84,26 +98,40 @@ def model_file() -> Path:
 
 class Denoiser:
     def __init__(self):
-        import torch
         from onnx2torch import convert
-        self.torch, self.lock = torch, threading.Lock()
-        self.device = "mps" if torch.backends.mps.is_available() else "cuda" if torch.cuda.is_available() else "cpu"
-        self.net = convert(str(model_file())).eval().to(self.device)
+        self.net = convert(str(model_file())).eval().to(DEV)
 
-    def __call__(self, quads: np.ndarray) -> np.ndarray:
-        """Bayer quads (R, G, G, B; half size) -> camera RGB at full size, at the input's level."""
+    def __call__(self, quads: np.ndarray) -> torch.Tensor:
+        """Bayer quads (R, G, G, B; half size) -> camera RGB at full size, at the input's level, on the GPU."""
         _, h, w = quads.shape
         step = TILE - 2 * EDGE
         pad = np.pad(quads, ((0, 0), (EDGE, EDGE + TILE), (EDGE, EDGE + TILE)), mode="reflect")
-        out = np.empty((3, 2 * h, 2 * w), np.float32)
-        for y in range(0, h, step):
-            for x in range(0, w, step):
-                t = self.torch.from_numpy(pad[None, :, y:y + TILE, x:x + TILE].copy())
-                with self.lock, self.torch.no_grad():
-                    o = self.net(t.to(self.device))[0].cpu().numpy()
-                ch, cw = min(step, h - y), min(step, w - x)
-                out[:, 2 * y:2 * (y + ch), 2 * x:2 * (x + cw)] = o[:, 2 * EDGE:2 * (EDGE + ch), 2 * EDGE:2 * (EDGE + cw)]
-        return out * (quads.mean() / out.mean())
+        out = torch.empty((3, 2 * h, 2 * w), dtype=torch.float32, device=DEV)
+        with GPU, torch.no_grad():
+            for y in range(0, h, step):
+                for x in range(0, w, step):
+                    o = self.net(torch.from_numpy(pad[None, :, y:y + TILE, x:x + TILE].copy()).to(DEV))[0]
+                    ch, cw = min(step, h - y), min(step, w - x)
+                    out[:, 2 * y:2 * (y + ch), 2 * x:2 * (x + cw)] = o[:, 2 * EDGE:2 * (EDGE + ch), 2 * EDGE:2 * (EDGE + cw)]
+            return out * (float(quads.mean()) / out.mean())
+
+
+def gauss(x: torch.Tensor, sigma: float) -> torch.Tensor:
+    """cv2.GaussianBlur(x, (0, 0), sigma) of a float picture: the same kernel size and the same border."""
+    k = int(round(sigma * 8 + 1)) | 1
+    g = torch.exp(-((torch.arange(k, device=DEV, dtype=torch.float32) - (k - 1) / 2) ** 2) / (2 * sigma * sigma))
+    g = g / g.sum()
+    x = TF.conv2d(TF.pad(x[None, None], (k // 2, k // 2, 0, 0), mode="reflect"), g.view(1, 1, 1, k))
+    return TF.conv2d(TF.pad(x, (0, 0, k // 2, k // 2), mode="reflect"), g.view(1, 1, k, 1))[0, 0]
+
+
+def focus_t(y: torch.Tensor) -> torch.Tensor:
+    """_birdlight.focus, on the GPU."""
+    band = gauss(y, 1.0) - gauss(y, 4.0)
+    e = torch.sqrt(gauss(band * band, 6.0)) * 255
+    e = gauss(TF.max_pool2d(e[None, None], 9, 1, 4)[0, 0], 4.0)
+    t = torch.clamp((e - .3) / .6, 0, 1)
+    return t * t * (3 - 2 * t)
 
 
 def readable(raws: list[str], tmp: Path) -> list[str]:
@@ -137,8 +165,8 @@ def dng_matrix(path: str) -> tuple:
     return tuple(float(v) for v in r)
 
 
-def linear(path: str, net: Denoiser) -> np.ndarray:
-    """The denoised picture in linear sRGB, the whole sensor."""
+def linear(path: str, net: Denoiser) -> torch.Tensor:
+    """The denoised picture in linear sRGB, the whole sensor, on the GPU."""
     with rawpy.imread(path) as r:
         if r.raw_pattern is None or r.raw_pattern.shape != (2, 2):
             fail(f"{path} is not a Bayer RAW")
@@ -152,14 +180,13 @@ def linear(path: str, net: Denoiser) -> np.ndarray:
         fail(f"this camera's colour pattern ({''.join(pattern)}) is not handled yet")
     raw = raw[:raw.shape[0] // 2 * 2, :raw.shape[1] // 2 * 2]
     raw = np.clip((raw - black.mean()) / (white - black.mean()), 0, 1).astype(np.float32)
-    cam = net(np.stack([raw[0::2, 0::2], raw[0::2, 1::2], raw[1::2, 0::2], raw[1::2, 1::2]]))
+    quads = np.stack([raw[0::2, 0::2], raw[0::2, 1::2], raw[1::2, 0::2], raw[1::2, 1::2]])
     to_srgb = matrix @ XYZ
     to_srgb = np.linalg.inv(to_srgb / to_srgb.sum(1, keepdims=True)).astype(np.float32)
-    out = np.empty((*cam.shape[1:], 3), np.float32)
-    for y in range(0, len(out), 256):
-        balanced = np.minimum(np.moveaxis(cam[:, y:y + 256], 0, -1) * (wb / wb[1]), 1)     # blown light stays white
-        out[y:y + 256] = np.maximum(balanced @ to_srgb.T, 0)
-    return out
+    with GPU:
+        cam = net(quads)
+        balanced = torch.clamp(cam.permute(1, 2, 0) * torch.tensor(wb / wb[1], dtype=torch.float32, device=DEV), max=1)
+        return torch.clamp(balanced @ torch.tensor(to_srgb.T, device=DEV), min=0)    # blown light stays white
 
 
 def small(a: np.ndarray) -> np.ndarray:
@@ -212,12 +239,32 @@ def colour_of(p: np.ndarray, j: np.ndarray) -> np.ndarray:
     return np.linalg.solve(A.T @ A + hold, A.T @ R + hold @ keep).astype(np.float32)
 
 
-def developed(lin: np.ndarray, curve, colour: np.ndarray) -> np.ndarray:
-    """toned, a strip at a time: a whole 33-megapixel picture at once takes gigabytes."""
-    out = np.empty(lin.shape, np.float32)
-    for y in range(0, len(lin), 256):
-        out[y:y + 256] = toned(lin[y:y + 256], curve, colour)
+def developed(lin: torch.Tensor, curve: torch.Tensor, top: float, colour: torch.Tensor) -> torch.Tensor:
+    """toned, on the GPU, a strip at a time: a whole 33-megapixel picture at once takes gigabytes.
+    curve: the tone curve sampled at CURVE_STEPS + 1 even steps from 0 to top."""
+    out = torch.empty(lin.shape, dtype=torch.float32, device=DEV)
+    for y in range(0, len(lin), 1168):
+        out[y:y + 1168] = toned_t(lin[y:y + 1168], curve, top, colour)
     return out
+
+
+def toned_t(lin: torch.Tensor, curve: torch.Tensor, top: float, colour: torch.Tensor) -> torch.Tensor:
+    """toned, on the GPU: the tone curve read from its table, linearly between steps."""
+    y = lin @ KT
+    u = torch.clamp(y, 0, top) * (CURVE_STEPS / top)
+    i = torch.clamp(u.long(), 0, CURVE_STEPS - 1)
+    t = curve[i] + (curve[i + 1] - curve[i]) * (u - i)
+    e = torch.where(lin <= .0031308, lin * 12.92, 1.055 * torch.clamp(lin, min=1e-9) ** (1 / 2.4) - .055)
+    ye = e @ KT
+    pic = t[..., None] + (e - ye[..., None]) * (SATURATION * t / torch.clamp(ye, min=.02))[..., None]
+    y = pic @ KT
+    cb, cr = pic[..., 2] - y, pic[..., 0] - y
+    nb, nr = torch.zeros_like(y), torch.zeros_like(y)
+    for k, term in enumerate((torch.ones_like(y), y, y * y, cb, cr, y * cb, y * cr, y * y * cb, y * y * cr, cb * cb, cr * cr, cb * cr)):
+        nb += colour[k, 0] * term                 # the terms of terms(), in its order
+        nr += colour[k, 1] * term
+    r, b = y + nr, y + nb
+    return torch.clamp(torch.stack([r, (y - KT[0] * r - KT[2] * b) / KT[1], b], -1), 0, 1)
 
 
 def toned(lin: np.ndarray, curve, colour: np.ndarray | None) -> np.ndarray:
@@ -311,6 +358,8 @@ def main() -> None:
         at, xs, ys, kept = None, [], [], {}
         for i in sample:
             a, j = linear(paths[i], net), jpeg(todo[i]["jpeg"])
+            with GPU:
+                a = a.cpu().numpy()
             at = at or placing(a, j)
             a = a[at[1]:at[1] + j.shape[0], at[0]:at[0] + j.shape[1]]
             kept[i] = Path(tmp) / f"{i:05d}.npy"
@@ -322,6 +371,9 @@ def main() -> None:
         xq, yq = np.quantile(xs @ K, q) + np.arange(len(q)) * 1e-9, np.quantile(ys @ K, q)
         curve = (np.r_[0, xq, xq[-1] * 1.5], np.r_[0, yq, min(1, yq[-1] * 1.05)])
         colour = colour_of(toned(xs, curve, None), ys)
+        top = float(curve[0][-1])
+        curve_t = torch.tensor(np.interp(np.linspace(0, top, CURVE_STEPS + 1), *curve), dtype=torch.float32, device=DEV)
+        colour_t = torch.tensor(colour, device=DEV)
         off = np.abs(toned(xs, curve, colour) - ys).mean() * 255
         print(f"tone and colour matched to the camera's: {off:.1f} of 255 off on average", file=sys.stderr)
         pics = [(jpeg(todo[i]["jpeg"]), boxes[i]) for i in sample if boxes[i] is not None and weight[i] > 0]
@@ -338,14 +390,18 @@ def main() -> None:
             if i in kept:
                 a = np.load(kept[i])
                 kept[i].unlink()
+                with GPU:
+                    a = torch.from_numpy(a).to(DEV)
             else:
                 a = linear(paths[i], net)[at[1]:at[1] + H, at[0]:at[0] + W]
-            pic = developed(a, curve, colour)
-            del a
-            fine = lambda y: y - cv2.GaussianBlur(y, (0, 0), 2)   # noqa: E731
-            yp = pic @ K                          # only where it is sharp: in the trees it is the JPEG's noise
-            pic = np.clip(pic + (detail * focus(yp) * (fine(j @ K) - fine(yp)))[..., None], 0, 1)
-            del yp
+            with GPU:
+                pic = developed(a, curve_t, top, colour_t)
+                del a
+                fine = lambda y: y - gauss(y, 2)   # noqa: E731
+                yp = pic @ KT                     # only where it is sharp: in the trees it is the JPEG's noise
+                jt = torch.from_numpy(j).to(DEV)
+                pic = torch.clamp(pic + (detail * focus_t(yp) * (fine(jt @ KT) - fine(yp)))[..., None], 0, 1).cpu().numpy()
+                del yp, jt
             if boxes[i] is not None and weight[i] > 0:
                 (y0, y1, x0, x1), m = ellipse(boxes[i], W, H)
                 p = pic[y0:y1, x0:x1]
@@ -353,7 +409,7 @@ def main() -> None:
             cv2.imwrite(f["out"], (np.clip(pic, 0, 1)[:, :, ::-1] * 255 + .5).astype(np.uint8),
                         [cv2.IMWRITE_JPEG_QUALITY, 96, cv2.IMWRITE_JPEG_SAMPLING_FACTOR, cv2.IMWRITE_JPEG_SAMPLING_FACTOR_444])
 
-        with ThreadPoolExecutor(2) as ex:      # more run a 24 GB Mac into swap
+        with ThreadPoolExecutor(3) as ex:      # landing: two at once 155 s, three 135 s, at most 6.4 GB (TRIALS.md)
             list(ex.map(one, range(len(todo))))
     print(f"developed {len(todo)} frames, bird opened in {int((weight > 0).sum())}, {time.time() - t0:.0f} s")
 
