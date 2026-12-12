@@ -97,6 +97,7 @@ WORDS = {
         ref_moved="The bird isn't found where the frame is set ({at}), but is at {found}.",
         r_there="Set the frame where the bird is found ({found})", r_point="I'll click on the bird, in the photo",
         no_bird="The bird isn't found where the frame is set ({at}): click on it, in the photo.",
+        pick_missed="No bird recognised where you clicked: to follow it, pick it in a photo where it shows more clearly, or undo the pick.",
         converter="This camera's RAWs need Adobe's free DNG Converter first.",
         c_jpeg="In-camera JPEGs for now", c_install="Install DNG Converter first (the AI shows how, in the chat)",
         shake="The shake can't be taken out",
@@ -134,6 +135,7 @@ WORDS = {
         ref_moved="定画面的那一刻（{at}）没找到鸟，{found} 找到了。",
         r_there="从找到鸟的那一刻（{found}）开始定画面", r_point="我在大图上点选鸟",
         no_bird="定画面的那一刻（{at}）没找到鸟：在大图上点选鸟。",
+        pick_missed="你点选的位置没有认出鸟：要跟拍，请换一张鸟更清楚的照片再点选，或撤销点选。",
         converter="这台相机的 RAW 要先装 Adobe 的免费工具 DNG Converter 才能进行 RAW 处理。",
         c_jpeg="先用机内 JPEG", c_install="先装 DNG Converter（AI 在对话里教你）",
         shake="去不了手抖",
@@ -343,9 +345,15 @@ def flags_of(clip: dict) -> list[str]:
     f += ["--slow", "2"] if ch.get("slow") == "2" else []
     f += ["--judge", "off"] if shown("judge", clip) and ch.get("judge") == "off" else []
     pt = o.get("point")
-    f += ["--point", f"{pt['x']:.4f},{pt['y']:.4f}", "--point-at", f"{pt['at']:g}" if o["kind"] == "video" else str(pt["at"])] \
-        if pt else []
+    f += ["--point", spot(pt), "--point-at", f"{pt['at']:g}" if o["kind"] == "video" else str(pt["at"])] if pt else []
     return f
+
+
+def spot(pt: dict) -> str:
+    """Where a click puts the clip: the middle of the bird found there, else the place clicked (a bird the detector
+    missed: held still or the camera's pan only; following it waits for another click, problems_of)."""
+    x, y = (pt["cx"], pt["cy"]) if pt.get("hit") and "cx" in pt else (pt["x"], pt["y"])
+    return f"{x:.4f},{y:.4f}"
 
 
 def apply_choice(clip: dict, i: int, cid: str, by: str) -> bool:
@@ -445,6 +453,8 @@ def problems_of(offer: dict, gone: list[str], motion: str = "flying") -> list[di
         if p["kind"] == "missing" and len(p.get("choices", [])) == 2:     # gone: leaving them out comes first
             p = dict(p, choices=p["choices"][::-1])
         out.append(p)
+    if (offer.get("point") or {}).get("hit") is False:      # clicked where no bird was found: following can't start there
+        out.append(dict(kind="pick_missed", blocks=True))
     if offer.get("converter"):
         out.append(dict(kind="converter", choices=[dict(id="jpeg", set={"picture": "jpeg"}),
                                                     dict(id="install", set={"ask": "converter"})]))
@@ -694,7 +704,7 @@ class Bench:
             ch["framing"], [])
         pt = c["offer"].get("point")
         if pt and ch["framing"] in ("still", "pan"):
-            mode += ["--point", f"{pt['x']:.4f},{pt['y']:.4f}", "--point-frame", str(pt["k"])]
+            mode += ["--point", spot(pt), "--point-frame", str(pt["k"])]
         check = self.work / c["id"] / "check"
         with self.paths_lock:
             d.mkdir(exist_ok=True)
@@ -1010,9 +1020,14 @@ class Bench:
                 self.save(cid)
                 self.scan()
                 if c.get("recheck") == "point":
+                    hit = ((self.clips.get(cid) or c)["offer"].get("point") or {}).get("hit")
                     self.event("note", cid, f"Clip {cid}: the user clicked on the bird on the page ({p['x']:.2f},{p['y']:.2f} of "
                                f"{'the moment at ' + format(p['at'], 'g') + ' s' if o['kind'] == 'video' else 'photo ' + str(p['k'] + 1)}),"
-                               " and it was checked again from there. Nothing to do unless they ask.")
+                               " and it was checked again from there" + (
+                                   ": the bird found there is the one the clip is set from" if hit else
+                                   ": no bird was recognised there, so held still or the camera's pan is set from the place "
+                                   "clicked, and following waits for a click in another photo (the page says so)")
+                               + ". Nothing to do unless they ask.")
             else:                                       # the page says so in plain words; the log keeps why
                 c["status"], c["error"] = "offered", c.get("recheck", "point")
                 (self.work / cid / "recheck.log").write_text(r.stdout + r.stderr)
@@ -1053,7 +1068,7 @@ def relevant(p: dict, c: dict) -> bool:
     """Whether a problem bears on the framing chosen now: following, the frame keeping up; held still, where the frame
     is set and its room. The rest always."""
     fr = (c.get("chosen") or {}).get("framing")
-    if p["kind"] == "room":
+    if p["kind"] in ("room", "pick_missed"):
         return fr in ("follow", "body")
     if p["kind"] in ("video_room", "ref_moved", "no_bird"):
         return fr == "still"
@@ -1100,6 +1115,8 @@ def problem_text(p: dict, lang: str, o: dict) -> str:
         return W("ref_moved", at=p["at"], found=p["found"])
     if k == "no_bird":
         return W("no_bird", at=p["at"])
+    if k == "pick_missed":
+        return W("pick_missed")
     if k == "converter":
         return W("converter")
     return k
@@ -1170,7 +1187,8 @@ UI = {
         now_recheck="checking again from where you picked, a few seconds", now_point="pick the bird in the photo first",
         now_recheck_shape="checking again for the new shape, a few seconds",
         now_recheck_auto="checking again from where the bird was found, a few seconds",
-        mark="Mark", marked_n="{n} marked", clear_marks="Clear marks", colon=": ",
+        mark="Mark", marked_n="{n} marked", clear_marks="Clear marks", colon=": ", chosen_bird="Your bird",
+        now_pick_again="no bird recognised where you clicked: pick it in a photo where it shows more clearly, or undo the pick",
         mark_hint="After marking, tell the AI in the chat what to do with them",
         pick_prompt="Click on the bird", undo_pick="Undo pick", older_notes="{n} earlier", fewer_notes="Show less", answering="The AI is answering…",
         answer="AI's answer", not_in_clip="This photo is not in this version",
@@ -1220,7 +1238,8 @@ UI = {
         now_recheck="从你点选的位置重新检查，十几秒", now_point="先在大图上点选鸟",
         now_recheck_shape="正在按新的画幅重新检查，约十几秒",
         now_recheck_auto="正在按自动识别的位置重新检查，约十几秒",
-        mark="标记", marked_n="已标记 {n} 张", clear_marks="清除标记", colon="：",
+        mark="标记", marked_n="已标记 {n} 张", clear_marks="清除标记", colon="：", chosen_bird="你选的鸟",
+        now_pick_again="你点选的位置没有认出鸟：请换一张鸟更清楚的照片再点选，或撤销点选",
         mark_hint="标记后，可在对话中说明需要如何处理",
         pick_prompt="点击照片中的鸟", undo_pick="撤销点选", older_notes="之前的 {n} 条", fewer_notes="收起", answering="AI 正在回答…",
         answer="AI 的回答", not_in_clip="这张照片不在此版成片中",
@@ -1276,6 +1295,7 @@ ISSUE = {
                room="The frame can't keep up with the bird", several="Several birds in the picture", video_room="At {size}p the picture isn't steady",
                video_room_none="The camera moves too much: the picture isn't steady", ref_moved="No bird where the frame is set",
                no_bird="No bird where the frame is set", converter="These RAWs need Adobe DNG Converter",
+               pick_missed="No bird recognised in this photo", pick_missed_d="Pick it in a photo where it shows more clearly, or undo the pick",
                at_b="Photo {at}, at the {where}", at_v="{at}, at the {where}", start="start", end="end", middle="middle",
                mid_v="{at}, in the middle: kept, as cutting it out would make a jump", found_of="Found at {found} of {of} moments",
                wide_d="A wing tip cut in {n} photos", room_d="The bird off centre in {pinned} of {of} {unit}",
@@ -1287,6 +1307,7 @@ ISSUE = {
     "zh": dict(edge="鸟的部分超出照片边缘", missing="没找到鸟", edge_middle="鸟的部分超出画面", video_missing="有些时刻没找到鸟",
                wide="翅膀比画面还宽", room="取景框跟不上鸟", several="画面里有多只鸟", video_room="分辨率 {size}p 时画面不稳定",
                video_room_none="相机晃动太大，画面不稳定", ref_moved="定画面的那一刻没找到鸟", no_bird="定画面的那一刻没找到鸟",
+               pick_missed="这张照片上没认出鸟", pick_missed_d="请换一张鸟更清楚的照片再点选，或撤销点选",
                converter="这台相机的 RAW 要先装 Adobe DNG Converter",
                at_b="第 {at} 张，在{where}", at_v="{at}，在{where}", start="开头", end="结尾", middle="中间",
                mid_v="{at}，在中间：保留，剪掉会跳", found_of="{of} 个时刻里找到 {found} 个",
@@ -1415,7 +1436,8 @@ def issue_view(p: dict, i: int, c: dict, lang: str) -> dict:
               "wide": I["wide_d"].format(n=p.get("n")), "room": I["room_d"].format(pinned=p.get("pinned"), of=p.get("of"),
                                                                                      unit=w(lang, "photos" if o["kind"] == "burst" else "moments")),
               "several": I["several_d"], "video_room": I["vroom_d"].format(fits=p.get("fits")) if p.get("fits") else "",
-              "ref_moved": I["ref_d"].format(found=p.get("found")), "no_bird": I["no_bird_d"], "converter": I["converter_d"]}.get(k, "")
+              "ref_moved": I["ref_d"].format(found=p.get("found")), "no_bird": I["no_bird_d"], "converter": I["converter_d"],
+              "pick_missed": I["pick_missed_d"]}.get(k, "")
     names = {"leave": I["leave"] + (f" {p['n']}" if p.get("n", 1) > 1 else ""), "keep": I["keep"], "make": I["make"], "skip": I["skip"],
              "body": I["body"], "whole": I["whole"], "pan": I["pan"], "follow": I["follow"],
              "smaller": f'{p.get("fits")}p', "there": I["there"].format(found=p.get("found")), "point": I["point"],
@@ -1479,6 +1501,8 @@ def stage_of(c: dict, v: dict, lang: str, making: str | None, queued: list[str],
         return 1, U["st_skipped"], U["now_skipped"], False
     if any(p.get("blocks") and p["kind"] == "no_bird" and relevant(p, c) for p in c.get("problems", [])):
         return 1, S[1], U["now_point"], False
+    if any(p["kind"] == "pick_missed" and relevant(p, c) for p in c.get("problems", [])):
+        return 1, S[1], U["now_pick_again"], False
     if any(time.time() - t < 900 for t in (c.get("asking") or {}).values()):
         return 1, S[1], U["now_wait_ai"], False
     if pan is None:

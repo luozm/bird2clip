@@ -44,10 +44,11 @@ Add an entry when you make a choice the next person might undo without knowing w
   name per bird, the same for every user, and safe wherever the file goes (Chinese paths were never
   tried through the chain); the user hears the bird in their own language in the chat. A remake goes
   beside the first as -v2; nothing is replaced unasked (the owner, 2026-12).
-- **Names in the languages the user reads:** English; Chinese first when the user writes Chinese;
-  English with Chinese when the Mac lists Chinese or has a Chinese input method. The first outside
-  tester wrote only English and still wanted the Chinese name; an American needs none. A choice the
-  user makes is kept on the Mac.
+- **Names in the language the user writes in:** Chinese first when they write Chinese, English
+  otherwise; any of the three forms on the user's choice, kept on the Mac. The Mac's languages and
+  input methods are not read (the owner, 2026-12-12: as the conversation goes; reading the Mac looks
+  too wide): the first outside tester wrote only English and wanted the Chinese name too, which is now
+  a choice they make once.
 - **The detector is Ultralytics YOLO11 (yolo11l-seg, AGPL-3.0), pinned, installed by uv on first use,
   run offline with usage reporting off.** It is the same model the skill used before, so clips look the same.
 - **The skill is AGPL-3.0,** because the detector is, and Ultralytics asks the same of anything that uses
@@ -328,6 +329,16 @@ Add an entry when you make a choice the next person might undo without knowing w
   frame moves there. The check runs again from it, and the frame drawn on every photo moves, so the
   user sees the result before making. Dragging the frame itself is later (ROADMAP.md). The photo says to
   click on the bird and dims, shows at once that it is checking again, and the pick can be undone.
+- **A click says which bird; its extent is the detector's** (the owner, 2026-12-12: "a bird is an area,
+  not a point"). The click is taken only on a bird found within half its size of it; that bird's
+  box is drawn in pink, named "your bird", and the clip is set from its middle, not from the spot
+  clicked (a click on the head no longer moves a held frame half a bird off). Before, a click where the
+  detector found nothing went back to the bird found by itself, and a click near a missed bird took the
+  nearest other one however far: both unsaid. Now, with nothing found there, held still and the
+  camera's pan are set where clicked, and following waits for a click in a clearer photo or the pick
+  undone, and says so. A box dragged round the bird was not chosen: fiddly on a small bird, it gives the
+  extent in one photo only, and following a bird the detector can't see needs a tracker of its own
+  (ROADMAP.md).
 - **A shape changed is checked again for it,** on the page or in the offer, the user's choices and the
   bird's place kept. The check measures the frame for one shape: the fresh-account test's osprey was
   checked at 4:3 and set at 9:16, where its spread wings were wider than the frame in 8 of 18 photos,

@@ -27,6 +27,8 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
   有新版时，Claude 会在对话开始时告诉你这一版的重点，你同意后再更新；设置和成片都保留，旧版文件不会残留。
 
 ### Fixed
+- A click on a bird the detector doesn't recognise no longer follows another bird, or the one found by itself, without a word: the page says so, and the bird you picked is outlined in pink. The frame is set from the middle of the bird you picked, not from the spot you clicked.
+  点选了识别不出的鸟时，不再悄悄改跟别的鸟或自动选的鸟：网页会说明；选中的鸟用粉色框标出。取景按选中的鸟的中心确定，不再按点击处确定。
 - After a shape is changed on the page, the clip is checked again for it: wings wider than a 9:16 frame are said before anything is made, no longer found in the clip.
   在网页上换画幅后，会按新的画幅重新检查：翅膀比 9:16 画面还宽时，制作前就会说明，不再等成片出来才发现。
 - The camera chosen for one clip is no longer carried to the next, and slow motion chosen for a burst no longer to a video.
@@ -54,6 +56,7 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 - The page calls the assistant "AI", and shows which model it is and whether it is online.
 - A page you closed opens again with the next photos; with the chat closed, a clip made on the page says the AI hasn't looked at it.
 - RAW photos develop faster, on the Mac's graphics chip, the pictures unchanged; skipped frames are filled by AI faster too.
+- Bird names come in the language you write in; Bird2Clip no longer looks at your Mac's languages or input methods for it.
 - Picking the bird: the photo says to click on the bird, shows at once that it is checking again, and the pick can be undone.
 - In a made clip, clicking a small photo moves the clip to that moment; the switch between the photos and the clip is clearer, and the page's toggles no longer jump to another line.
 - Of the AI's notes, the newest shows and the older ones fold away; birds are named by their common name only, without the scientific one.

@@ -137,7 +137,8 @@
    wrong, and a button that puts the camera's frame back there (DECISIONS.md, photos marked); how big the bird is in the frame, shown under each camera
    choice, so "bigger" is seen before choosing; develop only the part of each photo the clip uses (a
    9:16 clip uses about a third: the denoise 1.32 s a photo to 0.37 s), which a changed frame or shape
-   must then develop again. Later: drag
+   must then develop again; a bird the detector can't see followed from a box dragged round it, with a
+   tracker of its own, if a click that finds no bird turns out common. Later: drag
    the frame itself (where a tripod frame sits, a bird on a third); click which bird to follow in a
    flock's video before the check has seen it; a video's frame drawn exactly, as a burst's is; a
    video's start and end finer than the check's moments; a whole card set up on the page at once.

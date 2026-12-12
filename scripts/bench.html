@@ -365,19 +365,24 @@ function drawFrame() {
     $("clab").textContent = (c.crop_exact ? U.crop : U.approx) + "  ·  " + c.crop_label;
   }
   $("shade").style.display = $("crop").style.display = $("clab").style.display = r ? "" : "none";
-  var b = showBird && f.box;
+  var picked = c.point && c.point.hit && !c.rechecking;    // the bird found where the user clicked: its box, in pink
+  var b = (showBird || (picked && c.point.k === frame)) && f.box;
   if (b) {
     ["x", "y", "width", "height"].forEach(function (a, i) {
       $("box").setAttribute(a, [b[0] * W, b[1] * H, (b[2] - b[0]) * W, (b[3] - b[1]) * H][i]); });
-    $("box").setAttribute("stroke", f.cut ? "#e5534b" : "#5bb168");
+    $("box").setAttribute("stroke", f.cut ? "#e5534b" : picked ? "#ff6bd6" : "#5bb168");
   }
   $("box").style.display = b ? "" : "none";
   var p = c.point && c.point.k === frame && c.point;
-  if (p) {
+  var mine = p && picked && f.box;                         // named on its box; else the circle where they clicked
+  if (mine) {
+    $("clkl").setAttribute("x", f.box[0] * W); $("clkl").setAttribute("y", f.box[1] * H - W / 120); $("clkl").textContent = U.chosen_bird;
+  } else if (p) {
     $("clk").setAttribute("cx", p.x * W); $("clk").setAttribute("cy", p.y * H);
     $("clkl").setAttribute("x", p.x * W + W / 45); $("clkl").setAttribute("y", p.y * H + W / 150); $("clkl").textContent = U.clicked;
   }
-  $("clk").style.display = $("clkl").style.display = p ? "" : "none";
+  $("clk").style.display = p && !mine ? "" : "none";
+  $("clkl").style.display = p ? "" : "none";
   if ($("fno")) $("fno").textContent = (c.kind === "burst" ? U.photo.replace("{n}", f.label) + "  /  " + c.frames.length :
     f.label + "  /  " + clock(c.seconds)) +
     (f.out ? "  ·  " + U.out : "") + (f.cut ? "  ·  " + U.cut : "") + (!f.box ? "  ·  " + U.notfound : "") +

@@ -11,7 +11,8 @@ Takes COCO "bird", and "kite" or "airplane" (a bird in silhouette against sky ge
 either), preferring "bird" and, from frame to frame, the box nearest the last one when there
 are several. A frame with no candidate gets no box; follow.py fills it from its neighbours. With
 --seed (where the user clicked on the page, in --seed-frame) the clicked bird is followed both ways
-from there, held to it rather than to the surest (_track.py).
+from there, held to it rather than to the surest (_track.py); "seed" in the output says whether a bird
+was found where they clicked, and its box and centre.
 INPUT is anything ffmpeg reads, numbered pictures too (frames/%04d.jpg).
 
 --sheet is for bursts.py list: INPUT is - (a JSON list of {label, pictures} on standard input);
@@ -38,7 +39,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _tools  # noqa: F401,E402  (our ffmpeg and ExifTool first on the PATH)
 
 from _tools import SHARE  # noqa: E402
-from _track import choose, pick  # noqa: E402
+from _track import choose, clicked, pick  # noqa: E402
 MODEL = SHARE / "yolo11l-seg.pt"
 URL = "https://github.com/ultralytics/assets/releases/download/v8.3.0/yolo11l-seg.pt"
 SHA256 = "cabe90049795dfc9a370b7934d6dec7f6b9e44a20e573b0ff81b7e205512c872"
@@ -119,7 +120,7 @@ def find(det, img, last, imgsz: int, conf: float, outline: bool = False):
     return x
 
 
-def clip_rows(a) -> list:
+def clip_rows(a) -> tuple[list, dict | None]:
     import numpy as np
     pr = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
                          "-of", "json", a.input], capture_output=True, text=True)
@@ -140,11 +141,13 @@ def clip_rows(a) -> list:
         every.append(cands(det, np.frombuffer(buf, np.uint8).reshape(h, w, 3), a.imgsz, a.conf)[0])
     if proc.wait() != 0:
         fail(f"ffmpeg could not read all of {a.input}", 1)
-    seed = None
+    seed, hit = None, None
     if a.seed:
         fx, fy = (float(v) for v in a.seed.split(","))
         seed = (fx, fy, a.seed_frame)
-    return choose(every, seed, a.seed_step)
+        x = clicked(every[min(max(a.seed_frame, 0), len(every) - 1)], fx, fy) if every else None
+        hit = dict(hit=x is not None, box=x["box"] if x else None, centre=x["centre"] if x else None)
+    return choose(every, seed, a.seed_step), hit
 
 
 def opened(path: str, width: int):
@@ -227,8 +230,9 @@ def main() -> None:
         print("\n".join(str(p) for p in sheets(a)))
         return
     t0 = time.time()
-    rows = clip_rows(a)
+    rows, hit = clip_rows(a)
     doc = {"source": a.input, "boxes": [x["box"] if x else None for x in rows],
+           "seed": hit,                                 # with --seed: whether a bird was found where the user clicked
            "conf": [x["conf"] if x else None for x in rows], "class": [x["class"] if x else None for x in rows],
            "birds": [x["birds"] if x else 0 for x in rows],     # those at least a quarter the size of the one followed
            "centres": [x["centre"] if x else None for x in rows]}

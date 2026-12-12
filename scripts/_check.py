@@ -425,12 +425,15 @@ def detect(run, pattern: str, out: Path, seed: tuple | None = None) -> dict:
     return json.loads(out.read_text())
 
 
-def point_of(a, k: int, at) -> dict | None:
-    """Where the user clicked on the bird (make.py --point), as the page shows it again: shares, and where."""
+def point_of(a, k: int, at, doc: dict) -> dict | None:
+    """Where the user clicked on the bird (make.py --point), as the page shows it again: shares, and where; and
+    whether a bird was found there (hit), with its centre (cx, cy), which the clip is then set from."""
     if not a.point:
         return None
     fx, fy = (float(v) for v in a.point.split(","))
-    return dict(x=fx, y=fy, at=at, k=k)
+    seed = doc.get("seed") or {}
+    c = seed.get("centre") if seed.get("hit") else None
+    return dict(x=fx, y=fy, at=at, k=k, hit=bool(c), **(dict(cx=round(c[0], 4), cy=round(c[1], 4)) if c else {}))
 
 
 def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned: list, shape: str, size, run) -> list[str]:
@@ -484,7 +487,7 @@ def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned
                             camera=row.get("camera"), flying=flying, slow_flight=bool(p["slow"]), ask_first=why or None,
                             times=[round((f["t"] - shot).total_seconds(), 3) for f in frames],
                             problems=offer_problems(p, photos, data_ends), sheet=str(check / "sheet.jpg"),
-                            point=point_of(a, k_point, a.point_at), checked_shape=shape))
+                            point=point_of(a, k_point, a.point_at, doc), checked_shape=shape))
     return out
 
 
@@ -636,7 +639,10 @@ def video(a, src: Path, info: dict, work: Path, planned: list, size_of, run, sto
     if flying is not True:                         # held steady: where the frame is set, and its room
         ref_i = min(range(len(ts)), key=lambda i: abs(ts[i] - max(a.ref_time, t0)))
         b = doc["boxes"][ref_i]
-        if a.bird:
+        seed = doc.get("seed") or {}
+        if a.point and seed.get("hit"):            # clicked on a bird found there: set from its middle, not the click
+            point = (seed["centre"][0] * SW, seed["centre"][1] * SH)
+        elif a.bird:
             point = tuple(float(v) for v in a.bird.split(","))
             if not a.point:                        # given by Claude, not clicked by the user: shown to them to confirm
                 point_pic = marked(got[ref_i][1], (point[0] * 1600 / SW, point[1] * 1600 / SW), check / "bird_point.jpg")
@@ -691,5 +697,5 @@ def video(a, src: Path, info: dict, work: Path, planned: list, size_of, run, sto
                             times=[round(t, 2) for t in ts],
                             point_pic=str(point_pic) if point_pic else None, slow_flight=False, ask_first=None,
                             problems=offer_problems(p, at, data_ends, video=True) + held, sheet=str(check / "sheet.jpg"),
-                            point=point_of(a, k_point, t_point), checked_shape=shape))
+                            point=point_of(a, k_point, t_point, doc), checked_shape=shape))
     return out

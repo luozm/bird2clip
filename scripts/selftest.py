@@ -65,7 +65,8 @@ Bird names (names.py), on eBird's list and made-up Macs:
     names by its English name, plain;
 19. a name since split, or two names of different species, give the candidates, never one
     picked; a name not in the list is never made up;
-20. names come in the languages the user reads, without the scientific name, and the user's choice is kept.
+20. names come in the language the user writes in, never from the Mac's settings, without the scientific name,
+    and the user's choice is kept.
 The check before making (make.py --check, _check.py), on made-up boxes and camera paths:
 21. a bird cut by the photo's edge, or not found, is found before making, placed at the start, the
     end or the middle, with the photo to start or end on;
@@ -134,6 +135,8 @@ The page as a photographer reads it (bench.py, bench.html), on made-up clips, no
 58. each clip shows which of its four steps it is at, the list in the same words, and what to do now;
 59. a click on the bird is taken in any photo and any framing, checked again from there, and given
     to make.py; a check that fails there says so in plain words;
+78. a click is taken only on a bird found near it, and the clip is set from that bird's middle; one
+    that found no bird holds following back and says so, while held still it sets the frame there;
 60. the camera's pan where its shake can't be measured is asked about first, not made by default;
     only the problems the framing chosen bears on show;
 61. a page the user closed is opened again by the next check, one still open is not;
@@ -948,25 +951,25 @@ def names_checks(tmp: Path) -> list:
            and sci["Northern Harrier / Circus cyaneus"] == ["Circus cyaneus", "Circus hudsonius"]
            and len(sci["Kingfisher"]) > N.MANY and not sci["Everglade Kite"] and not sci["白头鹰"])
 
-    en_mac = ('(\n    "en-US"\n)', '({ InputSourceKind = "Keyboard Layout"; "KeyboardLayout Name" = "U.S."; })')
-    zh_langs = ('(\n    "en-US",\n    "zh-Hans-US"\n)', en_mac[1])
-    zh_input = (en_mac[0], '({ "Bundle ID" = "com.apple.inputmethod.SCIM"; "Input Mode" = "com.apple.inputmethod.SCIM.ITABC"; })')
-    macs = [N.mac_reads_chinese(*m) for m in (en_mac, zh_langs, zh_input)]
-    picks = [N.language(None, None, None, macs[0]), N.language(None, None, None, macs[2]),
-             N.language(None, None, "zh", macs[0]), N.language("en", None, "zh", macs[1]),
-             N.language(None, "en", "zh", macs[1])]
-    env = {**os.environ, "BIRD2CLIP_MODELS": str(tmp / "share")}
+    picks = [N.language(None, None, None), N.language(None, None, "en"), N.language(None, None, "zh"),
+             N.language("en", None, "zh"), N.language(None, "en", "zh")]
+    spy = tmp / "spy"                                  # stands in for macOS's `defaults`: the Mac's languages are never read
+    spy.mkdir()
+    (spy / "defaults").write_text(f"#!/bin/sh\ntouch {tmp / 'read-the-mac'}\n")
+    (spy / "defaults").chmod(0o755)
+    env = {**os.environ, "BIRD2CLIP_MODELS": str(tmp / "share"), "PATH": f"{spy}:{os.environ['PATH']}"}
     cli = [subprocess.run([sys.executable, str(HERE / "names.py"), "Osprey", *extra], capture_output=True, text=True,
-                          env=env).stdout for extra in (["--names", "zh+en"], ["--lang", "en"])]
-    three = (macs[0] is None and "languages" in macs[1] and "input" in macs[2]
-             and [p[0] for p in picks] == ["en", "en+zh", "zh+en", "en", "en"]
-             and cli[1].splitlines()[0] == "鹗（Osprey）" and "file name: osprey" in cli[1] and "your last choice" in cli[1])
+                          env=env).stdout for extra in (["--lang", "en"], ["--names", "zh+en"], ["--lang", "en"])]
+    three = ([p[0] for p in picks] == ["en", "en", "zh+en", "en", "en"] and not (tmp / "read-the-mac").exists()
+             and cli[0].splitlines()[0] == "Osprey" and "you write English" in cli[0]
+             and cli[2].splitlines()[0] == "鹗（Osprey）" and "file name: osprey" in cli[2] and "your last choice" in cli[2])
     return [(one, "a bird is named as eBird names it, whatever spelling or old name it is given by",
              f"wrong: {wrong or 'none'}; forms: {forms}; in file names: {slugs}"),
             (two, "a name since split, or two names of different species, give the candidates; none made up",
              "; ".join(f"{g}: {v or 'none'}" for g, v in sci.items() if len(v) <= N.MANY)),
-            (three, "names come in the languages the user reads, without the scientific name, and the user's choice is kept",
-             f"Macs: {macs}; picks: {[p[0] for p in picks]}; next run: {cli[1].splitlines()[:1]}")]
+            (three, "names come in the language the user writes in, never from the Mac's settings, without the scientific "
+                    "name, and the user's choice is kept", f"picks: {[p[0] for p in picks]}; the Mac read: "
+             f"{(tmp / 'read-the-mac').exists()}; English: {cli[0].splitlines()[:1]}; after a choice: {cli[2].splitlines()[:1]}")]
 
 
 def packages_of(name: str) -> set[str]:
@@ -1414,6 +1417,22 @@ def page_checks(tmp: Path) -> list:
               and Bn.flags_of(probe)[-4:] == ["--point", "0.5000,0.5000", "--point-at", "DSC103"]
               and Bn.flags_of(vprobe)[-4:] == ["--point", "0.2500,0.5000", "--point-at", "3.5"]
               and "--point-at" in helptext and "--point " in helptext)
+    # 78: a click is taken only on a bird found near it; one that found none holds following back, and says so
+    import _track as Tk
+    one = [{"box": [0.70, 0.40, 0.80, 0.50], "conf": 0.9, "class": "bird", "i": 0, "centre": [0.75, 0.45]}]
+    reach = (Tk.clicked(one, 0.2, 0.45) is None and Tk.clicked(one, 0.84, 0.45) is not None
+             and Tk.choose([one, one], (0.2, 0.45, 0))[0]["box"] == one[0]["box"])     # as found, not taken for the click
+    base = json.loads((work / "1" / "check" / "offer.json").read_text())
+    who = dict(out="/x/1.mp4", motion="flying", gone=[], set={})
+    offered = lambda pt, w: dict(Bn.fresh(dict(base, point=pt), w, {}), status="offered")  # noqa: E731
+    missed = offered(dict(x=0.2, y=0.45, at="DSC103", k=3, hit=False), who)
+    still = offered(dict(x=0.2, y=0.45, at="DSC103", k=3, hit=False), dict(who, motion="perched"))
+    hit = offered(dict(x=0.72, y=0.41, at="DSC103", k=3, hit=True, cx=0.75, cy=0.45), who)
+    missed_issue = [p["kind"] for p in missed["problems"] if Bn.relevant(p, missed)]
+    seventy8 = (reach and missed["chosen"]["framing"] == "follow" and Bn.blocked(missed) and "pick_missed" in missed_issue
+                and still["chosen"]["framing"] == "still" and not Bn.blocked(still)
+                and Bn.flags_of(still)[-4:] == ["--point", "0.2000,0.4500", "--point-at", "DSC103"]
+                and Bn.flags_of(hit)[-4:] == ["--point", "0.7500,0.4500", "--point-at", "DSC103"] and not Bn.blocked(hit))
     # 60: the camera's pan chosen where its shake can't be measured: asked first, not made by default; only the
     # problems the framing bears on
     c2 = clip("2")
@@ -1473,6 +1492,10 @@ def page_checks(tmp: Path) -> list:
             (fifty9, "a click on the bird is taken in any photo and any framing, checked again from there, and given to make.py; "
                      "a check that fails there says so in plain words", f"click {pointed}, outside the photo {outside}; after: "
                      f"{failed['now']}; flags {Bn.flags_of(probe)[-4:]} {Bn.flags_of(vprobe)[-4:]}"),
+            (seventy8, "a click is taken only on a bird found near it, and the clip is set from that bird's middle; one that "
+                       "found no bird holds following back and says so, while held still it sets the frame where clicked",
+             f"reach {reach}; missed, followed: blocked {Bn.blocked(missed)}, {missed_issue}; held still: blocked "
+             f"{Bn.blocked(still)}, {Bn.flags_of(still)[-3]}; found: {Bn.flags_of(hit)[-3]}"),
             (sixty, "the camera's pan where its shake can't be measured is asked about first, not made by default; only the "
                     "problems the framing chosen bears on show", f"asked: {asked.get('title')}; start: {skipped} -> {st_skip}; "
                     f"then {label}; shown with the pan: {kinds}, followed: {followed}"),
@@ -1772,7 +1795,7 @@ GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("packages", sorted(p.name for p in HERE.glob("*.py")), packages_checks, 1),
           ("made-up-raws", ["make.py", "bursts.py"], converter_checks, 2),
           ("workbench", ["bench.py"], bench_checks, 12),
-          ("workbench-page", ["bench.py", "bench.html", "_track.py"], page_checks, 8),
+          ("workbench-page", ["bench.py", "bench.html", "_track.py"], page_checks, 9),
           ("workbench-clip", ["bench.py", "make.py"], bench_clip_checks, 6),
           ("workbench-safari", ["bench.py", "bench.html"], safari_checks, 1),
           ("workbench-tidy", ["bench.py"], tidy_checks, 1),

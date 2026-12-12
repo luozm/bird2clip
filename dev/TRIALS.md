@@ -809,3 +809,16 @@ No places, names or file paths.
   copy after its SHA-256 check, installed from it into an empty folder and run. curl's own retry, on a
   connection cut halfway, asked again from byte 0; setup.sh now asks again from where it stopped (self-test
   76). The first-time message: 6 lines in each language, 7 with the converter, word for word (self-test 75).
+
+## 2026-12 · a click says which bird, its extent the detector's · Sony A7 V video, owl · Nikon Z50 II video, sanderlings
+
+- The owl at 2.3 s, held still: clicked on its head (0.50, 0.52 of the picture): taken, the frame set from the
+  owl's middle (0.515, 0.548), about 60 px lower in 4K; clicked on empty moss (0.20, 0.30): no bird there, the
+  frame set where clicked, as before.
+- The sanderlings at 5.1 s, followed: clicked on the middle bird: taken and followed, its box pink and "你选的鸟"
+  on it on the page, the frame drawn round it. Clicked on the sand a fifth of the picture under it: with a reach
+  of one bird's size (its box 26 % of the picture's height) it was taken for that bird; with half a bird's size,
+  the reach kept, not taken. A click just under its feet (5 % below the box) is still taken.
+- Not taken, followed: the page drew the circle where clicked and the bird found by itself, said "这张照片上没认出鸟 ·
+  请换一张鸟更清楚的照片再点选，或撤销点选", and Make waited; Claude's wait said whether a bird was found there.
+  Before, both clicks that found no bird went back to the bird found by itself without a word.

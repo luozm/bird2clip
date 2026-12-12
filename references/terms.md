@@ -86,7 +86,8 @@ user reads to this table.
 | photos the user marks, for a request in the chat | | Mark · {n} marked · Clear marks · After marking, tell the AI in the chat what to do with them | 标记 · 已标记 {n} 张 · 清除标记 · 标记后，可在对话中说明需要如何处理 | |
 | the page's language, this page only | | English / 中文 | English / 中文 | |
 | the filmstrip's start and end | | Set as start · Set as end · Select all | 设为起点 · 设为终点 · 全选 | 从这张开始, 到这张结束, 全部都用 |
-| a click on the bird, on the page (any framing) | | Pick the bird · Click on the bird in the photo (Esc: cancel) · Click on the bird · You picked here · Undo pick · Now: the frame is set from where you picked the bird, for the whole clip | 点选鸟的位置 · 在大图上点选鸟（Esc 取消） · 点击照片中的鸟 · 你点选的位置 · 撤销点选 · 现在：已按你点选的位置重新取景，适用于整段 | 框不对？点一下鸟 |
+| a click on the bird, on the page (any framing) | | Pick the bird · Click on the bird in the photo (Esc: cancel) · Click on the bird · You picked here · Your bird · Undo pick · Now: the frame is set from where you picked the bird, for the whole clip | 点选鸟的位置 · 在大图上点选鸟（Esc 取消） · 点击照片中的鸟 · 你点选的位置 · 你选的鸟 · 撤销点选 · 现在：已按你点选的位置重新取景，适用于整段 | 框不对？点一下鸟 |
+| a click where no bird is recognised, with Follow or Bird centred | | No bird recognised in this photo · Pick it in a photo where it shows more clearly, or undo the pick · Now: no bird recognised where you clicked: … | 这张照片上没认出鸟 · 请换一张鸟更清楚的照片再点选，或撤销点选 · 现在：你点选的位置没有认出鸟：…… | |
 | the quick look again, on the page (a pick undone, a new shape) | | checking again from where the bird was found, a few seconds · checking again for the new shape, a few seconds · checking again for the new shape didn't work: choose the shape again | 正在按自动识别的位置重新检查，约十几秒 · 正在按新的画幅重新检查，约十几秒 · 按新的画幅检查未成功：请重新选择画幅 | |
 | a bird from eBird's list, on the page | | Change bird name… · Type a bird's name | 改鸟名… · 输入鸟名 | 换一种鸟 |
 | a version made by hand, on the page | | unchecked | 未检查 | |

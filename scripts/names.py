@@ -11,10 +11,9 @@ split into several species (Barn Owl), or an English and a scientific name of tw
 species (Northern Harrier / Circus cyaneus: names move), give the candidates: choose by where the
 photo was taken, and the user confirms. A name not in the list gives the closest; never make one up.
 
-The languages: --names, which the user chose, kept for next time; else the choice kept; else
-Chinese first when the user writes Chinese (--lang zh); else English with Chinese when the Mac
-lists Chinese among its languages or has a Chinese input method (read here, never sent); else
-English. The last line says which, and why.
+The languages: --names, which the user chose, kept for next time; else the choice kept; else as the
+conversation goes: Chinese first when the user writes Chinese (--lang zh), else English. Nothing of the
+Mac's own settings is read (the owner, 2026-12-12). The last line says which, and why.
 
 Prints, per bird, the name to show and the one for the clip's file name; then the setting. Reads only; writes the choice.
 """
@@ -24,8 +23,6 @@ import argparse
 import difflib
 import json
 import re
-import shutil
-import subprocess
 import sys
 import unicodedata
 from pathlib import Path
@@ -37,7 +34,6 @@ LIST = Path(__file__).resolve().parent / "names.tsv"
 KEPT = SHARE / "settings.json"
 FORMS = {"en": "English", "en+zh": "English + 中文", "zh+en": "中文 + English"}
 CJK = re.compile(r"[一-鿿]")
-CHINESE_INPUT = re.compile(r"SCIM|TCIM|Chinese|Pinyin|Wubi|Zhuyin|Cangjie|sogou|wetype|baidu|iflytek|QQInput|rime", re.I)
 MANY = 8                                          # more candidates than this: ask for the full name
 
 
@@ -118,31 +114,14 @@ def slug(en: str) -> str:
     return "-".join(re.findall(r"[a-z0-9]+", re.sub(r"['’]", "", plain)))
 
 
-def defaults(*key: str) -> str:
-    if not shutil.which("defaults"):
-        return ""
-    return subprocess.run(["defaults", "read", *key], capture_output=True, text=True).stdout
-
-
-def mac_reads_chinese(languages: str, inputs: str) -> str | None:
-    """Why this Mac's user reads Chinese, from its language list and input methods; or None."""
-    if re.search(r'^\s*"?zh[-_"]', languages, re.M):
-        return "this Mac lists Chinese among its languages"
-    if CHINESE_INPUT.search(inputs):
-        return "this Mac has a Chinese input method"
-    return None
-
-
-def language(chosen: str | None, kept: str | None, lang: str | None, mac: str | None) -> tuple[str, str]:
+def language(chosen: str | None, kept: str | None, lang: str | None) -> tuple[str, str]:
     if chosen:
         return chosen, "your choice, kept for next time"
     if kept in FORMS:
         return kept, "your last choice"
     if lang == "zh":
         return "zh+en", "you write Chinese"
-    if mac:
-        return "en+zh", mac
-    return "en", "nothing here reads Chinese"
+    return "en", "you write English"
 
 
 def main() -> None:
@@ -161,9 +140,7 @@ def main() -> None:
     if a.names:
         KEPT.parent.mkdir(parents=True, exist_ok=True)
         KEPT.write_text(json.dumps(kept | {"names": a.names}, indent=1) + "\n")
-    mac = None if a.names or kept.get("names") or a.lang == "zh" else \
-        mac_reads_chinese(defaults("-g", "AppleLanguages"), defaults("com.apple.HIToolbox", "AppleEnabledInputSources"))
-    form, why = language(a.names, kept.get("names"), a.lang, mac)
+    form, why = language(a.names, kept.get("names"), a.lang)
 
     names = Names(load())
     for given in a.birds:
