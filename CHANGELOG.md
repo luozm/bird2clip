@@ -5,6 +5,11 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+## v0.5.0 · 2026-12-12
+
+A new page in your browser
+全新网页界面
+
 ### Headline
 - After Claude checks the footage, the page opens in your browser: the photos with the clip's frame, the problems the check found and every setting, with the clip's step and what to do now above the photo. Press Make clip there, follow the progress, and play the clip; "Change settings and remake" if it isn't right. The settings are no longer asked in the chat: ask for anything in words there, and the page shows it; the AI's suggestions and notes change nothing until you take them.
   Claude 检查素材后，浏览器会打开网页：照片和取景框、检查发现的问题、全部设置都在上面，照片上方显示当前步骤和下一步操作。在网页上按“制作”，查看进度，完成后直接播放；不满意可以“修改设置，重新制作”。设置不再在对话里逐项询问；文字要求在对话里告诉 Claude，网页同步显示；AI 的建议和批注，采用后才会生效。
@@ -13,36 +18,36 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 ### New
 - When the frame is off, pick the bird on the photo, in any framing: Tripod sets the frame on it, Follow and Bird centred follow it, Your pan moves the frame there. The bird you picked is outlined in pink; where no bird is recognised where you clicked, the page says so. Before anything is made, the frame on every photo shows the result.
   取景框不准时，可在大图上点选鸟，适用于所有镜头：三脚架将取景框定在这只鸟上，跟拍和鸟居中跟随这只鸟，保留运镜将取景框移到该处。选中的鸟用粉色框标出；点选处没有认出鸟时，网页会说明。制作前，每张照片上的取景框会同步更新。
-- On the page, set where the clip starts and ends on the row of small photos under it, and change the bird's name from eBird's list.
-  在网页上，可以在大图下方的一排小图中设定起点和终点，也可以从 eBird 名录中修改鸟名。
 - Mark photos on the page, then say in the chat what to do with them: Claude names the photos it used, and the marks clear once it has acted on them.
   可以在网页上标记照片，再在对话中说明需要如何处理：Claude 会写明用了哪几张，处理完成后标记自动清除。
-- Saturation and contrast each have four steps: Off, Low, Standard, High.
-  饱和度和对比度各有四档：关、低、标准、高。
-- Switch the page between English and Chinese at its top right; the page starts in the language you write in.
-  网页右上角可切换中文和英文；网页默认使用你输入的语言。
 - Change the shape on the page and the clip is checked again for it: wings wider than a 9:16 frame, for one, are said before anything is made.
   在网页上换画幅后，会按新的画幅重新检查：比如翅膀比 9:16 画面还宽，制作前就会说明。
+- Saturation and contrast each have four steps: Off, Low, Standard, High.
+  饱和度和对比度各有四档：关、低、标准、高。
+- On the page, set where the clip starts and ends on the row of small photos under it, and change the bird's name from eBird's list.
+  在网页上，可以在大图下方的一排小图中设定起点和终点，也可以从 eBird 名录中修改鸟名。
 - Where Your pan can't take out the shake (over water or plain sky), the page says so before anything is made, and by default the clip isn't made.
   选择保留运镜时，如果水面或天空导致无法去除手抖，网页会在制作前说明，默认不制作。
+- Switch the page between English and Chinese at its top right; the page starts in the language you write in.
+  网页右上角可切换中文和英文；网页默认使用你输入的语言。
 - When a new version is out, Claude says so at the start of a conversation, with what it brings, and updates on your yes: your settings and clips stay, and nothing of the old version is left behind.
   有新版时，Claude 会在对话开始时告诉你这一版的重点，你同意后再更新；设置和成片都保留，旧版文件不会残留。
 
 ### Fixed
-- The camera chosen for one clip is no longer carried to the next, and slow motion chosen for a burst no longer to a video.
-  上一条片子选的镜头不再沿用到下一条，连拍选的慢动作也不再沿用到视频。
-- Right after installing, Claude tells you how to start, in the same words every time.
-  安装完成后，Claude 每次都会用同样的说明告诉你如何开始。
-- Changing settings and remaking a RAW clip no longer develops its photos again: with the same noise reduction and dark bird brightening, the photos developed for the last version are used. The progress no longer shows every photo developed from the start.
-  修改设置重新制作 RAW 片子时，不再重新处理 RAW：降噪和深色的鸟提亮没变，就直接用上一版处理好的照片；进度也不会一开始就显示全部处理完。
 - Making clips no longer eats your Mac's free space: once the page is closed and nothing is being made, each clip's working frames and in-between videos are deleted. Your clips, the page's photos and the notes on what was done stay; changing settings and remaking after that develops the photos again.
   做片子不再越用越占空间：网页关闭、没有在制作时，每条片子的中间帧和中间视频会被删除；成片、网页上的照片和处理说明都保留。之后再修改设置重新制作，会重新处理 RAW。
 - A clip stopped while its RAW photos were being developed no longer leaves gigabytes of temporary files on your Mac.
   中途停止正在进行 RAW 处理的片子，不再在 Mac 上留下几 GB 的临时文件。
+- Changing settings and remaking a RAW clip no longer develops its photos again: with the same noise reduction and dark bird brightening, the photos developed for the last version are used. The progress no longer shows every photo developed from the start.
+  修改设置重新制作 RAW 片子时，不再重新处理 RAW：降噪和深色的鸟提亮没变，就直接用上一版处理好的照片；进度也不会一开始就显示全部处理完。
 - When two steps start at the same moment (two checks at once, or a check while a clip is being made), neither stops any more with an error about a missing Python or module.
   两个步骤同时开始时（同时检查两组，或制作时检查下一组），不再因找不到 Python 或模块而报错中止。
+- The camera chosen for one clip is no longer carried to the next, and slow motion chosen for a burst no longer to a video.
+  上一条片子选的镜头不再沿用到下一条，连拍选的慢动作也不再沿用到视频。
 - A Tripod video trimmed at the start now sets its frame at the chosen moment, no longer offset by the seconds trimmed.
   三脚架镜头的视频剪掉开头后，现在在选定的时刻确定取景框，不再向后偏移被剪掉的秒数。
+- Right after installing, Claude tells you how to start, in the same words every time.
+  安装完成后，Claude 每次都会用同样的说明告诉你如何开始。
 
 ### Small
 - The separate progress page is gone: progress shows on the page; if the page can't open, Claude says so and offers to report it.
