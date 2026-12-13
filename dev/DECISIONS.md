@@ -400,8 +400,10 @@ Add an entry when you make a choice the next person might undo without knowing w
 - **Written for a hobbyist bird photographer who knows Claude but not code.** Photographers' words
   first; tool names only in the README's credits; measured numbers kept, in plain terms.
 - **The guide is for photographers; the READMEs are for developers** (and an agent installing),
-  as said at their top. Until the photographer's details (what's tested, limits, which model) move
-  into the guide (ROADMAP.md), the READMEs still hold them. Neither repeats the other.
+  as said at their top: how it works, the repository, how to develop, and privacy said plainly, as the
+  repositories developers know do (the owner, 2026-12-13). The settings and the limits are the guide's;
+  what is tested stays in the READMEs too, as the installed copy's agent reads it there to answer which
+  cameras work. No timings: the page estimates each clip's. Neither repeats the other.
 - **Every photo and video shown carries a visible "© 2026 Zhimeng Luo"** and copyright metadata.
 - **The guide is light, dark only when the device is.** Dark reads as a pro tool to people who don't
   live in Lightroom; the page's job is to explain, not to edit photos.

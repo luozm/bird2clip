@@ -29,7 +29,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCS = ["CLAUDE.md", "SKILL.md", "README.md", "README.zh-CN.md", "dev/PRODUCT.md", "dev/DECISIONS.md",
+DOCS = ["CLAUDE.md", "SKILL.md", "README.md", "README.zh-CN.md", "CONTRIBUTING.md", "SECURITY.md", "dev/PRODUCT.md", "dev/DECISIONS.md",
         "dev/ROADMAP.md", "dev/TEST-MATERIAL.md", "dev/LAUNCH.md", "references/talk.md", "references/zh.md",
         "references/chain.md", "references/lessons.md", "references/first-time.md",
         "assets/guide/install.txt"]   # not terms.md: its words are for reuse

@@ -5,6 +5,9 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+### Small
+- The README is written for developers: how it works, the repository, how to develop, and privacy said plainly; CONTRIBUTING.md and SECURITY.md say how to help and how to report a security problem privately. The guide says a burst makes one clip.
+
 ## v0.5.0 · 2026-12-12
 
 A new page in your browser

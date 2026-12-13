@@ -92,19 +92,8 @@
      `ready:` names it; the burst list says when a camera's RAWs need it, the proposal offers it;
    - ~~the denoiser's 58 MB still comes by itself on first use, outside tools.txt and its sizes~~
      done: a line in tools.txt; after setup, every script runs offline (TRIALS.md).
-4. **Review the READMEs, on their own.** They are meant for developers now (DECISIONS.md), but they
-   still read as the photographer's page (getting started, settings, what is tested, limits, timings)
-   and say nothing a developer needs that the repo doesn't show at once: how it is laid out, the
-   self-test and the commit hook, how a release is made, where decisions and trials live. The notice
-   at the top, "Using Bird2Clip? Start at the guide", is a quote under the title that a photographer
-   landing there does not notice. Before rewriting, settle who arrives and what each needs first:
-   - a photographer: the guide links here for "what's coming, and help us test your camera" and for
-     the details and source;
-   - the agent installing (the READMEs' agent note) and the photographer's agent, which opened the
-     installed README to answer which cameras are tested (TRIALS.md, the outside test);
-   - a developer.
-   What a photographer needs and the guide lacks (what is tested, limits, which model) moves into
-   the guide or references/; then the READMEs can leave the install bundle (`.gitattributes`).
+4. ~~**Review the READMEs, on their own.**~~ Done: written for developers (DECISIONS.md), with
+   CONTRIBUTING.md and SECURITY.md beside them.
 5. **What the outside test asks for** (TRIALS.md: v0.2.0's outside tester, and v0.3.0 from a fresh
    account; decided with the owner 2026-12-06): an editing tool that keeps the photographer in
    control, not a chat. Choices and reasons: DECISIONS.md. Built, each proven by the self-test and
