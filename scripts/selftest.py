@@ -161,7 +161,7 @@ In-between frames written as a clip (interp.py), on made-up frames with a gap wh
 71. the clip holds the same frames, at the same rate and in the same colour, as sequence.py makes.
 On the page, a made-up video's clip (with the workbench-clip checks above):
 72. a shape changed on the page, or asked for in the chat, is checked again for that shape, the user's choices,
-    the bird's place and the marks kept;
+    the bird's place and the marks kept, and what the chat asks meanwhile taken;
 73. the AI's suggestion after a version is shown, and taken on the page it sets up the next version.
 Each need is checked once, at the cheapest level that proves it.
 Writes only to a temporary folder. Exit 0 when none fails.
@@ -572,10 +572,16 @@ def update_checks(tmp: Path) -> list:
             t = time.time() - age_h * 3600
             os.utime(share / "latest.txt", (t, t))
 
+    arm = tmp / "arm"                                  # an Apple Silicon Mac, also where CI runs on another (its plan says stop)
+    arm.mkdir()
+    (arm / "uname").write_text('#!/bin/sh\n[ "$1" = -m ] && echo arm64 || exec /usr/bin/uname "$@"\n')
+    (arm / "uname").chmod(0o755)
+
     def update(*args: str, setup: Path = skill / "scripts/setup.sh", releases: Path = rel) -> tuple[int, dict]:
         r = subprocess.run(["sh", str(setup), "--update", *args], capture_output=True, text=True,
                            env={k: v for k, v in os.environ.items() if not k.startswith("BIRD2CLIP_")}
-                           | {"HOME": str(home), "BIRD2CLIP_RELEASES": f"file://{releases}", "BIRD2CLIP_TOOLS": str(tools)})
+                           | {"HOME": str(home), "BIRD2CLIP_RELEASES": f"file://{releases}", "BIRD2CLIP_TOOLS": str(tools),
+                              "PATH": f"{arm}:{os.environ['PATH']}"})
         said: dict = {}
         for x in r.stdout.splitlines():
             key, _, rest = x.partition(": ")
@@ -1582,6 +1588,8 @@ def bench_clip_checks(tmp: Path) -> list:
     marked = http(port, "POST", "/clip/1/mark", {"frame": 2, "on": True}, **pg)[0]
     shaped = http(port, "POST", "/clip/1/set", {"key": "shape", "value": "9:16"}, **pg)[0]
     during = json.loads((work / "1" / "clip.json").read_text())["status"]
+    chatted = subprocess.run(["uv", "run", "-q", str(HERE / "bench.py"), "set", str(work / "1"), "slow=2"],   # asked meanwhile
+                             capture_output=True, text=True, env=env).returncode
     t0 = time.time()
     while time.time() - t0 < 120 and json.loads((work / "1" / "clip.json").read_text())["status"] != "offered":
         http(port, "GET", "/state", Cookie=cookie)
@@ -1592,7 +1600,8 @@ def bench_clip_checks(tmp: Path) -> list:
     seventy2 = (shaped == 200 and during == "rechecking" and st2["status"] == "offered" and offer2.get("checked_shape") == "9:16"
                 and st2["chosen"].get("shape") == "9:16" and st2["chosen"].get("dark") == "off"
                 and rechecked.get("checked_shape") == "4:3" and rechecked.get("bird") == "800,600"
-                and offer2.get("bird") == "800,600" and marked == 200 and st2.get("marks") == [2])
+                and offer2.get("bird") == "800,600" and marked == 200 and st2.get("marks") == [2]
+                and chatted == 0 and st2["chosen"].get("slow") == "2")
     # 54: a version made by hand
     hand = out.with_name("1-x-unchecked.mp4")
     shutil.copy(out, hand)
@@ -1624,7 +1633,8 @@ def bench_clip_checks(tmp: Path) -> list:
             (seventy2, "a shape changed on the page is checked again for that shape, the user's choices kept",
              f"set {shaped}, then {during}; checked for {offer2.get('checked_shape')}, shape {st2['chosen'].get('shape')}; "
              f"the offer's 4:3: checked for {rechecked.get('checked_shape')}, Claude's bird {rechecked.get('bird')}, then "
-             f"{offer2.get('bird')}; marks kept {st2.get('marks')}"),
+             f"{offer2.get('bird')}; marks kept {st2.get('marks')}; asked in the chat meanwhile: exit {chatted}, "
+             f"slow motion {st2['chosen'].get('slow')}"),
             (fifty4, "a version made by hand shows on the page marked unchecked, and only if its name says so",
              f"not named -unchecked: exit {refused}; named so: exit {adopted}; versions {[v['unchecked'] for v in vers]}")]
 

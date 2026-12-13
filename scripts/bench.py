@@ -769,6 +769,8 @@ class Bench:
             if what == "set":
                 if st in ("done", "stopped") and (by == "chat" or body.get("accept")):   # asked in the chat, or the AI's
                     c["status"] = st = "offered"                    # suggestion taken, after a version: the next one
+                if st == "rechecking" and by == "chat" and body.get("key") != "shape":
+                    st = "offered"          # asked while the check runs again: kept through it (carry), not refused
                 if st not in ("offered",):
                     return 409, (f"clip {cid} is being made: stop it, or change it once it is done" if st in
                                  ("making", "queued") else f"clip {cid} is {st}: bench.py again {cid} first, then set")

@@ -822,3 +822,13 @@ No places, names or file paths.
 - Not taken, followed: the page drew the circle where clicked and the bird found by itself, said "这张照片上没认出鸟 ·
   请换一张鸟更清楚的照片再点选，或撤销点选", and Make waited; Claude's wait said whether a bird was found there.
   Before, both clicks that found no bird went back to the bird found by itself without a word.
+
+## 2026-12 · v0.5.0's release commit on CI (Linux) · Sony A7 V video, owl
+
+- CI failed on two self-tests that pass on the Mac. The update test: its plan said "stop" on CI's Linux machine,
+  not an Apple Silicon Mac, so the update ended with exit 1; it now runs as an Apple Silicon Mac there. The
+  page-and-chat test: the shape set on the page started the check again, which on CI was still running when
+  the chat asked for slow motion, and the request was refused (409). On a Mac the made-up clip's check failed
+  at once, so the race never showed.
+- The owl, on the page in Chinese: shape 3:4 to 4:3 on the page, "rechecking"; slow motion 2x asked in the chat at
+  once, taken (exit 0); 10 s later checked for 4:3, with 4:3 and 2x both kept.
