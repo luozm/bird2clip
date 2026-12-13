@@ -401,7 +401,7 @@ Add an entry when you make a choice the next person might undo without knowing w
   first; tool names only in the README's credits; measured numbers kept, in plain terms.
 - **The guide is for photographers; the READMEs are for developers** (and an agent installing),
   as said at their top: how it works, the repository, how to develop, and privacy said plainly, as the
-  repositories developers know do (the owner, 2026-12-13). The settings and the limits are the guide's;
+  repositories developers know do (agreed with the owner, 2026-12-13; the whole review is ROADMAP.md 4). The settings and the limits are the guide's;
   what is tested stays in the READMEs too, as the installed copy's agent reads it there to answer which
   cameras work. No timings: the page estimates each clip's. Neither repeats the other.
 - **Every photo and video shown carries a visible "© 2026 Zhimeng Luo"** and copyright metadata.
