@@ -368,7 +368,7 @@ def cmd_export(a) -> None:
     run = part(runs, a.first, a.last)
     if run is None or len(run) < 4:
         fail(f"no burst holds {a.first} to {a.last}, 4 frames or more; see `bursts.py list`")
-    turned(run)                                            # one that turns partway stops here, before developing
+    o = turned(run)                                        # one that turns partway stops here, before developing
     d = describe(run)
     if d["removed"]:
         fail(f"{d['removed']} of this burst's RAWs are gone from the folder (set aside or deleted)")
@@ -383,7 +383,7 @@ def cmd_export(a) -> None:
         else:
             _developed.forget(out)
             dev.mkdir(exist_ok=True)
-            (out / "develop.json").write_text(json.dumps(dict(lift=a.lift, detail=a.detail, frames=[
+            (out / "develop.json").write_text(json.dumps(dict(lift=a.lift, detail=a.detail, turn=TURN.get(o, 0), frames=[
                 dict(raw=f["path"], jpeg=str(p), out=str(m)) for f, p, m in zip(run, jpgs, made)])))
             if subprocess.run(["sh", str(HERE / "run.sh"), "develop.py", str(out / "develop.json")]).returncode != 0:
                 fail("developing the RAWs failed (the message is above); without --develop the camera's JPEGs are used")

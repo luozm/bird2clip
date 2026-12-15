@@ -918,3 +918,21 @@ No places, names or file paths.
   not the turn (ROADMAP.md, the judge).
 - Not tried on real files: a burst the camera turned partway (the self-test's made-up run stops it), Canon
   (no upright burst found), orientations 6 and 3 (the self-test checks each against Pillow).
+
+## 2026-12 · the bird found stood up, the JPEG lined up on its RAW, the source chosen by noise · Nikon Z50 II RAW perched burst · Sony A7 V RAW perched burst at dusk and landing burst
+
+- The owner on the upright waxwing: "dark and blurry". Measured: the lift had gone to a branch at the
+  picture's edge, which the finder took for the bird on the photo on its side (0.64); the bird's dark tones
+  28 to 32 of 255. And the camera JPEG lay 2 to 4 px off the Nikon's RAW: its detail drew a light line along
+  the bird's back, the bird's fine detail 2.6 of 255 against the JPEG's 3.7.
+- After: the waxwing developed, "the JPEG moved onto the RAW: 3.5 px on average, 5.7 at most", "bird lift
+  1.7; its dark tones, median tone 27 -> 52"; the line gone (looked at, 4x), fine detail 3.5 on the first
+  photo. The owl: "0.1 px on average, 0.1 at most" (Sony), "bird lift 2.2; 23 -> 49", the bird's face lit.
+- The check now measures the camera JPEGs: the waxwing noise 0.26, lift 1.7 -> the camera's JPEGs; the owl
+  6.34 -> the RAW; the landing kite 1.49, lift 1.7 -> the camera's JPEGs. "Source by default: …" in the
+  report, the reason on the page.
+- Made: the waxwing from its JPEGs in 39 s (2.3 MB, dark tones 26 -> 51) and from the RAW in 83 s (3.2 MB):
+  side by side the JPEG one the sharper, both lifted. The owl from the RAW in 240 s; its made frames still
+  break where the camera moved (the judge, ROADMAP.md). The landing kite from its JPEGs, 9:16 with 2x slow
+  motion, in 197 s: 32.2 MB for 2.7 s, the grain of ISO 2000 in it (DECISIONS.md: 2.6x bigger).
+- Not tried: a burst with blown feathers (they do not decide the source yet), Canon.

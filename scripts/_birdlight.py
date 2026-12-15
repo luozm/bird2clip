@@ -23,6 +23,20 @@ def soft(v: np.ndarray, top: float) -> np.ndarray:
     return top * np.tanh(v / top)
 
 
+def noise(y: np.ndarray) -> float:
+    """A picture's noise, of 255: the spread of its finest detail in its flattest patches (sky, a
+    blurred background), where there is nothing else to see. Camera JPEGs at full size: 0.25 at
+    ISO 220 in sun, 1.45 at ISO 2000, 6.1 to 6.3 at ISO 12800-25600 (lessons.md)."""
+    y = y.astype(np.float32) * 255
+    fine = y - cv2.GaussianBlur(y, (0, 0), 1)
+    t = 32
+    H, W = (y.shape[0] // t) * t, (y.shape[1] // t) * t
+    tiles = lambda a: a[:H, :W].reshape(H // t, t, W // t, t).swapaxes(1, 2).reshape(-1, t * t)   # noqa: E731
+    sd, mean = tiles(fine).std(1), tiles(y).mean(1)
+    ok = (mean > 25) & (mean < 200)
+    return float(np.percentile(sd[ok], 10)) if ok.sum() >= 20 else 0.0
+
+
 def focus(y: np.ndarray, scale: float = 1.0) -> np.ndarray:
     """1 where the picture is sharp (the bird), 0 where it is out of focus (trees, sky): the local
     energy of detail between 1 and 4 pixels. On a denoised snail kite frame the bird read 0.3 to

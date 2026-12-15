@@ -209,5 +209,18 @@ Calibrated on 16 Snail Kite flight bursts (Sony A7 V, 600 mm, 30 fps).
   colour fitted with every colour counting alike. Fitted on all pixels, the sky won and the grass
   went grey. Matched within 1.4-4.4 of 255 on average.
 - Blown light must be clipped after white balance, or it turns cyan.
+- The camera JPEG does not lie on the RAW by whole pixels. On a Nikon Z50 II, after the whole-pixel
+  placing, tiles across the picture were off by 1.9 px in the middle (95 %: 4.9); fitted as a move
+  (2.0, -2.0 px) and a stretch from the centre, 0.17 px (95 %: 0.6) were left. Its detail put back
+  where it was drew a light line along a waxwing's back against the sky; lined up, none, and the
+  bird's fine detail went from 2.6 to 3.5 of 255 (the camera JPEG: 3.7). A Sony A7 V JPEG lay on its
+  RAW already (0.0 px on average, 0.2 at most).
+- On its side, the bird finder took a branch at a waxwing photo's edge for the bird (0.64): the lift
+  went there, the bird's dark tones moved 28 to 32 of 255 (colour matching alone); found stood up, 28 to 59.
+- Camera JPEG noise (_birdlight.noise, the finest detail's spread in the flattest patches, of 255):
+  0.25 at ISO 220 in sun (Nikon), 1.45 at ISO 2000 (Sony), 6.3 at ISO 12800 (Sony, dusk), 6.1 at ISO
+  25600 (Nikon). At a clip's size the camera JPEG was the sharpest at 0.25 and 1.45 (fine detail on
+  the bird 3.7 and 5.7, against 2.6 and 4.1 developed); at 6 its grain shows. A waxwing lifted 1.7
+  showed no JPEG blocks at a clip's size; at 2x they show on its belly.
 - Three frames in parallel ran a 24 GB Mac into 11 GB of swap; whole-frame float arrays a strip at a time, two in parallel.
 - LibRaw 0.22.1 opens the Nikon Z50 II's NEF but without a colour matrix; Adobe's DNG has one (ColorMatrix2).

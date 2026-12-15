@@ -135,6 +135,10 @@ Add an entry when you make a choice the next person might undo without knowing w
   the overcast owl (+15 % and +12 %); contrast is still never added to a brightened bird, at any step.
 - **The camera JPEG's finest detail goes back after the denoise** (0.6 of it, everywhere). The denoiser
   left 30 % of a pale wing's fine detail; the photographer found the bird less clear than the burst.
+  The JPEG is first moved onto the RAW, by a shift measured on tiles across the picture and fitted as
+  a lens correction is (a move and a stretch from the centre), once per burst: on a Nikon Z50 II the
+  JPEG lay 2 to 4 px off, its detail drew a light second edge beside the bird's, and the bird stayed
+  soft. Placed by whole pixels only, as before, it was right on a Sony and wrong on the Nikon.
 - **Sony, Canon and Nikon RAWs only, for now.** They are what it has been proven on.
 - **Setup is one script, `setup.sh`, with a pinned list (`scripts/tools.txt`), and asks no password.**
   The outside tester's install stalled on a Homebrew another account owned, and Homebrew's installer,
@@ -185,14 +189,23 @@ Add an entry when you make a choice the next person might undo without knowing w
 - **A burst shot upright is stood up after its pictures are made.** A camera stores it on its side and
   writes the turn in each file's EXIF orientation; the RAW's sensor data and its embedded JPEG are both
   stored that way, so developing lines them up as they are (the JPEG read as stored), and only the
-  pictures made are turned, with the camera's own JPEG tables. The shape still follows the bird (3:4
+  pictures made are turned, with the camera's own JPEG tables. The bird is found on each photo stood
+  up, and its box put back on the photo as stored: on its side the finder took a branch at the
+  picture's edge for it, and the lift opened that instead of the bird. The shape still follows the bird (3:4
   perched, 4:3 in flight): a bird flying across an upright photo still needs room to fly. A burst the
   camera turned partway through stops, so the photos on one side of the turn can be picked; a mirrored
   one stops too (no camera was found writing it).
 - **Shape per clip: 4:3 for wide action, 3:4 for an upright perched bird; 9:16 if asked.** On the landing,
   4:3 halved the worst background jerk (13.3 to 7.5 px): the wider window need not chase the wings.
-- **Bursts are developed from the RAW unless the user asks for the camera's JPEG,** and slowed with
-  RIFE, not in the posting app. The camera JPEG's ISO grain made the same clip 2.6x bigger.
+- **A burst is made from the camera's JPEGs where the check measures them clean and the bird needs at
+  most the least lift; else developed from the RAW.** Slowed with RIFE either way, not in the posting
+  app. In a clip, a clean camera JPEG is sharper than the RAW developed, whose fine detail goes back
+  only in part (a waxwing at ISO 220, the photographer: "dark and blurry"); a noisy one is grainy,
+  and its grain made a clip 2.6x bigger; a dark bird lifted far shows the JPEG's blocks, which the RAW
+  has not. So the check measures the JPEGs' noise and the lift the bird needs, and the page says
+  which source and why; the user can take the other. The source is the photos', like the framing the
+  bird's: it is not carried over from earlier photos. Blown feathers do not decide it yet: developing
+  matches the camera's tones, so the RAW keeps no more of them than the JPEG.
 - **Broken made frames are held, or cut where the camera slowed.** A held real frame is a 1/30 s
   pause; a run of them where the camera slowed is a stutter, so that end of the clip goes. The
   judge decides by measurement; the photographer is told what was held and cut.

@@ -66,9 +66,10 @@ CONTRAST = {"low": 1.06, "standard": 1.12, "high": 1.20}
 SHEET, ROW, CROPS = 1568, 8, 8                      # the sheet's width; whole frames in the top row; bird crops
 FRAMES = {"whole": "the camera follows the bird", "body": "the body held in the middle, in a smaller frame",
           "pan": "the camera's own pan kept, its shake taken out", "as-shot": "as shot, the middle of the photo"}
-KEPT = ["shape", "short", "slow", "jpeg", "denoise", "lift", "saturation", "contrast", "colour", "fill", "smooth", "judge",
+KEPT = ["shape", "short", "slow", "denoise", "lift", "saturation", "contrast", "colour", "fill", "smooth", "judge",
         "sound", "keep_metadata"]                          # the choices offered again next time, as the user's last;
-                                                           # never the framing, which is the bird's (DECISIONS.md)
+                                                           # never the framing, which is the bird's, nor the source,
+                                                           # which the photos' noise decides (DECISIONS.md)
 LOG: Path
 P: Progress
 

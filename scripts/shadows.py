@@ -6,6 +6,7 @@
 """Open up a dark bird without brightening the rest of the picture.
 
   uv run shadows.py WORK/landing.mp4 -o WORK/landing_open.mp4
+  uv run shadows.py --measure WORK/check/measure.json   # the check: a burst's camera JPEGs, measured
 
 For a video, or a burst exported without --develop (which does this better, on the RAW). How far is
 measured once per clip, by the same rule as develop.py: the smallest lift that brings the bird's
@@ -16,6 +17,12 @@ rise, blacks stay down and local contrast grows, on the bird and the dark tones 
 so there is no edge around the bird. Light feathers, sky and the rest stay as they are. Where the
 bird is not found for a few frames the lift fades out and back in, so nothing flashes. Run it on the
 framed clip, before the grade. Sound is copied.
+
+--measure is for a burst's check: JSON {pictures, boxes} (the camera's JPEGs, stood up, and the bird's
+box in each, shares of the picture), up to four of them read at full size; it prints JSON {noise,
+lift, source, why}: the pictures' noise (of 255, _birdlight.noise), the lift this rule would give them,
+and the source to make them from by default: the camera's JPEGs where they are clean and the bird
+needs at most the least lift (why "clean"), else the RAW (why "noise" or "dark").
 """
 from __future__ import annotations
 
@@ -30,13 +37,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _tools  # noqa: F401,E402  (our ffmpeg and ExifTool first on the PATH)
 
-from _birdlight import AMOUNTS, FLOOR, TARGET, ellipse, fade, focus, lift, tracked  # noqa: E402
+from _birdlight import AMOUNTS, FLOOR, TARGET, ellipse, fade, focus, lift, noise, tracked  # noqa: E402
 from detect import fail, find, load  # noqa: E402
 
 import cv2  # noqa: E402  (comes with ultralytics)
 import numpy as np  # noqa: E402
 
 SAMPLES = 8                                       # frames measured to choose the lift
+NOISY = 3.0     # of 255: a burst's camera JPEGs noisier than this are made from the RAW. Clean in a clip at 1.45
+                # (ISO 2000), grainy at 6.1-6.3 (ISO 12800-25600) (lessons.md)
 
 
 def how_far(pics: list, size: float) -> tuple[float, float | None]:
@@ -59,6 +68,27 @@ def how_far(pics: list, size: float) -> tuple[float, float | None]:
     return (float(np.median(need)) if need else 0.0), (float(np.median(tones)) if tones else None)
 
 
+def measure(job: dict) -> dict:
+    """A burst's camera JPEGs: their noise and how far the bird would be lifted (how_far, at camera pixels)."""
+    have = [(p, b) for p, b in zip(job["pictures"], job["boxes"]) if b]
+    pick = sorted({round(k * (len(have) - 1) / 3) for k in range(4)})
+    noises, pics = [], []
+    for p, b in (have[i] for i in pick if have):
+        img = cv2.imread(p, cv2.IMREAD_COLOR)
+        if img is None:
+            continue
+        H, W = img.shape[:2]
+        y = (img[..., ::-1].astype(np.float32) / 255) @ np.array([.2126, .7152, .0722], np.float32)
+        noises.append(noise(y))
+        pics.append((y, (b[0] * W, b[1] * H, b[2] * W, b[3] * H)))
+    amount, _ = how_far(pics, 1.0)
+    n = float(np.median(noises)) if noises else None
+    # the camera's JPEGs are sharper than the RAW developed (its detail goes back only in part, lessons.md):
+    # taken where they are clean and the bird needs at most the least lift; else the RAW, denoised, its dark tones deep
+    why = "noise" if n is None or n >= NOISY else "dark" if amount > AMOUNTS[0] else "clean"
+    return dict(noise=None if n is None else round(n, 2), lift=amount, source="jpeg" if why == "clean" else "raw", why=why)
+
+
 def frames(path: str, pix: str, size: int):
     # follow.py's clips are full range, others limited: the luma arithmetic below needs one
     view = ["-vf", "scale=out_range=tv,format=yuv420p"] if pix == "yuv420p" else []
@@ -72,12 +102,18 @@ def frames(path: str, pix: str, size: int):
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("input")
-    ap.add_argument("-o", "--output", required=True)
+    ap.add_argument("input", nargs="?")
+    ap.add_argument("-o", "--output")
+    ap.add_argument("--measure", help="a burst's check: JSON {pictures, boxes}; prints {noise, lift}")
     ap.add_argument("--amount", type=float, default=1.0, help="how much of the measured lift: 1 (default), 0.5 softer")
     ap.add_argument("--quality", type=int, default=12, help="CRF of the encode (default 12: an intermediate for grading)")
     ap.add_argument("--overwrite", action="store_true")
     a = ap.parse_args()
+    if a.measure:
+        print(json.dumps(measure(json.loads(Path(a.measure).read_text()))))
+        return
+    if not a.input or not a.output:
+        ap.error("give INPUT and -o")
     t0 = time.time()
     out = Path(a.output)
     if out.resolve() == Path(a.input).resolve():

@@ -11,14 +11,17 @@ every frame. Called by bursts.py export --develop.
   uv run develop.py WORK/b1/develop.json
   uv run develop.py --fetch               # only install the denoiser and what runs it (setup.sh)
 
-INPUT is a JSON {frames: [{raw, jpeg, out}], lift: 1.0, detail: 0.6}: each RAW, its embedded JPEG, and the
-JPEG to write (same size and framing). The embedded JPEGs give the tone and colour to match, so
-the burst looks like the camera's pictures with less noise; nothing is fitted frame by frame, so
-nothing flickers. lift 0 leaves the bird alone.
+INPUT is a JSON {frames: [{raw, jpeg, out}], lift: 1.0, detail: 0.6, turn: 0}: each RAW, its embedded JPEG,
+and the JPEG to write (same size and framing); turn, the quarter turns anticlockwise that stand a photo
+shot upright up (the bird is found on it stood up: on its side the finder takes something else). The
+embedded JPEGs give the tone and colour to match, so the burst looks like the camera's pictures with
+less noise; nothing is fitted frame by frame, so nothing flickers. lift 0 leaves the bird alone.
 
 The denoiser also takes most of the finest feather detail (on a snail kite's pale wing, 30 % of
 the camera JPEG's was left), so DETAIL of the JPEG's own finest detail goes back on the whole
 picture: the JPEG is sharpened in camera and, in daylight, carries little noise at that scale.
+It goes back where it lies on the RAW: the JPEG is first moved onto the RAW by the shift measured
+across the picture (_align.py), or its detail draws a light second edge beside the bird's.
 The lift is drawn as a radial filter is in Lightroom: an ellipse 1.25 times the bird's box, its edge
 fading over 0.7 of that again, following the bird smoothly; dark tones inside it (the bird, and
 the trees just around it) rise, so there is no edge around the bird to see. How far is set once per
@@ -56,6 +59,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import _tools  # noqa: F401,E402  (our ffmpeg and ExifTool first on the PATH)
 
+from _align import field, fit, shifts, unturn  # noqa: E402
 from _birdlight import AMOUNTS, FLOOR, TARGET, K, ellipse, fade, focus, lift, tracked  # noqa: E402
 from detect import SHARE, fail, find, load  # noqa: E402
 from bursts import ADOBE, libraw_knows  # noqa: E402
@@ -328,7 +332,7 @@ def main() -> None:
         sys.exit(0 if len(sys.argv) == 2 else 2)
     t0 = time.time()
     job = json.loads(Path(sys.argv[1]).read_text())
-    todo, strength = job["frames"], float(job.get("lift", 1.0))
+    todo, strength, turn = job["frames"], float(job.get("lift", 1.0)), int(job.get("turn", 0))
     detail = float(job.get("detail", DETAIL))         # noise reduction: less detail back is smoother
 
     boxes: list = [None] * len(todo)
@@ -336,11 +340,11 @@ def main() -> None:
         det, last = load(), None
         for i, f in enumerate(todo):              # where the bird is, on the whole picture
             j = cv2.imread(f["jpeg"], cv2.IMREAD_REDUCED_COLOR_4 | cv2.IMREAD_IGNORE_ORIENTATION)
-            x = find(det, np.ascontiguousarray(j), last, 1024, .15)
+            x = find(det, np.ascontiguousarray(np.rot90(j, turn)), last, 1024, .15)    # stood up, as it was seen
             if x:
-                b = x["box"]
+                last = ((x["box"][0] + x["box"][2]) / 2, (x["box"][1] + x["box"][3]) / 2)
+                b = unturn(x["box"], turn)
                 boxes[i] = (b[0] * 4 * j.shape[1], b[1] * 4 * j.shape[0], b[2] * 4 * j.shape[1], b[3] * 4 * j.shape[0])
-                last = ((b[0] + b[2]) / 2, (b[1] + b[3]) / 2)
         known = sum(b is not None for b in boxes)
         if known < max(1, len(todo) // 2):
             fail(f"the bird was found in only {known} of {len(todo)} frames; --lift 0 develops without it")
@@ -355,7 +359,7 @@ def main() -> None:
         # one curve for the whole burst, from six frames spread through it; each is denoised once,
         # kept on disk (in memory six would take gigabytes) and read back for its frame below
         sample = sorted({round(i) for i in np.linspace(0, len(todo) - 1, min(6, len(todo)))})
-        at, xs, ys, kept = None, [], [], {}
+        at, xs, ys, kept, tiles = None, [], [], {}, []
         for i in sample:
             a, j = linear(paths[i], net), jpeg(todo[i]["jpeg"])
             with GPU:
@@ -364,6 +368,8 @@ def main() -> None:
             a = a[at[1]:at[1] + j.shape[0], at[0]:at[0] + j.shape[1]]
             kept[i] = Path(tmp) / f"{i:05d}.npy"
             np.save(kept[i], a)
+            if len(tiles) < 2:                    # where the JPEG lies on the RAW, from two photos
+                tiles.append(shifts(np.sqrt(np.clip(a @ K, 0, 1)), np.sqrt(np.clip(j @ K, 0, 1))))
             xs.append(small(a).reshape(-1, 3))
             ys.append(small(j).reshape(-1, 3))
         q = np.linspace(0, 1, 800)
@@ -376,6 +382,18 @@ def main() -> None:
         colour_t = torch.tensor(colour, device=DEV)
         off = np.abs(toned(xs, curve, colour) - ys).mean() * 255
         print(f"tone and colour matched to the camera's: {off:.1f} of 255 off on average", file=sys.stderr)
+        H0, W0 = j.shape[:2]
+        p = fit(np.concatenate(tiles), W0, H0)
+        if p is None:
+            onto = None
+            print("the JPEG's detail goes back where it was placed: too little texture to measure its shift", file=sys.stderr)
+        else:
+            dx, dy = field(p, W0, H0)
+            print(f"the JPEG moved onto the RAW: {float(np.median(np.hypot(dx, dy))):.1f} px on average, "
+                  f"{float(np.hypot(dx, dy).max()):.1f} at most", file=sys.stderr)
+            xx, yy = np.meshgrid(np.arange(W0, dtype=np.float32), np.arange(H0, dtype=np.float32))
+            onto = cv2.convertMaps(xx + dx, yy + dy, cv2.CV_16SC2)
+            del xx, yy, dx, dy
         pics = [(jpeg(todo[i]["jpeg"]), boxes[i]) for i in sample if boxes[i] is not None and weight[i] > 0]
         amount = how_far(pics)
         if strength > 0:
@@ -387,6 +405,8 @@ def main() -> None:
             f = todo[i]
             j = jpeg(f["jpeg"])
             H, W = j.shape[:2]
+            if onto:                              # the JPEG onto the RAW, before its detail goes back
+                j = cv2.remap(j, *onto, cv2.INTER_CUBIC, borderMode=cv2.BORDER_REFLECT)
             if i in kept:
                 a = np.load(kept[i])
                 kept[i].unlink()

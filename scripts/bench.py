@@ -254,7 +254,7 @@ def defaults(offer: dict, motion: str) -> dict:
     d = dict(framing="follow" if motion == "flying" else "still", shape="4:3" if motion == "flying" else "3:4", size="1440",
              dark="on", saturation="on", contrast="auto", slow="off", judge="on")
     if burst:
-        d.update(picture="jpeg" if offer.get("converter") else "raw", smooth="ai")
+        d.update(picture="jpeg" if offer.get("converter") else (offer.get("exposure") or {}).get("source", "raw"), smooth="ai")
         if offer.get("missed"):
             d["fill"] = "as-shot" if offer.get("slow_flight") else "ai"
     else:
@@ -470,6 +470,8 @@ def fresh(offer: dict, claude: dict, last: dict) -> dict:
     for flag, v in last.items():
         if flag == "--slow" and offer["kind"] == "video":    # slow motion carries over between bursts only: a long video slows a lot
             continue
+        if flag == "--jpeg" or flag == "--denoise" and clip["chosen"].get("picture") == "jpeg":
+            continue                                          # the source is the photos', measured by the check
         if flag in LAST:
             k, val = LAST[flag](v)
             if valid(k, val, clip) is not None:
@@ -1169,6 +1171,9 @@ UI = {
         gap="{n} skipped", out="Left out", cut="Cut by the edge", notfound="Not found",
         gone="This page has stopped. Send the AI the next photos or video in the chat, and it opens a new one.",
         made_with="Made with", none_found="Checked beforehand: no problems found.", last="your last choice",
+        src_clean="Clean photos, and the bird needs little brightening: the camera's JPEGs are sharper",
+        src_noise="Noisy photos: RAW, with AI noise reduction, is cleaner",
+        src_dark="The bird needs a lot of brightening: RAW keeps its dark tones clean",
         chat="from the chat", photo="Photo {n}", clip="Clip {n}", source="Photos", result="Clip", queued_after="after clip {n}",
         facts_b="{n} photos · {fps} fps · {shot}", facts_v="{s} s · {fps} fps · {shot}",
         listening="AI online", busy="AI busy", away="AI offline · check the chat",
@@ -1221,6 +1226,9 @@ UI = {
         gap="漏拍 {n} 帧", out="去掉", cut="超出边缘", notfound="未识别到鸟",
         gone="这个页面已经停了。在对话里把下一组照片或视频发给 AI，它会再开一个。",
         made_with="设置", none_found="已提前检查，未发现问题。", last="你上次的选择",
+        src_clean="照片噪点少，鸟无需大幅提亮：机内 JPEG 更清晰",
+        src_noise="照片噪点较多：RAW 经 AI 降噪，画面更干净",
+        src_dark="鸟需要大幅提亮：RAW 的暗部更干净",
         chat="对话里改的", photo="第 {n} 张", clip="第 {n} 条", source="照片", result="成片", queued_after="等第 {n} 条",
         facts_b="{n} 张 · 每秒 {fps} 张 · {shot}", facts_v="{s} 秒 · 每秒 {fps} 帧 · {shot}",
         listening="AI 在线", busy="AI 在忙", away="AI 离线 · 请查看对话",
@@ -1419,6 +1427,9 @@ def control(key: str, c: dict, lang: str, locked: bool, title_key: str | None = 
                                        why=w(lang, why) if why else None,
                                        off=title_key == "denoise" and pic == "jpeg"))
         row["hint"] = option_text("picture", pic, lang, o) if (title_key == "denoise") == (pic != "jpeg") else ""
+        ex = o.get("exposure") or {}
+        if title_key == "source" and ex.get("why") and not o.get("converter") and (pic == "jpeg") == (ex["source"] == "jpeg"):
+            row["hint"] = UI[lang]["src_" + ex["why"]]          # why the photos are made from this source
         return row
     for v in SETTINGS[key]:
         why = why_not(key, v, c)

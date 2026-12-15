@@ -8,6 +8,12 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 ### New
 - Bursts shot upright are made too: their photos stand upright on the page and in the clip, developed from the RAW as any other.
   竖拍的连拍也能制作：网页上的照片和成片都会自动转正，同样从 RAW 处理。
+- Each burst is made from the source that suits its photos: the in-camera JPEGs, sharper, when they are clean and the bird needs little brightening; else the RAW, with AI noise reduction. The page says which and why, and you can take the other.
+  每组连拍按照片自动选择图像来源：照片噪点少、鸟无需大幅提亮时用更清晰的机内 JPEG，否则 RAW 处理、AI 降噪。网页上写明用哪种及原因，也可以改用另一种。
+
+### Fixed
+- Bursts developed from a Nikon RAW are sharper, with no light line along the bird's edge: the camera's JPEG detail now goes back exactly where it lies on the RAW.
+  尼康 RAW 处理后的连拍更清晰，鸟的边缘不再有一道亮线：相机 JPEG 的细节现在对准 RAW 后再加回。
 
 ## v0.5.3 · 2026-12-15
 

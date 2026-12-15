@@ -42,8 +42,8 @@ with its default; what the request already answers, set it there, don't ask agai
 - **Bursts** (a folder of Sony, Canon or Nikon RAWs: `.ARW`, `.CR3`, `.NEF`): a list of the folder's bursts with
   time, frames, frame rate, missed frames, flying or perched, species; each chosen burst as **its own clip**,
   perched ones held still and smoothed to 30 fps with RIFE, flight ones followed (a real take-off is untested: say
-  so), frames the camera missed remade with RIFE; **developed from the RAW** (default: AI denoise, a dark bird
-  opened up) or the camera's own JPEG (quick); 2x slow motion; shape, size, colour lift.
+  so), frames the camera missed remade with RIFE; the camera's own JPEGs where the check finds them clean and the
+  bird needing little lift, else **developed from the RAW** (AI denoise, a dark bird opened up); 2x slow motion; shape, size, colour lift.
 - **Not offered**: joining bursts into one clip (seconds apart, so a cut jumps: the user arranges clips in RedNote); filling pauses over about 0.1 s in flight.
 
 Name the species as `sh BC/run.sh names.py "English / Latin"` prints it (eBird's, never your own

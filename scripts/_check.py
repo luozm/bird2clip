@@ -34,6 +34,9 @@ SLOW_FLIGHT = 15        # fps: under it a flight is choppy as shot (DECISIONS.md
 SHARE, TOP = 0.40, 0.8  # follow.py's window: bird width / 0.40, at most 0.8 of the photo's height
 MARGIN = 0.04           # follow.py keeps the bird this share of the window inside its edge
 CELL = 196              # the sheet: 8 frames a row, 1568 px wide
+SOURCE = {"clean": "the camera's JPEGs (noise {noise} of 255, the bird needs at most the least lift): sharper than the RAW developed",
+          "noise": "the RAW (noise {noise} of 255): AI noise reduction makes it cleaner",
+          "dark": "the RAW (the bird needs a lift of {lift}): its dark tones stay clean"}
 
 
 class Recorder:
@@ -128,13 +131,13 @@ def last_choices(p: dict | None = None, video: bool = False) -> tuple[str, str]:
     """What the user chose last time, other than the defaults (make.py keeps it), as the page offers it
     again; and what of it this check rules out, not carried over: in a flight under 15 fps, slow motion
     and skipped frames filled by AI (AI frames break at so wide a gap). Never the framing, which is
-    the bird's (an older settings file may hold it), nor slow motion on a video, which slows a lot:
+    the bird's (an older settings file may hold it), nor the source, which the photos' noise decides, nor slow motion on a video, which slows a lot:
     the fresh-account test carried both to an owl video through Claude (TRIALS.md, 2026-12-11)."""
     try:
         last = json.loads((TOOLS / "settings.json").read_text()).get("last") or {}
     except (OSError, ValueError):
         last = {}
-    last = {k: v for k, v in last.items() if k != "--frame" and not (video and k == "--slow")}
+    last = {k: v for k, v in last.items() if k not in ("--frame", "--jpeg") and not (video and k == "--slow")}
     out = {"--slow", "--fill"} if p and p.get("slow") else set()
     said = lambda d: " ".join(k if v is True else f"{k} {v}" for k, v in d.items())  # noqa: E731
     return (said({k: v for k, v in last.items() if k not in out}),
@@ -450,6 +453,7 @@ def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned
     names = [Path(f["name"]).stem for f in frames]
     k_point = names.index(a.point_at) if a.point and a.point_at in names else 0
     doc = detect(run, str(seq / "%04d.jpg"), check / "boxes.json", (a.point, k_point) if a.point else None)
+    exposure = measured(run, jpegs, doc["boxes"], check)
     SW, SH = Image.open(jpegs[0]).size
     OW, OH = size
     flying = True if a.flying else False if a.perched else None
@@ -465,6 +469,7 @@ def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned
         out.append(f"Ask first: {ask}")
     out += ["Problems (the page shows each with its choices, the default first; say each in a line):"] + [f"- {x}" for x in probs] \
         if probs else ["Problems: none found"]
+    out.append("Source by default: " + SOURCE[exposure["why"]].format(**exposure))
     if p["slow"]:
         out.append(f"Not offered: slow motion, and skipped frames filled by AI (in flight under {SLOW_FLIGHT} fps, AI frames "
                    "break at so wide a gap): list them as not for this burst, saying why")
@@ -487,8 +492,16 @@ def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned
                             camera=row.get("camera"), flying=flying, slow_flight=bool(p["slow"]), ask_first=why or None,
                             times=[round((f["t"] - shot).total_seconds(), 3) for f in frames],
                             problems=offer_problems(p, photos, data_ends), sheet=str(check / "sheet.jpg"),
-                            point=point_of(a, k_point, a.point_at, doc), checked_shape=shape))
+                            point=point_of(a, k_point, a.point_at, doc), checked_shape=shape, exposure=exposure))
     return out
+
+
+def measured(run, jpegs: list, boxes: list, check: Path) -> dict:
+    """The camera's JPEGs measured (shadows.py --measure): their noise, the bird's lift, the source to make them from."""
+    job = check / "measure.json"
+    job.write_text(json.dumps(dict(pictures=[str(p) for p in jpegs], boxes=boxes)))
+    r = run("measuring the photos", ["sh", BC / "run.sh", "shadows.py", "--measure", job])
+    return json.loads(r.stdout[r.stdout.index("{"):r.stdout.rindex("}") + 1])
 
 
 def write_offer(check: Path, offer: dict) -> None:

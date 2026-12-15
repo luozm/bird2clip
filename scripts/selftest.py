@@ -86,7 +86,7 @@ Framing (follow.py), on made-up clips and the bird's boxes:
 32. a bird the photo's own edge cuts is not counted whole, and its frames are named.
 Choices (make.py, _check.py, _progress.py):
 33. a flight under 15 fps leaves skipped frames as shot; others are filled;
-34. the choices the user made are offered next time as their last, never the framing, nor slow motion on a video;
+34. the choices the user made are offered next time as their last, never the framing or the source, nor slow motion on a video;
 35. slow motion chosen on a burst is offered on the next burst, never taken over from a video.
 Packages (every script), read from the scripts:
 36. a script that another runs with its own Python, or imports, finds every package it asks for there.
@@ -164,9 +164,17 @@ On the page, a made-up video's clip (with the workbench-clip checks above):
     the bird's place and the marks kept, and what the chat asks meanwhile taken;
 73. the AI's suggestion after a version is shown, and taken on the page it sets up the next version.
 A burst shot upright (bursts.py), on a made-up picture stored on its side:
-74. it is stood up as its EXIF orientation says, for each turn a camera writes, as Pillow shows the same
+79. it is stood up as its EXIF orientation says, for each turn a camera writes, as Pillow shows the same
     picture so tagged, keeping the camera's JPEG tables;
-75. a burst all one way is taken; one that turns partway, or is mirrored, stops and says why.
+80. a burst all one way is taken; one that turns partway, or is mirrored, stops and says why;
+81. the bird found on it stood up is put back where it is on the photo as stored, for each turn.
+The camera JPEG on its RAW (_align.py), on a made-up textured picture and that picture moved and
+stretched as a camera's lens correction does:
+82. the shift is measured and fitted to within a fifth of a pixel across the picture; on a picture with
+    nothing to measure, none is fitted and the JPEG stays where it was placed.
+The source a burst is made from (bench.py), on a made-up check:
+83. the photos are made from the source the check measured for them, the camera's JPEGs or the RAW, and a
+    source or noise reduction chosen for earlier photos does not change it; without DNG Converter, JPEGs.
 Each need is checked once, at the cheapest level that proves it.
 Writes only to a temporary folder. Exit 0 when none fails.
 """
@@ -850,9 +858,9 @@ def check_checks(tmp: Path) -> list:
     six = fills == ["off", "on", "on"]
     M.SHARE = K.TOOLS = tmp
     (tmp / "settings.json").write_text(json.dumps({"names": "en+zh"}))
-    M.remember({"shape": "9:16", "jpeg": True, "slow": 2, "frame": "body"})       # the framing, as an older version kept it
-    seven = (K.last_choices()[0] == "--shape 9:16 --jpeg --slow 2" and K.last_choices(video=True)[0] == "--shape 9:16 --jpeg"
-             and json.loads((tmp / "settings.json").read_text())["names"] == "en+zh" and "frame" not in M.KEPT)
+    M.remember({"shape": "9:16", "denoise": "lighter", "slow": 2, "frame": "body", "jpeg": True})   # framing, source: as older versions kept them
+    seven = (K.last_choices()[0] == "--shape 9:16 --denoise lighter --slow 2" and K.last_choices(video=True)[0] == "--shape 9:16 --denoise lighter"
+             and json.loads((tmp / "settings.json").read_text())["names"] == "en+zh" and "frame" not in M.KEPT and "jpeg" not in M.KEPT)
     unit = lambda i: f"frame {i + 1}"                                   # noqa: E731
     flight10 = K.problems_of([still] * n, [1] * n, SW, SH, OW, OH, 10, True)
     asks = [K.first_ask(q, names, unit) for q in (flight10, p, K.problems_of([still] * n, [1] * n, SW, SH, OW, OH, 30, True),
@@ -1772,6 +1780,17 @@ def upright_checks(tmp: Path) -> list:
             except SystemExit:
                 return err.getvalue().strip()
     one, turns, mirrored = (said([dict(orientation=o) for o in os]) for os in ([8] * 6, [1, 1, 8, 8], [2] * 4))
+
+    import numpy as np
+    import _align as A
+    stored = np.zeros((40, 64), np.uint8)
+    stored[5:12, 40:58] = 1                                     # the bird, as stored: x 40..58, y 5..12 of 64x40
+    back = {}
+    for k in (1, 2, 3):
+        ys, xs = np.nonzero(np.rot90(stored, k))                # found on the photo stood up
+        h, w = np.rot90(stored, k).shape
+        back[k] = [round(v * n) for v, n in zip(A.unturn((xs.min() / w, ys.min() / h, (xs.max() + 1) / w, (ys.max() + 1) / h), k),
+                                                (64, 40, 64, 40))]
     return [(same and tables,
              "a burst stored on its side is stood up as its EXIF orientation says, for each turn, as Pillow shows it, "
              "keeping the camera's JPEG tables",
@@ -1779,7 +1798,58 @@ def upright_checks(tmp: Path) -> list:
              f"tables kept: {tables}"),
             (one == "taken: 8" and "turns partway" in turns and "mirrored" in mirrored,
              "a burst all one way is taken; one that turns partway, or is mirrored, stops and says why",
-             f"{one}; {turns[:60]}; {mirrored[:60]}")]
+             f"{one}; {turns[:60]}; {mirrored[:60]}"),
+            (all(b == [40, 5, 58, 12] for b in back.values()),
+             "the bird found on a photo stood up is put back where it is on the photo as stored, for each turn",
+             f"{back} (the bird: [40, 5, 58, 12])")]
+
+
+def align_checks(tmp: Path) -> list:
+    """A made-up textured picture, and the same moved and stretched as a lens correction does."""
+    import numpy as np
+    import _align as A
+    rng = np.random.default_rng(7)
+    W, H = 2048, 1536
+    a = A.blur(rng.random((H, W)).astype(np.float32), 2)
+    true = np.array([2.3, -1.7, 2.2e-3, -2.6e-3, 4e-4])
+    dx, dy = A.field(true, W, H)
+    yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+    sx, sy = np.clip(xx - dx, 0, W - 1.001), np.clip(yy - dy, 0, H - 1.001)   # jpeg(x + d) = picture(x)
+    x0, y0 = sx.astype(int), sy.astype(int)
+    fx, fy = sx - x0, sy - y0
+    j = (a[y0, x0] * (1 - fx) * (1 - fy) + a[y0, x0 + 1] * fx * (1 - fy) + a[y0 + 1, x0] * (1 - fx) * fy
+         + a[y0 + 1, x0 + 1] * fx * fy).astype(np.float32)
+    s = A.shifts(a, j)
+    p = A.fit(s, W, H)
+    ex, ey = (np.abs(f - g) for f, g in zip(A.field(p, W, H, 16), A.field(true, W, H, 16))) if p is not None else (None, None)
+    inner = (slice(4, -4), slice(4, -4))                        # a tile in from the edges, where tiles were measured
+    off = float(max(ex[inner].max(), ey[inner].max())) if p is not None else None
+    flat = A.fit(A.shifts(np.full((H, W), .5, np.float32), np.full((H, W), .5, np.float32)), W, H)
+    return [(off is not None and off < .2 and flat is None,
+             "a camera JPEG's shift on its RAW is measured and fitted to within a fifth of a pixel across the picture; "
+             "on a picture with nothing to measure none is fitted",
+             f"{len(s)} tiles; fitted field off by {off if off is None else round(off, 3)} px at most; flat picture: {flat}")]
+
+
+def source_checks(tmp: Path) -> list:
+    """A made-up check of a burst, measured clean, noisy or with a dark bird."""
+    sys.path.insert(0, str(HERE))
+    import bench as Bn
+    claude = dict(out="/x/1.mp4", motion="perched", bird="", gone=[], set={})
+    clean = dict(noise=.3, lift=1.7, source="jpeg", why="clean")
+    noisy = dict(noise=6.1, lift=0.0, source="raw", why="noise")
+    dark = dict(noise=.4, lift=3.4, source="raw", why="dark")
+    pic = lambda ex, last=None, **kw: Bn.fresh(made_up_offer(tmp / "s", exposure=ex, **kw), claude, last or {})["chosen"]["picture"]  # noqa: E731
+    got = dict(clean=pic(clean), noisy=pic(noisy), dark=pic(dark),
+               clean_after_raw=pic(clean, {"--denoise": "lighter"}), noisy_after_jpeg=pic(noisy, {"--jpeg": True}),
+               noisy_after_lighter=pic(noisy, {"--denoise": "lighter"}), dark_no_converter=pic(dark, converter=True))
+    want = dict(clean="jpeg", noisy="raw", dark="raw", clean_after_raw="jpeg", noisy_after_jpeg="raw",
+                noisy_after_lighter="raw-lighter", dark_no_converter="jpeg")
+    hint = Bn.control("picture", Bn.fresh(made_up_offer(tmp / "s", exposure=dark), claude, {}), "zh", False, "source")["hint"]
+    return [(got == want and hint == Bn.UI["zh"]["src_dark"],
+             "a burst is made from the source its check measured, JPEGs or RAW, whatever earlier photos were made from; "
+             "the page says why; without DNG Converter, JPEGs",
+             f"{got}; hint: {hint}")]
 
 
 def developed_checks(tmp: Path) -> list:
@@ -1858,7 +1928,9 @@ GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("workbench-safari", ["bench.py", "bench.html"], safari_checks, 1),
           ("workbench-tidy", ["bench.py"], tidy_checks, 1),
           ("developed-before", ["_developed.py", "bursts.py"], developed_checks, 1),
-          ("upright", ["bursts.py"], upright_checks, 2),
+          ("upright", ["bursts.py", "_align.py"], upright_checks, 3),
+          ("raw-alignment", ["_align.py", "develop.py"], align_checks, 1),
+          ("source", ["bench.py", "shadows.py", "_check.py"], source_checks, 1),
           ("in-between", ["interp.py"], inbetween_checks, 1)]
 
 

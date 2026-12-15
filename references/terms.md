@@ -76,6 +76,7 @@ user reads to this table.
 | the page's buttons | | Make clip · Skip (when it isn't made by default) · Make anyway · Change settings and remake · Stop | 制作 · 跳过（默认不制作时） · 仍然制作 · 修改设置，重新制作 · 停止 | 跳过这条, 改设置，再做一版 |
 | framing, on the page | | Camera: Follow · Bird centred · Tripod · Your pan; below it, "In the picture: …" | 镜头：跟拍 · 鸟居中 · 三脚架 · 保留运镜；下面一句“画面：……” | 跟随鸟, 鸟身居中, 只防抖 |
 | picture, on the page | | Source: RAW / In-camera JPEG · Noise reduction: Low / Standard / High | 图像来源：RAW / 机内 JPEG · 降噪：弱 / 标准 / 强 | 出片：RAW |
+| why the source, under it on the page | | Clean photos, and the bird needs little brightening: the camera's JPEGs are sharper · Noisy photos: RAW, with AI noise reduction, is cleaner · The bird needs a lot of brightening: RAW keeps its dark tones clean | 照片噪点少，鸟无需大幅提亮：机内 JPEG 更清晰 · 照片噪点较多：RAW 经 AI 降噪，画面更干净 · 鸟需要大幅提亮：RAW 的暗部更干净 | |
 | dark bird, on the page | | Dark bird brightening: Off / Low / Standard (Standard: how much, from how dark the bird is) | 深色的鸟提亮：关 / 弱 / 标准（标准：按鸟的明暗自动调整提亮幅度） | 按亮度定 |
 | saturation and contrast, on the page and in the chat | | Saturation: Off / Low / Standard / High · Contrast: Off / Low / Standard / High (none when the bird is brightened) | 饱和度：关 / 低 / 标准 / 高 · 对比度：关 / 低 / 标准 / 高（深色的鸟提亮时不加） | 对比度：自动 |
 | motion, on the page | | Frames and slow motion: Skipped frames: AI fill / As they are · Frame rate: 30 fps by AI / As shot · Slow motion: Off / 2x · AI frame check: On / Off | 补帧与慢动作：漏拍的帧：AI 补帧 / 保持原样 · 帧率：AI 补到 30 帧/秒 / 保持原帧率 · 慢动作：关 / 2 倍 · 补帧检查：开 / 关 | 停着那组 |

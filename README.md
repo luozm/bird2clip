@@ -40,7 +40,7 @@ Shot a burst of a bird in flight and want to post it? Drag one of its photos int
 - **Auto follow**: the frame follows the bird, so it fills more of the picture, and is whole in every frame.
 - **Stabilization**: a perched bird filmed handheld looks shot from a tripod, its every move kept.
 - **AI frame fill**: missed frames filled, and smooth 2x slow motion; every AI frame checked, a bad one swapped back.
-- **RAW processing**: AI denoise, your camera's colours, a dark bird brightened.
+- **RAW processing**: AI denoise for noisy photos, the sharper in-camera JPEGs for clean ones; your camera's colours, a dark bird brightened.
 - **Ready to post**: 4:3, 3:4 or 9:16; a light grade; muted, for the app's own music; location and time removed.
 
 ## How to use it
