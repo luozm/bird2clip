@@ -15,8 +15,9 @@ in CHANGELOG.md.
   entry, changed when the choice changes; no steps. The numbers behind them: [references/lessons.md](references/lessons.md).
 - [dev/TRIALS.md](dev/TRIALS.md): what happened on real runs; it only grows.
 - [CHANGELOG.md](CHANGELOG.md): what each release changed for users; the release notes come from it.
-- GitHub (the READMEs) is for developers; photographers start at the guide page, which shows the
-  latest release.
+- The READMEs: the project's front page on GitHub, for everyone, photographers first and developers
+  at the end; CONTRIBUTING.md how to help, SECURITY.md how to report a security problem. The guide
+  page, published with each release: the examples, every setting, the questions.
 - [dev/ROADMAP.md](dev/ROADMAP.md): what comes next. [dev/TEST-MATERIAL.md](dev/TEST-MATERIAL.md):
   what needs real files, pictures or people.
 - The code: what it alone decides (numbers, names, the report), proven by `scripts/selftest.py`.

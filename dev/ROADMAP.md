@@ -92,18 +92,15 @@
      `ready:` names it; the burst list says when a camera's RAWs need it, the proposal offers it;
    - ~~the denoiser's 58 MB still comes by itself on first use, outside tools.txt and its sizes~~
      done: a line in tools.txt; after setup, every script runs offline (TRIALS.md).
-4. **Review the docs as a whole: who reads what, and each thing in its place.** Started 2026-12-13: the
-   READMEs rewritten for developers (how it works, the repository, how to develop, privacy, badges),
-   CONTRIBUTING.md and SECURITY.md added, the stale timings and the settings table taken out. Not yet
-   done, and needed before it is: a review of the guide and of every doc against the others, as the
-   owner asked; the question first written here, who arrives and what each needs first:
-   - a photographer: the guide links here for "what's coming, and help us test your camera" and for
-     the details and source;
-   - the agent installing (the READMEs' agent note) and the photographer's agent, which opened the
-     installed README to answer which cameras are tested (TRIALS.md, the outside test);
-   - a developer.
-   What a photographer needs and the guide lacks (what is tested, limits, which model) moves into
-   the guide or references/; then the READMEs can leave the install bundle (`.gitattributes`).
+4. **Review the docs as a whole: who reads what, and each thing in its place.** Redone with the owner
+   on 2026-12-14 against popular and bird-photo repositories: the READMEs as the front page for
+   everyone (DECISIONS.md), the guide's Chinese written anew with a questions section, the issue forms
+   in written Chinese, CONTRIBUTING.md and SECURITY.md as pointers, and docs checks for what GitHub
+   shows. Left:
+   - terms.md's rows still in spoken Chinese, and the page's lines they set, OK'd by the owner row by
+     row;
+   - a 30-second video (dragged in, the page, the clip) for the README and the guide, from the
+     owner's screen.
 5. **What the outside test asks for** (TRIALS.md: v0.2.0's outside tester, and v0.3.0 from a fresh
    account; decided with the owner 2026-12-06): an editing tool that keeps the photographer in
    control, not a chat. Choices and reasons: DECISIONS.md. Built, each proven by the self-test and

@@ -1,5 +1,5 @@
 name: Camera report · 相机反馈
-description: You tried Bird2Clip with your camera. Tell us what worked and what didn't. · 用你的相机试过了？说说哪里好用、哪里有问题。
+description: You tried Bird2Clip with your camera. Tell us what worked and what didn't. · 用你的相机试用后，请告诉我们哪些正常、哪些有问题。
 title: "Camera: "
 labels: ["camera"]
 body:
@@ -7,20 +7,20 @@ body:
     attributes:
       value: |
         Thanks for trying it! Easiest: ask Claude **"write a Bird2Clip camera report"** and paste what it writes below.
-        谢谢试用！最省事的办法：跟 Claude 说 **“帮我写一份 Bird2Clip 相机反馈”**，把它写好的内容贴到下面。
+        感谢试用！最简单的方式：对 Claude 说 **“帮我写一份 Bird2Clip 相机反馈”**，再把它写好的内容粘贴到下方。
 
-        Please leave out file names, places, dates and GPS. · 请别写文件名、拍摄地点、日期和 GPS，免得暴露鸟点和鸟巢。
+        Please leave out file names, places, dates and GPS. · 请勿填写文件名、拍摄地点、日期和 GPS 信息，以免暴露鸟点和鸟巢。
   - type: input
     id: camera
     attributes:
       label: Camera model · 相机型号
-      placeholder: e.g. Canon R5 · 比如：佳能 R5
+      placeholder: e.g. Canon R5 · 例如：佳能 R5
     validations:
       required: true
   - type: checkboxes
     id: material
     attributes:
-      label: What you gave it · 用的什么素材
+      label: What you gave it · 使用的素材
       options:
         - label: Video · 视频
         - label: RAW bursts · RAW 连拍
@@ -29,23 +29,23 @@ body:
     id: mac
     attributes:
       label: Mac · Mac 型号
-      placeholder: e.g. MacBook Air M2 · 比如：MacBook Air M2
+      placeholder: e.g. MacBook Air M2 · 例如：MacBook Air M2
   - type: input
     id: version
     attributes:
       label: Bird2Clip version (optional) · Bird2Clip 版本（选填）
-      placeholder: Ask Claude "which Bird2Clip version is this?" · 问 Claude：“Bird2Clip 是哪个版本？”
+      placeholder: Ask Claude "which Bird2Clip version is this?" · 可以问 Claude：“Bird2Clip 是哪个版本？”
   - type: textarea
     id: worked
     attributes:
-      label: What worked · 好用的地方
+      label: What worked · 正常的部分
   - type: textarea
     id: didnt
     attributes:
-      label: What didn't · 有问题的地方
+      label: What didn't · 有问题的部分
   - type: textarea
     id: report
     attributes:
       label: Claude's report (optional) · Claude 的报告（选填）
-      description: The "Done / Check / Notes" lines Claude showed at the end. · 做完时 Claude 给出的 “Done / Check / Notes” 那几行。
+      description: The summary Claude gave when the clip was done. · 制作完成时 Claude 给出的总结。
       render: text

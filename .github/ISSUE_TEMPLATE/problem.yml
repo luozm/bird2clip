@@ -1,5 +1,5 @@
-name: Something went wrong · 出了问题
-description: A step failed, or a clip came out wrong. · 哪一步出错了，或者做出来的片子不对劲。
+name: Something went wrong · 问题反馈
+description: A step failed, or a clip came out wrong. · 某一步出错，或成片不符合预期。
 title: "Problem: "
 labels: ["bug"]
 body:
@@ -7,34 +7,34 @@ body:
     attributes:
       value: |
         Easiest: ask Claude **"write a Bird2Clip problem report"** and paste what it writes below.
-        最省事的办法：跟 Claude 说 **“帮我写一份 Bird2Clip 问题反馈”**，把它写好的内容贴到下面。
+        最简单的方式：对 Claude 说 **“帮我写一份 Bird2Clip 问题反馈”**，再把它写好的内容粘贴到下方。
 
-        Please leave out file names, places, dates and GPS. · 请别写文件名、拍摄地点、日期和 GPS，免得暴露鸟点和鸟巢。
+        Please leave out file names, places, dates and GPS. · 请勿填写文件名、拍摄地点、日期和 GPS 信息，以免暴露鸟点和鸟巢。
   - type: textarea
     id: asked
     attributes:
-      label: What you asked for · 你让它做了什么
-      placeholder: e.g. "Make clips from the bursts in this folder", 4:3, slow motion · 比如：“把这个文件夹里的连拍做成短片”，4:3，慢动作
+      label: What you asked for · 你的要求
+      placeholder: e.g. "Make clips from the bursts in this folder", 4:3, slow motion · 例如：“把这个文件夹里的连拍做成短片”，4:3，慢动作
     validations:
       required: true
   - type: textarea
     id: happened
     attributes:
-      label: What happened · 结果怎么样
+      label: What happened · 实际结果
     validations:
       required: true
   - type: input
     id: camera
     attributes:
       label: Camera and Mac · 相机和 Mac 型号
-      placeholder: e.g. Sony A7 V, MacBook Pro M3 · 比如：索尼 A7 V，MacBook Pro M3
+      placeholder: e.g. Sony A7 V, MacBook Pro M3 · 例如：索尼 A7 V，MacBook Pro M3
   - type: input
     id: version
     attributes:
       label: Bird2Clip version (optional) · Bird2Clip 版本（选填）
-      placeholder: Ask Claude "which Bird2Clip version is this?" · 问 Claude：“Bird2Clip 是哪个版本？”
+      placeholder: Ask Claude "which Bird2Clip version is this?" · 可以问 Claude：“Bird2Clip 是哪个版本？”
   - type: textarea
     id: report
     attributes:
-      label: Claude's message or error (optional) · Claude 给的提示或报错（选填）
+      label: Claude's message or error (optional) · Claude 的提示或报错信息（选填）
       render: text

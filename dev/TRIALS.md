@@ -832,3 +832,14 @@ No places, names or file paths.
   at once, so the race never showed.
 - The owl, on the page in Chinese: shape 3:4 to 4:3 on the page, "rechecking"; slow motion 2x asked in the chat at
   once, taken (exit 0); 10 s later checked for 4:3, with 4:3 and 2x both kept.
+
+## 2026-12 · the page's Chinese in written words, its pictures taken again · Sony A7 V burst and video, Nikon Z50 II burst and video
+
+- The four test sources checked (a RAW landing burst of 51 frames, a RAW flight burst of 18, an owl video, a flock
+  video), then put on the page twice, in English and in Chinese, in Safari's engine (WebKit) at 1600x955, the AI
+  listening. The Chinese page showed the new lines: "现在：选择设置后，按右下角“制作”", "预检发现的问题",
+  "已提前检查，未发现问题。", "灰线：未识别到鸟", "约 3 分钟", Follow's "取景随鸟平滑移动……"; no 「」 left.
+- The page's top line and clip list show each clip's shooting date (a burst's with the time): taken off the
+  pictures published. Still in spoken style on the page: "画面里：" before each camera line, and the lines put to
+  the owner for the next pass.
+- The landing burst's card said "约 3 分钟"; the check, about 2:50.

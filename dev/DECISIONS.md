@@ -398,12 +398,20 @@ Add an entry when you make a choice the next person might undo without knowing w
   name is easier to pass around in RedNote posts and WeChat groups than two. The old Chinese name
   (鸟片短视频) read awkwardly.
 - **Written for a hobbyist bird photographer who knows Claude but not code.** Photographers' words
-  first; tool names only in the README's credits; measured numbers kept, in plain terms.
-- **The guide is for photographers; the READMEs are for developers** (and an agent installing),
-  as said at their top: how it works, the repository, how to develop, and privacy said plainly, as the
-  repositories developers know do (agreed with the owner, 2026-12-13; the whole review is ROADMAP.md 4). The settings and the limits are the guide's;
-  what is tested stays in the READMEs too, as the installed copy's agent reads it there to answer which
-  cameras work. No timings: the page estimates each clip's. Neither repeats the other.
+  first; tool names only in the README's Development section and credits; measured numbers kept, in plain terms.
+- **The READMEs are the front page for everyone; the guide holds the rest.** Most who reach GitHub
+  follow a link from a post, and the projects they know, the bird-photo tools among them (SuperPicky,
+  PlumeLens, Project Kestrel), open with what it does, a picture, how to get it and what it runs on,
+  and keep development for the end. A page that opens by saying whom it is for loses them. So: what
+  Bird2Clip is (a Claude skill, free and open source), the clips, the install, the cameras, privacy
+  as photographers fear for it (originals, nest sites), then Development. The guide, published with
+  each release, has the examples, every setting and the questions. What is needed is said once,
+  plainly; Claude's plans and regions are Claude's to explain. Nothing is written for an agent: the
+  install line points at install.txt, a copy cloned from main is offered the release at its next
+  conversation (setup.sh counts it older), and Claude answers which cameras work from SKILL.md. (The
+  owner, 2026-12-14, replacing "the READMEs are for developers".)
+- **Chinese written for Chinese readers, not translated:** the words bird photographers use (飞版,
+  原片), Apple's own Chinese names (搭载 Apple 芯片的 Mac), terms.md's words for what the page shows.
 - **Every photo and video shown carries a visible "© 2026 Zhimeng Luo"** and copyright metadata.
 - **The guide is light, dark only when the device is.** Dark reads as a pro tool to people who don't
   live in Lightroom; the page's job is to explain, not to edit photos.
@@ -445,7 +453,7 @@ Add an entry when you make a choice the next person might undo without knowing w
   branch as GitHub's default kept the front page equal to what users get, but made the working
   branch a side one, unusual, with a pull-request prompt after every push and a merge button that
   would bypass the release checks. Photographers come through the guide page, published from each
-  release, and the READMEs say so at the top, with the install line for an agent.
+  release, or the README's install line, which points at the release too.
   `releases/latest/download/` is a fixed address that always serves the newest release.
 - **The owner says when to release; the agent proposes it.** CI proves only what the code alone
   decides, and the release script can see that a run was logged, not whether it went well, nor

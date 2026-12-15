@@ -1,90 +1,134 @@
-# Bird2Clip
+<p align="center">
+  <img src="assets/readme/icon.svg" width="88" alt="">
+</p>
 
-[English](README.md) · **中文**
+<h1 align="center">Bird2Clip</h1>
 
-[![最新版本](https://img.shields.io/github/v/release/luozm/bird2clip?label=release)](https://github.com/luozm/bird2clip/releases/latest)
-[![检查](https://github.com/luozm/bird2clip/actions/workflows/check.yml/badge.svg)](https://github.com/luozm/bird2clip/actions/workflows/check.yml)
+<p align="center">
+  <b>把拍鸟视频和 RAW 连拍，做成稳定、流畅的短片</b><br>
+  Claude 技能 · 搭载 Apple 芯片的 Mac · 免费开源
+</p>
 
-一个 Claude 技能：在你的 Mac 上，把拍鸟视频和 RAW 连拍做成稳定、流畅的短片。
+<p align="center">
+  <a href="https://github.com/luozm/bird2clip/releases/latest"><img src="https://img.shields.io/github/v/release/luozm/bird2clip?label=release" alt="最新版本"></a>
+  <img src="https://img.shields.io/badge/macOS-Apple%20silicon-lightgrey?logo=apple" alt="macOS，Apple 芯片">
+  <img src="https://img.shields.io/badge/runs-on%20your%20Mac-2f6b45" alt="在本机处理">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="AGPL-3.0 许可"></a>
+</p>
 
-**想用 Bird2Clip？请从[使用指南](https://luozm.github.io/bird2clip/?lang=zh)开始：** 能做什么、全部设置、如何上手，
-中英文都有。这一页面向开发者，描述的是最新代码，可能比你安装的发布版新（见[更新记录](CHANGELOG.md)）。
-
-> **被要求安装 Bird2Clip 的 agent：** 照 https://luozm.github.io/bird2clip/install.txt 做。它随每个发布版一起发布：一条命令，装最新发布版（不是这个分支），
-> 并运行只读的安装检查。
+<p align="center">
+  <a href="https://luozm.github.io/bird2clip/?lang=zh"><b>使用指南和示例</b></a> ·
+  <a href="#安装"><b>安装</b></a> ·
+  <a href="https://luozm.github.io/bird2clip/?lang=zh#faq"><b>常见问题</b></a> ·
+  <a href="CHANGELOG.md"><b>更新记录</b></a> ·
+  <a href="README.md"><b>English</b></a>
+</p>
 
 <p align="center">
   <img src="assets/readme/hero_video_zh.webp" width="360" alt="手持拍摄的美洲雕鸮视频，以及稳定后的同一段">
   &nbsp;
   <img src="assets/readme/hero_burst_zh.webp" width="360" alt="食螺鸢的连拍原片，以及跟拍后的成片">
 </p>
-<p align="center"><b>手持视频 → 稳定的短片</b> &nbsp;·&nbsp; <b>RAW 连拍 → 流畅的短片</b></p>
 
-> 早期版本，持续更新中。
+拍了一组飞版连拍，想发到小红书？把其中一张照片拖给 Claude，它会找出整组连拍，在网页上让你确认取景和设置，然后制作成片。全程在你的 Mac 上处理，原片不会被改动。
 
-## 开始使用
+⭐ 如果 Bird2Clip 对你有帮助，欢迎点个 Star，让更多拍鸟爱好者找到它。
 
-需要 **Apple 芯片的 Mac** 和 **Claude 付费版**。
+## 主要功能
 
-1. **打开 Claude Code**：在 [Claude 桌面版](https://claude.com/download) 里，**Code** → **Local**。模型选 **Sonnet**。
-2. **发送这句话**：
+- **视频稳定**：停栖的鸟画面稳如三脚架，鸟的动作完整保留；飞鸟全程平滑跟拍，每一帧都完整入镜。
+- **说一句就能改**：想让鸟更大、画面更有冲击力？告诉 Claude 就行，不用记参数。
+- **RAW 连拍直接成片**：AI 降噪，保留原厂色彩；深色的鸟自动提亮；相机漏拍的帧由 AI 补齐。
+- **流畅的慢动作**：2 倍慢动作由 AI 在相邻两帧之间生成新帧，而不是把每一帧重复一遍。
+- **制作前后双重检查**：制作前先指出可能的问题，制作后逐帧检查，出错的补帧自动换回原帧。
+- **可直接发布**：4:3、3:4 或 9:16 画幅；轻度调色；默认静音，便于在发布平台配乐；去除拍摄地点和时间。
+
+<p align="center">
+  <img src="assets/guide/workbench_zh.jpg" width="760" alt="网页：左侧是片段列表，中间是照片和取景框，下方是整组照片，右侧是设置">
+  <br><sub>每段短片都会在浏览器中打开一个网页：照片和取景框、检查结果、全部设置，以及“制作”按钮。</sub>
+</p>
+
+全部设置和更多示例，请见[使用指南](https://luozm.github.io/bird2clip/?lang=zh)。
+
+## 安装
+
+**需要**：搭载 Apple 芯片的 Mac，以及 [Claude 桌面版](https://claude.com/download)和 Claude 付费套餐。Bird2Clip 本身免费。
+
+1. 打开 Claude 桌面版，进入 **Code** → **Local**，模型选择 **Sonnet**。
+2. 发送这句话：
 
    ```
    帮我安装 Bird2Clip：https://luozm.github.io/bird2clip/install.txt
    ```
 
-3. **之后由 Claude 逐步引导。**
+3. Claude 会先列出要安装的内容，征得你同意后再安装，完成后会告诉你如何开始。
 
-支持中文和英文：对话与网页使用你输入的语言，网页右上角可切换。
+有新版本时，Claude 会在对话开始时提示。如需卸载，对 Claude 说“卸载 Bird2Clip”即可：安装的内容会全部删除，成片保留。
 
-## 能做什么
+## 支持的相机
 
-- **视频**：停栖的鸟稳如三脚架；飞行的鸟由虚拟镜头平滑跟拍。
-- **RAW 连拍**（索尼、佳能、尼康）：每组做成一条片子，从 RAW 经 AI 降噪处理；相机漏拍的帧由 AI 补上并逐帧检查；
-  可选 2 倍慢动作。
-- **在浏览器的网页上**：每条片子的照片和取景框、提前检查发现的问题、每项设置及默认值，之后是进度和成片。
-  其他要求在对话中告诉 Claude。
-- **可直接发布**：4:3、3:4 或 9:16；轻度调色；静音，便于在发布平台配乐；去除拍摄地点和时间。
+支持**索尼、尼康、佳能**相机拍摄的视频和 RAW 连拍。暂不支持竖拍的连拍。
 
-## 隐私
+用的是其他品牌？欢迎试用后[提交相机反馈](https://github.com/luozm/bird2clip/issues/new?template=camera.yml)，帮助我们支持更多相机。
 
-全部在你的 Mac 上处理。照片和视频只读取，不修改、不上传；成片默认去除拍摄地点和时间。网页只在你的 Mac 上提供
-（127.0.0.1）。Bird2Clip 只在两种情况下联网：征得同意后下载所需工具；检查是否有新版，此时只从 GitHub 读取一个
-小文件，不发送任何关于你或你的照片的信息。
+## 照片隐私
 
-会安装的内容都装在它自己的文件夹里，不用输密码，也不用 Homebrew：它自己的 Python、uv、ffmpeg、ExifTool、识别鸟的
-模型和 AI 补帧工具，每一项都固定版本、核对校验值（[scripts/tools.txt](scripts/tools.txt)）。对 Claude 说
-“卸载 Bird2Clip”即可全部删除，成片保留。
+- **原片不会被改动**：照片和视频只读取，不修改。
+- **不上传任何内容**：全部在你的 Mac 上处理。只有两种情况会联网：征得你同意后下载所需工具；检查是否有新版本，此时只从 GitHub 读取一个小文件，不发送任何关于你或你的照片的信息。
+- **保护鸟点和鸟巢**：成片默认去除拍摄地点和时间。
 
-## 工作原理
+## 路线图
 
-Claude 按 [SKILL.md](SKILL.md) 运行各个脚本；每一步只看一张鸟的预览图，不逐帧查看。每条片子：
+- **更多使用方式**：Claude 免费版，以及其他 AI 应用。
+- **更多相机**：富士、OM System、松下等品牌；佳能 RAW 处理；竖拍连拍；手机视频；JPEG 和 HEIF 连拍。
+- **更多电脑**：Windows 和 Intel 芯片的 Mac。
 
-1. **检查**（`make.py --check`）：在每张照片或每个时刻中找鸟（YOLO11，`detect.py`），算出每种镜头的取景框
-   （`follow.py`），并列出可能的问题：翅膀被裁、漏拍的帧、相机晃动太大。
-2. **网页**（`bench.py`、`bench.html`）：本机 127.0.0.1 上的小服务，显示检查结果和全部设置；用户在网页上的选择和
-   在对话中的要求修改同一条片子；按“制作”后排队制作。
-3. **制作**（`make.py`）：RAW 处理（`bursts.py`、`develop.py`：RawNIND 降噪并对齐相机的色调，在显卡上计算）或使用
-   机内 JPEG；稳住（`lock.py`）或跟拍（`follow.py`）；漏拍的帧和慢动作由 RIFE 生成（`interp.py`），每一帧 AI 补帧都
-   经过检查，补坏的换成相邻原帧（`judge.py`）；深色的鸟提亮（`shadows.py`）、调色（ffmpeg-skill）、去除地点和时间
-   （`finish.py`）。
-4. **验证**：每条成片都经过测量（鸟是否完整、背景是否稳定、AI 补帧是否正常），报告写明做了什么；Claude 查看预览图后
-   才告诉用户片子已完成。
+## 反馈
 
-为什么这样设计：[dev/DECISIONS.md](dev/DECISIONS.md)；背后的实测数据：[references/lessons.md](references/lessons.md)。
+- **用你的相机试过了？**[提交相机反馈](https://github.com/luozm/bird2clip/issues/new?template=camera.yml)：哪些正常、哪些有问题。
+- **遇到问题？**[提交问题反馈](https://github.com/luozm/bird2clip/issues/new?template=problem.yml)。
 
-## 仓库结构
+两种反馈都可以让 Claude 代写：对它说“帮我写一份 Bird2Clip 相机反馈”。
+
+## 开发
+
+本节面向开发者，描述的是 main 分支上的最新代码，可能比你安装的发布版新。
+
+[![检查](https://github.com/luozm/bird2clip/actions/workflows/check.yml/badge.svg)](https://github.com/luozm/bird2clip/actions/workflows/check.yml)
+
+### 工作原理
+
+Claude 按 [SKILL.md](SKILL.md) 运行各个脚本；每一步只查看一张鸟的预览图，不逐帧查看。
+
+```mermaid
+flowchart LR
+  A[照片或视频] --> B[检查]
+  B --> C[网页]
+  C --> D[制作]
+  D --> E[验证]
+```
+
+| 步骤 | 内容 | 脚本 |
+|---|---|---|
+| 检查 | 在每张照片或每个时刻中找鸟（YOLO11），算出每种镜头的取景框，列出可能的问题：翅膀被裁、漏拍的帧、相机晃动过大 | `make.py --check`、`detect.py`、`follow.py` |
+| 网页 | 本机 127.0.0.1 上的小型服务，显示检查结果和全部设置；网页上的选择和对话中的要求，修改的是同一段短片 | `bench.py`、`bench.html` |
+| 制作 | 在显卡上进行 RAW 处理（RawNIND 降噪，对齐相机色调）或使用机内 JPEG；稳定或跟拍；漏拍的帧和慢动作由 RIFE 生成，每一帧补帧都经过检查；深色的鸟提亮、调色、去除地点和时间 | `make.py`、`bursts.py`、`develop.py`、`lock.py`、`interp.py`、`judge.py`、`shadows.py`、`finish.py` |
+| 验证 | 测量每段成片（鸟是否完整、背景是否稳定、补帧是否正常），报告写明处理内容；Claude 查看预览图后才告知完成 | `make.py` |
+
+设计原因见 [dev/DECISIONS.md](dev/DECISIONS.md)；背后的实测数据见 [references/lessons.md](references/lessons.md)。
+
+### 仓库结构
 
 | 位置 | 内容 |
 |---|---|
-| [SKILL.md](SKILL.md)、[references/](references/) | Claude 读的内容：步骤、如何与用户沟通（中英文）、用户读到的用词（[terms.md](references/terms.md)） |
-| [scripts/](scripts/) | Claude 运行的工具、安装脚本及其固定版本的工具清单、自检 |
+| [SKILL.md](SKILL.md)、[references/](references/) | Claude 读取的内容：步骤、与用户沟通的方式（中英文）、用户读到的用词（[terms.md](references/terms.md)） |
+| [scripts/](scripts/) | Claude 运行的工具、安装脚本及固定版本的工具清单（[tools.txt](scripts/tools.txt)）、自检 |
 | [vendor/ffmpeg-skill/](vendor/ffmpeg-skill/) | ffmpeg-skill，原样复制（MIT） |
-| [assets/guide/](assets/guide/) | 使用指南页面；它和安装说明页随每个发布版发布 |
+| [assets/guide/](assets/guide/) | 使用指南页面及安装说明页，随每个发布版发布 |
 | [dev/](dev/) | 设计边界、决定记录、路线图、实测记录，以及发布和文档工具 |
 | [CLAUDE.md](CLAUDE.md) | 如何修改这个技能：从需求到提交和发布 |
 
-## 开发
+### 开发与测试
 
 在装有 [uv](https://docs.astral.sh/uv/) 的 Apple 芯片 Mac 上：
 
@@ -95,35 +139,8 @@ uv run scripts/selftest.py          # 完整自检，使用虚构的片段
 python3 dev/checkdocs.py            # 文档检查
 ```
 
-结果取决于画面内容的改动，要在真实片段上验证，并记入 [dev/TRIALS.md](dev/TRIALS.md)；哪些需要真实素材见
-[dev/TEST-MATERIAL.md](dev/TEST-MATERIAL.md)。发布流程见 [CLAUDE.md](CLAUDE.md) 的“A release”。参与贡献：
-[CONTRIBUTING.md](CONTRIBUTING.md)；安全问题：[SECURITY.md](SECURITY.md)。
-
-## 测试情况
-
-- **相机**：索尼 A7 V（视频和 RAW 处理）、尼康 Z50 II（RAW 处理）、佳能 R8（RAW 连拍，使用机内 JPEG），均在 Apple
-  芯片的 Mac 上测试。索尼和尼康的 RAW 要通过 Adobe 免费的
-  [DNG Converter](https://helpx.adobe.com/camera-raw/using/adobe-dng-converter.html) 读取，某组连拍用得上时
-  Claude 会提出。
-- **暂不支持**：竖拍连拍；佳能 RAW 处理。
-
-## 接下来
-
-- **更多用法**：Claude 免费版（以插件形式），以及 Claude Code 以外的其他 AI 应用。
-- **更多相机和品牌**：富士、OM System、松下等；佳能 RAW 处理；竖拍连拍；手机视频；JPEG 和 HEIF 连拍。
-- **更多电脑**：Windows 和 Intel 芯片的 Mac。
-
-**帮我们测一测。** 大多数索尼、佳能、尼康相机应该都能用，我们也希望支持所有品牌，但手上的相机有限。用你的相机试过了？
-[提交相机反馈](https://github.com/luozm/bird2clip/issues/new?template=camera.yml)：哪些正常、哪些有问题。相机就是这样
-加入“已测试”列表的，我们也据此决定下一个支持的品牌。遇到问题？
-[告诉我们](https://github.com/luozm/bird2clip/issues/new?template=problem.yml)。也可以让 Claude 代写：
-对它说“帮我写一份 Bird2Clip 相机反馈”。
-
-如果 Bird2Clip 对你有帮助，欢迎给仓库点一个 star，让更多拍鸟的人找到它。
+结果取决于画面内容的改动，要在真实片段上验证，并记入 [dev/TRIALS.md](dev/TRIALS.md)。发布流程见 [CLAUDE.md](CLAUDE.md) 的“A release”。参与贡献见 [CONTRIBUTING.md](CONTRIBUTING.md)；安全问题见 [SECURITY.md](SECURITY.md)。
 
 ## 致谢和开源许可
 
-Bird2Clip 用到了 RIFE、Ultralytics YOLO11、RawNIND（darktable 发布）、LibRaw 和 rawpy、FFmpeg、
-ffmpeg-skill 和 ExifTool，鸟名来自 eBird，各自的许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
-代码采用 AGPL-3.0 许可，因为用到的识鸟模型（YOLO11）是 AGPL-3.0。
-仓库里所有照片和视频 © 2026 Zhimeng Luo，保留所有权利，不在开源许可范围内。
+Bird2Clip 用到了 RIFE、Ultralytics YOLO11、RawNIND（darktable 发布）、LibRaw 和 rawpy、FFmpeg、ffmpeg-skill 和 ExifTool，鸟名来自 eBird，各自的许可见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。代码采用 AGPL-3.0 许可，因为用到的识鸟模型（YOLO11）是 AGPL-3.0。仓库中所有照片和视频 © 2026 Zhimeng Luo，保留所有权利，不在开源许可范围内。

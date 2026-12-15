@@ -1,97 +1,134 @@
-# Bird2Clip
+<p align="center">
+  <img src="assets/readme/icon.svg" width="88" alt="">
+</p>
 
-**English** · [中文](README.zh-CN.md)
+<h1 align="center">Bird2Clip</h1>
 
-[![Latest release](https://img.shields.io/github/v/release/luozm/bird2clip?label=release)](https://github.com/luozm/bird2clip/releases/latest)
-[![Check](https://github.com/luozm/bird2clip/actions/workflows/check.yml/badge.svg)](https://github.com/luozm/bird2clip/actions/workflows/check.yml)
+<p align="center">
+  <b>Steady, smooth clips from your bird videos and RAW bursts</b><br>
+  A Claude skill for Macs with Apple silicon · free and open source
+</p>
 
-A Claude skill that turns bird videos and RAW bursts into steady, smooth short clips, on your Mac.
+<p align="center">
+  <a href="https://github.com/luozm/bird2clip/releases/latest"><img src="https://img.shields.io/github/v/release/luozm/bird2clip?label=release" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/macOS-Apple%20silicon-lightgrey?logo=apple" alt="macOS, Apple silicon">
+  <img src="https://img.shields.io/badge/runs-on%20your%20Mac-2f6b45" alt="Runs on your Mac">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="AGPL-3.0"></a>
+</p>
 
-**Using Bird2Clip? Start at the [guide](https://luozm.github.io/bird2clip/):** what it does, every setting, and
-how to begin, in English and Chinese. This page is for developers, and describes the newest code, which can be
-ahead of the release you install ([changelog](CHANGELOG.md)).
-
-> **An agent asked to install Bird2Clip:** follow https://luozm.github.io/bird2clip/install.txt, published with each release: one
-> command that installs the latest release, not this branch, and runs its read-only setup check.
+<p align="center">
+  <a href="https://luozm.github.io/bird2clip/"><b>Guide and examples</b></a> ·
+  <a href="#install"><b>Install</b></a> ·
+  <a href="https://luozm.github.io/bird2clip/#faq"><b>FAQ</b></a> ·
+  <a href="CHANGELOG.md"><b>Changelog</b></a> ·
+  <a href="README.zh-CN.md"><b>中文</b></a>
+</p>
 
 <p align="center">
   <img src="assets/readme/hero_video_en.webp" width="360" alt="A handheld owl video, then the same clip held still">
   &nbsp;
   <img src="assets/readme/hero_burst_en.webp" width="360" alt="A RAW burst of a kite as shot, then the smooth followed clip">
 </p>
-<p align="center"><b>Shaky video → steady clip</b> &nbsp;·&nbsp; <b>RAW burst → smooth clip</b></p>
 
-> Early version, actively developed.
+Shot a burst of a bird in flight and want to post it? Drag one of its photos into Claude. It finds the whole burst, opens a page where you check the frame and the settings, and makes the clip. Everything runs on your Mac, and your original photos are never changed.
 
-## Get started
+⭐ If Bird2Clip helps you, star this repository so other bird photographers can find it.
 
-You need an **Apple Silicon Mac** and a **paid Claude plan**.
+## Features
 
-1. **Open Claude Code:** in the [Claude app](https://claude.com/download), **Code** → **Local**. Model: **Sonnet**.
-2. **Send this:**
+- **Steady video**: a perched bird held as if on a tripod, its every move kept; a bird in flight followed smoothly, the whole bird in every frame.
+- **Just say it**: bird bigger? More punch? Tell Claude. No settings to learn.
+- **RAW bursts to clips**: developed from the RAW with AI denoise and your camera's colours; a dark bird brightened; the frames the camera skipped filled by AI.
+- **Smooth slow motion**: 2x slow motion made of new frames between the real ones, not each frame shown twice.
+- **Checked before and after**: before making, it tells you what may go wrong; after, it checks every frame and swaps a broken AI frame back.
+- **Ready to post**: 4:3, 3:4 or 9:16; a light grade; muted, for the app's own music; location and time removed.
+
+<p align="center">
+  <img src="assets/guide/workbench_en.jpg" width="760" alt="The page: the clips on the left, a photo with the clip's frame drawn on it, every photo below, the settings on the right">
+  <br><sub>Each clip opens on a page in your browser: its photos with the frame, what the check found, every setting, and Make clip.</sub>
+</p>
+
+Every setting, and more examples: [the guide](https://luozm.github.io/bird2clip/).
+
+## Install
+
+**You need** a Mac with Apple silicon, and the [Claude app](https://claude.com/download) with a paid Claude plan. Bird2Clip itself is free.
+
+1. In the Claude app, open **Code** → **Local**, and choose the **Sonnet** model.
+2. Send this:
 
    ```
    Install Bird2Clip: https://luozm.github.io/bird2clip/install.txt
    ```
 
-3. **Claude guides you from there.**
+3. Claude lists what it will add and asks you first, then shows you how to begin.
 
-English and Chinese: the conversation and the page use the language you write in; switch the page's language
-at its top right.
+When a new version is out, Claude offers it at the start of a conversation. To remove Bird2Clip, ask Claude to uninstall it: everything it added goes, your clips stay.
 
-## What it does
+## Cameras
 
-- **A video:** holds a perched bird tripod-still, or follows a flying one with a smooth virtual camera.
-- **A RAW burst** (Sony, Canon, Nikon): one clip per burst, developed from the RAW with AI denoise, the frames
-  the camera missed filled by AI and each one checked, 2x slow motion on request.
-- **On a page in your browser:** each clip's photos with its frame drawn on them, the problems a quick check
-  found, every setting with its default, then the progress and the clip. Anything else is said to Claude in
-  the chat.
-- **Ready to post:** 4:3, 3:4 or 9:16; a light grade; muted for the app's music; place and time removed.
+Video and RAW bursts from **Sony, Nikon and Canon** cameras. Bursts shot upright aren't supported yet.
 
-## Privacy
+Another brand? Try it and [send a camera report](https://github.com/luozm/bird2clip/issues/new?template=camera.yml): it helps us add more cameras.
 
-Everything runs on your Mac. Your photos and videos are only read, never changed or uploaded; a clip's place
-and time are removed unless you keep them. The page is served on your Mac alone (127.0.0.1). Bird2Clip goes
-online to download its tools when it installs them, after asking, and to check whether a new version is out:
-it reads one small file from GitHub and sends nothing about you or your photos.
+## Your photos stay yours
 
-What it installs, into its own folder, with no password and no Homebrew: its own Python, uv, ffmpeg, ExifTool,
-the bird detector and the in-between frame maker, each pinned and checked ([scripts/tools.txt](scripts/tools.txt)).
-Ask Claude to uninstall Bird2Clip, and all of it goes; your clips stay.
+- **Originals untouched:** your photos and videos are only read, never changed.
+- **Nothing uploaded:** everything runs on your Mac. Bird2Clip goes online only to download its tools, after asking, and to check for a new version, which reads one small file from GitHub and sends nothing about you or your photos.
+- **Nest sites kept private:** each clip's location and time are removed unless you keep them.
 
-## How it works
+## Roadmap
 
-Claude follows [SKILL.md](SKILL.md) and runs the scripts; it looks at a sheet of the bird once a step, not at
-every frame. For each clip:
+- **More ways to run it:** Claude's free plan, and other AI apps.
+- **More cameras:** Fujifilm, OM System, Panasonic and more; developing Canon RAWs; bursts shot upright; phone video; JPEG and HEIF bursts.
+- **More computers:** Windows and Intel Macs.
 
-1. **Check** (`make.py --check`): the bird found in each photo or moment (YOLO11, `detect.py`), the frame worked
-   out for each framing (`follow.py`), and what may go wrong: a wing cut, frames missed, a camera too shaky.
-2. **The page** (`bench.py`, `bench.html`): a small server on 127.0.0.1 shows the check and every setting; the
-   user's choices on the page and requests in the chat change the same clip; Make queues it.
-3. **Make** (`make.py`): RAWs developed (`bursts.py`, `develop.py`: RawNIND denoise and the camera's look, on
-   the GPU) or the camera's JPEGs; the bird held still (`lock.py`) or followed (`follow.py`); missed frames and
-   slow motion made by RIFE (`interp.py`), each made frame judged and a broken one swapped for a real one
-   (`judge.py`); a dark bird brightened (`shadows.py`), the grade (ffmpeg-skill), place and time removed
-   (`finish.py`).
-4. **Proof:** every clip is measured (the whole bird in frame, a steady background, the made frames) and its
-   report says what was done; Claude looks at its sheet before it says the clip is ready.
+## Feedback
 
-Why each part works as it does: [dev/DECISIONS.md](dev/DECISIONS.md); the measurements behind it:
-[references/lessons.md](references/lessons.md).
+- **Tried it with your camera?** [Send a camera report](https://github.com/luozm/bird2clip/issues/new?template=camera.yml): what worked and what didn't.
+- **Something went wrong?** [Report a problem](https://github.com/luozm/bird2clip/issues/new?template=problem.yml).
 
-## Repository
+Claude can write either for you: ask it to *"write a Bird2Clip camera report"*.
+
+## Development
+
+For developers: this section describes the newest code on main, which can be ahead of the release you install.
+
+[![Check](https://github.com/luozm/bird2clip/actions/workflows/check.yml/badge.svg)](https://github.com/luozm/bird2clip/actions/workflows/check.yml)
+
+### How it works
+
+Claude follows [SKILL.md](SKILL.md) and runs the scripts. It looks at a contact sheet of the bird once a step, not at every frame.
+
+```mermaid
+flowchart LR
+  A[Photos or a video] --> B[Check]
+  B --> C[The page]
+  C --> D[Make]
+  D --> E[Proof]
+```
+
+| Step | What happens | Scripts |
+|---|---|---|
+| Check | The bird found in each photo or moment (YOLO11); the frame worked out for each framing; what may go wrong: a wing cut, frames missed, a camera too shaky | `make.py --check`, `detect.py`, `follow.py` |
+| The page | A small server on 127.0.0.1 shows the check and every setting; choices on the page and requests in the chat change the same clip | `bench.py`, `bench.html` |
+| Make | RAWs developed on the GPU (RawNIND denoise, the camera's look) or the camera's JPEGs; the bird held still or followed; skipped frames and slow motion made by RIFE, each made frame judged; a dark bird brightened, the grade, location and time removed | `make.py`, `bursts.py`, `develop.py`, `lock.py`, `interp.py`, `judge.py`, `shadows.py`, `finish.py` |
+| Proof | Every clip measured (the whole bird in frame, a steady background, the made frames); its report says what was done; Claude looks at its sheet before saying it is ready | `make.py` |
+
+Why each part works as it does: [dev/DECISIONS.md](dev/DECISIONS.md); the measurements behind it: [references/lessons.md](references/lessons.md).
+
+### Repository
 
 | Where | What |
 |---|---|
 | [SKILL.md](SKILL.md), [references/](references/) | What Claude reads: the steps, how to talk (English and Chinese), the words users read ([terms.md](references/terms.md)) |
-| [scripts/](scripts/) | The tools Claude runs, setup and its pinned tool list, and the self-test |
+| [scripts/](scripts/) | The tools Claude runs, setup and its pinned tool list ([tools.txt](scripts/tools.txt)), and the self-test |
 | [vendor/ffmpeg-skill/](vendor/ffmpeg-skill/) | ffmpeg-skill, copied in unchanged (MIT) |
-| [assets/guide/](assets/guide/) | The guide page; it and its install page are published with each release |
+| [assets/guide/](assets/guide/) | The guide page and its install page, published with each release |
 | [dev/](dev/) | The boundaries, decisions, roadmap, the log of real runs, and the release and docs tools |
 | [CLAUDE.md](CLAUDE.md) | How to change the skill, from request to commit and release |
 
-## Develop
+### Develop
 
 On an Apple Silicon Mac with [uv](https://docs.astral.sh/uv/):
 
@@ -102,38 +139,8 @@ uv run scripts/selftest.py          # the whole self-test, on made-up clips
 python3 dev/checkdocs.py            # the docs check
 ```
 
-A change that depends on what is in the picture is proven on real clips and logged in
-[dev/TRIALS.md](dev/TRIALS.md); [dev/TEST-MATERIAL.md](dev/TEST-MATERIAL.md) says what needs real files. Releases:
-[CLAUDE.md](CLAUDE.md), "A release". Contributing: [CONTRIBUTING.md](CONTRIBUTING.md); a security problem:
-[SECURITY.md](SECURITY.md).
-
-## Tested
-
-- **Cameras:** Sony A7 V (video, and RAW bursts developed), Nikon Z50 II (RAW bursts developed), Canon R8 (RAW
-  bursts, as the camera's JPEGs), on Apple Silicon Macs. The Sony and Nikon RAWs are read through Adobe's free
-  [DNG Converter](https://helpx.adobe.com/camera-raw/using/adobe-dng-converter.html), which Claude brings up
-  when a burst needs it.
-- **Not yet:** bursts shot upright (portrait); Canon RAWs developed.
-
-## Coming next
-
-- **More ways to run it:** Claude's free plan (as a plugin), and other AI apps besides Claude Code.
-- **More cameras and brands:** Fujifilm, OM System, Panasonic and more; developing Canon RAWs;
-  bursts shot upright; phone video; JPEG and HEIF bursts.
-- **More computers:** Windows and Intel Macs.
-
-**Help us test.** Bird2Clip should work with most Sony, Canon and Nikon cameras, and we want every
-brand, but we only have a few cameras to try. Tried it with yours?
-[Send a camera report](https://github.com/luozm/bird2clip/issues/new?template=camera.yml): what
-worked and what didn't. That's how a camera gets on the tested list, and how we know which brand to
-add next. Something broke? [Tell us](https://github.com/luozm/bird2clip/issues/new?template=problem.yml).
-Claude can write either for you: ask it to *"write a Bird2Clip camera report"*.
-
-If Bird2Clip helps you, a star on this repository helps other bird photographers find it.
+A change that depends on what is in the picture is proven on real clips and logged in [dev/TRIALS.md](dev/TRIALS.md). Releases: [CLAUDE.md](CLAUDE.md), "A release". Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). A security problem: [SECURITY.md](SECURITY.md).
 
 ## Credits and licence
 
-Built on RIFE, Ultralytics YOLO11, RawNIND (published by darktable), LibRaw and rawpy, FFmpeg,
-ffmpeg-skill and ExifTool, with bird names from eBird; licences in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-The code is AGPL-3.0, because the bird detector it runs is. All photos and videos in this repository
-are © 2026 Zhimeng Luo, all rights reserved, and not covered by the software licence.
+Built on RIFE, Ultralytics YOLO11, RawNIND (published by darktable), LibRaw and rawpy, FFmpeg, ffmpeg-skill and ExifTool, with bird names from eBird; licences in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The code is AGPL-3.0, because the bird detector it runs is. All photos and videos in this repository are © 2026 Zhimeng Luo, all rights reserved, and not covered by the software licence.

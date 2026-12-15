@@ -17,7 +17,10 @@
 5. Every text a user reads (SKILL.md, talk.md, zh.md, the READMEs, the guide and its install page,
    the progress page, the issue forms, CHANGELOG.md's Unreleased) uses references/terms.md's words:
    none of its Never words, but inside the forms the table gives (Finder（访达）, not 访达 alone).
-6. With --message (the commit hook): a commit that changes what users install (the scripts
+6. What GitHub shows: no line break inside a Chinese sentence in a doc it renders (it shows the
+   break as a space); every script the READMEs name exists; every link from the guide or a README to
+   a README's heading lands on one (the guide is published from a release, the READMEs from main).
+7. With --message (the commit hook): a commit that changes what users install (the scripts
    but the self-test, vendor/, SKILL.md, references/) adds to CHANGELOG.md, or its message says
    why not on a line `Changelog: none (why)`.
 Reads only. Exit 0 when all hold.
@@ -37,7 +40,6 @@ WORDS, HAN = 10, 16
 KNOWN = {                                # copies older than this check, per pair of docs: only shrinks
     ("SKILL.md", "references/talk.md"): 1,
     ("SKILL.md", "references/chain.md"): 2,
-    ("README.md", "dev/ROADMAP.md"): 1,
     ("dev/DECISIONS.md", "dev/ROADMAP.md"): 2,
 }
 
@@ -62,6 +64,7 @@ def listed(folder: str) -> list[str]:
 def tokens(text: str) -> list[str]:
     text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.S)          # frontmatter
     text = re.sub(r"```.*?```", " ", text, flags=re.S)                  # code blocks
+    text = re.sub(r"<[^>]+>", " ", text)                                # HTML tags: markup, not prose
     text = re.sub(r"`[^`]*`|https?://\S+|\[|\]\([^)]*\)", " ", text)     # code, links
     return re.findall(r"[\u4e00-\u9fff]|[a-z0-9'%]+(?:[.-][a-z0-9]+)*", text.lower())
 
@@ -146,6 +149,47 @@ def words() -> list[str]:
     return found
 
 
+RENDERED = ["README.md", "README.zh-CN.md", "CONTRIBUTING.md", "SECURITY.md"]   # what GitHub shows as a page
+CJK = r"[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]"
+REPO = "https://github.com/luozm/bird2clip"
+
+
+def anchors(f: str) -> set[str]:
+    """The ids GitHub gives f's headings."""
+    out = set()
+    for h in re.findall(r"^#{1,6} (.+)$", re.sub(r"```.*?```", "", read(f), flags=re.S), re.M):
+        h = re.sub(r"\[([^]]*)\]\([^)]*\)|`", r"\1", h).strip().lower()
+        out.add(re.sub(r"[^\w\- ]", "", h).replace(" ", "-"))
+    return out
+
+
+def github_page() -> list[str]:
+    found = []
+    for f in RENDERED:
+        lines, fenced = read(f).splitlines(), False
+        for i, (a, b) in enumerate(zip(lines, lines[1:]), 1):
+            fenced ^= a.lstrip().startswith("```")
+            if (not fenced and re.search(CJK + r"$", a) and re.match(r"\s*" + CJK, b)
+                    and not re.match(r"\s*([-*|#>]|\d+\.|<)", b)):
+                found.append(f"{f}:{i + 1}: a line break inside a Chinese sentence shows as a space on GitHub: join the lines")
+    for f in ["README.md", "README.zh-CN.md"]:
+        for name in sorted(set(re.findall(r"`(\w+\.(?:py|html|sh))", read(f)))):
+            if f"scripts/{name}" not in listed("scripts"):
+                found.append(f"{f} names `{name}`, which scripts/ doesn't have")
+    links = [("assets/guide/index.html", h) for h in re.findall(r'href="([^"]+)"', read("assets/guide/index.html"))]
+    links += [(f, h) for f in ["README.md", "README.zh-CN.md"] for h in re.findall(r'href="(#[^"]+)"|\]\((#[^)]+)\)', read(f)) for h in h if h]
+    for f, h in links:
+        page, _, tag = h.partition("#")
+        if not tag or page not in ("", REPO, REPO + "/blob/HEAD/README.zh-CN.md"):
+            continue
+        target = "README.zh-CN.md" if page.endswith("README.zh-CN.md") or (not page and f == "README.zh-CN.md") else "README.md"
+        if f == "assets/guide/index.html" and not page:
+            continue                                                      # the guide's own sections
+        if tag not in anchors(target):
+            found.append(f"{f} links to {target}#{tag}, a heading {target} doesn't have")
+    return found
+
+
 INSTALLED = ("scripts/", "vendor/", "references/", "SKILL.md")
 
 
@@ -164,7 +208,7 @@ def main() -> None:
     base = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else "HEAD"
     message = sys.argv[sys.argv.index("--message") + 1] if "--message" in sys.argv else None
     problems = (copies() + agent_commands() + shrunk(base, "dev/TRIALS.md", "## ") + shrunk(base, "CHANGELOG.md", "## v")
-                + changelog_form() + words() + (unexplained(message) if message else []))
+                + changelog_form() + words() + github_page() + (unexplained(message) if message else []))
     for p in problems:
         print("error:", p)
     print(f"docs: {'FAIL, ' + str(len(problems)) + ' problem(s)' if problems else 'PASS'}")

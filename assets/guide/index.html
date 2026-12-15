@@ -14,8 +14,8 @@
 <meta property="og:image:height" content="640">
 <meta name="twitter:card" content="summary_large_image">
 <!-- The guide a new user sees: the agent opens this file (SKILL.md), and it is the project's web page.
-     Offline: no network; the only script is the language switch, the before/after labels, the slider
-     and the copy button. Examples are one photographer's own clips (Sony A7 V). -->
+     Offline: no network; the only script is the language switch (with the pictures' descriptions), the
+     before/after labels, the slider and the copy button. Examples are one photographer's own clips (Sony A7 V). -->
 <style>
 :root {
   --bg: #fbfaf7; --card: #ffffff; --ink: #1c1d1a; --dim: #5d6259; --line: #e6e3da;
@@ -133,6 +133,15 @@ figcaption b { color: var(--ink); font-weight: 600; }
 .note { font-size: 15px; color: var(--dim); }
 footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 14px; color: var(--dim); }
 
+/* questions */
+.faq { max-width: 820px; border-top: 1px solid var(--line); margin-top: 18px; }
+.faq details { border-bottom: 1px solid var(--line); }
+.faq summary { cursor: pointer; font-weight: 600; padding: 14px 0; list-style: none; display: flex; justify-content: space-between; gap: 16px; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: "+"; color: var(--accent); font-weight: 700; }
+.faq details[open] summary::after { content: "−"; }
+.faq details p { color: var(--dim); margin: 0 0 16px; max-width: 720px; }
+
 @media (max-width: 820px) {
   .how, .feature { grid-template-columns: 1fr; }
   section { padding-top: 56px; }
@@ -170,6 +179,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
   </a>
   <div class="bar-right">
     <a href="#start"><span data-en>Get started</span><span data-zh>开始使用</span></a>
+    <a href="#faq"><span data-en>FAQ</span><span data-zh>常见问题</span></a>
     <a href="https://github.com/luozm/bird2clip">GitHub</a>
     <div class="lang" role="group" aria-label="Language">
       <button type="button" data-set="en" aria-pressed="true">English</button>
@@ -180,9 +190,9 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
 
 <!-- 1. Hero: two aims, each one loop that plays the before, then the after -->
 <header class="hero">
-  <span class="early"><span data-en>Early version · actively developed</span><span data-zh>早期版本，持续更新中</span></span>
+  <span class="early"><span data-en>Free and open source · early version</span><span data-zh>免费开源 · 早期版本</span></span>
   <h1><span data-en>Steady, smooth clips from your bird videos and RAW bursts</span><span data-zh>把拍鸟视频和 RAW 连拍，做成稳定、流畅的短片</span></h1>
-  <p class="kicker"><span data-en>From camera files to clips ready for Instagram, TikTok or YouTube Shorts, in minutes, with no video editor.</span><span data-zh>从相机素材到可直接发布到小红书、视频号的成片，只需几分钟，无需剪辑软件。</span></p>
+  <p class="kicker"><span data-en>From camera files to clips ready for Instagram, TikTok or YouTube Shorts, in minutes, with no video editor.</span><span data-zh>无需剪辑软件，几分钟即可把相机素材做成能直接发布到小红书、视频号的短片。</span></p>
   <div class="cta">
     <a class="btn primary" href="#start"><span data-en>Get started</span><span data-zh>开始使用</span></a>
     <a class="btn ghost" href="#examples"><span data-en>See more examples</span><span data-zh>查看效果</span></a>
@@ -190,7 +200,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
   <div class="tiles">
     <div class="tile" data-split="4.53">
       <div class="frame">
-        <video src="hero_video.mp4" autoplay muted loop playsinline aria-label="A handheld owl clip, then the same clip held still"></video>
+        <video src="hero_video.mp4" autoplay muted loop playsinline aria-label="A handheld owl clip, then the same clip held still" data-zh-label="手持拍摄的美洲雕鸮，以及稳定后的同一段"></video>
         <span class="state"><span class="before"><span data-en>Shaky video</span><span data-zh>手持原片</span></span><span class="after"><span data-en>Steady clip</span><span data-zh>稳定后</span></span></span>
       </div>
       <div class="steps2" aria-hidden="true"><i></i><i></i></div>
@@ -199,7 +209,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
     </div>
     <div class="tile" data-split="3.07">
       <div class="frame">
-        <video src="hero_burst.mp4" autoplay muted loop playsinline aria-label="A RAW burst played as shot, then the smooth followed clip"></video>
+        <video src="hero_burst.mp4" autoplay muted loop playsinline aria-label="A RAW burst played as shot, then the smooth followed clip" data-zh-label="连拍原片，以及跟拍后的流畅成片"></video>
         <span class="state"><span class="before"><span data-en>RAW burst, as shot</span><span data-zh>连拍原片</span></span><span class="after"><span data-en>Smooth clip</span><span data-zh>成片</span></span></span>
       </div>
       <div class="steps2" aria-hidden="true"><i></i><i></i></div>
@@ -211,36 +221,36 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
 
 <!-- 2. What sets it apart: what it does, said once; no other tool named -->
 <section id="apart">
-  <h2><span data-en>What sets it apart</span><span data-zh>Bird2Clip 的不同之处</span></h2>
+  <h2><span data-en>What sets it apart</span><span data-zh>主要特点</span></h2>
   <div class="cards" style="margin-top: 18px">
-    <div class="card"><h3><span data-en>It knows the bird</span><span data-zh>识别鸟</span></h3><p><span data-en>A bird in flight is followed, the whole bird in every frame; a perched one is held as if on a tripod.</span><span data-zh>飞行的鸟全程跟拍，每一帧都完整在框内；停栖的鸟如同架在三脚架上。</span></p></div>
-    <div class="card"><h3><span data-en>RAW bursts straight to a clip</span><span data-zh>RAW 连拍直接成片</span></h3><p><span data-en>Developed from the RAW with AI denoise, a dark bird brightened, the frames the camera skipped filled by AI.</span><span data-zh>RAW 经 AI 降噪处理，深色的鸟自动提亮，相机漏拍的帧由 AI 补齐。</span></p></div>
-    <div class="card"><h3><span data-en>Checked before and after</span><span data-zh>制作前后都有检查</span></h3><p><span data-en>Before making, it names what may go wrong (the bird out of frame, too low a frame rate, shake it can't remove). After, every frame is checked: the bird whole, the background steady, a broken AI frame swapped back.</span><span data-zh>制作前指出可能的问题（鸟出框、帧率过低、无法防抖）；制作后逐帧检查鸟是否完整、背景是否稳定，补坏的帧自动换回原帧。</span></p></div>
+    <div class="card"><h3><span data-en>It knows the bird</span><span data-zh>自动识别鸟</span></h3><p><span data-en>A bird in flight is followed, the whole bird in every frame; a perched one is held as if on a tripod.</span><span data-zh>飞鸟全程跟拍，每一帧都完整入镜；停栖的鸟，画面稳如三脚架。</span></p></div>
+    <div class="card"><h3><span data-en>Just say it</span><span data-zh>说一句就能改</span></h3><p><span data-en>Bird bigger? More punch? Tell Claude. No settings to learn.</span><span data-zh>想让鸟更大、画面更有冲击力？告诉 Claude 就行，不用记参数。</span></p></div>
+    <div class="card"><h3><span data-en>RAW bursts straight to a clip</span><span data-zh>RAW 连拍直接成片</span></h3><p><span data-en>Developed from the RAW with AI denoise, a dark bird brightened, the frames the camera skipped filled by AI.</span><span data-zh>直接处理 RAW：AI 降噪，深色的鸟自动提亮，相机漏拍的帧由 AI 补齐。</span></p></div>
+    <div class="card"><h3><span data-en>Checked before and after</span><span data-zh>制作前后双重检查</span></h3><p><span data-en>Before making, it tells you what may go wrong; after, it checks every frame and swaps a broken AI frame back.</span><span data-zh>制作前先指出可能的问题，制作后逐帧检查，出错的补帧自动换回原帧。</span></p></div>
   </div>
 </section>
 
-<!-- 3. How it works: three steps, then the page itself -->
+<!-- 3. How it works: three steps, where it sits between the camera and the post, then the page itself -->
 <section id="how">
   <h2><span data-en>How it works</span><span data-zh>使用流程</span></h2>
-  <p class="kicker"><span data-en>Everything runs on your Mac; your photos are only read, never uploaded.</span><span data-zh>全部在你的 Mac 本地处理，原片只读取，不改动、不上传。</span></p>
+  <p class="kicker"><span data-en>Drag it in, press Make clip, done. Want it different? Just say so.</span><span data-zh>拖入素材，按下“制作”，就是成片。想调整？说一句就行。</span></p>
   <ol class="how">
-    <li><h3><span data-en>Give Claude your footage</span><span data-zh>把素材交给 Claude</span></h3>
-      <p><span data-en>Start a new conversation, type /bird2clip with a short request (for example, "make a clip"), then drag the photos or video in from Finder; one photo per burst is enough.</span><span data-zh>在新对话中输入 /bird2clip，并写一句要求（例如“制作短片”），然后从 Finder（访达）拖入照片或视频；连拍每组拖入一张即可。</span></p>
-      <p class="note"><span data-en>From Lightroom: right-click a photo, choose Show in Finder, then drag it in from Finder.</span><span data-zh>使用 Lightroom 时，右键选择 Show in Finder（在访达中显示），再从 Finder（访达）拖入。</span></p></li>
-    <li><h3><span data-en>Choose on the page</span><span data-zh>在网页上设置</span></h3>
-      <p><span data-en>Claude checks the footage, then opens each clip on a page in your browser: its photos with the clip's frame, what may go wrong, every setting. Frame not right? Pick the bird on the photo. Then press Make clip. Anything else, tell Claude.</span><span data-zh>Claude 检查素材后，在浏览器里为每条片子打开网页：照片上标出取景框，列出检查发现的问题和全部设置。取景框不准时，点选鸟的位置；设置好后按“制作”。其他要求直接告诉 Claude。</span></p></li>
-    <li><h3><span data-en>Get clips ready to post</span><span data-zh>得到成片</span></h3>
-      <p><span data-en>The page shows how far it is, then plays the clip. Each lands in your Movies folder, with what was done.</span><span data-zh>网页上显示制作进度，完成后可直接播放。成片保存在 Movies（影片）文件夹，并附处理说明。</span></p></li>
+    <li><h3><span data-en>Give Claude your footage</span><span data-zh>导入素材</span></h3>
+      <p><span data-en>Start a new conversation, type /bird2clip with a short request (for example, "make a clip"), then drag the photos or video in from Finder; one photo per burst is enough.</span><span data-zh>新建对话，输入 /bird2clip 并写一句要求（例如“制作短片”），再从 Finder（访达）拖入照片或视频；连拍每组拖入一张即可。</span></p>
+      <p class="note"><span data-en>Culled in Lightroom? Right-click a photo, choose Show in Finder, then drag it in.</span><span data-zh>在 Lightroom 中选好片后，右键选择 Show in Finder（在访达中显示），再拖入对话。</span></p></li>
+    <li><h3><span data-en>Choose on the page</span><span data-zh>调整设置</span></h3>
+      <p><span data-en>Claude checks the footage, then opens each clip on a page in your browser: its photos with the clip's frame, what may go wrong, every setting. Frame not right? Pick the bird on the photo. Then press Make clip. Anything else, tell Claude.</span><span data-zh>Claude 检查素材后，会在浏览器中为每段短片打开网页：照片上标出取景框，并列出检查发现的问题和全部设置。取景框不准时，在照片上点选鸟；设置完成后按“制作”。其他要求直接在对话中告诉 Claude。</span></p></li>
+    <li><h3><span data-en>Get clips ready to post</span><span data-zh>获取成片</span></h3>
+      <p><span data-en>The page shows how far it is, then plays the clip. Each lands in your Movies folder, with what was done. AirDrop it to your phone and add music in the app.</span><span data-zh>网页显示制作进度，完成后可直接播放。成片保存在 Movies（影片）文件夹，并附处理说明。用 AirDrop（隔空投送）传到手机，在发布平台内配乐后发布。</span></p></li>
   </ol>
-  <figure class="bench"><span data-en><img src="workbench_en.jpg" alt="The page: the clips on the left, a photo with the clip's frame drawn on it, every photo below, the settings on the right, and which step the clip is at" loading="lazy"></span><span data-zh><img src="workbench_zh.jpg" alt="网页：左边是片段，中间是照片和画在上面的取景框，下面是每一张，右边是设置，上方写着这条走到了哪一步" loading="lazy"></span>
-    <figcaption><span data-en>The page each clip opens on: which step it is at, its photos with the frame, every setting, and Make clip.</span><span data-zh>每条片子打开的网页：走到了哪一步、照片和取景框、每项设置，还有“制作”按钮。</span></figcaption></figure>
-  <p class="note"><span data-en>English and Chinese: the conversation and the page use the language you write in; switch the page's language at its top right.</span><span data-zh>支持中文和英文：对话与网页使用你输入的语言，网页右上角可切换。</span></p>
+  <figure class="bench"><span data-en><img src="workbench_en.jpg" alt="The page: the clips on the left, a photo with the clip's frame drawn on it, every photo below, the settings on the right, and which step the clip is at" loading="lazy"></span><span data-zh><img src="workbench_zh.jpg" alt="网页：左侧是片段列表，中间是照片和取景框，下方是整组照片，右侧是设置，顶部显示当前步骤" loading="lazy"></span>
+    <figcaption><span data-en>The page each clip opens on: which step it is at, its photos with the frame, every setting, and Make clip.</span><span data-zh>网页：左侧是片段列表，中间是照片和取景框，下方是整组照片，右侧是全部设置和“制作”按钮，顶部显示当前步骤。</span></figcaption></figure>
 </section>
 
 <!-- 4. What you can make, by what you shot -->
 <section id="examples">
   <h2><span data-en>What you can make</span><span data-zh>效果示例</span></h2>
-  <p class="kicker"><span data-en>The shake goes; the bird's movement stays.</span><span data-zh>去除手持抖动，完整保留鸟的动作。</span></p>
+  <p class="kicker"><span data-en>The shake goes; the bird's movement stays. All the footage was shot by the author, and every clip made with Bird2Clip.</span><span data-zh>去除手持抖动，完整保留鸟的动作。示例素材均为作者实拍，成片均由 Bird2Clip 制作。</span></p>
 
   <div class="group">
     <h3><span data-en>A perched bird, on video</span><span data-zh>停栖的鸟（视频）</span></h3>
@@ -261,9 +271,9 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
     <h3><span data-en>A bird in flight</span><span data-zh>飞行的鸟</span></h3>
     <div class="feature">
       <div>
-        <h3><span data-en>Followed smoothly</span><span data-zh>跟拍，顺滑稳定</span></h3>
+        <h3><span data-en>Followed smoothly</span><span data-zh>平滑跟拍</span></h3>
         <p><span data-en>A virtual camera follows the bird smoothly; the background moves steadily.</span><span data-zh>如同用稳定器跟拍，背景平稳移动。</span></p>
-        <span class="proof"><span data-en>The whole bird in every frame</span><span data-zh>鸟每一帧都完整在框内</span></span>
+        <span class="proof"><span data-en>The whole bird in every frame</span><span data-zh>每一帧鸟都完整入镜</span></span>
       </div>
       <div class="pair wide">
         <figure><video src="follow_before.mp4" autoplay muted loop playsinline></video><figcaption><b data-en>Your camera's frames</b><b data-zh>连拍原片</b></figcaption></figure>
@@ -278,7 +288,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
       <div>
         <h3><span data-en>Developed from the RAW</span><span data-zh>RAW 处理</span></h3>
         <ul class="points">
-          <li><span data-en><b>AI denoise</b>, like Lightroom Denoise</span><span data-zh><b>AI 降噪</b>，效果类似 Lightroom 的降噪</span></li>
+          <li><span data-en><b>AI denoise</b>, like Lightroom Denoise</span><span data-zh><b>AI 降噪</b>，效果与 Lightroom 降噪相近</span></li>
           <li><span data-en><b>Your camera's colours</b>, no flicker</span><span data-zh><b>保留原厂色彩</b>，整组颜色一致、不闪烁</span></li>
           <li><span data-en><b>Feather detail</b> kept</span><span data-zh>保留<b>羽毛细节</b></span></li>
           <li><span data-en><b>A dark bird</b> opened up</span><span data-zh><b>深色的鸟</b>自动提亮</span></li>
@@ -286,20 +296,20 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
       </div>
       <div>
         <div class="compare" style="aspect-ratio: 660 / 540">
-          <img src="develop_jpg.jpg" alt="The camera's JPEG">
-          <div class="top"><img src="develop_dev.jpg" alt="Developed from the RAW"></div>
+          <img src="develop_jpg.jpg" alt="The camera's JPEG" data-zh-alt="机内 JPEG">
+          <div class="top"><img src="develop_dev.jpg" alt="Developed from the RAW" data-zh-alt="RAW 处理后"></div>
           <div class="handle"></div>
           <span class="lab l"><span data-en>In-camera JPEG</span><span data-zh>机内 JPEG</span></span>
           <span class="lab r"><span data-en>Developed</span><span data-zh>RAW 处理</span></span>
-          <input type="range" min="0" max="100" value="50" aria-label="Compare the camera's JPEG and the developed frame">
+          <input type="range" min="0" max="100" value="50" aria-label="Compare the camera's JPEG and the developed frame" data-zh-label="对比机内 JPEG 和 RAW 处理后的画面">
         </div>
-        <p class="hint"><span data-en>Drag to compare. Look at the dark wing.</span><span data-zh>左右拖动对比，留意翅膀暗部。</span></p>
+        <p class="hint"><span data-en>Drag to compare. Look at the dark wing.</span><span data-zh>左右拖动对比，注意翅膀暗部。</span></p>
       </div>
     </div>
     <div class="feature">
       <div>
         <h3><span data-en>Slow motion without stutter</span><span data-zh>流畅的慢动作</span></h3>
-        <p><span data-en>Plain slow motion repeats each frame, so the wings step. Here new frames are made in between, and missed frames are filled.</span><span data-zh>普通慢放只是重复每一帧，翅膀动作会卡顿。这里用 AI 补帧，相机漏拍的帧也一并补齐。</span></p>
+        <p><span data-en>Plain slow motion repeats each frame, so the wings step. Here new frames are made in between, and missed frames are filled.</span><span data-zh>普通慢放只是把每一帧重复一遍，翅膀动作会卡顿。Bird2Clip 用 AI 在相邻两帧之间生成新帧，并补齐相机漏拍的帧。</span></p>
         <span class="proof"><span data-en>Same moment: 62 real frames + 61 made</span><span data-zh>同一段：62 帧实拍 + 61 帧 AI 补帧</span></span>
       </div>
       <div class="pair">
@@ -313,46 +323,67 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
 <!-- 5. Every setting, as the page shows it, folded -->
 <section id="settings">
   <h2><span data-en>Every setting, before anything runs</span><span data-zh>全部设置，制作前一目了然</span></h2>
-  <p class="kicker"><span data-en>Each clip's page shows these; change or turn off any there.</span><span data-zh>每条片子的网页上都有这些设置，均可修改或关闭。</span></p>
+  <p class="kicker"><span data-en>Each clip's page shows these; change or turn off any there.</span><span data-zh>每段短片的网页上都有这些设置，均可修改或关闭。</span></p>
   <details class="more"><summary><span data-en>Show all 12 settings</span><span data-zh>展开全部 12 项设置</span></summary>
   <table class="settings">
     <tr><th></th><th><span data-en>Default</span><span data-zh>默认</span></th><th><span data-en>Or</span><span data-zh>也可以</span></th></tr>
-    <tr><td><span data-en>Source</span><span data-zh>图像来源</span></td><td><span data-en>RAW, noise reduction standard</span><span data-zh>RAW，降噪：标准</span></td><td><span data-en>noise reduction low or high; in-camera JPEGs (quick, no noise reduction)</span><span data-zh>降噪：弱或强；机内 JPEG（快，不降噪）</span></td></tr>
+    <tr><td><span data-en>Source</span><span data-zh>图像来源</span></td><td><span data-en>RAW, noise reduction standard</span><span data-zh>RAW 处理，降噪：标准</span></td><td><span data-en>noise reduction low or high; in-camera JPEGs (quick, no noise reduction)</span><span data-zh>降噪：弱或强；机内 JPEG（快，不降噪）</span></td></tr>
     <tr><td><span data-en>Shape, resolution</span><span data-zh>画幅、分辨率</span></td><td><span data-en>4:3 flying, 3:4 perched; 1440p</span><span data-zh>飞行 4:3，停栖 3:4；1440p</span></td><td><span data-en>9:16; 1080p</span><span data-zh>9:16；1080p</span></td></tr>
     <tr><td><span data-en>Camera</span><span data-zh>镜头</span></td><td><span data-en>Follow a flying bird; Tripod for a perched one</span><span data-zh>飞行的鸟：跟拍；停栖的鸟：三脚架</span></td><td><span data-en>Bird centred (a tighter frame); Your pan (your own camera movement, its shake taken out)</span><span data-zh>鸟居中（取景更紧）；保留运镜（保留拍摄时的运镜，去除手抖）</span></td></tr>
-    <tr><td><span data-en>Dark bird brightening</span><span data-zh>深色的鸟提亮</span></td><td><span data-en>standard: how much, from how dark the bird is</span><span data-zh>标准：提亮多少，按鸟有多暗来定</span></td><td><span data-en>low; off</span><span data-zh>弱；关</span></td></tr>
+    <tr><td><span data-en>Dark bird brightening</span><span data-zh>深色的鸟提亮</span></td><td><span data-en>standard: how much, from how dark the bird is</span><span data-zh>标准（按鸟的明暗自动调整）</span></td><td><span data-en>low; off</span><span data-zh>弱；关</span></td></tr>
     <tr><td><span data-en>Saturation</span><span data-zh>饱和度</span></td><td><span data-en>standard</span><span data-zh>标准</span></td><td><span data-en>off; low; high</span><span data-zh>关；低；高</span></td></tr>
     <tr><td><span data-en>Contrast</span><span data-zh>对比度</span></td><td><span data-en>standard; none when the bird is brightened (it would darken it)</span><span data-zh>标准；深色的鸟提亮时不加（避免压暗）</span></td><td><span data-en>off; low; high</span><span data-zh>关；低；高</span></td></tr>
-    <tr><td><span data-en>Skipped frames</span><span data-zh>漏拍的帧</span></td><td><span data-en>filled by AI, each checked; in a flight under 15 frames a second, left as shot (AI frames break)</span><span data-zh>AI 补帧，逐帧检查；飞行中低于每秒 15 张的连拍不补（补帧易出错）</span></td><td><span data-en>left as shot</span><span data-zh>保持原样</span></td></tr>
+    <tr><td><span data-en>Skipped frames</span><span data-zh>漏拍的帧</span></td><td><span data-en>filled by AI, each checked; in a flight under 15 frames a second, left as shot (AI frames break)</span><span data-zh>AI 补帧，逐帧检查；飞行中每秒少于 15 张的连拍不补（补帧容易出错）</span></td><td><span data-en>left as shot</span><span data-zh>保持原样</span></td></tr>
     <tr><td><span data-en>Frame rate (a perched burst at 5 fps)</span><span data-zh>帧率（每秒 5 张的停栖连拍）</span></td><td><span data-en>30 fps by AI</span><span data-zh>AI 补到每秒 30 帧</span></td><td><span data-en>as shot</span><span data-zh>保持原帧率</span></td></tr>
-    <tr><td><span data-en>AI frame check</span><span data-zh>补帧检查</span></td><td><span data-en>on: each checked, a bad one swapped for the real one beside it</span><span data-zh>开：逐帧检查，补坏的帧换回相邻原帧</span></td><td><span data-en>off</span><span data-zh>关</span></td></tr>
+    <tr><td><span data-en>AI frame check</span><span data-zh>补帧检查</span></td><td><span data-en>on: each checked, a bad one swapped for the real one beside it</span><span data-zh>开：逐帧检查，出错的补帧换回相邻原帧</span></td><td><span data-en>off</span><span data-zh>关</span></td></tr>
     <tr><td><span data-en>Slow motion</span><span data-zh>慢动作</span></td><td><span data-en>off</span><span data-zh>关</span></td><td><span data-en>2x</span><span data-zh>2 倍</span></td></tr>
-    <tr><td><span data-en>Sound</span><span data-zh>声音</span></td><td><span data-en>off: add the app's licensed music, so the post isn't muted</span><span data-zh>静音：用发布平台的曲库配乐，避免因版权被静音</span></td><td><span data-en>kept</span><span data-zh>保留</span></td></tr>
-    <tr><td><span data-en>Place and time (a video)</span><span data-zh>地点和时间（视频）</span></td><td><span data-en>removed, so a nest stays hidden</span><span data-zh>去除（保护巢址）</span></td><td><span data-en>kept</span><span data-zh>保留</span></td></tr>
+    <tr><td><span data-en>Sound</span><span data-zh>声音</span></td><td><span data-en>off: add the app's licensed music, so the post isn't muted</span><span data-zh>静音：使用发布平台曲库中的音乐，避免因版权被静音</span></td><td><span data-en>kept</span><span data-zh>保留</span></td></tr>
+    <tr><td><span data-en>Place and time (a video)</span><span data-zh>地点和时间（视频）</span></td><td><span data-en>removed, so a nest stays hidden</span><span data-zh>去除（保护鸟巢位置）</span></td><td><span data-en>kept</span><span data-zh>保留</span></td></tr>
   </table>
   </details>
 </section>
 
-<!-- 6. Get started -->
+<!-- 6. Get started: what is needed, said once and plainly, then three steps -->
 <section id="start">
   <h2><span data-en>Get started</span><span data-zh>开始使用</span></h2>
-  <p class="kicker"><span data-en>You need an Apple Silicon Mac and a paid Claude plan.</span><span data-zh>需要 Apple 芯片的 Mac 和 Claude 付费版。</span>
-    <a href="https://claude.com/pricing"><span data-en>Plans</span><span data-zh>查看套餐</span></a> · <a href="https://claude.com/download"><span data-en>Download Claude</span><span data-zh>下载 Claude</span></a></p>
+  <p class="kicker"><span data-en>You need a Mac with Apple silicon, and the Claude app with a paid Claude plan. Bird2Clip itself is free.</span><span data-zh>需要搭载 Apple 芯片的 Mac，以及 Claude 桌面版和 Claude 付费套餐。Bird2Clip 本身免费。</span></p>
   <ol class="install">
     <li><h3><span data-en>Open Claude Code</span><span data-zh>打开 Claude Code</span></h3>
-      <p class="note"><span data-en>In the Claude app: <b>Code</b> → <b>Local</b>. Model: <b>Sonnet</b>.</span><span data-zh>在 Claude 桌面版里：<b>Code</b> → <b>Local</b>。模型选 <b>Sonnet</b>。</span></p></li>
+      <p class="note"><span data-en>In the <a href="https://claude.com/download">Claude app</a>: <b>Code</b> → <b>Local</b>. Model: <b>Sonnet</b>.</span><span data-zh>在 <a href="https://claude.com/download">Claude 桌面版</a>中进入 <b>Code</b> → <b>Local</b>，模型选择 <b>Sonnet</b>。</span></p></li>
     <li><h3><span data-en>Send this</span><span data-zh>发送这句话</span></h3>
       <div class="paste"><code id="install-line"><span data-en>Install Bird2Clip: </span><span data-zh>帮我安装 Bird2Clip：</span>https://luozm.github.io/bird2clip/install.txt</code><button type="button" data-copy="install-line"><span data-en>Copy</span><span data-zh>复制</span></button></div>
-      <p class="note"><span data-en>Claude tells you what it will add and asks you first.</span><span data-zh>Claude 会列出要安装的内容，你同意后再安装。</span></p></li>
-    <li><h3><span data-en>Claude guides you from there</span><span data-zh>之后由 Claude 逐步引导</span></h3>
-      <p class="note"><span data-en>When a new version is out, Claude tells you at the start of a conversation. To remove it, ask Claude to uninstall Bird2Clip: all it added goes, your clips stay.</span><span data-zh>有新版时，Claude 会在对话开始时提醒你。不再使用时，对 Claude 说“卸载 Bird2Clip”，安装的内容全部删除，成片保留。</span></p></li>
+      <p class="note"><span data-en>Claude tells you what it will add and asks you first.</span><span data-zh>Claude 会先列出要安装的内容，征得你同意后再安装。</span></p></li>
+    <li><h3><span data-en>Claude guides you from there</span><span data-zh>之后由 Claude 引导</span></h3>
+      <p class="note"><span data-en>Once it is in, Claude shows you how to begin.</span><span data-zh>安装完成后，Claude 会告诉你如何开始。</span></p></li>
   </ol>
-  <p class="note" style="margin-top: 18px"><span data-en>Tested with Sony video and Sony, Nikon and Canon RAW bursts; not yet bursts shot upright. One clip per burst: bursts shot seconds apart aren't joined into one; arrange them in the app. Coming: Claude's free plan and other AI apps, more cameras and brands, Windows. </span><span data-zh>已测试索尼视频，以及索尼、尼康、佳能的 RAW 连拍；暂不支持竖拍连拍。每组连拍做成一条片子：相隔几秒的连拍不会接成一条，可在发布平台内拼接。后续计划：Claude 免费版和其他 AI 应用、更多相机品牌、Windows。</span><a data-en href="https://github.com/luozm/bird2clip#coming-next">What's coming, and help us test your camera →</a><a data-zh href="https://github.com/luozm/bird2clip/blob/HEAD/README.zh-CN.md#接下来">接下来做什么，帮我们测测你的相机 →</a></p>
+</section>
+
+<!-- 7. Questions: one each, folded; what used to be crammed into one note -->
+<section id="faq">
+  <h2><span data-en>Questions</span><span data-zh>常见问题</span></h2>
+  <div class="faq">
+    <details><summary><span data-en>Is it free?</span><span data-zh>收费吗？</span></summary>
+      <p><span data-en>Bird2Clip is free and open source. It runs in the Claude app, which needs a paid Claude plan.</span><span data-zh>Bird2Clip 免费、开源。它在 Claude 桌面版中运行，需要 Claude 付费套餐。</span></p></details>
+    <details><summary><span data-en>Do I need to code?</span><span data-zh>需要会写代码吗？</span></summary>
+      <p><span data-en>No. Talk to Claude; it does the rest.</span><span data-zh>不需要。和 Claude 说话就行，其余都交给它。</span></p></details>
+    <details><summary><span data-en>Which cameras work?</span><span data-zh>支持哪些相机？</span></summary>
+      <p><span data-en>Video and RAW bursts from Sony, Nikon and Canon cameras; bursts shot upright aren't supported yet. Another brand? Try it and <a href="https://github.com/luozm/bird2clip/issues/new?template=camera.yml">send a camera report</a>.</span><span data-zh>支持索尼、尼康、佳能相机拍摄的视频和 RAW 连拍，暂不支持竖拍的连拍。用的是其他品牌？欢迎试用后<a href="https://github.com/luozm/bird2clip/issues/new?template=camera.yml">提交相机反馈</a>。</span></p></details>
+    <details><summary><span data-en>Are my photos uploaded?</span><span data-zh>照片会上传吗？</span></summary>
+      <p><span data-en>No. Everything runs on your Mac; your photos are only read, never changed. Each clip's location and time are removed, so a nest stays hidden. Bird2Clip goes online only to download its tools, after asking, and to check for a new version.</span><span data-zh>不会。全部在你的 Mac 上处理，原片只读取、不修改；成片默认去除拍摄地点和时间，避免暴露鸟巢位置。只有下载所需工具（征得你同意后）和检查新版本时才会联网。</span></p></details>
+    <details><summary><span data-en>Can several bursts become one clip?</span><span data-zh>多组连拍能合成一段吗？</span></summary>
+      <p><span data-en>No: each burst makes its own clip, even bursts shot seconds apart. Put them together in the app you post with.</span><span data-zh>不能。每组连拍各自做成一段短片，相隔几秒的连拍也不会合并；需要时可在发布平台内拼接。</span></p></details>
+    <details><summary><span data-en>Does it speak Chinese?</span><span data-zh>支持中文吗？</span></summary>
+      <p><span data-en>English and Chinese: the conversation and the page use the language you write in; switch the page's language at its top right.</span><span data-zh>支持中文和英文。对话和网页使用你输入的语言，网页右上角可以切换。</span></p></details>
+    <details><summary><span data-en>How do I update or remove it?</span><span data-zh>如何更新或卸载？</span></summary>
+      <p><span data-en>When a new version is out, Claude tells you at the start of a conversation and updates on your yes; your settings and clips stay. To remove it, ask Claude to uninstall Bird2Clip: all it added goes, your clips stay.</span><span data-zh>有新版本时，Claude 会在对话开始时提示，你同意后再更新，设置和成片都会保留。如需卸载，对 Claude 说“卸载 Bird2Clip”，安装的内容会全部删除，成片保留。</span></p></details>
+    <details><summary><span data-en>What's coming?</span><span data-zh>接下来会支持什么？</span></summary>
+      <p><span data-en>Claude's free plan and other AI apps, more cameras and brands, and Windows (<a href="https://github.com/luozm/bird2clip#roadmap">the roadmap</a>).</span><span data-zh>Claude 免费版和其他 AI 应用、更多相机品牌、Windows（<a href="https://github.com/luozm/bird2clip/blob/HEAD/README.zh-CN.md#路线图">路线图</a>）。</span></p></details>
+  </div>
 </section>
 
 <footer>
   <p><span data-en>All photos and videos on this page © 2026 Zhimeng Luo. All rights reserved.</span><span data-zh>本页所有照片和视频 © 2026 Zhimeng Luo，保留所有权利。</span></p>
-  <p><a data-en href="https://github.com/luozm/bird2clip">Details and source on GitHub</a><a data-zh href="https://github.com/luozm/bird2clip/blob/HEAD/README.zh-CN.md">详细说明和源码（GitHub）</a> · <a href="https://github.com/luozm/bird2clip/blob/HEAD/THIRD_PARTY_NOTICES.md"><span data-en>Credits and licences</span><span data-zh>致谢和开源许可</span></a></p>
+  <p><a href="https://github.com/luozm/bird2clip"><span data-en>Source on GitHub</span><span data-zh>源码（GitHub）</span></a> · <a href="https://github.com/luozm/bird2clip/blob/HEAD/THIRD_PARTY_NOTICES.md"><span data-en>Credits and licences</span><span data-zh>致谢和开源许可</span></a></p>
 </footer>
 
 </main>
@@ -363,6 +394,8 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
     document.documentElement.lang = l;
     document.title = l === 'zh' ? 'Bird2Clip：把拍鸟视频和 RAW 连拍，做成稳定、流畅的短片' : 'Bird2Clip: steady, smooth clips from your bird videos and RAW bursts';
     document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === l)));
+    document.querySelectorAll('[data-zh-alt]').forEach(e => { e.dataset.enAlt = e.dataset.enAlt || e.alt; e.alt = l === 'zh' ? e.dataset.zhAlt : e.dataset.enAlt; });
+    document.querySelectorAll('[data-zh-label]').forEach(e => { e.dataset.enLabel = e.dataset.enLabel || e.getAttribute('aria-label'); e.setAttribute('aria-label', l === 'zh' ? e.dataset.zhLabel : e.dataset.enLabel); });
     try { localStorage.setItem('bird2clip-lang', l); } catch (e) {}
   };
   document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => set(b.dataset.set)));
