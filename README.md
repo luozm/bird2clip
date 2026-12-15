@@ -5,7 +5,7 @@
 <h1 align="center">Bird2Clip</h1>
 
 <p align="center">
-  <b>The AI clip maker for bird photographers</b><br>
+  <b>The clip maker for bird photographers</b><br>
   A Claude skill for Macs with Apple silicon · free and open source
 </p>
 

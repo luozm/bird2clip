@@ -14,6 +14,7 @@ user reads to this table.
 
 | Report or code says | Where | English | 中文 | Never |
 |---|---|---|---|---|
+| clip, the clip | | clip | 视频；做好的那一段：成片 | 短片 |
 | burst | | burst (one run of photos) | 连拍（一组） | |
 | perched / flying / mixed | | perched / in flight / both | 停栖 / 飞行 / 两者都有 | 停着的, 飞着的 |
 | lock, held still | | steady, as if on a tripod | 稳定，如同使用三脚架 | 三脚架般稳定, 稳如三脚架, 纹丝不动 |
@@ -58,7 +59,7 @@ user reads to this table.
 | Not offered: slow motion, in flight under 15 fps | | slow motion: not for this burst, as AI frames break at this rate | 慢动作：此组不可用，帧率过低，AI 补帧会出错 | |
 | Not carried over from last time | | last time you chose …; not this time, as … | 上次选了……；这次不沿用，因为…… | |
 | Picture: the RAWs need Adobe DNG Converter, not installed | | this camera's RAWs need Adobe's free DNG Converter first / in-camera JPEGs for now (default) / install DNG Converter first | 这台相机的 RAW 要先装 Adobe 的免费工具 DNG Converter 才能进行 RAW 处理 / 先用机内 JPEG（默认）/ 先装 DNG Converter | |
-| the workbench page, one per conversation | | the same page for every clip today | 今天的所有短片都在同一个网页上 | |
+| the workbench page, one per conversation | | the same page for every clip today | 今天的所有视频都在同一个网页上 | |
 | the page's progress, the follow step | | Following the bird | 让画面跟随鸟 | |
 | the page's progress, developing before the first photo | | getting ready: finding the bird, matching the camera's colour | 准备中：先找鸟，再对好相机的颜色 | |
 | the page's progress, a remake taking the photos developed before | | The {n} photos developed last time | 沿用上次处理好的 RAW（{n} 张） | |

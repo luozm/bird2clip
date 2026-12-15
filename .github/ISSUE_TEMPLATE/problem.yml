@@ -14,7 +14,7 @@ body:
     id: asked
     attributes:
       label: What you asked for · 你的要求
-      placeholder: e.g. "Make clips from the bursts in this folder", 4:3, slow motion · 例如：“把这个文件夹里的连拍做成短片”，4:3，慢动作
+      placeholder: e.g. "Make clips from the bursts in this folder", 4:3, slow motion · 例如：“把这个文件夹里的连拍做成视频”，4:3，慢动作
     validations:
       required: true
   - type: textarea

@@ -5,6 +5,9 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+### Small
+- The line under Bird2Clip's name no longer says AI: "the clip maker for bird photographers", 专为拍鸟打造的视频制作工具; and in Chinese a clip is now 视频 everywhere, 成片 for the finished one.
+
 ## v0.5.2 · 2026-12-15
 
 A clearer guide page: the name and what it is up top, six features each shown

@@ -432,10 +432,14 @@ Add an entry when you make a choice the next person might undo without knowing w
   hedged against, no example chat beside the steps and the picture of the page, the settings table
   folded (the page shows them). At 9.5 screens it said "no editor" four times and the music twice;
   the owner read it as long and defensive. Now about 6.5.
-- **The hero opens with the name, then what Bird2Clip is** (an AI clip maker for bird photographers),
+- **The hero opens with the name, then what Bird2Clip is** (the clip maker for bird photographers),
   then what it does. "把拍鸟视频和 RAW 连拍，做成稳定、流畅的短片" said only the last: the owner asked whether it
   was a title at all, and then why the name was not in it (2026-12-15). A product everyone knows can open
   with a slogan; a new one is found again, and passed on, by its name, as the README and the preview do.
+- **That line does not say AI; the features do, where it works** (AI frame fill, AI denoise, the AI's
+  suggestions). Bird photographers are wary of AI-made pictures, and "AI clip maker" reads as clips the
+  AI made, when the bird and the footage are theirs; it is all a shared preview says besides the name
+  (the owner, 2026-12-15). In Chinese a clip is 视频, the finished one 成片: 短片 is not everyday Chinese.
 - **A line under an example fits on one line, and a number is shown only where it tells the photographer
   something** (12 s, under 3 px: how still). "51 real frames + 72 made by AI" asked more than it said:
   which frames, made why (the owner, 2026-12-15).

@@ -1210,7 +1210,7 @@ UI = {
         now_skipped="skipped, not made. To make it: “Make anyway” below",
     ),
     "zh": dict(
-        clips="片段", empty="在对话中把照片或视频发给 AI 后，每段短片会显示在这里。",
+        clips="片段", empty="在对话中把照片或视频发给 AI 后，每段视频会显示在这里。",
         reviewing="AI 在看预览图……", asked="等 AI 在对话里回你",
         issues="预检发现的问题", framing="构图", picture="画面", motion="补帧与慢动作", output="输出",
         bird="鸟", make="制作", skip_make="跳过", remake="修改设置，重新制作",

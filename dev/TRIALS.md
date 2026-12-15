@@ -878,3 +878,16 @@ No places, names or file paths.
   tones about +3.0 EV (13 -> 50 of 255), 1234 s with the RAWs on an external drive.
 - dev/hero.py from those: guide loops 6.7 and 0.7 MB, the before 4.54 and 3.07 s; README loops 9.3/9.4 MB
   and 2.6/2.4 MB.
+
+## 2026-12 · 视频 and no AI in the line under the name · Sony A7 V 4K owl video, on the Chinese page · "摄影师现在有点注意ai的使用" · "短片这个词本身好像就不常用"
+
+- The line under the name said "AI clip maker"; in the social preview it is all there is besides the name. Now
+  "the clip maker for bird photographers", 专为拍鸟打造的视频制作工具; in Chinese a clip is 视频 and the finished one
+  成片, in the guide, the READMEs, the page, the first-time message, SKILL.md and the issue form.
+- setup.sh with everything in prints say-zh "Bird2Clip 已安装完成，可以用拍鸟视频或 RAW 连拍制作视频。"
+- The page in Chinese before any clip (WebKit): "在对话中把照片或视频发给 AI 后，每段视频会显示在这里。"
+- The owl's whole 12 s through the page (make.py --check, offer --perched, start): the detector found the bird at
+  2 of 8 moments, the sheet shows it there throughout; the page named the frame's moment (0:02.3 found) and 1440
+  unsteady at 1.8-5.2 s, 1080 chosen by default. Lock PASS, largest jump 4.6 px, drift 4.5 px, window 1080x1440
+  at 1430,504; not dark, left; 720 real frames; 188 s. The guide's "under 3 px in 12 s" is lessons.md's run
+  (drift at most 3 px); today's default window drifts 4.5 px.
