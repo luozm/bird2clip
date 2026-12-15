@@ -843,3 +843,10 @@ No places, names or file paths.
   pictures published. Still in spoken style on the page: "画面里：" before each camera line, and the lines put to
   the owner for the next pass.
 - The landing burst's card said "约 3 分钟"; the check, about 2:50.
+
+## 2026-12 · the page's remaining spoken Chinese, its pictures taken again · Sony A7 V burst and video, Nikon Z50 II burst and video
+
+- The same four sources checked and put on the page in both languages, in WebKit at 1600x955, after the owner's
+  second list of lines (30 to 47). The Chinese page showed "画面：取景随鸟平滑移动……" (no 画面里), "第 26 张 / 51 ·
+  每一帧鸟都完整入镜", "约 3 分钟"; the English page unchanged. The pictures for the guide and the READMEs replaced
+  with these, the shooting dates taken off as before.

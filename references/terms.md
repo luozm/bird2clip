@@ -27,11 +27,11 @@ user reads to this table.
 | bird lift, dark bird opened | | dark bird brightened | 深色的鸟提亮 | |
 | lift measured per clip | | brightened, measured per clip | 每段按鸟的明暗自动调整提亮幅度 | 每条单独测 |
 | its dark tones +1.4 EV (27 -> 48 of 255) | | its dark tones about +1.4 EV (27 → 48 of 255) | 暗部约 +1.4 EV（色阶 27 → 48） | |
-| blacks held | | blacks held | 最黑的部分保持不动 | |
+| blacks held | | blacks held | 最暗部保持不变 | |
 | --shape 4:3 / 3:4 / 9:16 | | 4:3 / 3:4 / 9:16 | 4:3 横版 / 3:4 竖版 / 9:16 竖屏 | |
 | --short 1440 / 1080 | | resolution 1440p / 1080p | 分辨率 1440p / 1080p | 短边, 清晰度 |
-| muted | | sound off (music in the app) | 静音（配乐在 App 里加） | |
-| bird whole 62/62 | | the whole bird in every frame | 鸟每一帧都不出框 | |
+| muted | | sound off (music in the app) | 静音（在发布平台内配乐） | |
+| bird whole 62/62 | | the whole bird in every frame | 每一帧鸟都完整入镜 | |
 | background jerk, Lock: PASS | | the background barely moves / steady | 背景几乎不动 / 很稳 | |
 | checks pass, warn subtitles and audio | | checked; no sound, as planned | 都检查过了；没有声音，是故意的 | |
 | sheet (bursts.py list --sheet) | | the preview, each burst's bird | 预览图 | 抽图 |
@@ -42,10 +42,10 @@ user reads to this table.
 | the detector found no bird | | the bird isn't found in these | 这几张未识别到鸟 | |
 | in flight under 15 fps | | frame rate too low: too few photos a second | 帧率过低：每秒张数太少 | |
 | the bird goes further than the frame can follow | | the bird moves too far across the photo for the frame to keep up | 鸟在照片里跑得太远，取景框跟不上，鸟会偏到一边 | 画面跟不住 |
-| several birds | | several birds in the picture: the frame may jump from one to another | 画面里有多只鸟：取景框可能从一只跳到另一只 | 好几只鸟 |
+| several birds | | several birds in the picture: the frame may jump from one to another | 画面中有多只鸟：取景框可能在不同的鸟之间跳动 | 好几只鸟 |
 | spread wings wider than the frame | | spread wings wider than the frame: a wing tip cut in N photos | 翅膀张开比画面还宽：有 N 张会裁掉翅尖 | |
 | a flight under 15 fps, not at all | | these may work better posted as photos | 以照片发布可能更好 | |
-| held steady at 1440, the camera moves past the photo's edge | | the camera moved too much: at 1440p the picture isn't steady; 1080p stays steady | 相机晃动太大：分辨率 1440p 时画面不稳定，1080p 可保持稳定 | 稳不住, 会晃, 稳得住 |
+| held steady at 1440, the camera moves past the photo's edge | | the camera moved too much: at 1440p the picture isn't steady; 1080p stays steady | 相机晃动过大：1440p 下画面不稳定，1080p 可保持稳定 | 稳不住, 会晃, 稳得住 |
 | --frame whole, its room problem | | the whole bird, off centre at times | 整只鸟都在，有时偏到一边 | |
 | --frame body | | the body held in the middle, in a smaller frame (a wing tip cut in N photos) | 鸟身保持在画面中央，取景更紧（有 N 张会裁掉翅尖） | |
 | --frame pan | | your own camera movement kept, its shake taken out, a little cropped (Your pan) | 保留运镜（保留拍摄时的运镜，去除手抖，画面四周略有裁切） | |
@@ -58,7 +58,7 @@ user reads to this table.
 | Not offered: slow motion, in flight under 15 fps | | slow motion: not for this burst, as AI frames break at this rate | 慢动作：此组不可用，帧率过低，AI 补帧会出错 | |
 | Not carried over from last time | | last time you chose …; not this time, as … | 上次选了……；这次不沿用，因为…… | |
 | Picture: the RAWs need Adobe DNG Converter, not installed | | this camera's RAWs need Adobe's free DNG Converter first / in-camera JPEGs for now (default) / install DNG Converter first | 这台相机的 RAW 要先装 Adobe 的免费工具 DNG Converter 才能进行 RAW 处理 / 先用机内 JPEG（默认）/ 先装 DNG Converter | |
-| the workbench page, one per conversation | | the same page for every clip today | 今天每条片子都在同一个网页上 | |
+| the workbench page, one per conversation | | the same page for every clip today | 今天的所有短片都在同一个网页上 | |
 | the page's progress, the follow step | | Following the bird | 让画面跟随鸟 | |
 | the page's progress, developing before the first photo | | getting ready: finding the bird, matching the camera's colour | 准备中：先找鸟，再对好相机的颜色 | |
 | the page's progress, a remake taking the photos developed before | | The {n} photos developed last time | 沿用上次处理好的 RAW（{n} 张） | |
@@ -71,15 +71,15 @@ user reads to this table.
 | setup's ask: the tools by name | | uv, Python, ffmpeg, ffprobe, ExifTool, the frame maker (RIFE), the bird finder (YOLO11), the RAW denoiser (RawNIND) | uv、Python、ffmpeg、ffprobe、ExifTool、补帧工具 RIFE、识别鸟的模型 YOLO11、RAW 降噪工具 RawNIND | |
 | the workbench page | | the page (in your browser) | 网页（浏览器里） | 进度页 |
 | the page's buttons | | Make clip · Skip (when it isn't made by default) · Make anyway · Change settings and remake · Stop | 制作 · 跳过（默认不制作时） · 仍然制作 · 修改设置，重新制作 · 停止 | 跳过这条, 改设置，再做一版 |
-| framing, on the page | | Camera: Follow · Bird centred · Tripod · Your pan; below it, "In the picture: …" | 镜头：跟拍 · 鸟居中 · 三脚架 · 保留运镜；下面一句“画面里：……” | 跟随鸟, 鸟身居中, 只防抖 |
+| framing, on the page | | Camera: Follow · Bird centred · Tripod · Your pan; below it, "In the picture: …" | 镜头：跟拍 · 鸟居中 · 三脚架 · 保留运镜；下面一句“画面：……” | 跟随鸟, 鸟身居中, 只防抖 |
 | picture, on the page | | Source: RAW / In-camera JPEG · Noise reduction: Low / Standard / High | 图像来源：RAW / 机内 JPEG · 降噪：弱 / 标准 / 强 | 出片：RAW |
 | dark bird, on the page | | Dark bird brightening: Off / Low / Standard (Standard: how much, from how dark the bird is) | 深色的鸟提亮：关 / 弱 / 标准（标准：按鸟的明暗自动调整提亮幅度） | 按亮度定 |
 | saturation and contrast, on the page and in the chat | | Saturation: Off / Low / Standard / High · Contrast: Off / Low / Standard / High (none when the bird is brightened) | 饱和度：关 / 低 / 标准 / 高 · 对比度：关 / 低 / 标准 / 高（深色的鸟提亮时不加） | 对比度：自动 |
 | motion, on the page | | Frames and slow motion: Skipped frames: AI fill / As they are · Frame rate: 30 fps by AI / As shot · Slow motion: Off / 2x · AI frame check: On / Off | 补帧与慢动作：漏拍的帧：AI 补帧 / 保持原样 · 帧率：AI 补到 30 帧/秒 / 保持原帧率 · 慢动作：关 / 2 倍 · 补帧检查：开 / 关 | 停着那组 |
 | output, on the page | | Sound: Off / Kept · Place and time: Removed / Kept | 声音：静音 / 保留 · 地点和时间：去除 / 保留 | 不放进成片 |
 | the clip's frame drawn on the photo | | Frame · Frame (rough) · ✓ Show frame · ✓ Show detection box · red line: part of the bird outside the photo · grey line: the bird not found | 取景框 · 取景框（大致） · ✓ 显示取景框 · ✓ 显示识别框 · 红线：鸟的部分超出照片边缘 · 灰线：未识别到鸟 | 鸟框 |
-| the quick look's problems, on the page | | Part of the bird outside the photo · The frame can't keep up with the bird · Wings wider than the frame · Several birds in the picture · At 1440p the picture isn't steady | 鸟的部分超出照片边缘 · 取景框跟不上鸟 · 翅膀比画面还宽 · 画面里有多只鸟 · 分辨率 1440p 时画面不稳定 | |
-| whether the AI hears the page, and which model it is | | AI online · AI busy · AI offline · check the chat; · Claude Opus 5.5 | AI 在线 · AI 在忙 · AI 离线 · 去对话里看看；· Claude Opus 5.5 | Claude 在听 |
+| the quick look's problems, on the page | | Part of the bird outside the photo · The frame can't keep up with the bird · Wings wider than the frame · Several birds in the picture · At 1440p the picture isn't steady | 鸟的部分超出照片边缘 · 取景框跟不上鸟 · 翅膀比画面还宽 · 画面中有多只鸟 · 分辨率 1440p 时画面不稳定 | |
+| whether the AI hears the page, and which model it is | | AI online · AI busy · AI offline · check the chat; · Claude Opus 5.5 | AI 在线 · AI 在忙 · AI 离线 · 请查看对话；· Claude Opus 5.5 | Claude 在听 |
 | Claude's suggestion (bench.py suggest) | | AI suggests · Take it / No · AI's suggestion | AI 建议 · 采用 / 不用 · AI 建议的 | |
 | Claude's notes (bench.py note) | | AI's notes · {n} earlier · Show less | AI 的批注 · 之前的 {n} 条 · 收起 | |
 | the page's questions to Claude | | Why? · Ask AI for suggestions · The AI is answering… · AI's answer | 为什么？ · 请 AI 建议设置 · AI 正在回答… · AI 的回答 | |
