@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # /// script
 # requires-python = ">=3.10,<3.14"
-# dependencies = ["rawpy==0.27.0"]
+# dependencies = ["rawpy==0.27.0", "pillow>=10"]
 # ///
 """List a folder's bursts, or export one as a clip, straight from the RAW files (read only).
 
@@ -23,7 +23,10 @@ Reads Sony .ARW, Canon .CR3 and Nikon .NEF. Pictures are each RAW's embedded ful
 clip.mp4 at the run's frame rate, and burst.json (per frame: slot, file, real or repeat, the
 bird's box; where the camera slowed), which follow.py and interp.py --fill read. The camera
 slowing (a full buffer: several missed frames close together) is flagged wherever it falls in
-the burst, in the list and in the export. A burst with files gone from the
+the burst, in the list and in the export. A burst shot upright is stored on its side, its turn in
+each file's EXIF orientation: its pictures are stood up after they are made (a RAW is developed as
+it was recorded, beside its embedded JPEG, which is stored the same way); one that turns partway,
+or is mirrored, is not exported. A burst with files gone from the
 folder (a hole in the file numbers) is listed but not exported: those frames were taken, so
 they are not made.
 """
@@ -49,6 +52,46 @@ HERE = Path(__file__).resolve().parent
 FFMPEG_SKILL = Path(__file__).resolve().parents[1] / "vendor/ffmpeg-skill"
 RAW = {".arw", ".cr3", ".nef"}                             # Sony, Canon, Nikon
 ADOBE = Path(os.environ.get("BIRD2CLIP_DNG", "/Applications/Adobe DNG Converter.app/Contents/MacOS/Adobe DNG Converter"))
+
+
+TURN = {3: 2, 6: 3, 8: 1}                                 # EXIF orientation -> quarter turns anticlockwise to stand up
+
+
+def turned(run: list[dict]) -> int:
+    """The EXIF orientation every frame of the run shares (1: as stored). Fails on a burst that turns or is mirrored."""
+    found = {f["orientation"] or 1 for f in run}
+    if len(found) > 1:
+        fail("this burst turns partway (the camera was rotated while shooting): give --first and --last for "
+             "the photos on one side of the turn")
+    o = found.pop()
+    if o != 1 and o not in TURN:
+        fail(f"this burst's photos are mirrored (EXIF orientation {o}): not handled")
+    return o
+
+
+def stand_up(src: Path, dst: Path, o: int) -> Path:
+    """src as it is seen (EXIF orientation o), saved to dst with src's own JPEG tables: no visible loss."""
+    from PIL import Image, JpegImagePlugin
+    with Image.open(src) as im:
+        keep = {"qtables": im.quantization} if getattr(im, "quantization", None) else {"quality": 95}
+        sampling = JpegImagePlugin.get_sampling(im) if im.format == "JPEG" else -1
+        if sampling != -1:
+            keep["subsampling"] = sampling
+        up = im.transpose((None, Image.Transpose.ROTATE_90, Image.Transpose.ROTATE_180, Image.Transpose.ROTATE_270)[TURN[o]])
+    tmp = dst.with_name(dst.name + ".part")
+    up.save(tmp, "JPEG", **keep)
+    os.replace(tmp, dst)
+    return dst
+
+
+def stood_up(run: list[dict], jpgs: list[Path], out: Path) -> list[Path]:
+    """The run's pictures as they are seen: stood up under out when it was shot upright, else jpgs as they are."""
+    turn = turned(run)
+    if turn == 1:
+        return jpgs
+    out.mkdir(parents=True, exist_ok=True)
+    with ThreadPoolExecutor(8) as ex:
+        return list(ex.map(lambda p: stand_up(p, out / p.name, turn), jpgs))
 
 
 def fail(msg: str) -> None:
@@ -291,8 +334,11 @@ def cmd_list(a) -> None:
         proc = detect("-", "--sheet", "-o", str(sheet / "sheet.jpg"))    # loads its model while the pictures come out
         with tempfile.TemporaryDirectory(prefix="bird2clip-list-") as tmp, ThreadPoolExecutor(8) as ex:
             # a folder per burst: two cameras or two subfolders can use the same file names
-            pics = list(ex.map(lambda n: save_jpegs([pairs[n][1][len(pairs[n][1]) * q // 4] for q in (1, 3)],
-                                                    Path(tmp) / f"{n:03d}"), range(len(pairs))))
+            def two(n: int) -> list[Path]:                # a quarter and three quarters in, each stood up as it was shot
+                fs = [pairs[n][1][len(pairs[n][1]) * q // 4] for q in (1, 3)]
+                return [stand_up(p, p, f["orientation"]) if f["orientation"] in TURN else p
+                        for f, p in zip(fs, save_jpegs(fs, Path(tmp) / f"{n:03d}"))]
+            pics = list(ex.map(two, range(len(pairs))))
             jobs = [dict(label=f"{d['first']}-{d['last'][-4:]}  {d['start']}", pictures=[str(p) for p in ps]) for d, ps in zip(rows, pics)]
             pages = [p for p in proc.communicate(json.dumps(jobs))[0].split("\n") if p]
         if proc.returncode != 0:
@@ -322,8 +368,7 @@ def cmd_export(a) -> None:
     run = part(runs, a.first, a.last)
     if run is None or len(run) < 4:
         fail(f"no burst holds {a.first} to {a.last}, 4 frames or more; see `bursts.py list`")
-    if any(f["orientation"] not in (None, 1) for f in run):
-        fail("this burst has rotated frames; rotation is not handled yet")
+    turned(run)                                            # one that turns partway stops here, before developing
     d = describe(run)
     if d["removed"]:
         fail(f"{d['removed']} of this burst's RAWs are gone from the folder (set aside or deleted)")
@@ -344,6 +389,7 @@ def cmd_export(a) -> None:
                 fail("developing the RAWs failed (the message is above); without --develop the camera's JPEGs are used")
             _developed.record(out, names, a.lift, a.detail)
         jpgs = made
+    jpgs = stood_up(run, jpgs, out / "up")                 # shot upright: stood up, from whichever pictures were made
     frames_dir = out / "frames"
     frames_dir.mkdir(exist_ok=True)
     slots = {s: i for i, s in enumerate(slots_of(run, fps))}

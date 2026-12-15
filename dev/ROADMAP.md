@@ -143,7 +143,7 @@
 11. **More cameras and brands.** Fujifilm, OM System, Panasonic and others. The Fuji and OM samples
    carried no sub-second time (TRIALS.md), so their bursts must be found another way (file order and a time step,
    or the maker notes); developing needs each RAW read (LibRaw or Adobe DNG Converter). Also Canon
-   development, upright bursts, phone video, JPEG and HEIF bursts.
+   development, phone video, JPEG and HEIF bursts.
 12. **Test on an Intel Mac** (and keep the clean-Mac test in LAUNCH.md current). "Works with today"
    says Apple Silicon until then.
 
@@ -151,10 +151,12 @@
 
 - **Compare denoisers** on the Lightroom-edited frame: RawNIND (now), greycard-denoise-raw, MMNet;
   fine feather lines at 1:1, background noise, time, shimmer over a clip.
-- **RAW development: next.** Canon R8 untested (network drive dropped out); vertical frames; other
+- **RAW development: next.** Canon R8 untested (network drive dropped out); other
   colour patterns than RGGB; a quicker preview of one frame before a whole burst.
 - **The judge misses see-through wings** (RIFE blending a wing the same way forward and backward):
-  held 9 of 19 broken frames. A second measure for blends, or a better in-between model.
+  held 9 of 19 broken frames. It also let through made frames of a handheld 5 fps burst where the camera
+  moved far between photos, one that lost the bird (TRIALS.md: the upright owl). A second measure for
+  blends, or a better in-between model.
 - **Windows.** RIFE and the detector both have Windows builds; paths and GPU need work.
 - **Cowork mode.** Today it runs commands in a Linux VM without the Mac's GPU and reads only
   connected folders, so the chain would not run there. Revisit if that changes.

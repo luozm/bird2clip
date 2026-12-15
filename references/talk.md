@@ -141,7 +141,7 @@ last section says.)
 
 One or two sentences, what happened and what to do, no error text:
 - "Two photos of this burst are missing (moved or deleted?). Put them back, or pick another burst."
-- "This burst was shot upright; I can't do those yet. Pick another."
+- "The camera was turned partway through this burst; I can make the photos before the turn or after it. Which part?"
 - "That photo isn't in a burst (4 or more in a row). Pick one that is."
 
 ## If the job stopped

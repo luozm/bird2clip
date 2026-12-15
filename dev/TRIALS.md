@@ -903,3 +903,18 @@ No places, names or file paths.
 - A suggestion sent then (saturation=off, 树和苔藓的颜色有点艳) showed beside Saturation; 采用 on the page set it,
   marked AI 建议的, and put the clip back at 选设置; 制作 made version 2 (saturation off, all else the same,
   Lock PASS, 69 s). The page's tabs: 照片 · 成片 v1 · 成片 v2.
+
+## 2026-12 · bursts shot upright, stood up · Nikon Z50 II RAW perched burst · Sony A7 V RAW perched burst at dusk
+
+- Two upright bursts found on the owner's drives, EXIF orientation 8 on every frame: a perched waxwing, 10
+  frames at 8 fps (Nikon), and a great horned owl at dusk, 9 frames at 5 fps (Sony). In both the embedded JPEG
+  is stored on its side like the RAW, 5568x3712 and 7008x4672, with no orientation of its own.
+- Before: the check stopped, "this burst has rotated frames; rotation is not handled yet". Now its photos are
+  3712x5568 and 4672x7008, standing (looked at); the bird found in 10/10 and 9/9.
+- Made from the RAW, perched, 3:4 at 1440x1920: the waxwing in 69 s, 18 made frames, the judge 0.000 on each;
+  the sheet sharp, the feathers clean, no doubling from developing. The owl in 175 s, 40 made frames: standing
+  and cleanly developed, but where the camera moved far between photos several made frames broke (one lost the
+  bird, one a ghost head) and the judge held none (0.033 to 0.095): the smoothing of a handheld 5 fps burst,
+  not the turn (ROADMAP.md, the judge).
+- Not tried on real files: a burst the camera turned partway (the self-test's made-up run stops it), Canon
+  (no upright burst found), orientations 6 and 3 (the self-test checks each against Pillow).

@@ -440,7 +440,7 @@ def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned
     import bursts as B
     check = work / "check"
     frames = B.part(B.runs_of(B.frames_of(folder)), first, last)
-    jpegs = B.save_jpegs(frames, check / "jpegs")
+    jpegs = B.stood_up(frames, B.save_jpegs(frames, check / "jpegs"), check / "up")   # as seen, if shot upright
     seq = check / "seq"
     seq.mkdir(exist_ok=True)
     for i, p in enumerate(jpegs):                  # numbered, for the detector to read in order

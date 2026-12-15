@@ -78,7 +78,7 @@ When a new version is out, Claude offers it at the start of a conversation. To r
 
 ## Cameras
 
-Video and RAW bursts from **Sony, Nikon and Canon** cameras. Bursts shot upright aren't supported yet.
+Video and RAW bursts from **Sony, Nikon and Canon** cameras, shot level or upright.
 
 Another brand? Try it and [send a camera report](https://github.com/luozm/bird2clip/issues/new?template=camera.yml): it helps us add more cameras.
 
@@ -91,7 +91,7 @@ Another brand? Try it and [send a camera report](https://github.com/luozm/bird2c
 ## Roadmap
 
 - **More ways to run it:** Claude's free plan, and other AI apps.
-- **More cameras:** Fujifilm, OM System, Panasonic and more; developing Canon RAWs; bursts shot upright; phone video; JPEG and HEIF bursts.
+- **More cameras:** Fujifilm, OM System, Panasonic and more; developing Canon RAWs; phone video; JPEG and HEIF bursts.
 - **More computers:** Windows and Intel Macs.
 
 ## Feedback

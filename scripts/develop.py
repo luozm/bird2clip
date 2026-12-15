@@ -194,7 +194,7 @@ def small(a: np.ndarray) -> np.ndarray:
 
 
 def jpeg(path: str) -> np.ndarray:
-    return cv2.imread(path)[:, :, ::-1].astype(np.float32) / 255
+    return cv2.imread(path, cv2.IMREAD_COLOR | cv2.IMREAD_IGNORE_ORIENTATION)[:, :, ::-1].astype(np.float32) / 255   # as stored, like the RAW
 
 
 def placing(lin: np.ndarray, j: np.ndarray) -> tuple[int, int]:
@@ -335,7 +335,7 @@ def main() -> None:
     if strength > 0:
         det, last = load(), None
         for i, f in enumerate(todo):              # where the bird is, on the whole picture
-            j = cv2.imread(f["jpeg"], cv2.IMREAD_REDUCED_COLOR_4)
+            j = cv2.imread(f["jpeg"], cv2.IMREAD_REDUCED_COLOR_4 | cv2.IMREAD_IGNORE_ORIENTATION)
             x = find(det, np.ascontiguousarray(j), last, 1024, .15)
             if x:
                 b = x["box"]

@@ -5,6 +5,10 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+### New
+- Bursts shot upright are made too: their photos stand upright on the page and in the clip, developed from the RAW as any other.
+  竖拍的连拍也能制作：网页上的照片和成片都会自动转正，同样从 RAW 处理。
+
 ## v0.5.3 · 2026-12-15
 
 The guide shows who does each step: you, the AI, or automatic

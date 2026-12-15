@@ -163,6 +163,10 @@ On the page, a made-up video's clip (with the workbench-clip checks above):
 72. a shape changed on the page, or asked for in the chat, is checked again for that shape, the user's choices,
     the bird's place and the marks kept, and what the chat asks meanwhile taken;
 73. the AI's suggestion after a version is shown, and taken on the page it sets up the next version.
+A burst shot upright (bursts.py), on a made-up picture stored on its side:
+74. it is stood up as its EXIF orientation says, for each turn a camera writes, as Pillow shows the same
+    picture so tagged, keeping the camera's JPEG tables;
+75. a burst all one way is taken; one that turns partway, or is mirrored, stops and says why.
 Each need is checked once, at the cheapest level that proves it.
 Writes only to a temporary folder. Exit 0 when none fails.
 """
@@ -1734,6 +1738,50 @@ def converter_checks(tmp: Path) -> list:
              "a make with --slow on a flight under 15 fps stops before it starts", slow[:110])]
 
 
+def upright_checks(tmp: Path) -> list:
+    """A made-up picture stored on its side, a red mark in its top-left corner, stood up for each turn."""
+    import contextlib
+    import bursts as B
+    from PIL import Image, ImageOps
+
+    def mark(a) -> tuple:
+        a = a.convert("RGB")
+        red = [(x, y) for x in range(a.width) for y in range(a.height) if a.getpixel((x, y))[0] > 180]
+        return round(sum(x for x, _ in red) / len(red)), round(sum(y for _, y in red) / len(red))
+
+    side = tmp / "side.jpg"
+    im = Image.new("RGB", (64, 40), (30, 30, 30))
+    im.paste((250, 30, 30), (0, 0, 10, 10))
+    im.save(side, quality=90)
+    got, tables = {}, True
+    for o in (3, 6, 8):
+        mine = Image.open(B.stand_up(side, tmp / f"up{o}.jpg", o))
+        tagged, exif = tmp / f"tagged{o}.jpg", Image.open(side).getexif()
+        exif[0x0112] = o
+        Image.open(side).save(tagged, exif=exif, quality=90)
+        shown = ImageOps.exif_transpose(Image.open(tagged))
+        got[o] = (mine.size, mark(mine), shown.size, mark(shown))
+        tables &= mine.quantization == Image.open(side).quantization
+    same = all(a == c and abs(b[0] - d[0]) <= 1 and abs(b[1] - d[1]) <= 1 for a, b, c, d in got.values())
+
+    def said(run: list) -> str:
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err):
+            try:
+                return f"taken: {B.turned(run)}"
+            except SystemExit:
+                return err.getvalue().strip()
+    one, turns, mirrored = (said([dict(orientation=o) for o in os]) for os in ([8] * 6, [1, 1, 8, 8], [2] * 4))
+    return [(same and tables,
+             "a burst stored on its side is stood up as its EXIF orientation says, for each turn, as Pillow shows it, "
+             "keeping the camera's JPEG tables",
+             f"{ {o: (v[0], v[1]) for o, v in got.items()} } against Pillow { {o: (v[2], v[3]) for o, v in got.items()} }; "
+             f"tables kept: {tables}"),
+            (one == "taken: 8" and "turns partway" in turns and "mirrored" in mirrored,
+             "a burst all one way is taken; one that turns partway, or is mirrored, stops and says why",
+             f"{one}; {turns[:60]}; {mirrored[:60]}")]
+
+
 def developed_checks(tmp: Path) -> list:
     import _developed as D
     out = tmp / "burst"
@@ -1810,6 +1858,7 @@ GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("workbench-safari", ["bench.py", "bench.html"], safari_checks, 1),
           ("workbench-tidy", ["bench.py"], tidy_checks, 1),
           ("developed-before", ["_developed.py", "bursts.py"], developed_checks, 1),
+          ("upright", ["bursts.py"], upright_checks, 2),
           ("in-between", ["interp.py"], inbetween_checks, 1)]
 
 

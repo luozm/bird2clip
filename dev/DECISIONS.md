@@ -182,6 +182,13 @@ Add an entry when you make a choice the next person might undo without knowing w
 - **ffmpeg-skill is copied in (MIT, with credit),** not required as a separate install. Only the six
   tools used and their shared code, unchanged, so a newer release can replace them.
   Its wrong colour label after a grade is fixed with its own `--retag bt709`, not by changing its code.
+- **A burst shot upright is stood up after its pictures are made.** A camera stores it on its side and
+  writes the turn in each file's EXIF orientation; the RAW's sensor data and its embedded JPEG are both
+  stored that way, so developing lines them up as they are (the JPEG read as stored), and only the
+  pictures made are turned, with the camera's own JPEG tables. The shape still follows the bird (3:4
+  perched, 4:3 in flight): a bird flying across an upright photo still needs room to fly. A burst the
+  camera turned partway through stops, so the photos on one side of the turn can be picked; a mirrored
+  one stops too (no camera was found writing it).
 - **Shape per clip: 4:3 for wide action, 3:4 for an upright perched bird; 9:16 if asked.** On the landing,
   4:3 halved the worst background jerk (13.3 to 7.5 px): the wider window need not chase the wings.
 - **Bursts are developed from the RAW unless the user asks for the camera's JPEG,** and slowed with
