@@ -104,6 +104,8 @@ def brightened(said: str, lift: float) -> str:
     """The Settings entry for a brightened bird, from what develop.py or shadows.py measured: how far
     its dark tones rose, in stops, and the tones themselves. Not the lift amount, a step on our own curve."""
     t = re.search(r"median tone (\d+) -> (\d+) of 255", said)
+    if t and ev(int(t[1]), int(t[2])) < .05:               # the RAW's lift found no dark tones to raise
+        return "dark bird: the bird is not dark, left as it is"
     return "dark bird: brightened" + strength(lift) + (
         f", its dark tones about {ev(int(t[1]), int(t[2])):+.1f} EV ({t[1]} -> {t[2]} of 255), blacks held" if t else "")
 
@@ -592,7 +594,10 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
         again = developed and _developed.ready(b, first, last, a.lift, DETAIL[a.denoise])
         P.plan(burst_plan(L, n_, m_, f_, developed, bool(a.perched), a.smooth, a.fill, a.lift, a.slow, b / "dev", again))
         if a.check:
-            lines = _check.burst(a, src, first, last, row, work, P.planned, shape, size_of(shape, a.short or 1440), run)
+            replan = None if not developed else lambda d: burst_plan(   # the time follows the source the photos choose
+                L, n_, m_, f_, d, bool(a.perched), a.smooth, a.fill, a.lift, a.slow, b / "dev", again and d)
+            lines = _check.burst(a, src, first, last, row, work, P.planned, shape, size_of(shape, a.short or 1440), run,
+                                 replan)
             if need:                                   # the page offers the camera's JPEGs, or the converter
                 f = work / "check" / "offer.json"
                 f.write_text(json.dumps(dict(json.loads(f.read_text()), converter=row["camera"]), indent=1))

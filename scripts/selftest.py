@@ -391,11 +391,13 @@ def words_checks(tmp: Path) -> list:
     results = [(said == want, what, f"said: {'; '.join(said)}")]
     from make import brightened
     log = "bird lift 1.7; bird found in 62/62 frames; the dark of its box, median tone 27 -> 48 of 255; 28 s -> clip.mp4"
-    said = [brightened(log, 1), brightened(log.replace("48", "38"), .5), brightened("bird lift 2.2", 1)]
+    said = [brightened(log, 1), brightened(log.replace("48", "38"), .5), brightened("bird lift 2.2", 1),
+            brightened(log.replace("27 -> 48", "101 -> 101"), 1)]
     want = ["dark bird: brightened, its dark tones about +1.4 EV (27 -> 48 of 255), blacks held",
             "dark bird: brightened, softer, its dark tones about +0.8 EV (27 -> 38 of 255), blacks held",
-            "dark bird: brightened"]
-    results.append((said == want, "a brightened bird is reported in stops, from the dark tones measured, never the lift amount",
+            "dark bird: brightened", "dark bird: the bird is not dark, left as it is"]
+    results.append((said == want, "a brightened bird is reported in stops, from the dark tones measured, never the lift amount; "
+                    "one whose tones did not rise, as not dark",
                     f"said: {' | '.join(said)}"))
     return results
 

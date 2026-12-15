@@ -936,3 +936,19 @@ No places, names or file paths.
   break where the camera moved (the judge, ROADMAP.md). The landing kite from its JPEGs, 9:16 with 2x slow
   motion, in 197 s: 32.2 MB for 2.7 s, the grain of ISO 2000 in it (DECISIONS.md: 2.6x bigger).
 - Not tried: a burst with blown feathers (they do not decide the source yet), Canon.
+
+## 2026-12 · the noise line lowered to 0.5 · Sony A7 V RAW flight burst and perched flock burst
+
+- The owner: a clip made from the JPEGs was the bigger, though the JPEGs are chosen where noise is low. The
+  line at 3.0 had sent nearly every photo under ISO 8000 to the JPEGs (60 photos measured, lessons.md).
+- A hawk in flight against blue sky, ISO 320, noise 0.42, 16 frames at 15 fps: "Source by default: the
+  camera's JPEGs". Made both ways: from the JPEGs 4.0 MB in 33 s, from the RAW 4.7 MB in 97 s; the same frame
+  side by side alike, the JPEG's feathers a touch crisper. The check's time, before the fix "about 1:00:
+  Developing 16 photos from the RAW 44 s" for a burst made from its JPEGs; now "about 40 s: Reading the 16
+  in-camera JPEGs 8 s, …".
+- Finches on a branch, ISO 640, noise 0.78, 43 frames at 30 fps: "Source by default: the RAW (noise 0.78 of
+  255)". Made both ways, the camera's pan kept: from the JPEGs 9.5 MB in 43 s, the background's grain plain
+  at full size; from the RAW 2.7 MB in 199 s, the background clean, the bird as sharp to look at. Its report
+  said "brightened, its dark tones about +0.0 EV (101 -> 101 of 255)" for a bird not dark: now "the bird is
+  not dark, left as it is".
+- Not tried: a burst between 0.42 and 0.78 on a Nikon.

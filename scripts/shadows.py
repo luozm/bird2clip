@@ -44,7 +44,7 @@ import cv2  # noqa: E402  (comes with ultralytics)
 import numpy as np  # noqa: E402
 
 SAMPLES = 8                                       # frames measured to choose the lift
-NOISY = 3.0     # of 255: a burst's camera JPEGs noisier than this are made from the RAW. Clean in a clip at 1.45
+NOISY = 0.5     # of 255: a burst's camera JPEGs noisier than this are made from the RAW. At 1.45 their grain made a clip 2.6x bigger
                 # (ISO 2000), grainy at 6.1-6.3 (ISO 12800-25600) (lessons.md)
 
 

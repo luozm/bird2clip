@@ -202,7 +202,9 @@ Add an entry when you make a choice the next person might undo without knowing w
   app. In a clip, a clean camera JPEG is sharper than the RAW developed, whose fine detail goes back
   only in part (a waxwing at ISO 220, the photographer: "dark and blurry"); a noisy one is grainy,
   and its grain made a clip 2.6x bigger; a dark bird lifted far shows the JPEG's blocks, which the RAW
-  has not. So the check measures the JPEGs' noise and the lift the bird needs, and the page says
+  has not. Clean means no grain a clip would carry, not none seen in a still: a line drawn from stills
+  sent ISO 2000 to the JPEGs; in a clip the grain moves every frame, and from about ISO 500 it showed
+  and grew the file (lessons.md). So the check measures the JPEGs' noise and the lift the bird needs, and the page says
   which source and why; the user can take the other. The source is the photos', like the framing the
   bird's: it is not carried over from earlier photos. Blown feathers do not decide it yet: developing
   matches the camera's tones, so the RAW keeps no more of them than the JPEG.

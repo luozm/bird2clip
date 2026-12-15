@@ -439,7 +439,8 @@ def point_of(a, k: int, at, doc: dict) -> dict | None:
     return dict(x=fx, y=fy, at=at, k=k, hit=bool(c), **(dict(cx=round(c[0], 4), cy=round(c[1], 4)) if c else {}))
 
 
-def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned: list, shape: str, size, run) -> list[str]:
+def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned: list, shape: str, size, run,
+          replan=None) -> list[str]:
     import bursts as B
     check = work / "check"
     frames = B.part(B.runs_of(B.frames_of(folder)), first, last)
@@ -454,6 +455,8 @@ def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned
     k_point = names.index(a.point_at) if a.point and a.point_at in names else 0
     doc = detect(run, str(seq / "%04d.jpg"), check / "boxes.json", (a.point, k_point) if a.point else None)
     exposure = measured(run, jpegs, doc["boxes"], check)
+    if replan:                                     # timed for the source chosen by default, not always the RAW
+        planned = replan(exposure["source"] == "raw")
     SW, SH = Image.open(jpegs[0]).size
     OW, OH = size
     flying = True if a.flying else False if a.perched else None

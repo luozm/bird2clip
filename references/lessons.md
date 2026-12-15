@@ -222,5 +222,10 @@ Calibrated on 16 Snail Kite flight bursts (Sony A7 V, 600 mm, 30 fps).
   25600 (Nikon). At a clip's size the camera JPEG was the sharpest at 0.25 and 1.45 (fine detail on
   the bird 3.7 and 5.7, against 2.6 and 4.1 developed); at 6 its grain shows. A waxwing lifted 1.7
   showed no JPEG blocks at a clip's size; at 2x they show on its belly.
+- The same measure on 60 photos of the owner's (Sony A7 V and Nikon Z50 II, about evenly by ISO):
+  ISO 100-400 0.1 to 0.6, 500-800 0.5 to 1.0, 1000-2000 1.0 to 1.8, 2500-5000 1.7 to 2.7, 8000 and up
+  3.2 to 6.8. A clip from the JPEGs against one from the RAW, all else the same: at 0.26 2.3 MB and 3.2,
+  at 0.42 4.0 and 4.7 (the two alike to look at), at 0.78 9.5 and 2.7 (the grain plain in the
+  background at full size, the RAW's clean), at 1.45 34 and 13. Hence the line at 0.5.
 - Three frames in parallel ran a 24 GB Mac into 11 GB of swap; whole-frame float arrays a strip at a time, two in parallel.
 - LibRaw 0.22.1 opens the Nikon Z50 II's NEF but without a colour matrix; Adobe's DNG has one (ColorMatrix2).
