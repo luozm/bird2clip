@@ -101,13 +101,7 @@ For developers: this section describes the newest code on main, which can be ahe
 
 Claude follows [SKILL.md](SKILL.md) and runs the scripts. It looks at a contact sheet of the bird once a step, not at every frame.
 
-```mermaid
-flowchart LR
-  A[Photos or a video] --> B[Check]
-  B --> C[The page]
-  C --> D[Make]
-  D --> E[Proof]
-```
+**Photos or a video → Check → The page → Make → Proof**
 
 | Step | What happens | Scripts |
 |---|---|---|
