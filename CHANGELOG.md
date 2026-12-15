@@ -5,6 +5,11 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+## v0.5.1 · 2026-12-15
+
+Clearer words on the page, and a rewritten guide
+网页文字更清楚规范，使用指南全新改版
+
 ### Fixed
 - The guide's picture of the page shows the page as it is now: the old one still had a button that is gone, and wording since replaced.
   使用指南里的网页截图已换成现在的界面：旧截图上还有已经去掉的按钮和改掉的说法。
