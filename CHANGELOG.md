@@ -5,6 +5,11 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+## v0.5.3 · 2026-12-15
+
+The guide shows who does each step: you, the AI, or automatic
+使用指南标明每一步由谁来做
+
 ### Fixed
 - The guide page says how a clip is made: four steps, each marked with who does it (you, the AI, or automatic), then how to make another version when the first isn't right, with Chat and tweak and every setting under them; the features are now the five results, each shown.
   使用指南写清楚了一段视频是怎么做出来的：四个步骤，每步标明由谁来做（你、AI 或自动），以及不满意时怎么再做一版，边聊边调和全部设置都放在步骤里；主要功能改为五项效果，各配示例。
