@@ -5,6 +5,10 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+### Fixed
+- The guide's picture of the page shows the page as it is now: the old one still had a button that is gone, and wording since replaced.
+  使用指南里的网页截图已换成现在的界面：旧截图上还有已经去掉的按钮和改掉的说法。
+
 ### Small
 - The page's Chinese reads as written Chinese: the problems the check finds, the hints at each step and the settings' descriptions, with buttons quoted in “”.
 - The READMEs and the guide put photographers first: what Bird2Clip is and needs, the clips, the install, the cameras and privacy up front, development at the end of the README; the guide gains a questions section, its Chinese and the issue forms' written anew; CONTRIBUTING.md and SECURITY.md say how to help and how to report a security problem privately.
