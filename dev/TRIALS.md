@@ -867,3 +867,14 @@ No places, names or file paths.
   suggested beside Camera. A suggestion sent at once after the shape change was refused ("a suggestion
   is a choice this clip offers, with why") while the page checked the new shape again; the same, sent
   once that check was done, was taken.
+
+## 2026-12 · the front-page loops made again · Sony A7 V 4K owl video; RAW flight burst of 92 · the README's labels unlike the guide's
+
+- The README loops said 手持抖动的视频 → 稳住之后 and RAW 连拍原片 → 流畅成片, the guide's tiles 手持原片 → 稳定后 and
+  连拍原片 → 成片; the labels are drawn into the frames, so both loops were made again from the masters.
+- Owl: the loop's start found by matching frames (the first 4.53 s, window 1080x1440 at 1380,420). make.py
+  --perched --to 4.5333 --short 1080 --at 1380,420: Lock PASS, largest jump 2.8 px, drift 2.2 px; not dark, left.
+- Kite (DSC05870..DSC05961): make.py --flying --shape 3:4: bird whole 92/92, background jerk 1.4/4.4 px, dark
+  tones about +3.0 EV (13 -> 50 of 255), 1234 s with the RAWs on an external drive.
+- dev/hero.py from those: guide loops 6.7 and 0.7 MB, the before 4.54 and 3.07 s; README loops 9.3/9.4 MB
+  and 2.6/2.4 MB.

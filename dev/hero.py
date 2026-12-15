@@ -19,8 +19,9 @@ from concurrent.futures import ThreadPoolExecutor
 
 C = "© 2026 Zhimeng Luo"
 FONT = {"en": "/System/Library/Fonts/SFNS.ttf", "zh": "/System/Library/Fonts/Hiragino Sans GB.ttc"}
-LABELS = {("video", "en"): ("Shaky video", "Steady clip"), ("video", "zh"): ("手持抖动的视频", "稳住之后"),
-          ("burst", "en"): ("RAW burst, as shot", "Smooth clip"), ("burst", "zh"): ("RAW 连拍原片", "流畅成片")}
+# the guide's tile labels, word for word (assets/guide/index.html)
+LABELS = {("video", "en"): ("Shaky video", "Steady clip"), ("video", "zh"): ("手持原片", "稳定后"),
+          ("burst", "en"): ("RAW burst, as shot", "Smooth clip"), ("burst", "zh"): ("连拍原片", "成片")}
 LOOP = {"burst": ("720:960", 30, 80), "video": ("540:720", 12, 75)}   # README loop: size, fps, WebP quality
 W, H = 720, 960
 
