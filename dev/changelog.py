@@ -146,6 +146,9 @@ def cut_text(text: str, version: str, en: str, zh: str) -> str:
     unreleased = parse(text)[0][0]
     if not any(unreleased["groups"].values()):
         sys.exit("error: CHANGELOG.md: Unreleased is empty; nothing to release")
+    if not (unreleased["groups"].get("New") or unreleased["groups"].get("Fixed")):   # what the release itself asks (section)
+        sys.exit("error: CHANGELOG.md: Unreleased has no New or Fixed entry, which a release carries: Small changes "
+                 "wait for one, or one users should be told of is Fixed or New")
     headline(unreleased, version)
     title(version, en, zh)
     start = text.index("## Unreleased\n") + len("## Unreleased\n")
