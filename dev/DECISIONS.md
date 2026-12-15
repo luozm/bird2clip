@@ -432,6 +432,32 @@ Add an entry when you make a choice the next person might undo without knowing w
   hedged against, no example chat beside the steps and the picture of the page, the settings table
   folded (the page shows them). At 9.5 screens it said "no editor" four times and the music twice;
   the owner read it as long and defensive. Now about 6.5.
+- **The hero opens with the name, then what Bird2Clip is** (an AI clip maker for bird photographers),
+  then what it does. "把拍鸟视频和 RAW 连拍，做成稳定、流畅的短片" said only the last: the owner asked whether it
+  was a title at all, and then why the name was not in it (2026-12-15). A product everyone knows can open
+  with a slogan; a new one is found again, and passed on, by its name, as the README and the preview do.
+- **A line under an example fits on one line, and a number is shown only where it tells the photographer
+  something** (12 s, under 3 px: how still). "51 real frames + 72 made by AI" asked more than it said:
+  which frames, made why (the owner, 2026-12-15).
+- **Six features, each a name, one line and a picture of it, in one section; the READMEs list the same
+  six.** A "features" grid and an "examples" section had named the same things differently, and neither
+  said what Bird2Clip does: "It knows the bird" is how, not what; "checked before and after" is how a
+  result is kept right, so it went into AI frame fill and the steps. The names are what photo apps call
+  such things (a known word, a word or two before it: 智能跟拍, AI 补帧), all of one form; the owner
+  chose them (2026-12-15). Chat and tweak: the settings are ours, made for birds, and the AI suggests
+  within them; nothing changes until the user takes it.
+- **Each step a title and two or three short lines; no Mac folder or app named in the steps.** Each step
+  had been a paragraph of sub-steps in a row, with names in two languages (Finder（访达）, Movies（影片）,
+  AirDrop（隔空投送）); the owner would not read it. Claude names those in the chat when they come up.
+- **Every example card the same size, its two halves the same shape: two 3:4 tiles, or the slider as
+  large as two.** They had been three shapes and four heights (a 3:2 camera frame beside a 3:4 clip); the
+  owner saw no reason for it and found it hard to look at. 3:4, as the follow's clip and the owl are; a
+  3:2 camera frame shown whole over a blurred fill, as in the hero.
+- **Chinese lines break between phrases.** Chinese may break between any two characters, which left
+  lines of one word (短片。, 作。) and words split across lines; the page marks a break after each
+  punctuation mark and keeps the rest together, in Safari and Chrome alike.
+- **The icon is a bird in the clip's frame**, the frame the page draws around the bird and the clip is
+  cut to. The first, drawn freehand, read as nothing the owner could name.
 
 ## Tests and docs
 

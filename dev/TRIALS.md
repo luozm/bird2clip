@@ -850,3 +850,20 @@ No places, names or file paths.
   second list of lines (30 to 47). The Chinese page showed "画面：取景随鸟平滑移动……" (no 画面里), "第 26 张 / 51 ·
   每一帧鸟都完整入镜", "约 3 分钟"; the English page unchanged. The pictures for the guide and the READMEs replaced
   with these, the shooting dates taken off as before.
+
+## 2026-12 · the guide's examples, one shape · Sony A7 V RAW landing burst · "飞行的鸟展示为什么一个横版一个竖版？… 为什么我们要每个框不一样大？"
+
+- The guide's four examples were three shapes: the owl 3:4, the flight's camera frames 3:2 beside a 3:4 clip,
+  slow motion 4:3, the RAW slider 660x540, so every card was a different height. Now every card holds two 3:4
+  tiles, or the slider as large as two: the flight's camera frames are the hero's (the whole 3:2 frame over a
+  blurred fill), the slider crops the same two stills from the top (the bird and the © stay whole).
+- Slow motion made again at 3:4 by make.py (--flying --shape 3:4 --slow 2): 4.1 s, 1440x1920, frames 51 real and
+  72 made (11 missed, filled, and 61 in between), 0 swapped for a real frame, bird whole 62/62, dark tones about
+  +1.4 EV, 288 s. The old card said "62 real frames + 61 made": 11 of the 62 were made too. "Each frame shown
+  twice" is the same clip's 62 frames before the in-between ones, each shown twice.
+- At 3:4 the spread wings need a wider window, so the bird is smaller in the tile than in the old 4:3 card.
+- The guide's "Chat and tweak" picture, from the same burst on the page (WebKit, 1600x955 at 3x): checked
+  (about 2:50 estimated), offered, shape 3:4 set from the chat ("from the chat" on Shape), Bird centred
+  suggested beside Camera. A suggestion sent at once after the shape change was refused ("a suggestion
+  is a choice this clip offers, with why") while the page checked the new shape again; the same, sent
+  once that check was done, was taken.

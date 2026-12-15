@@ -5,7 +5,7 @@
 <h1 align="center">Bird2Clip</h1>
 
 <p align="center">
-  <b>Steady, smooth clips from your bird videos and RAW bursts</b><br>
+  <b>The AI clip maker for bird photographers</b><br>
   A Claude skill for Macs with Apple silicon · free and open source
 </p>
 
@@ -36,11 +36,12 @@ Shot a burst of a bird in flight and want to post it? Drag one of its photos int
 
 ## Features
 
-- **Steady video**: a perched bird held as if on a tripod, its every move kept; a bird in flight followed smoothly, the whole bird in every frame.
-- **Just say it**: bird bigger? More punch? Tell Claude. No settings to learn.
-- **RAW bursts to clips**: developed from the RAW with AI denoise and your camera's colours; a dark bird brightened; the frames the camera skipped filled by AI.
-- **Smooth slow motion**: 2x slow motion made of new frames between the real ones, not each frame shown twice.
-- **Checked before and after**: before making, it tells you what may go wrong; after, it checks every frame and swaps a broken AI frame back.
+- **Bursts to video**: a RAW burst made straight into a clip, no video editor.
+- **Auto follow**: the frame follows the bird, so the bird is bigger, and whole in every frame.
+- **Stabilization**: a perched bird filmed handheld looks shot from a tripod, its every move kept.
+- **AI frame fill**: missed frames filled, and smooth 2x slow motion; every AI frame checked, a bad one swapped back.
+- **RAW processing**: AI denoise, your camera's colours, a dark bird brightened.
+- **Chat and tweak**: change it on the page, or just tell the AI; its suggestions change nothing until you take them.
 - **Ready to post**: 4:3, 3:4 or 9:16; a light grade; muted, for the app's own music; location and time removed.
 
 <p align="center">

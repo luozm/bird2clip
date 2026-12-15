@@ -5,6 +5,10 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+### Fixed
+- The guide page reads at a glance: Bird2Clip's name and what it is at the top; six features, each with a name, one line and an example the same size as the others; each step in a few short lines; Chinese lines that break between phrases; and a new icon, a bird in the clip's frame.
+  使用指南更好读：页首写明 Bird2Clip 的名字和它是什么；六项主要功能各有名字、一句说明和同样大小的示例；每一步拆成几行短句；中文按词句换行；新图标是取景框里的一只飞鸟。
+
 ## v0.5.1 · 2026-12-15
 
 Clearer words on the page, and a rewritten guide

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bird2Clip: steady, smooth clips from your bird videos and RAW bursts</title>
-<meta name="description" content="Steady, smooth clips from your bird videos and RAW bursts, in minutes. 把拍鸟视频和 RAW 连拍，几分钟做成稳定、流畅的短片。">
+<title>Bird2Clip: the AI clip maker for bird photographers</title>
+<meta name="description" content="The AI clip maker for bird photographers: handheld video steadied, RAW bursts made straight into smooth clips. 专为拍鸟打造的 AI 短片工具：去除手持抖动，RAW 连拍直接成片。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Bird2Clip">
-<meta property="og:description" content="Steady, smooth clips from your bird videos and RAW bursts, in minutes. 把拍鸟视频和 RAW 连拍，几分钟做成稳定、流畅的短片。">
+<meta property="og:description" content="The AI clip maker for bird photographers: handheld video steadied, RAW bursts made straight into smooth clips. 专为拍鸟打造的 AI 短片工具：去除手持抖动，RAW 连拍直接成片。">
 <meta property="og:url" content="https://luozm.github.io/bird2clip/">
 <meta property="og:image" content="https://luozm.github.io/bird2clip/preview.jpg">
 <meta property="og:image:width" content="1280">
@@ -37,7 +37,7 @@ h2 { font-size: 30px; margin: 0 0 8px; }
 h3 { font-size: 20px; margin: 0 0 6px; }
 p { margin: 0 0 10px; }
 section { padding-top: 72px; }
-.kicker { color: var(--dim); font-size: 17px; margin: 0 0 24px; max-width: 640px; }
+.kicker { color: var(--dim); font-size: 17px; margin: 0 0 24px; max-width: 720px; text-wrap: pretty; }
 img, video { display: block; width: 100%; height: auto; }
 
 /* top bar */
@@ -53,8 +53,10 @@ img, video { display: block; width: 100%; height: auto; }
 /* hero */
 .hero { padding-top: 28px; text-align: center; }
 .early { display: inline-block; font-size: 14px; color: var(--accent); background: var(--accent-soft); padding: 4px 12px; border-radius: 999px; margin-bottom: 18px; }
-.hero h1 { font-size: clamp(32px, 5.2vw, 52px); margin: 0 auto 14px; max-width: 820px; }
-.hero .kicker { margin: 0 auto 26px; font-size: 19px; }
+.hero h1 { margin: 0 auto 14px; max-width: 820px; }
+.hero h1 .name { display: block; font-size: clamp(44px, 7vw, 72px); letter-spacing: -0.02em; }
+.hero h1 .tag { display: block; font-size: clamp(24px, 3.4vw, 34px); margin-top: 6px; }
+.hero .kicker { margin: 0 auto 26px; font-size: 19px; text-wrap: balance; }
 .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 36px; }
 .btn { display: inline-block; padding: 11px 22px; border-radius: 999px; font-weight: 600; text-decoration: none; font-size: 16px; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); }
@@ -72,48 +74,47 @@ img, video { display: block; width: 100%; height: auto; }
 .tile h3 { font-size: 18px; margin: 6px 0 2px; }
 .tile p { font-size: 15px; color: var(--dim); margin: 0; }
 
-/* how it works */
-.how { list-style: none; padding: 0; margin: 0; counter-reset: n; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.how li { counter-increment: n; position: relative; padding-left: 52px; }
-.how li::before { content: counter(n); position: absolute; left: 0; top: 0; width: 36px; height: 36px; border-radius: 50%;
+/* how it works: three cards, each a title and its steps, one short line each */
+.how { list-style: none; padding: 0; margin: 0; counter-reset: n; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.how > li { counter-increment: n; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
+.how h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+.how h3::before { content: counter(n); flex: none; width: 30px; height: 30px; border-radius: 50%; font-size: 15px;
   background: var(--accent-soft); color: var(--accent); font-weight: 700; display: grid; place-items: center; }
-.how li p { color: var(--dim); margin: 0; }
+.sub { list-style: none; padding: 0; margin: 0; }
+.sub li { position: relative; padding-left: 16px; margin: 7px 0 0; color: var(--dim); font-size: 16px; line-height: 1.5; }
+.sub li::before { content: ""; position: absolute; left: 1px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.sub b { color: var(--ink); font-weight: 600; }
 
-/* examples */
-.group { margin-top: 40px; }
-.group > h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--dim); margin: 0 0 14px; }
+/* examples: every card the same, its words on the left, two 3:4 tiles (or one slider as large) on the right */
+.examples { margin-top: 32px; }
 .feature { display: grid; grid-template-columns: 1fr 1.5fr; gap: 28px; align-items: center; background: var(--card);
   border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; margin-bottom: 16px; }
 .feature p { color: var(--dim); }
 .proof { display: inline-block; margin-top: 4px; font-size: 14px; color: var(--accent); background: var(--accent-soft); padding: 3px 11px; border-radius: 999px; }
-.points { margin: 4px 0 10px; padding-left: 18px; color: var(--dim); }
-.points li { margin: 4px 0; }
-.points b { color: var(--ink); }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: end; }
-.pair.wide { grid-template-columns: 1.5fr 1fr; }
+.media { container-type: inline-size; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pair video, .pair img { aspect-ratio: 3 / 4; object-fit: cover; }
 figure { margin: 0; }
 figure video, figure img { border-radius: 10px; background: var(--media); }
 figcaption { font-size: 14px; color: var(--dim); margin-top: 6px; }
 figcaption b { color: var(--ink); font-weight: 600; }
 
-/* before/after slider */
-.compare { position: relative; border-radius: 10px; overflow: hidden; background: var(--media); --pos: 50%; touch-action: pan-y; user-select: none; }
-.compare img { pointer-events: none; }
+/* before/after slider and the page's picture, as tall as a pair's tiles */
+.still { height: calc((100cqw - 10px) / 2 * 4 / 3); border-radius: 10px; overflow: hidden; background: #1c1c1c; }
+.still img { height: 100%; object-fit: cover; object-position: top; }
+.compare { position: relative; border-radius: 10px; overflow: hidden; background: var(--media); --pos: 50%; touch-action: pan-y; user-select: none;
+  height: calc((100cqw - 10px) / 2 * 4 / 3); }
+.compare img { pointer-events: none; height: 100%; object-fit: cover; object-position: center bottom; }
 .compare .top { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--pos)); }
-.compare .top img { height: 100%; object-fit: cover; }
 .compare .handle { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 0 1px rgba(0,0,0,.25); pointer-events: none; }
 .compare .handle::after { content: "‹ ›"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 40px; height: 40px;
   border-radius: 50%; background: #fff; color: #1c1d1a; display: grid; place-items: center; font-weight: 700; font-size: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.35); }
 .compare input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
 .compare .lab { position: absolute; top: 10px; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: rgba(0,0,0,.58); color: #fff; pointer-events: none; }
 .compare .lab.l { left: 10px; } .compare .lab.r { right: 10px; }
-.hint { font-size: 14px; color: var(--dim); margin-top: 6px; }
+.hint { font-size: 14px; color: var(--dim); margin: 6px 0 0; }
 
 /* cards, tables */
-.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
-.card p, .card li { color: var(--dim); font-size: 16px; }
-.card ul { margin: 6px 0 0; padding-left: 20px; }
 .more summary { cursor: pointer; color: var(--accent); font-weight: 600; font-size: 16px; padding: 4px 0 12px; }
 .settings { border-collapse: collapse; width: 100%; max-width: 820px; font-size: 15px; }
 .settings th, .settings td { text-align: left; padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
@@ -157,11 +158,26 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line);
   .paste { flex-direction: column; }
   .paste code { font-size: 14px; }
   .paste button { border-left: 0; border-top: 1px solid var(--line); padding: 8px; }
+  /* the settings table, one setting at a time: its name, then the default, then what else */
+  .settings, .settings tbody, .settings tr, .settings td { display: block; }
+  .settings tr:first-child { display: none; }
+  .settings tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .settings td { border: 0; padding: 2px 0; }
+  .settings td:first-child { white-space: normal; }
+  .settings td:nth-child(2)::before { content: "Default: "; color: var(--dim); }
+  .settings td:nth-child(3)::before { content: "Or: "; }
+  html[lang="zh"] .settings td:nth-child(2)::before { content: "默认："; }
+  html[lang="zh"] .settings td:nth-child(3)::before { content: "也可以："; }
   h2 { font-size: 26px; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 html[lang="zh"] body { font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif; }
+/* no line ending in a word or two; Chinese lines break between phrases (after a comma, at a space: the script below
+   marks each place), and a phrase too long for the line still breaks */
+p, li, figcaption, summary { text-wrap: pretty; }
+.sub li { text-wrap: balance; }
+html[lang="zh"] [data-zh] { word-break: keep-all; overflow-wrap: break-word; }
 [data-zh] { display: none; }
 html[lang="zh"] [data-en] { display: none; }
 html[lang="zh"] [data-zh] { display: revert; }
@@ -174,7 +190,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
 
 <nav class="bar">
   <a class="brand" href="#top" id="top">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 15c4-1 6-4 8-8 1 3 3 5 6 5l4-1-3 3c-2 2-5 3-8 3H3z"/><circle cx="16.5" cy="9" r=".6" fill="currentColor"/></svg>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8V6a3 3 0 0 1 3-3h2M16 3h2a3 3 0 0 1 3 3v2M21 16v2a3 3 0 0 1-3 3h-2M8 21H6a3 3 0 0 1-3-3v-2"/><path d="M6 12.6c1.8-.9 3.6-1 5.2.4L12 14l.8-1c1.6-1.4 3.4-1.3 5.2-.4-1.4-2.6-3.4-3.6-5.2-2.5L12 11l-.8-.9C9.4 9 7.4 10 6 12.6z" fill="currentColor" stroke-width="1"/></svg>
     Bird2Clip
   </a>
   <div class="bar-right">
@@ -188,11 +204,11 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
   </div>
 </nav>
 
-<!-- 1. Hero: two aims, each one loop that plays the before, then the after -->
+<!-- 1. Hero: what Bird2Clip is, then its two aims, each one loop that plays the before, then the after -->
 <header class="hero">
   <span class="early"><span data-en>Free and open source · early version</span><span data-zh>免费开源 · 早期版本</span></span>
-  <h1><span data-en>Steady, smooth clips from your bird videos and RAW bursts</span><span data-zh>把拍鸟视频和 RAW 连拍，做成稳定、流畅的短片</span></h1>
-  <p class="kicker"><span data-en>From camera files to clips ready for Instagram, TikTok or YouTube Shorts, in minutes, with no video editor.</span><span data-zh>无需剪辑软件，几分钟即可把相机素材做成能直接发布到小红书、视频号的短片。</span></p>
+  <h1><span class="name">Bird2Clip</span><span class="tag"><span data-en>The AI clip maker for bird photographers</span><span data-zh>专为拍鸟打造的 AI 短片工具</span></span></h1>
+  <p class="kicker"><span data-en>Handheld video steadied, RAW bursts made straight into smooth clips. Ready for Instagram, TikTok or YouTube Shorts in minutes, no video editor.</span><span data-zh>去除手持抖动，RAW 连拍直接成片。几分钟就能发小红书、视频号，不用剪辑软件。</span></p>
   <div class="cta">
     <a class="btn primary" href="#start"><span data-en>Get started</span><span data-zh>开始使用</span></a>
     <a class="btn ghost" href="#examples"><span data-en>See more examples</span><span data-zh>查看效果</span></a>
@@ -219,83 +235,63 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
   </div>
 </header>
 
-<!-- 2. What sets it apart: what it does, said once; no other tool named -->
-<section id="apart">
-  <h2><span data-en>What sets it apart</span><span data-zh>主要特点</span></h2>
-  <div class="cards" style="margin-top: 18px">
-    <div class="card"><h3><span data-en>It knows the bird</span><span data-zh>自动识别鸟</span></h3><p><span data-en>A bird in flight is followed, the whole bird in every frame; a perched one is held as if on a tripod.</span><span data-zh>飞鸟全程跟拍，每一帧都完整入镜；停栖的鸟，画面稳如三脚架。</span></p></div>
-    <div class="card"><h3><span data-en>Just say it</span><span data-zh>说一句就能改</span></h3><p><span data-en>Bird bigger? More punch? Tell Claude. No settings to learn.</span><span data-zh>想让鸟更大、画面更有冲击力？告诉 Claude 就行，不用记参数。</span></p></div>
-    <div class="card"><h3><span data-en>RAW bursts straight to a clip</span><span data-zh>RAW 连拍直接成片</span></h3><p><span data-en>Developed from the RAW with AI denoise, a dark bird brightened, the frames the camera skipped filled by AI.</span><span data-zh>直接处理 RAW：AI 降噪，深色的鸟自动提亮，相机漏拍的帧由 AI 补齐。</span></p></div>
-    <div class="card"><h3><span data-en>Checked before and after</span><span data-zh>制作前后双重检查</span></h3><p><span data-en>Before making, it tells you what may go wrong; after, it checks every frame and swaps a broken AI frame back.</span><span data-zh>制作前先指出可能的问题，制作后逐帧检查，出错的补帧自动换回原帧。</span></p></div>
-  </div>
-</section>
-
-<!-- 3. How it works: three steps, where it sits between the camera and the post, then the page itself -->
-<section id="how">
-  <h2><span data-en>How it works</span><span data-zh>使用流程</span></h2>
-  <p class="kicker"><span data-en>Drag it in, press Make clip, done. Want it different? Just say so.</span><span data-zh>拖入素材，按下“制作”，就是成片。想调整？说一句就行。</span></p>
-  <ol class="how">
-    <li><h3><span data-en>Give Claude your footage</span><span data-zh>导入素材</span></h3>
-      <p><span data-en>Start a new conversation, type /bird2clip with a short request (for example, "make a clip"), then drag the photos or video in from Finder; one photo per burst is enough.</span><span data-zh>新建对话，输入 /bird2clip 并写一句要求（例如“制作短片”），再从 Finder（访达）拖入照片或视频；连拍每组拖入一张即可。</span></p>
-      <p class="note"><span data-en>Culled in Lightroom? Right-click a photo, choose Show in Finder, then drag it in.</span><span data-zh>在 Lightroom 中选好片后，右键选择 Show in Finder（在访达中显示），再拖入对话。</span></p></li>
-    <li><h3><span data-en>Choose on the page</span><span data-zh>调整设置</span></h3>
-      <p><span data-en>Claude checks the footage, then opens each clip on a page in your browser: its photos with the clip's frame, what may go wrong, every setting. Frame not right? Pick the bird on the photo. Then press Make clip. Anything else, tell Claude.</span><span data-zh>Claude 检查素材后，会在浏览器中为每段短片打开网页：照片上标出取景框，并列出检查发现的问题和全部设置。取景框不准时，在照片上点选鸟；设置完成后按“制作”。其他要求直接在对话中告诉 Claude。</span></p></li>
-    <li><h3><span data-en>Get clips ready to post</span><span data-zh>获取成片</span></h3>
-      <p><span data-en>The page shows how far it is, then plays the clip. Each lands in your Movies folder, with what was done. AirDrop it to your phone and add music in the app.</span><span data-zh>网页显示制作进度，完成后可直接播放。成片保存在 Movies（影片）文件夹，并附处理说明。用 AirDrop（隔空投送）传到手机，在发布平台内配乐后发布。</span></p></li>
-  </ol>
-  <figure class="bench"><span data-en><img src="workbench_en.jpg" alt="The page: the clips on the left, a photo with the clip's frame drawn on it, every photo below, the settings on the right, and which step the clip is at" loading="lazy"></span><span data-zh><img src="workbench_zh.jpg" alt="网页：左侧是片段列表，中间是照片和取景框，下方是整组照片，右侧是设置，顶部显示当前步骤" loading="lazy"></span>
-    <figcaption><span data-en>The page each clip opens on: which step it is at, its photos with the frame, every setting, and Make clip.</span><span data-zh>网页：左侧是片段列表，中间是照片和取景框，下方是整组照片，右侧是全部设置和“制作”按钮，顶部显示当前步骤。</span></figcaption></figure>
-</section>
-
-<!-- 4. What you can make, by what you shot -->
+<!-- 2. What it does: six features, each a name, one line and what it looks like; every card the same size -->
 <section id="examples">
-  <h2><span data-en>What you can make</span><span data-zh>效果示例</span></h2>
-  <p class="kicker"><span data-en>The shake goes; the bird's movement stays. All the footage was shot by the author, and every clip made with Bird2Clip.</span><span data-zh>去除手持抖动，完整保留鸟的动作。示例素材均为作者实拍，成片均由 Bird2Clip 制作。</span></p>
-
-  <div class="group">
-    <h3><span data-en>A perched bird, on video</span><span data-zh>停栖的鸟（视频）</span></h3>
+  <h2><span data-en>What it does</span><span data-zh>主要功能</span></h2>
+  <p class="kicker"><span data-en>All the footage was shot by the author, and every clip made with Bird2Clip.</span><span data-zh>示例素材均为作者实拍，成片均由 Bird2Clip 制作。</span></p>
+  <div class="examples">
     <div class="feature">
       <div>
-        <h3><span data-en>Steady as a tripod</span><span data-zh>三脚架般稳定</span></h3>
-        <p><span data-en>The scene holds still; the bird moves as it did.</span><span data-zh>背景保持静止，鸟的动作原样保留。</span></p>
-        <span class="proof"><span data-en>The frame moves less than 3 pixels in 12 seconds</span><span data-zh>12 秒内画面偏移不到 3 像素</span></span>
+        <h3><span data-en>Bursts to video</span><span data-zh>连拍成片</span></h3>
+        <p><span data-en>A RAW burst, made straight into a clip.</span><span data-zh>RAW 连拍直接做成短片。</span></p>
+        <span class="proof"><span data-en>No video editor</span><span data-zh>不用剪辑软件</span></span>
       </div>
-      <div class="pair">
-        <figure><video src="lock_before.mp4" autoplay muted loop playsinline></video><figcaption><b data-en>Handheld</b><b data-zh>手持原片</b></figcaption></figure>
-        <figure><video src="lock_after.mp4" autoplay muted loop playsinline></video><figcaption><b data-en>Held still</b><b data-zh>稳定后</b></figcaption></figure>
+      <div class="media pair">
+        <figure><img src="burst_photos.jpg" alt="" loading="lazy"><figcaption><b data-en>The burst's photos</b><b data-zh>连拍照片</b></figcaption></figure>
+        <figure><video src="burst_clip.mp4" autoplay muted loop playsinline></video><figcaption><b data-en>The clip</b><b data-zh>成片</b></figcaption></figure>
       </div>
     </div>
-  </div>
-
-  <div class="group">
-    <h3><span data-en>A bird in flight</span><span data-zh>飞行的鸟</span></h3>
     <div class="feature">
       <div>
-        <h3><span data-en>Followed smoothly</span><span data-zh>平滑跟拍</span></h3>
-        <p><span data-en>A virtual camera follows the bird smoothly; the background moves steadily.</span><span data-zh>如同用稳定器跟拍，背景平稳移动。</span></p>
+        <h3><span data-en>Auto follow</span><span data-zh>智能跟拍</span></h3>
+        <p><span data-en>The frame follows the bird, so the bird is bigger.</span><span data-zh>取景框跟着鸟走，鸟更大。</span></p>
         <span class="proof"><span data-en>The whole bird in every frame</span><span data-zh>每一帧鸟都完整入镜</span></span>
       </div>
-      <div class="pair wide">
+      <div class="media pair">
         <figure><video src="follow_before.mp4" autoplay muted loop playsinline></video><figcaption><b data-en>Your camera's frames</b><b data-zh>连拍原片</b></figcaption></figure>
         <figure><video src="follow_after.mp4" autoplay muted loop playsinline></video><figcaption><b data-en>Followed</b><b data-zh>跟拍后</b></figcaption></figure>
       </div>
     </div>
-  </div>
-
-  <div class="group">
-    <h3><span data-en>A RAW burst</span><span data-zh>RAW 连拍</span></h3>
     <div class="feature">
       <div>
-        <h3><span data-en>Developed from the RAW</span><span data-zh>RAW 处理</span></h3>
-        <ul class="points">
-          <li><span data-en><b>AI denoise</b>, like Lightroom Denoise</span><span data-zh><b>AI 降噪</b>，效果与 Lightroom 降噪相近</span></li>
-          <li><span data-en><b>Your camera's colours</b>, no flicker</span><span data-zh><b>保留原厂色彩</b>，整组颜色一致、不闪烁</span></li>
-          <li><span data-en><b>Feather detail</b> kept</span><span data-zh>保留<b>羽毛细节</b></span></li>
-          <li><span data-en><b>A dark bird</b> opened up</span><span data-zh><b>深色的鸟</b>自动提亮</span></li>
-        </ul>
+        <h3><span data-en>Stabilization</span><span data-zh>视频防抖</span></h3>
+        <p><span data-en>Handheld, a perched bird looks shot from a tripod.</span><span data-zh>手持拍停栖的鸟，画面像上了三脚架。</span></p>
+        <span class="proof"><span data-en>The frame moves less than 3 pixels in 12 seconds</span><span data-zh>12 秒内画面偏移不到 3 像素</span></span>
       </div>
+      <div class="media pair">
+        <figure><video src="lock_before.mp4" autoplay muted loop playsinline></video><figcaption><b data-en>Handheld</b><b data-zh>手持原片</b></figcaption></figure>
+        <figure><video src="lock_after.mp4" autoplay muted loop playsinline></video><figcaption><b data-en>Held still</b><b data-zh>稳定后</b></figcaption></figure>
+      </div>
+    </div>
+    <div class="feature">
       <div>
-        <div class="compare" style="aspect-ratio: 660 / 540">
+        <h3><span data-en>AI frame fill</span><span data-zh>AI 补帧</span></h3>
+        <p><span data-en>Missed frames filled; smooth 2x slow motion.</span><span data-zh>补上漏拍的帧，2 倍慢动作不卡顿。</span></p>
+        <span class="proof"><span data-en>Each AI frame checked; a bad one swapped back</span><span data-zh>逐帧检查，出错的补帧换回原帧</span></span>
+      </div>
+      <div class="media pair">
+        <figure><video src="slow_repeat.mp4" autoplay muted loop playsinline></video><figcaption><b data-en>Each frame shown twice</b><b data-zh>普通慢放</b></figcaption></figure>
+        <figure><video src="slow_rife.mp4" autoplay muted loop playsinline></video><figcaption><b data-en>Frames made in between</b><b data-zh>AI 补帧</b></figcaption></figure>
+      </div>
+    </div>
+    <div class="feature">
+      <div>
+        <h3><span data-en>RAW processing</span><span data-zh>RAW 处理</span></h3>
+        <p><span data-en>AI denoise, colour, and a dark bird brightened.</span><span data-zh>AI 降噪、自动调色、深色的鸟提亮。</span></p>
+        <span class="proof"><span data-en>Denoise like Lightroom's</span><span data-zh>降噪效果与 Lightroom 相近</span></span>
+      </div>
+      <div class="media">
+        <div class="compare">
           <img src="develop_jpg.jpg" alt="The camera's JPEG" data-zh-alt="机内 JPEG">
           <div class="top"><img src="develop_dev.jpg" alt="Developed from the RAW" data-zh-alt="RAW 处理后"></div>
           <div class="handle"></div>
@@ -308,19 +304,48 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
     </div>
     <div class="feature">
       <div>
-        <h3><span data-en>Slow motion without stutter</span><span data-zh>流畅的慢动作</span></h3>
-        <p><span data-en>Plain slow motion repeats each frame, so the wings step. Here new frames are made in between, and missed frames are filled.</span><span data-zh>普通慢放只是把每一帧重复一遍，翅膀动作会卡顿。Bird2Clip 用 AI 在相邻两帧之间生成新帧，并补齐相机漏拍的帧。</span></p>
-        <span class="proof"><span data-en>Same moment: 62 real frames + 61 made</span><span data-zh>同一段：62 帧实拍 + 61 帧 AI 补帧</span></span>
+        <h3><span data-en>Chat and tweak</span><span data-zh>边聊边调</span></h3>
+        <p><span data-en>Change it on the page, or just tell the AI.</span><span data-zh>自己点着调，或者直接跟 AI 说。</span></p>
+        <span class="proof"><span data-en>The AI suggests; nothing changes till you take it</span><span data-zh>AI 给建议，你点头才生效</span></span>
       </div>
-      <div class="pair">
-        <figure><video src="slow_repeat.mp4" autoplay muted loop playsinline></video><figcaption><b data-en>Each frame shown twice</b><b data-zh>普通慢放</b></figcaption></figure>
-        <figure><video src="slow_rife.mp4" autoplay muted loop playsinline></video><figcaption><b data-en>Frames made in between</b><b data-zh>AI 补帧</b></figcaption></figure>
+      <div class="media">
+        <div class="still"><span data-en><img src="chat_tweak_en.jpg" alt="The page's Camera setting, with the AI's suggestion beside it: Take it or No" loading="lazy"></span><span data-zh><img src="chat_tweak_zh.jpg" alt="网页上的镜头设置，旁边是 AI 的建议：采用或不用；画幅标着“对话里改的”" loading="lazy"></span></div>
+        <p class="hint"><span data-en>On the page: the AI's suggestion, beside the setting it would change.</span><span data-zh>网页上：AI 的建议标在对应的设置旁边。</span></p>
       </div>
     </div>
   </div>
 </section>
 
-<!-- 5. Every setting, as the page shows it, folded -->
+<!-- 3. How it works: three steps, where it sits between the camera and the post, then the page itself -->
+<section id="how">
+  <h2><span data-en>How it works</span><span data-zh>使用流程</span></h2>
+  <p class="kicker"><span data-en>Drag it in, press Make clip, done. Want it different? Just say so.</span><span data-zh>拖入素材，按下“制作”，就是成片。想调整？说一句就行。</span></p>
+  <ol class="how">
+    <li><h3><span data-en>Drag in your footage</span><span data-zh>拖入素材</span></h3>
+      <ul class="sub">
+        <li><span data-en>Start a new conversation and type <b>/bird2clip</b></span><span data-zh>新建对话，输入 <b>/bird2clip</b></span></li>
+        <li><span data-en>Add a short request, for example "make a clip"</span><span data-zh>写一句要求，例如“制作短片”</span></li>
+        <li><span data-en>Drag in the photos or the video; one photo per burst is enough</span><span data-zh>拖入照片或视频，连拍每组一张即可</span></li>
+      </ul></li>
+    <li><h3><span data-en>Check it on the page</span><span data-zh>在网页上确认</span></h3>
+      <ul class="sub">
+        <li><span data-en>Claude checks the footage and opens a page in your browser</span><span data-zh>Claude 检查素材后，在浏览器中打开网页</span></li>
+        <li><span data-en>The page lists any problems the check found</span><span data-zh>网页上列出检查发现的问题</span></li>
+        <li><span data-en>Frame not right? Pick the bird on the photo</span><span data-zh>取景框不准？在照片上点选鸟</span></li>
+        <li><span data-en>Press <b>Make clip</b></span><span data-zh>按<b>“制作”</b></span></li>
+      </ul></li>
+    <li><h3><span data-en>Post it</span><span data-zh>发布成片</span></h3>
+      <ul class="sub">
+        <li><span data-en>The page plays the clip once it is made</span><span data-zh>做好后在网页上直接播放</span></li>
+        <li><span data-en>It is saved on your Mac</span><span data-zh>成片保存在你的 Mac 上</span></li>
+        <li><span data-en>Send it to your phone, add music in the app, post</span><span data-zh>传到手机，在发布平台配乐后发布</span></li>
+      </ul></li>
+  </ol>
+  <figure class="bench"><span data-en><img src="workbench_en.jpg" alt="The page: the clips on the left, a photo with the clip's frame drawn on it, every photo below, the settings on the right, and which step the clip is at" loading="lazy"></span><span data-zh><img src="workbench_zh.jpg" alt="网页：左侧是片段列表，中间是照片和取景框，下方是整组照片，右侧是设置，顶部显示当前步骤" loading="lazy"></span>
+    <figcaption><span data-en>The page: the photo with the clip's frame in the middle, every setting and Make clip on the right.</span><span data-zh>网页：中间是照片和取景框，右侧是全部设置和“制作”按钮。</span></figcaption></figure>
+</section>
+
+<!-- 4. Every setting, as the page shows it, folded -->
 <section id="settings">
   <h2><span data-en>Every setting, before anything runs</span><span data-zh>全部设置，制作前一目了然</span></h2>
   <p class="kicker"><span data-en>Each clip's page shows these; change or turn off any there.</span><span data-zh>每段短片的网页上都有这些设置，均可修改或关闭。</span></p>
@@ -343,7 +368,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
   </details>
 </section>
 
-<!-- 6. Get started: what is needed, said once and plainly, then three steps -->
+<!-- 5. Get started: what is needed, said once and plainly, then three steps -->
 <section id="start">
   <h2><span data-en>Get started</span><span data-zh>开始使用</span></h2>
   <p class="kicker"><span data-en>You need a Mac with Apple silicon, and the Claude app with a paid Claude plan. Bird2Clip itself is free.</span><span data-zh>需要搭载 Apple 芯片的 Mac，以及 Claude 桌面版和 Claude 付费套餐。Bird2Clip 本身免费。</span></p>
@@ -358,7 +383,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
   </ol>
 </section>
 
-<!-- 7. Questions: one each, folded; what used to be crammed into one note -->
+<!-- 6. Questions: one each, folded; what used to be crammed into one note -->
 <section id="faq">
   <h2><span data-en>Questions</span><span data-zh>常见问题</span></h2>
   <div class="faq">
@@ -392,7 +417,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
   // Language: ?lang= first, then the last choice, then the browser's language.
   const set = l => {
     document.documentElement.lang = l;
-    document.title = l === 'zh' ? 'Bird2Clip：把拍鸟视频和 RAW 连拍，做成稳定、流畅的短片' : 'Bird2Clip: steady, smooth clips from your bird videos and RAW bursts';
+    document.title = l === 'zh' ? 'Bird2Clip：专为拍鸟打造的 AI 短片工具' : 'Bird2Clip: the AI clip maker for bird photographers';
     document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === l)));
     document.querySelectorAll('[data-zh-alt]').forEach(e => { e.dataset.enAlt = e.dataset.enAlt || e.alt; e.alt = l === 'zh' ? e.dataset.zhAlt : e.dataset.enAlt; });
     document.querySelectorAll('[data-zh-label]').forEach(e => { e.dataset.enLabel = e.dataset.enLabel || e.getAttribute('aria-label'); e.setAttribute('aria-label', l === 'zh' ? e.dataset.zhLabel : e.dataset.enLabel); });
@@ -403,6 +428,14 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
   try { start = localStorage.getItem('bird2clip-lang') || ((navigator.language || '').toLowerCase().startsWith('zh') ? 'zh' : 'en'); } catch (e) {}
   const q = new URLSearchParams(location.search).get('lang');
   set(q === 'zh' || q === 'en' ? q : start);
+
+  // Chinese: a place to break after each punctuation mark and before a bracket (keep-all in the CSS keeps the rest
+  // together), so a line ends between phrases, not inside a word. Not in the install line, which is copied.
+  document.querySelectorAll('[data-zh]').forEach(el => {
+    if (el.parentElement.closest('[data-zh]') || el.closest('.paste')) return;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n; (n = w.nextNode());) n.nodeValue = n.nodeValue.replace(/([，。；：、？！）])(?=[^\s\u200b])|(?<=[^\s\u200b])(?=（)/g, '$1\u200b');
+  });
 
   // Hero tiles: the label and the bar follow the video from before to after.
   document.querySelectorAll('.tile[data-split]').forEach(tile => {
