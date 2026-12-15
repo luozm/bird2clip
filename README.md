@@ -37,12 +37,22 @@ Shot a burst of a bird in flight and want to post it? Drag one of its photos int
 ## Features
 
 - **Bursts to video**: a RAW burst made straight into a clip, no video editor.
-- **Auto follow**: the frame follows the bird, so the bird is bigger, and whole in every frame.
+- **Auto follow**: the frame follows the bird, so it fills more of the picture, and is whole in every frame.
 - **Stabilization**: a perched bird filmed handheld looks shot from a tripod, its every move kept.
 - **AI frame fill**: missed frames filled, and smooth 2x slow motion; every AI frame checked, a bad one swapped back.
 - **RAW processing**: AI denoise, your camera's colours, a dark bird brightened.
-- **Chat and tweak**: change it on the page, or just tell the AI; its suggestions change nothing until you take them.
 - **Ready to post**: 4:3, 3:4 or 9:16; a light grade; muted, for the app's own music; location and time removed.
+
+## How to use it
+
+The AI advises; you decide.
+
+1. **You**: drag in your footage and say what you want.
+2. **AI**: it looks first, says what may not come out well, and suggests settings.
+3. **You**: set it up on the page. The AI's suggestions change nothing until you take them; or just tell the AI (Chat and tweak).
+4. **Automatic**: press Make clip; steadying, frame fill and denoising each by its own tool, then checked: steady, and the bird whole.
+
+Not happy? The AI looks the clip over as well; change the settings or tell the AI, then press Change settings and remake. Each version stays on the page.
 
 <p align="center">
   <img src="assets/guide/workbench_en.jpg" width="760" alt="The page: the clips on the left, a photo with the clip's frame drawn on it, every photo below, the settings on the right">

@@ -70,7 +70,8 @@ user reads to this table.
 | --ref-time, where the bird is found | | set the frame where the bird is found (0:02) | 从找到鸟的那一刻（0:02）开始定画面 | |
 | names.py's last line (--names) | | bird names: English / English + Chinese / Chinese + English | 鸟名：英文 / 英文 + 中文 / 中文 + 英文 | |
 | setup's ask: the tools by name | | uv, Python, ffmpeg, ffprobe, ExifTool, the frame maker (RIFE), the bird finder (YOLO11), the RAW denoiser (RawNIND) | uv、Python、ffmpeg、ffprobe、ExifTool、补帧工具 RIFE、识别鸟的模型 YOLO11、RAW 降噪工具 RawNIND | |
-| the six features, in the guide and the READMEs | | Bursts to video · Auto follow · Stabilization · AI frame fill · RAW processing · Chat and tweak | 连拍成片 · 智能跟拍 · 视频防抖 · AI 补帧 · RAW 处理 · 边聊边调 | 双重检查 |
+| the five features, in the guide and the READMEs | | Bursts to video · Auto follow · Stabilization · AI frame fill · RAW processing | 连拍成片 · 智能跟拍 · 视频防抖 · AI 补帧 · RAW 处理 | 双重检查 |
+| the steps, in the guide and the READMEs: who does each; talking to the AI about the settings | | You · AI · Automatic; Chat and tweak | 你 · AI · 自动；边聊边调 | |
 | the workbench page | | the page (in your browser) | 网页（浏览器里） | 进度页 |
 | the page's buttons | | Make clip · Skip (when it isn't made by default) · Make anyway · Change settings and remake · Stop | 制作 · 跳过（默认不制作时） · 仍然制作 · 修改设置，重新制作 · 停止 | 跳过这条, 改设置，再做一版 |
 | framing, on the page | | Camera: Follow · Bird centred · Tripod · Your pan; below it, "In the picture: …" | 镜头：跟拍 · 鸟居中 · 三脚架 · 保留运镜；下面一句“画面：……” | 跟随鸟, 鸟身居中, 只防抖 |

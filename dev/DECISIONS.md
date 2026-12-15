@@ -440,16 +440,25 @@ Add an entry when you make a choice the next person might undo without knowing w
   suggestions). Bird photographers are wary of AI-made pictures, and "AI clip maker" reads as clips the
   AI made, when the bird and the footage are theirs; it is all a shared preview says besides the name
   (the owner, 2026-12-15). In Chinese a clip is 视频, the finished one 成片: 短片 is not everyday Chinese.
-- **A line under an example fits on one line, and a number is shown only where it tells the photographer
-  something** (12 s, under 3 px: how still). "51 real frames + 72 made by AI" asked more than it said:
-  which frames, made why (the owner, 2026-12-15).
-- **Six features, each a name, one line and a picture of it, in one section; the READMEs list the same
-  six.** A "features" grid and an "examples" section had named the same things differently, and neither
-  said what Bird2Clip does: "It knows the bird" is how, not what; "checked before and after" is how a
-  result is kept right, so it went into AI frame fill and the steps. The names are what photo apps call
-  such things (a known word, a word or two before it: 智能跟拍, AI 补帧), all of one form; the owner
-  chose them (2026-12-15). Chat and tweak: the settings are ours, made for birds, and the AI suggests
-  within them; nothing changes until the user takes it.
+- **A line under an example fits on one line, and selling lines carry no measured numbers.** "51 real
+  frames + 72 made by AI" asked more than it said: which frames, made why; and when a fresh run measured
+  the owl's drift at 4.5 px against the guide's "under 3 px in 12 s", the owner: 数字不重要 (2026-12-15).
+  The numbers stay in each clip's report and TRIALS.md, where a new run may change them.
+- **Five features, each a name, one line and a picture of it, in one section; the READMEs list the same
+  five.** They are what the photographer gets. A "features" grid and an "examples" section had named the
+  same things differently, and neither said what Bird2Clip does: "It knows the bird" is how, not what;
+  "checked before and after" is how a result is kept right, so it went into AI frame fill and the steps.
+  The names are what photo apps call such things (a known word, a word or two before it: 智能跟拍, AI 补帧),
+  all of one form; the owner chose them (2026-12-15).
+- **The steps say who does each: you, the AI, automatic; the hero says it once: AI 当参谋，决定权在你.** What
+  sets Bird2Clip apart is not a feature but how a clip is made: fixed tools in fixed steps, every clip
+  checked, and an AI that advises within the page's settings while the user decides (the owner,
+  2026-12-15, after a post about an AI writing its own photo processing). It had been in three places,
+  each a part: Chat and tweak as a sixth feature, the steps, a section of settings. A section of its own
+  read as more to read, one line as too little; so the steps carry it, a label on each, with Chat and
+  tweak in step 3 and every setting folded under the steps. After them, across both columns and ↻ for a
+  number, another version when the first isn't right: the AI looks each version over, the user changes
+  it, every version stays on the page (the owner asked how the steps go on after a first version).
 - **Each step a title and two or three short lines; no Mac folder or app named in the steps.** Each step
   had been a paragraph of sub-steps in a row, with names in two languages (Finder（访达）, Movies（影片）,
   AirDrop（隔空投送）); the owner would not read it. Claude names those in the chat when they come up.

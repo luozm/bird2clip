@@ -5,8 +5,11 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
-### Small
-- The line under Bird2Clip's name no longer says AI: "the clip maker for bird photographers", 专为拍鸟打造的视频制作工具; and in Chinese a clip is now 视频 everywhere, 成片 for the finished one.
+### Fixed
+- The guide page says how a clip is made: four steps, each marked with who does it (you, the AI, or automatic), then how to make another version when the first isn't right, with Chat and tweak and every setting under them; the features are now the five results, each shown.
+  使用指南写清楚了一段视频是怎么做出来的：四个步骤，每步标明由谁来做（你、AI 或自动），以及不满意时怎么再做一版，边聊边调和全部设置都放在步骤里；主要功能改为五项效果，各配示例。
+- The line under Bird2Clip's name no longer says AI, which read as clips the AI made: it is now "the clip maker for bird photographers". In Chinese a clip is now 视频 everywhere, 成片 for the finished one.
+  Bird2Clip 名字下面那句不再写 AI，免得被理解成 AI 生成的视频，现在是“专为拍鸟打造的视频制作工具”；中文里统一用“视频”，做好的那一段叫“成片”。
 
 ## v0.5.2 · 2026-12-15
 

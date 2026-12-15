@@ -74,12 +74,17 @@ img, video { display: block; width: 100%; height: auto; }
 .tile h3 { font-size: 18px; margin: 6px 0 2px; }
 .tile p { font-size: 15px; color: var(--dim); margin: 0; }
 
-/* how it works: three cards, each a title and its steps, one short line each */
-.how { list-style: none; padding: 0; margin: 0; counter-reset: n; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+/* how to use: four cards, two by two, each a title, who does it, and three short lines */
+.how { list-style: none; padding: 0; margin: 0; counter-reset: n; display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
 .how > li { counter-increment: n; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; }
 .how h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
 .how h3::before { content: counter(n); flex: none; width: 30px; height: 30px; border-radius: 50%; font-size: 15px;
   background: var(--accent-soft); color: var(--accent); font-weight: 700; display: grid; place-items: center; }
+.how > li.again { grid-column: 1 / -1; border-style: dashed; }
+.how > li.again h3::before { content: "↻"; }
+.who { margin-left: auto; flex: none; font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.who.ai { background: var(--accent); color: #fff; }
+.who.auto { background: var(--tag); color: var(--dim); }
 .sub { list-style: none; padding: 0; margin: 0; }
 .sub li { position: relative; padding-left: 16px; margin: 7px 0 0; color: var(--dim); font-size: 16px; line-height: 1.5; }
 .sub li::before { content: ""; position: absolute; left: 1px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
@@ -208,7 +213,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
 <header class="hero">
   <span class="early"><span data-en>Free and open source · early version</span><span data-zh>免费开源 · 早期版本</span></span>
   <h1><span class="name">Bird2Clip</span><span class="tag"><span data-en>The clip maker for bird photographers</span><span data-zh>专为拍鸟打造的视频制作工具</span></span></h1>
-  <p class="kicker"><span data-en>Handheld video steadied, RAW bursts made straight into smooth clips. Ready for Instagram, TikTok or YouTube Shorts in minutes, no video editor.</span><span data-zh>去除手持抖动，RAW 连拍直接成片。几分钟就能发小红书、视频号，不用剪辑软件。</span></p>
+  <p class="kicker"><span data-en>Handheld shake removed, RAW bursts made straight into clips. The AI advises; you decide.</span><span data-zh>去除手持抖动，RAW 连拍直接成片。AI 当参谋，决定权在你。</span></p>
   <div class="cta">
     <a class="btn primary" href="#start"><span data-en>Get started</span><span data-zh>开始使用</span></a>
     <a class="btn ghost" href="#examples"><span data-en>See more examples</span><span data-zh>查看效果</span></a>
@@ -235,7 +240,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
   </div>
 </header>
 
-<!-- 2. What it does: six features, each a name, one line and what it looks like; every card the same size -->
+<!-- 2. What it does: five features, what the photographer gets, each a name, one line and what it looks like; every card the same size -->
 <section id="examples">
   <h2><span data-en>What it does</span><span data-zh>主要功能</span></h2>
   <p class="kicker"><span data-en>All the footage was shot by the author, and every clip made with Bird2Clip.</span><span data-zh>示例素材均为作者实拍，成片均由 Bird2Clip 制作。</span></p>
@@ -254,7 +259,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
     <div class="feature">
       <div>
         <h3><span data-en>Auto follow</span><span data-zh>智能跟拍</span></h3>
-        <p><span data-en>The frame follows the bird, so the bird is bigger.</span><span data-zh>取景框跟着鸟走，鸟更大。</span></p>
+        <p><span data-en>The frame follows the bird, so it fills more of the picture.</span><span data-zh>取景框跟着鸟走，鸟在画面里更大。</span></p>
         <span class="proof"><span data-en>The whole bird in every frame</span><span data-zh>每一帧鸟都完整入镜</span></span>
       </div>
       <div class="media pair">
@@ -266,7 +271,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
       <div>
         <h3><span data-en>Stabilization</span><span data-zh>视频防抖</span></h3>
         <p><span data-en>Handheld, a perched bird looks shot from a tripod.</span><span data-zh>手持拍停栖的鸟，画面像上了三脚架。</span></p>
-        <span class="proof"><span data-en>The frame moves less than 3 pixels in 12 seconds</span><span data-zh>12 秒内画面偏移不到 3 像素</span></span>
+        <span class="proof"><span data-en>The bird moves as it did</span><span data-zh>鸟的动作不受影响</span></span>
       </div>
       <div class="media pair">
         <figure><video src="lock_before.mp4" autoplay muted loop playsinline></video><figcaption><b data-en>Handheld</b><b data-zh>手持原片</b></figcaption></figure>
@@ -287,7 +292,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
     <div class="feature">
       <div>
         <h3><span data-en>RAW processing</span><span data-zh>RAW 处理</span></h3>
-        <p><span data-en>AI denoise, colour, and a dark bird brightened.</span><span data-zh>AI 降噪、自动调色、深色的鸟提亮。</span></p>
+        <p><span data-en>AI denoise, colour, and a dark bird brightened.</span><span data-zh>AI 降噪、自动调色，深色的鸟自动提亮。</span></p>
         <span class="proof"><span data-en>Denoise like Lightroom's</span><span data-zh>降噪效果与 Lightroom 相近</span></span>
       </div>
       <div class="media">
@@ -302,53 +307,48 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
         <p class="hint"><span data-en>Drag to compare. Look at the dark wing.</span><span data-zh>左右拖动对比，注意翅膀暗部。</span></p>
       </div>
     </div>
-    <div class="feature">
-      <div>
-        <h3><span data-en>Chat and tweak</span><span data-zh>边聊边调</span></h3>
-        <p><span data-en>Change it on the page, or just tell the AI.</span><span data-zh>自己点着调，或者直接跟 AI 说。</span></p>
-        <span class="proof"><span data-en>The AI suggests; nothing changes till you take it</span><span data-zh>AI 给建议，你点头才生效</span></span>
-      </div>
-      <div class="media">
-        <div class="still"><span data-en><img src="chat_tweak_en.jpg" alt="The page's Camera setting, with the AI's suggestion beside it: Take it or No" loading="lazy"></span><span data-zh><img src="chat_tweak_zh.jpg" alt="网页上的镜头设置，旁边是 AI 的建议：采用或不用；画幅标着“对话里改的”" loading="lazy"></span></div>
-        <p class="hint"><span data-en>On the page: the AI's suggestion, beside the setting it would change.</span><span data-zh>网页上：AI 的建议标在对应的设置旁边。</span></p>
-      </div>
-    </div>
   </div>
 </section>
 
-<!-- 3. How it works: three steps, where it sits between the camera and the post, then the page itself -->
+<!-- 3. How to use: four steps, each saying who does it: the AI advises, the user decides, the tools make and check;
+     across both columns, ↻ for a number, another version when the first isn't right;
+     then the page itself, and every setting, folded -->
 <section id="how">
-  <h2><span data-en>How it works</span><span data-zh>使用流程</span></h2>
-  <p class="kicker"><span data-en>Drag it in, press Make clip, done. Want it different? Just say so.</span><span data-zh>拖入素材，按下“制作”，就是成片。想调整？说一句就行。</span></p>
+  <h2><span data-en>How to use it</span><span data-zh>怎么用</span></h2>
   <ol class="how">
-    <li><h3><span data-en>Drag in your footage</span><span data-zh>拖入素材</span></h3>
+    <li><h3><span data-en>Drag in your footage</span><span data-zh>拖入素材</span><span class="who"><span data-en>You</span><span data-zh>你</span></span></h3>
       <ul class="sub">
         <li><span data-en>Start a new conversation and type <b>/bird2clip</b></span><span data-zh>新建对话，输入 <b>/bird2clip</b></span></li>
-        <li><span data-en>Add a short request, for example "make a clip"</span><span data-zh>写一句要求，例如“做成视频”</span></li>
-        <li><span data-en>Drag in the photos or the video; one photo per burst is enough</span><span data-zh>拖入照片或视频，连拍每组一张即可</span></li>
+        <li><span data-en>Drag in the photos or the video; one photo per burst is enough</span><span data-zh>拖入照片或视频，连拍每组一张就行</span></li>
+        <li><span data-en>Add a short request, for example "make a clip"</span><span data-zh>说一句要求，比如“做成视频”</span></li>
       </ul></li>
-    <li><h3><span data-en>Check it on the page</span><span data-zh>在网页上确认</span></h3>
+    <li><h3><span data-en>The AI looks first</span><span data-zh>AI 先看一遍</span><span class="who ai"><span data-en>AI</span><span data-zh>AI</span></span></h3>
       <ul class="sub">
-        <li><span data-en>Claude checks the footage and opens a page in your browser</span><span data-zh>Claude 检查素材后，在浏览器中打开网页</span></li>
-        <li><span data-en>The page lists any problems the check found</span><span data-zh>网页上列出检查发现的问题</span></li>
-        <li><span data-en>Frame not right? Pick the bird on the photo</span><span data-zh>取景框不准？在照片上点选鸟</span></li>
-        <li><span data-en>Press <b>Make clip</b></span><span data-zh>按<b>“制作”</b></span></li>
+        <li><span data-en>Where the bird is, and how it was shot</span><span data-zh>看鸟在哪、拍得怎么样</span></li>
+        <li><span data-en>Whatever may not come out well, told first</span><span data-zh>可能做不好的地方，先告诉你</span></li>
+        <li><span data-en>Settings suggested for this footage</span><span data-zh>推荐适合这组素材的设置</span></li>
       </ul></li>
-    <li><h3><span data-en>Post it</span><span data-zh>发布成片</span></h3>
+    <li><h3><span data-en>You set it up</span><span data-zh>你来定设置</span><span class="who"><span data-en>You</span><span data-zh>你</span></span></h3>
       <ul class="sub">
-        <li><span data-en>The page plays the clip once it is made</span><span data-zh>做好后在网页上直接播放</span></li>
-        <li><span data-en>It is saved on your Mac</span><span data-zh>成片保存在你的 Mac 上</span></li>
-        <li><span data-en>Send it to your phone, add music in the app, post</span><span data-zh>传到手机，在发布平台配乐后发布</span></li>
+        <li><span data-en>Every setting is on the page; change any of them</span><span data-zh>所有设置都在网页上，想改哪项改哪项</span></li>
+        <li><span data-en>The AI's suggestions count only once you take them</span><span data-zh>AI 推荐的，你点“采用”才算数</span></li>
+        <li><span data-en><b>Chat and tweak</b>: not happy? Just tell the AI</span><span data-zh><b>边聊边调</b>：不满意直接跟 AI 说</span></li>
+      </ul></li>
+    <li><h3><span data-en>Press Make clip</span><span data-zh>按“制作”，自动完成</span><span class="who auto"><span data-en>Automatic</span><span data-zh>自动</span></span></h3>
+      <ul class="sub">
+        <li><span data-en>Steadying, frame fill and denoising, each by a tool made for it</span><span data-zh>防抖、补帧、降噪，用的都是专门的工具</span></li>
+        <li><span data-en>Checked when done: is it steady, is the bird whole</span><span data-zh>做完再检查：画面稳不稳，鸟有没有被裁掉</span></li>
+        <li><span data-en>Saved on your Mac; send it to your phone and post</span><span data-zh>成片保存在你的&nbsp;Mac&nbsp;上，传到手机就能发</span></li>
+      </ul></li>
+    <li class="again"><h3><span data-en>Not happy? Make another version</span><span data-zh>不满意？再做一版</span></h3>
+      <ul class="sub">
+        <li><span data-en>The AI looks the clip over too, and tells you what it sees</span><span data-zh>AI 也会看一遍成片，有问题会告诉你</span></li>
+        <li><span data-en>Change the settings, or tell the AI what's wrong</span><span data-zh>自己改设置，或者直接跟&nbsp;AI&nbsp;说哪里不满意</span></li>
+        <li><span data-en>Press <b>Change settings and remake</b>; every version stays on the page to compare</span><span data-zh>按<b>“修改设置，重新制作”</b>，每一版都留在网页上，可以对比</span></li>
       </ul></li>
   </ol>
   <figure class="bench"><span data-en><img src="workbench_en.jpg" alt="The page: the clips on the left, a photo with the clip's frame drawn on it, every photo below, the settings on the right, and which step the clip is at" loading="lazy"></span><span data-zh><img src="workbench_zh.jpg" alt="网页：左侧是片段列表，中间是照片和取景框，下方是整组照片，右侧是设置，顶部显示当前步骤" loading="lazy"></span>
     <figcaption><span data-en>The page: the photo with the clip's frame in the middle, every setting and Make clip on the right.</span><span data-zh>网页：中间是照片和取景框，右侧是全部设置和“制作”按钮。</span></figcaption></figure>
-</section>
-
-<!-- 4. Every setting, as the page shows it, folded -->
-<section id="settings">
-  <h2><span data-en>Every setting, before anything runs</span><span data-zh>全部设置，制作前一目了然</span></h2>
-  <p class="kicker"><span data-en>Each clip's page shows these; change or turn off any there.</span><span data-zh>每段视频的网页上都有这些设置，均可修改或关闭。</span></p>
   <details class="more"><summary><span data-en>Show all 12 settings</span><span data-zh>展开全部 12 项设置</span></summary>
   <table class="settings">
     <tr><th></th><th><span data-en>Default</span><span data-zh>默认</span></th><th><span data-en>Or</span><span data-zh>也可以</span></th></tr>
@@ -368,7 +368,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
   </details>
 </section>
 
-<!-- 5. Get started: what is needed, said once and plainly, then three steps -->
+<!-- 4. Get started: what is needed, said once and plainly, then three steps -->
 <section id="start">
   <h2><span data-en>Get started</span><span data-zh>开始使用</span></h2>
   <p class="kicker"><span data-en>You need a Mac with Apple silicon, and the Claude app with a paid Claude plan. Bird2Clip itself is free.</span><span data-zh>需要搭载 Apple 芯片的 Mac，以及 Claude 桌面版和 Claude 付费套餐。Bird2Clip 本身免费。</span></p>
@@ -383,7 +383,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
   </ol>
 </section>
 
-<!-- 6. Questions: one each, folded; what used to be crammed into one note -->
+<!-- 5. Questions: one each, folded; what used to be crammed into one note -->
 <section id="faq">
   <h2><span data-en>Questions</span><span data-zh>常见问题</span></h2>
   <div class="faq">

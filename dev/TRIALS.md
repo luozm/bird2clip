@@ -891,3 +891,15 @@ No places, names or file paths.
   unsteady at 1.8-5.2 s, 1080 chosen by default. Lock PASS, largest jump 4.6 px, drift 4.5 px, window 1080x1440
   at 1430,504; not dark, left; 720 real frames; 188 s. The guide's "under 3 px in 12 s" is lessons.md's run
   (drift at most 3 px); today's default window drifts 4.5 px.
+
+## 2026-12 · the guide's steps against the page · Sony A7 V 4K owl video, its first 4 s, on the Chinese page · "怎么用里面要不要写如果第一版不满意，后续怎么feedback怎么交互？"
+
+- The guide's steps now say who does each (you, the AI, automatic) and, after them, another version when the
+  first isn't right: the AI looks it over, the user changes it, every version stays on the page. Tried as
+  they say, through the page in WebKit: make.py --check, offer --perched, to=4 set from the chat (short=1080
+  in the same call was refused, not a key the clip offers; 1080 was already the check's default), started.
+- Version 1: Lock PASS, largest jump 3.8 px, drift 3.8 px, 240 real frames, 69 s; the page at 成片 with
+  "AI 正在查看此版本……" and "修改设置，重新制作".
+- A suggestion sent then (saturation=off, 树和苔藓的颜色有点艳) showed beside Saturation; 采用 on the page set it,
+  marked AI 建议的, and put the clip back at 选设置; 制作 made version 2 (saturation off, all else the same,
+  Lock PASS, 69 s). The page's tabs: 照片 · 成片 v1 · 成片 v2.
