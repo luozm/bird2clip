@@ -42,6 +42,9 @@ not the bird, not the start, not a point. After `bench.py offer`:
 
 - `Ask first` leads, alone, in its words and with its default: "**Better posted as photos:** only 10
   frames a second, so a clip would stutter. On the page: don't make it; post as photos (the default), or make anyway."
+- AI frames you saw can't be made (offered with `--cannot`): a problem like the rest, with what you saw: "**AI
+  can't smooth this burst:** the owl turns its head between photos, so the frames in between would show a ghost.
+  On the page: without AI frames (the default), or try anyway."
 - Each problem in a line, its default named, in terms.md's words; no settings list. "The bird isn't
   found in these" only after you have looked at the sheet and it really isn't there; none: "Checked
   beforehand: no problems found." On "all", every setting as the card shows it (offer's lines, in
@@ -110,7 +113,9 @@ As each one finishes, before the next:
 > Next: another burst (just drag it in, no need to type /bird2clip again), or this one in 3:4 or slow motion?
 
 "Done" is the report's `Settings:` line, every item; saturation and contrast by the page's step (Off, Low,
-Standard, High), not a percentage. Say what was swapped or cut. Every clip: say
+Standard, High), not a percentage. Say what was swapped or cut. A made frame you saw broken (the report's
+`Made frames:`): `bench.py swap` first and one line ("Frames 41 and 43 show a ghost head: making it again with
+the real frames there, about 1 minute"), then this message for the version it makes. Every clip: say
 where it is, as above (the page has shown it in Finder). When the frame was set, or the bird followed, where they clicked, say so. "Worth a
 look" only from what you saw in this clip, with its time, and pinned there as a note. The same words go
 on its card: the next wait's `--told`.

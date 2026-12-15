@@ -48,5 +48,14 @@ def forget(out: Path) -> None:
             p.unlink()
 
 
-def record(out: Path, names: list[str], lift: float, detail: float) -> None:
-    (Path(out) / RECORD).write_text(json.dumps(dict(names=names, lift=float(lift), detail=float(detail), code=code())))
+def record(out: Path, names: list[str], lift: float, detail: float, said: str = "") -> None:
+    """said: develop.py's line on how far it lifted the bird, said again when the photos are taken again."""
+    (Path(out) / RECORD).write_text(json.dumps(dict(names=names, lift=float(lift), detail=float(detail), code=code(),
+                                                    said=said)))
+
+
+def said(out: Path) -> str:
+    try:
+        return str(json.loads((Path(out) / RECORD).read_text()).get("said") or "")
+    except (OSError, ValueError):
+        return ""

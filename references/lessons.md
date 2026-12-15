@@ -227,5 +227,9 @@ Calibrated on 16 Snail Kite flight bursts (Sony A7 V, 600 mm, 30 fps).
   3.2 to 6.8. A clip from the JPEGs against one from the RAW, all else the same: at 0.26 2.3 MB and 3.2,
   at 0.42 4.0 and 4.7 (the two alike to look at), at 0.78 9.5 and 2.7 (the grain plain in the
   background at full size, the RAW's clean), at 1.45 34 and 13. Hence the line at 0.5.
+- A Nikon flight burst at 10 fps smoothed to 30 as if perched (a test of the sheet, not a default): the judge held
+  6 of 44 made frames; of the 8 it scored highest after them, 0.069 to 0.108, four were plainly broken (a blob,
+  a body smeared away, a doubled head, a warped wing), against 0.027 to 0.044 for clean made frames of a landing.
+  The handheld 5 fps owl, made as shot: every made frame 0.000 to 0.001, none broken to look at.
 - Three frames in parallel ran a 24 GB Mac into 11 GB of swap; whole-frame float arrays a strip at a time, two in parallel.
 - LibRaw 0.22.1 opens the Nikon Z50 II's NEF but without a colour matrix; Adobe's DNG has one (ColorMatrix2).

@@ -11,9 +11,16 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 - Each burst is made from the source that suits its photos: the in-camera JPEGs, sharper, when they are clean and the bird needs little brightening; else the RAW, with AI noise reduction. The page says which and why, and you can take the other.
   每组连拍按照片自动选择图像来源：照片噪点少、鸟无需大幅提亮时用更清晰的机内 JPEG，否则 RAW 处理、AI 降噪。网页上写明用哪种及原因，也可以改用另一种。
 
+- Before making, the AI looks at the bird in every photo: where it moves too much between two for AI frames (an owl turning its head), the page says so and makes the clip without them by default; you can still try.
+  制作前，AI 会查看每张照片中的鸟：两张之间动作太大、无法用 AI 补帧时（如猫头鹰转头），网页会说明原因，默认不补帧；你仍可选择尝试。
+- After making, the AI looks at the AI frames most likely broken, and swaps any it sees broken for the real frame beside it, in a new version made the same way.
+  制作完成后，AI 会查看最可能出错的补帧，发现补坏的帧就换回相邻原帧，按同样的设置重新制作一版。
+
 ### Fixed
 - Bursts developed from a Nikon RAW are sharper, with no light line along the bird's edge: the camera's JPEG detail now goes back exactly where it lies on the RAW.
   尼康 RAW 处理后的连拍更清晰，鸟的边缘不再有一道亮线：相机 JPEG 的细节现在对准 RAW 后再加回。
+- A version made again from RAW photos developed before now says how much the bird was brightened, instead of "not brightened".
+  用之前处理好的 RAW 重新制作时，报告会写明鸟的提亮幅度，不再误写为“未提亮”。
 
 ## v0.5.3 · 2026-12-15
 

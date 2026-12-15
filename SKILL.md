@@ -64,7 +64,8 @@ The light way: one photo from each burst they want, a folder holding only those 
    none, is it really gone? `Check:` has the day shot.
 3. **Put it on the page**, numbered in `OUT` in the order shot: `sh BC/run.sh bench.py offer WORK/<n> -o OUT/<n>-<bird>-<what>.mp4 --flying --bird-name "<name>" --ai "<your model's name>"`
    (`<bird>`: names.py's file name; `<what>`: flight, landing, perched...; `--gone start,end` where you looked and
-   the bird isn't there; `KEY=VALUE` for what the user already asked, as `shape=3:4 slow=2`). It prints the card
+   the bird isn't there; `--cannot smooth "why"` as the check's `AI frames` line says; `KEY=VALUE` for what the user
+   already asked, as `shape=3:4 slow=2`). It prints the card
    as the page shows it, every change to the look a setting with its default, never applied unsaid. If its `Wait:`
    says none is running, `sh BC/run.sh bench.py wait WORK` **in the background** (it returns when you must act).
    Then talk.md's "on the page" message: nothing asked.
@@ -77,7 +78,7 @@ The light way: one photo from each burst they want, a folder holding only those 
 5. **When wait returns**, act on each line, then wait again in the background (after a clip, with your words for
    its card: `sh BC/run.sh bench.py wait WORK --told <n> "..."`):
    - `done`, with the report: look at its sheet once: each made frame should read as a photo (the judge misses
-     see-through wings). Open a frame at full size only where the sheet or a `flagged:` points:
+     see-through wings); one that doesn't, as `Made frames:` says. Full size only where the sheet or a `flagged:` points:
      `sh BC/run.sh fs.py look OUT/... --at T --width 1920 -o WORK/<n>/at_T.png` (T = frame / fps). Tell the user as
      talk.md's "after each clip" does (the page has shown it in Finder).
    - `stopped`, with an `error:` line: do what it says; read `WORK/<n>/make.log` only if it doesn't.

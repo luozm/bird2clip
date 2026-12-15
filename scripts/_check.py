@@ -476,6 +476,13 @@ def burst(a, folder: Path, first: str, last: str, row: dict, work: Path, planned
     if p["slow"]:
         out.append(f"Not offered: slow motion, and skipped frames filled by AI (in flight under {SLOW_FLIGHT} fps, AI frames "
                    "break at so wide a gap): list them as not for this burst, saying why")
+    ai = ([f"smoothing {row['fps']:g} to 30 fps if perched (--cannot smooth)"] if row["fps"] < 30 and flying is not True
+               else []) + ([f"the {row['missed']} skipped frames filled (--cannot fill)"] if row["missed"] and not p["slow"] else [])
+    if ai:
+        out.append(f"AI frames between photos: {'; '.join(ai)}. Before offering, look at the bird in every photo "
+                   f"(bench.py look {work}): where it changes between two photos more than a small move (turns its head, "
+                   "opens or folds its wings, takes off), AI frames there break; offer with that --cannot and why, in the "
+                   "user's words: the page makes it without them by default and says why")
     last, dropped = last_choices(p)
     if last:
         out.append(f"Last time the user chose: {last} (the page sets these itself: pass none of them to bench.py offer)")

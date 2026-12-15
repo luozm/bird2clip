@@ -155,7 +155,7 @@ The clips' working files (bench.py), in a made-up work folder:
     folder not a clip's, a clip's output, a linked folder.
 A remake's RAW photos (_developed.py, bursts.py export), on made-up developed photos:
 70. a remake with the same noise reduction and brightening, of the same photos or fewer, takes the
-    photos developed before; another setting, a photo not developed or gone, or changed developing
+    photos developed before, and says how far the bird was lifted then; another setting, a photo not developed or gone, or changed developing
     code develops again, with no photo of the earlier run left for the progress to count.
 In-between frames written as a clip (interp.py), on made-up frames with a gap where frames were dropped:
 71. the clip holds the same frames, at the same rate and in the same colour, as sequence.py makes.
@@ -175,6 +175,14 @@ stretched as a camera's lens correction does:
 The source a burst is made from (bench.py), on a made-up check:
 83. the photos are made from the source the check measured for them, the camera's JPEGs or the RAW, and a
     source or noise reduction chosen for earlier photos does not change it; without DNG Converter, JPEGs.
+AI frames Claude judges (interp.py, make.py, bench.py), on made-up frames and a made-up check:
+84. a made frame named is held, the real frame beside it in its place, and never cut; the rest stay as
+    made; a frame that was not made is refused;
+85. each made frame is traced through filling and slow motion to the step that made it, so the frames the
+    sheet names are held where they were made; a real frame, or a version made with other settings, is
+    refused; where it goes, its language and the frames held do not make it another version;
+86. what Claude saw AI frames can't make is a problem on the page, made without them by default, the user
+    free to try anyway; the frames Claude saw broken go to the next make, and any change of setting drops them.
 Each need is checked once, at the cheapest level that proves it.
 Writes only to a temporary folder. Exit 0 when none fails.
 """
@@ -1861,7 +1869,9 @@ def developed_checks(tmp: Path) -> list:
     names = [f"DSC{i:05d}" for i in range(100, 110)]
     for n in names:
         (out / "dev" / f"{n}.jpg").write_bytes(b"made up")
-    D.record(out, names, 1.0, 0.6)
+    lifted = "bird lift 1.7; its dark tones, median tone 27 -> 52 of 255"
+    D.record(out, names, 1.0, 0.6, lifted)
+    told = D.said(out)
     same = D.ready(out, names[0], names[-1], 1.0, 0.6) and D.ready(out, names[2], names[7], 1.0, 0.6)
     other = [D.ready(out, names[0], names[-1], 0.5, 0.6), D.ready(out, names[0], names[-1], 1.0, 0.3),
              D.ready(out, "DSC00099", names[-1], 1.0, 0.6), D.ready(out, names[5], names[2], 1.0, 0.6)]
@@ -1873,8 +1883,9 @@ def developed_checks(tmp: Path) -> list:
     other.append(D.ready(out, names[0], names[-1], 1.0, 0.6))
     D.forget(out)
     left = sorted(p.name for p in (out / "dev").iterdir())
-    return [(same and not any(other) and not left and not (out / D.RECORD).exists(),
-             "a remake with the same settings, of the same photos or fewer, takes the photos developed before; "
+    return [(same and told == lifted and not any(other) and not left and not (out / D.RECORD).exists(),
+             "a remake with the same settings, of the same photos or fewer, takes the photos developed before, and how "
+             "far the bird was lifted then; "
              "another setting, a photo not developed or gone, or changed code develops again, from an empty folder",
              f"same: {same}; others taken: {sum(other)} of {len(other)}; left after forget: {left or 'none'}")]
 
@@ -1909,6 +1920,96 @@ def inbetween_checks(tmp: Path) -> list:
              f"{len(a)} frames, {'the same' if a == b else 'not the same'}; {tags(ours)} against {tags(theirs)}")]
 
 
+def ai_frame_checks(tmp: Path) -> list:
+    """84-86: made frames held as named, traced to where they were made, and Claude's part on the page."""
+    sys.path.insert(0, str(HERE))
+    out = []
+    # 84: interp.py --hold, with a stand-in RIFE that paints every made frame red
+    from PIL import Image
+    rife = tmp / "rife"
+    (rife / "rife-v4.6").mkdir(parents=True)
+    red = tmp / "red.png"
+    Image.new("RGB", (64, 48), (255, 0, 0)).save(red)
+    (rife / "rife-ncnn-vulkan").write_text('#!/bin/sh\nwhile [ $# -gt 0 ]; do [ "$1" = -o ] && o=$2; shift; done\n'
+                                           f'cp "{red}" "$o"\n')
+    (rife / "rife-ncnn-vulkan").chmod(0o755)
+    src = tmp / "five.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc2=size=64x48:rate=10", "-frames:v", "5",
+                    "-c:v", "libx264", "-qp", "0", "-pix_fmt", "yuv444p", str(src)], check=True)
+
+    def interp(hold: str):
+        o = tmp / f"held-{hold or 'none'}.mp4"
+        r = subprocess.run([sys.executable, str(HERE / "interp.py"), str(src), "--fill", "1,2,3", "-o", str(o), "--no-judge",
+                            "--json", "--overwrite"] + (["--hold", hold] if hold else []),
+                           capture_output=True, text=True, env={**os.environ, "BIRD2CLIP_RIFE": str(rife)})
+        reds = []
+        if r.returncode == 0:
+            raw = subprocess.run(["ffmpeg", "-v", "error", "-i", str(o), "-f", "rawvideo", "-pix_fmt", "rgb24", "-"],
+                                 capture_output=True).stdout
+            size = 64 * 48 * 3
+            reds = [sum(raw[k * size:(k + 1) * size:3]) > 200 * size // 3 and sum(raw[k * size + 1:(k + 1) * size:3]) < 60 * size // 3
+                    for k in range(len(raw) // size)]                # the whole frame red: made by the stand-in
+        return r, reds
+    r0, reds0 = interp("")
+    r1, reds1 = interp("2")
+    r2, _ = interp("4")
+    j1 = json.loads(r1.stdout).get("judged", {}) if r1.returncode == 0 else {}
+    out.append((reds0 == [False, True, True, True, False] and reds1 == [False, True, False, True, False]
+                and j1.get("asked") == [2] and j1.get("held") == [2] and r2.returncode != 0,
+                "a made frame named is held, the real frame beside it, never cut; the rest as made; a real frame is refused",
+                f"made red: {reds0} -> holding 2: {reds1}, {j1}; holding 4: exit {r2.returncode}"))
+    # 85: make.py's trace of each made frame, and --hold read back from it
+    import make as M
+    reps = iter([dict(judged={"held": [], "scores": {"1": .02}}, frames_out=4),
+                 dict(judged={"held": [], "scores": {"1": .03, "3": .01, "5": .02}}, frames_out=7)])
+    run_, json_ = M.run, M.json_of
+    M.run, M.json_of = (lambda *a, **k: None), (lambda r: next(reps))
+    try:
+        kinds, _, _, origin = M.interp("fill", Path("a"), Path("b"), ["--fill", "x"], ["real", "missed", "real", "real"], {},
+                                       True, None, "fill")
+        kinds, _, _, origin = M.interp("slow", Path("b"), Path("c"), ["--slow", 2, 2], kinds, {}, True, origin, "slow")
+    finally:
+        M.run, M.json_of = run_, json_
+    flags = M.version_flags(["SRC", "--perched", "--slow", "2", "-o", "/o/1-v2.mp4", "--hold", "3", "--lang", "zh",
+                             "--overwrite", "--work", "W"])
+    w = tmp / "work"
+    w.mkdir()
+    (w / "frames.json").write_text(json.dumps(dict(kinds=kinds, origin=origin, flags=flags)))
+    held = M.holds_of(w, "2,3", flags)
+    refused = []
+    for frames, fl in (("0", flags), ("3", flags + ["--shape", "9:16"])):
+        try:
+            M.holds_of(w, frames, fl)
+        except M.Failed as e:
+            refused.append(str(e)[:40])
+    want = [None, ["slow", 1], ["fill", 1], ["slow", 3], None, ["slow", 5], None]
+    out.append((origin == want and held == {"fill": [1], "slow": [3]} and len(refused) == 2
+                and flags == ["SRC", "--perched", "--slow", "2", "--work", "W"],
+                "each made frame is traced to the step that made it, so the frames named are held there; a real frame or "
+                "other settings refused; where it goes, its language and the frames held don't make another version",
+                f"traced {origin}; held {held}; refused {len(refused)}; version {flags}"))
+    # 86: the page
+    import bench as Bn
+    claude = dict(out="/x/1.mp4", motion="perched", bird="", gone=[], set={}, cannot={"smooth": "转了头"})
+    c = Bn.fresh(made_up_offer(tmp / "p", fps=5, missed=0), claude, {})
+    i = next(k for k, p in enumerate(c["problems"]) if p["kind"] == "cannot")
+    without = c["chosen"].get("smooth"), "--smooth" in Bn.flags_of(c)
+    text = Bn.problem_text(c["problems"][i], "zh", c["offer"])
+    title = Bn.issue_view(c["problems"][i], i, c, "zh")["title"]
+    Bn.set_one(c, f"p{i}", "anyway", "page")
+    anyway = c["chosen"].get("smooth")
+    c["chosen"]["hold"] = [3, 5]
+    holds = Bn.flags_of(c)[-2:]
+    Bn.set_one(c, "shape", "9:16", "page")
+    out.append((without == ("as-shot", True) and text == "此组无法用 AI 补帧：转了头" and title == Bn.ISSUE["zh"]["cannot_smooth"]
+                and anyway == "ai" and holds == ["--hold", "3,5"] and "hold" not in c["chosen"]
+                and "--hold" not in Bn.flags_of(c),
+                "what Claude saw AI frames can't make is a problem, made without them by default, tried anyway at the user's "
+                "word; the frames Claude saw broken go to the next make, any change of setting drops them",
+                f"default {without}; {text}; anyway {anyway}; {holds}; after a change: {c['chosen'].get('hold')}"))
+    return out
+
+
 GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("setup", ["setup.sh", "install_rife.sh", "_get.sh"], setup_checks, 8),
           ("uninstall", ["setup.sh"], uninstall_checks, 3),
@@ -1933,7 +2034,8 @@ GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("upright", ["bursts.py", "_align.py"], upright_checks, 3),
           ("raw-alignment", ["_align.py", "develop.py"], align_checks, 1),
           ("source", ["bench.py", "shadows.py", "_check.py"], source_checks, 1),
-          ("in-between", ["interp.py"], inbetween_checks, 1)]
+          ("in-between", ["interp.py"], inbetween_checks, 1),
+          ("ai-frames", ["interp.py", "make.py", "bench.py"], ai_frame_checks, 3)]
 
 
 def reach(entries: list[str]) -> set[str]:

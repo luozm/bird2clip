@@ -952,3 +952,25 @@ No places, names or file paths.
   said "brightened, its dark tones about +0.0 EV (101 -> 101 of 255)" for a bird not dark: now "the bird is
   not dark, left as it is".
 - Not tried: a burst between 0.42 and 0.78 on a Nikon.
+
+## 2026-12 · Claude judges the AI frames · Sony A7 V RAW perched burst at dusk, Nikon Z50 II JPEG flight burst, Sony A7 V RAW landing burst
+
+- The owl at dusk, 9 frames at 5 fps: the check says "AI frames between photos: smoothing 5 to 30 fps if
+  perched (--cannot smooth). Before offering, look at the bird in every photo (bench.py look …)"; the look
+  showed the head turned between photos. Offered on a quiet page with `--cannot smooth "两张照片之间雕鸮转了
+  头，补出的帧会有重影"`: "Problem p1: 此组无法用 AI 补帧：… [p1=without 保持原帧率，每秒 5 帧] / p1=anyway …",
+  smoothing as shot, the time 45 s.
+- Made smoothed anyway, the camera's pan kept (it could not be measured: as shot): 178 s; the sheet now the 8
+  made frames the judge scored highest; every score 0.000 to 0.001, and the head crops showed no ghost. Made
+  again with `--hold 20,21`: 55 s, the photos developed before taken; frames 20 and 21 now real frame 18
+  (mean difference 0.18 of 255), the rest as before (0.45, the encode). The report then said "dark bird: not
+  brightened, as asked" for photos that had been: developing now records its lift line and says it again;
+  made a third and fourth time, "brightened, its dark tones about +1.8 EV (23 -> 49 of 255)" both, the
+  fourth in 56 s with frame 40 held too (now real frame 42, 0.02).
+- A Nikon flight burst, 23 frames at 10 fps, made as if perched from its JPEGs to test the sheet: the judge held
+  6; the sheet's highest-scored made frames showed four plainly broken (frames 8, 31, 55, 61: a blob, a smeared
+  body, a doubled head, a warped wing). Made again with `--hold 8,31,55,61` in 74 s: "checked: 10 swapped for a
+  real frame, 4 of them seen broken on looking (--hold)".
+- The snail kite landing, from the RAW, 11 frames filled and 2x slow motion, 255 s: 51 real, 72 made, each
+  traced (11 to filling, 61 to slow motion); the sheet's 8 made frames 0.027 to 0.044, clean to look at.
+- Not tried: `bench.py swap` from a page in Claude's app (the self-test runs the page's part).

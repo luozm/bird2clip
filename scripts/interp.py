@@ -14,7 +14,9 @@ part). A broken one is replaced by the nearest real frame (held), except with --
 camera slowed (burst.json's "slowed"): broken frames there cut the clip back to its real frames
 on time, at the start or end, or keep the longer side when the slowing is in the middle,
 since holding there repeats frame after frame. The report says what was held and cut;
---no-judge leaves every made frame as RIFE made it.
+--no-judge leaves every made frame as RIFE made it. --hold lists made frames to hold whatever
+the judge says (frame numbers out, as the report's scores name them): what Claude, or the user,
+saw broken; held, never cut, so the frames after keep their numbers.
 
 RIFE (rife-ncnn-vulkan, MIT, model rife-v4.6) runs on the Mac's GPU. It is installed by
 install_rife.sh into ~/.local/share/bird2clip/rife-ncnn-vulkan (or $BIRD2CLIP_RIFE).
@@ -144,6 +146,7 @@ def main() -> None:
     mode.add_argument("--fill", help="burst.json, or frame numbers 41,42,...: remake these from their real neighbours")
     ap.add_argument("--quality", type=int, default=14, help="CRF of the encode (default 14)")
     ap.add_argument("--no-judge", action="store_true", help="keep every made frame as RIFE made it")
+    ap.add_argument("--hold", default="", help="made frames to hold anyway, frame numbers out: 12,13,40")
     ap.add_argument("--overwrite", action="store_true")
     ap.add_argument("--json", action="store_true")
     a = ap.parse_args()
@@ -207,9 +210,12 @@ def main() -> None:
             made = [dict(i=j, made=outs[j], p=files[j // k], q=files[j // k + 1], t=(j % k) / k)
                     for j in range(frames_out) if j % k]
         judged = None if a.no_judge or not made else judge(binary, model, tmp, made, files, n, k, bool(a.fill))
+        asked = {int(v) for v in a.hold.split(",") if v.strip()}
+        if asked - {m["i"] for m in made}:
+            fail(f"not made frames, so nothing to hold: {', '.join(map(str, sorted(asked - {m['i'] for m in made})))}")
         kept, held_frames = (0, frames_out - 1), []
-        if judged is not None:
-            bad = set(judged["bad"])
+        if judged is not None or asked:
+            bad = set(judged["bad"]) if judged else set()
             for s in slowed:                         # broken frames where the camera slowed: cut, not hold
                 inside = sorted(i for i in bad if s["from_slot"] < i < s["to_slot"])
                 if not inside:
@@ -224,7 +230,7 @@ def main() -> None:
                 inside = kept[0] <= m["i"] <= kept[1]
                 if not inside:
                     m["made"].unlink(missing_ok=True)
-                elif m["i"] in bad:                  # hold: the nearer real frame in its place
+                elif m["i"] in bad or m["i"] in asked:   # hold: the nearer real frame in its place
                     m["made"].unlink()
                     shutil.copyfile(m["p"] if m["t"] <= 0.5 else m["q"], m["made"])
                     held_frames.append(m["i"])
@@ -240,7 +246,9 @@ def main() -> None:
                   "fps": float(out_fps), "seconds": round(time.time() - t0, 1)}
         if judged is not None:
             report["judged"] = {"made": len(made), "held": held_frames, "median": judged["median"], "scores": judged["scores"],
-                                "kept": list(kept) if kept != (0, frames_out - 1) else None}
+                                "kept": list(kept) if kept != (0, frames_out - 1) else None, "asked": sorted(asked)}
+        elif asked:
+            report["judged"] = {"made": len(made), "held": held_frames, "scores": {}, "kept": None, "asked": sorted(asked)}
         elif made and not a.no_judge:
             report["judged"] = {"error": "the judge did not run (its message is above): made frames are as RIFE made them"}
         if doc.get("status") != "completed":

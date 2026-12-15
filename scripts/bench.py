@@ -99,6 +99,8 @@ WORDS = {
         no_bird="The bird isn't found where the frame is set ({at}): click on it, in the photo.",
         pick_missed="No bird recognised where you clicked: to follow it, pick it in a photo where it shows more clearly, or undo the pick.",
         converter="This camera's RAWs need Adobe's free DNG Converter first.",
+        cannot_smooth="AI can't smooth this burst: {why}", cannot_fill="AI can't fill the skipped frames: {why}",
+        cannot_slow="AI can't make slow motion here: {why}",
         c_jpeg="In-camera JPEGs for now", c_install="Install DNG Converter first (the AI shows how, in the chat)",
         shake="The shake can't be taken out",
         shake_why="Over water or plain sky the camera's movement can't be measured: it would come out as shot, shake and all.",
@@ -137,6 +139,8 @@ WORDS = {
         no_bird="确定取景的时刻（{at}）未识别到鸟：请在大图上点选鸟。",
         pick_missed="你点选的位置没有认出鸟：要跟拍，请换一张鸟更清楚的照片再点选，或撤销点选。",
         converter="这台相机的 RAW 要先装 Adobe 的免费工具 DNG Converter 才能进行 RAW 处理。",
+        cannot_smooth="此组无法用 AI 补帧：{why}", cannot_fill="漏拍的帧无法用 AI 补齐：{why}",
+        cannot_slow="此组无法用 AI 做慢动作：{why}",
         c_jpeg="先用机内 JPEG", c_install="先装 DNG Converter（AI 在对话里教你）",
         shake="去不了手抖",
         shake_why="水面、天空上量不出镜头是怎么动的：做出来就是原片，带着拍摄时的抖动。",
@@ -346,6 +350,7 @@ def flags_of(clip: dict) -> list[str]:
     f += ["--judge", "off"] if shown("judge", clip) and ch.get("judge") == "off" else []
     pt = o.get("point")
     f += ["--point", spot(pt), "--point-at", f"{pt['at']:g}" if o["kind"] == "video" else str(pt["at"])] if pt else []
+    f += ["--hold", ",".join(map(str, ch["hold"]))] if ch.get("hold") else []
     return f
 
 
@@ -363,6 +368,7 @@ def apply_choice(clip: dict, i: int, cid: str, by: str) -> bool:
         return False
     c = next(c for c in probs[i]["choices"] if c["id"] == cid)
     clip["chosen"][f"p{i}"] = cid
+    clip["chosen"].pop("hold", None)                          # the frames held belong to the version made
     for k, v in c["set"].items():
         if k == "skip":
             clip["chosen"]["skip"] = bool(v)
@@ -423,6 +429,7 @@ def set_one(clip: dict, key: str, value, by: str) -> bool:
     else:
         clip["chosen"][key] = v
     clip["by"][key] = by
+    clip["chosen"].pop("hold", None)                          # the frames held belong to the version made
     for i, p in enumerate(clip.get("problems", [])):          # a problem's choice that sets this shows as chosen, or none
         sets = [x for x in p.get("choices", []) if key in x.get("set", {})]
         if sets:
@@ -437,9 +444,13 @@ def set_one(clip: dict, key: str, value, by: str) -> bool:
     return True
 
 
-def problems_of(offer: dict, gone: list[str], motion: str = "flying") -> list[dict]:
+AI_FRAMES = {"smooth": ("as-shot", "ai"), "fill": ("as-shot", "ai"), "slow": ("off", "2")}   # key: (without, with AI frames)
+
+
+def problems_of(offer: dict, gone: list[str], motion: str = "flying", cannot: dict | None = None) -> list[dict]:
     """The check's problems the page shows: a bird not found only where Claude looked and it is gone; a video's
-    problems of following only when it is followed, of holding it steady only when it is held."""
+    problems of following only when it is followed, of holding it steady only when it is held. Then what Claude
+    saw AI frames cannot make here (cannot, from offer): made without them by default, the user may still try."""
     out = []
     for p in offer.get("problems", []):
         if offer["kind"] == "video" and offer.get("flying") is None and (
@@ -458,6 +469,10 @@ def problems_of(offer: dict, gone: list[str], motion: str = "flying") -> list[di
     if offer.get("converter"):
         out.append(dict(kind="converter", choices=[dict(id="jpeg", set={"picture": "jpeg"}),
                                                     dict(id="install", set={"ask": "converter"})]))
+    for key, why in (cannot or {}).items():
+        off, on = AI_FRAMES[key]
+        out.append(dict(kind="cannot", key=key, why=why, choices=[dict(id="without", set={key: off}),
+                                                                   dict(id="anyway", set={key: on})]))
     return out
 
 
@@ -465,7 +480,7 @@ def fresh(offer: dict, claude: dict, last: dict) -> dict:
     """A clip as offered: the defaults, the user's last choices where they apply, each problem's
     default, then what the user already asked Claude for."""
     clip = dict(offer=offer, claude=claude, chosen={}, by={},
-                problems=problems_of(offer, claude.get("gone", []), claude.get("motion", "flying")))
+                problems=problems_of(offer, claude.get("gone", []), claude.get("motion", "flying"), claude.get("cannot")))
     clip["chosen"] = defaults(offer, claude.get("motion", "flying"))
     for flag, v in last.items():
         if flag == "--slow" and offer["kind"] == "video":    # slow motion carries over between bursts only: a long video slows a lot
@@ -765,7 +780,7 @@ class Bench:
             if c is None:
                 return 404, "no such clip"
             st = c["status"]
-            claude_only = what in ("told", "note", "suggest")
+            claude_only = what in ("told", "note", "suggest", "swap")
             if claude_only and by != "chat":
                 return 403, "Claude's words come from Claude"
             if what == "set":
@@ -832,6 +847,21 @@ class Bench:
                     c["status"], c["queued_at"], c["started_by"] = "queued", time.time(), by
                     c["error"] = ""
                     self.jobs.put(cid)
+            elif what == "swap":                                # made frames Claude saw broken: the same, those held
+                frames = body.get("frames")
+                try:
+                    origin = json.loads((self.work / cid / "frames.json").read_text()).get("origin") or []
+                except (OSError, ValueError):
+                    origin = []
+                if st != "done":
+                    return 409, f"clip {cid} is {st}: frames are held in a version made"
+                if not (isinstance(frames, list) and frames and all(isinstance(f, int) and 0 <= f < len(origin)
+                                                                    and origin[f] is not None for f in frames)):
+                    return 400, "not made frames of the last version: the sheet names them 'made' or 'held'"
+                c["chosen"] = dict(c["versions"][-1]["chosen"], hold=sorted(set(c["chosen"].get("hold") or []) | set(frames)))
+                c["swap_why"] = str(body.get("why", "")).strip()[:1200]       # on the card with the version it makes
+                c["status"], c["queued_at"], c["started_by"], c["error"] = "queued", time.time(), "chat", ""
+                self.jobs.put(cid)
             elif what == "cancel":
                 if st not in ("making", "queued"):
                     return 409, f"clip {cid} is {st}"
@@ -959,6 +989,7 @@ class Bench:
             code = self.proc.returncode
             with self.lock:
                 self.making, self.proc = None, None
+                why_swap = c.pop("swap_why", None)
                 if c.get("cancelled"):
                     folder = Path(out_path).parent       # a stop halfway: no half-written clip is left
                     for part in folder.glob(f".{Path(out_path).stem}*.part.mp4"):
@@ -975,9 +1006,12 @@ class Bench:
                         shutil.copy(poster, self.work / cid / f"poster-{k}.jpg")
                     if (self.work / cid / "frames.json").exists():
                         shutil.copy(self.work / cid / "frames.json", self.work / cid / f"frames-{k}.json")
-                    report = [l for l in lines if re.match(r"^(Done|Steps|Settings|Check|Lock|Follow|Look|Notes|Failed checks"
+                    report = [l for l in lines if re.match(r"^(Done|Steps|Settings|Check|Lock|Follow|Look|Made frames|Notes|Failed checks"
                                                          r"|Saved as|Time):", l)]
                     c["versions"].append(dict(out=path, report=report, chosen=snapshot, at=time.time(), flags=flags))
+                    if why_swap:
+                        c["notes"] = (c.get("notes", []) + [dict(text=why_swap, frame=None, at=None, version=k,
+                                                                  problem=None, general=True, t=time.time())])[-40:]
                     c["status"] = "done"
                     if os.environ.get("BIRD2CLIP_QUIET") != "1":
                         subprocess.run(["open", "-R", path], capture_output=True)
@@ -1123,6 +1157,8 @@ def problem_text(p: dict, lang: str, o: dict) -> str:
         return W("pick_missed")
     if k == "converter":
         return W("converter")
+    if k == "cannot":
+        return W(f"cannot_{p['key']}", why=p["why"])
     return k
 
 
@@ -1130,6 +1166,8 @@ def choice_text(p: dict, cid: str, lang: str, o: dict) -> str:
     k = p["kind"]
     W = lambda key, **kw: w(lang, key, **kw)  # noqa: E731
     n = p.get("n", 1)
+    if k == "cannot":                                          # the setting's own option, as it reads below
+        return option_text(p["key"], AI_FRAMES[p["key"]][0 if cid == "without" else 1], lang, o)
     if k in ("edge", "missing"):
         if cid == "leave":
             return W(f"leave_{p['where']}" + (("1" if n == 1 else "") if o["kind"] == "burst" else "_v"), n=n)
@@ -1313,7 +1351,9 @@ ISSUE = {
                ref_d="Found at {found}", no_bird_d="Pick the bird in the photo", converter_d="Adobe's free converter",
                leave="Leave out", keep="Keep", make="Make anyway", skip="Skip", body="Bird centred", whole="Whole bird",
                pan="Your pan", follow="Follow one", there="Set it at {found}", point="I'll pick it",
-               jpeg="In-camera JPEGs", install="Install it first", keep_size="{size}p (not steady at {at} s)"),
+               jpeg="In-camera JPEGs", install="Install it first", keep_size="{size}p (not steady at {at} s)",
+               cannot_smooth="AI can't smooth this burst", cannot_fill="AI can't fill the skipped frames",
+               cannot_slow="AI can't make slow motion here", without="Without AI frames", anyway="Try anyway"),
     "zh": dict(edge="鸟的部分超出照片边缘", missing="未识别到鸟", edge_middle="鸟的部分超出画面", video_missing="部分时刻未识别到鸟",
                wide="翅膀比画面还宽", room="取景框跟不上鸟", several="画面中有多只鸟", video_room="分辨率 {size}p 时画面不稳定",
                video_room_none="相机晃动过大，画面不稳定", ref_moved="确定取景的时刻未识别到鸟", no_bird="确定取景的时刻未识别到鸟",
@@ -1325,7 +1365,9 @@ ISSUE = {
                vroom_d="{fits}p 可保持稳定", ref_d="{found} 找到了", no_bird_d="在大图上点选鸟",
                converter_d="Adobe 的免费工具", leave="去掉", keep="保留", make="仍然制作", skip="跳过", body="鸟居中",
                whole="整只鸟", pan="保留运镜", follow="跟拍一只", there="从 {found} 开始", point="我来点选",
-               jpeg="机内 JPEG", install="先装", keep_size="{size}p（{at} 秒不稳定）"),
+               jpeg="机内 JPEG", install="先装", keep_size="{size}p（{at} 秒不稳定）",
+               cannot_smooth="此组无法用 AI 补帧", cannot_fill="漏拍的帧无法用 AI 补齐", cannot_slow="此组无法用 AI 做慢动作",
+               without="不用 AI 补帧", anyway="仍然尝试"),
 }
 
 
@@ -1442,7 +1484,8 @@ def control(key: str, c: dict, lang: str, locked: bool, title_key: str | None = 
 def issue_view(p: dict, i: int, c: dict, lang: str) -> dict:
     o, I, k = c["offer"], ISSUE[lang], p["kind"]
     where = I.get(p.get("where", ""), "")
-    title = {"video_room": I["video_room"].format(size=p.get("size")) if p.get("fits") else I["video_room_none"]}.get(k, I.get(k, k))
+    title = {"video_room": I["video_room"].format(size=p.get("size")) if p.get("fits") else I["video_room_none"],
+             "cannot": I.get(f"cannot_{p.get('key')}", "")}.get(k, I.get(k, k))
     detail = {"edge": (I["at_b"] if o["kind"] == "burst" else I["at_v"]).format(at=p.get("at"), where=where),
               "missing": (I["at_b"] if o["kind"] == "burst" else I["at_v"]).format(at=p.get("at"), where=where),
               "edge_middle": I["mid_v"].format(at=p.get("at")), "video_missing": I["found_of"].format(found=p.get("found"), of=p.get("of")),
@@ -1450,11 +1493,12 @@ def issue_view(p: dict, i: int, c: dict, lang: str) -> dict:
                                                                                      unit=w(lang, "photos" if o["kind"] == "burst" else "moments")),
               "several": I["several_d"], "video_room": I["vroom_d"].format(fits=p.get("fits")) if p.get("fits") else "",
               "ref_moved": I["ref_d"].format(found=p.get("found")), "no_bird": I["no_bird_d"], "converter": I["converter_d"],
-              "pick_missed": I["pick_missed_d"]}.get(k, "")
+              "pick_missed": I["pick_missed_d"], "cannot": p.get("why", "")}.get(k, "")
     names = {"leave": I["leave"] + (f" {p['n']}" if p.get("n", 1) > 1 else ""), "keep": I["keep"], "make": I["make"], "skip": I["skip"],
              "body": I["body"], "whole": I["whole"], "pan": I["pan"], "follow": I["follow"],
              "smaller": f'{p.get("fits")}p', "there": I["there"].format(found=p.get("found")), "point": I["point"],
-             "jpeg": I["jpeg"], "install": I["install"], "keep_size": I["keep_size"]}
+             "jpeg": I["jpeg"], "install": I["install"], "keep_size": I["keep_size"], "without": I["without"],
+             "anyway": I["anyway"]}
     choices = []
     for x in p.get("choices", []):
         lab = I["keep_size"].format(size=p.get("size"), at=p.get("at")) if k == "video_room" and x["id"] == "keep" else names.get(x["id"], x["id"])
@@ -1767,7 +1811,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         except (ValueError, AssertionError):
             return self.send(400, "bad json")
         m = re.fullmatch(r"/clip/([A-Za-z0-9_-]{1,40})/(set|start|skip|again|finder|told|note|suggest|dismiss|bird|cancel|ask|point|"
-                         r"mark|unmark|unpoint)", self.path)
+                         r"mark|unmark|unpoint|swap)", self.path)
         if self.path == "/lang" and body.get("lang") in UI:           # the page's own switch: this page only
             self.bench.set_lang(body["lang"])
             return self.send(200, body["lang"])
@@ -2132,6 +2176,9 @@ def main() -> None:
     o.add_argument("--gone", default="", help="where you looked and the bird is not there: start,end,middle (a burst) or video")
     o.add_argument("--lang", choices=["en", "zh"], default=None)
     o.add_argument("--ai", default="", help="your model's name, as the page shows it beside whether you hear it (Claude Opus 5.5)")
+    o.add_argument("--cannot", nargs=2, action="append", default=[], metavar=("KEY", "WHY"),
+                   help="AI frames you saw cannot be made here (smooth, fill or slow), and why, in the user's words: "
+                        "shown as a problem, made without them by default")
     o.add_argument("set", nargs="*", help="what the user already asked for, KEY=VALUE (bench.py's setting names)")
     for name in ("set", "start", "again", "cancel", "told", "status"):
         p = sub.add_parser(name)
@@ -2140,6 +2187,10 @@ def main() -> None:
             p.add_argument("pairs", nargs="+")
         if name == "told":
             p.add_argument("text")
+    p = sub.add_parser("swap", help="made frames you saw broken in the clip made: the same again, a real frame in their place")
+    p.add_argument("clip")
+    p.add_argument("frames", help="as the sheet numbers them: 41,43")
+    p.add_argument("why", help="what you saw, in the user's words, shown on the card")
     p = sub.add_parser("suggest", help="a change you think worth making, shown on its setting; the user takes it or not")
     p.add_argument("clip")
     p.add_argument("pair", help="KEY=VALUE, as the card names it")
@@ -2256,13 +2307,18 @@ def main() -> None:
         bird_name = re.sub(r"\s*·\s*[A-Z][a-z]+ [a-z]+(?: [a-z]+)?$", "", a.bird_name.strip())
         claude = dict(out=str(Path(a.output).expanduser().resolve()), motion="flying" if a.flying else "perched",
                       bird=bird_name, bird_en=english_of(bird_name), gone=[g for g in a.gone.split(",") if g],
-                      set=parse_sets(a.set))
+                      set=parse_sets(a.set), cannot={k: why.strip()[:300] for k, why in a.cannot})
+        if any(k not in AI_FRAMES for k in claude["cannot"]) or any(not why for why in claude["cannot"].values()):
+            print(f"error: --cannot takes one of {', '.join(AI_FRAMES)}, and why")
+            sys.exit(1)
         if Path(claude["out"]).suffix.lower() != ".mp4":
             print("error: -o must end in .mp4")
             sys.exit(1)
         offer = json.loads((d / "check" / "offer.json").read_text())
         probe = fresh(offer, claude, {})
         bad = [k for k, v in claude["set"].items() if not set_one(dict(probe, chosen=dict(probe["chosen"]), by={}), k, v, "chat")]
+        bad += [f"--cannot {k} (not offered for this clip)" for k in claude["cannot"]
+                if not shown(k, probe) or why_not(k, AI_FRAMES[k][1], probe)]
         if bad:
             print(f"error: not offered for this clip: {', '.join(bad)} (bench.py's settings: {', '.join(SETTINGS)})")
             sys.exit(1)
@@ -2318,6 +2374,17 @@ def main() -> None:
         print({"told": "shown on the page", "note": "pinned on the page",
                "suggest": "shown on the page, beside that setting, for the user to take or not",
                "cancel": f"Clip {cid} stopped; nothing half-made is kept. It is on the page to change and start again."}[a.cmd])
+    elif a.cmd == "swap":
+        try:
+            frames = [int(v) for v in a.frames.split(",") if v.strip()]
+        except ValueError:
+            frames = []
+        code, msg = call(work, "POST", f"/clip/{cid}/swap", dict(frames=frames, why=a.why))
+        if code != 200:
+            print(f"error: {msg}")
+            sys.exit(1)
+        print(f"Clip {cid}: made again with the same settings, a real frame in place of frames {a.frames}; the next "
+              "version is on the page when done, and bench.py wait returns then.")
     elif a.cmd == "adopt":
         p = Path(a.file).expanduser().resolve()
         if p.suffix.lower() != ".mp4" or not p.stem.endswith("-unchecked") or not p.is_file():

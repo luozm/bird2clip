@@ -84,6 +84,7 @@ user reads to this table.
 | the clip's frame drawn on the photo | | Frame · Frame (rough) · ✓ Show frame · ✓ Show detection box · red line: part of the bird outside the photo · grey line: the bird not found | 取景框 · 取景框（大致） · ✓ 显示取景框 · ✓ 显示识别框 · 红线：鸟的部分超出照片边缘 · 灰线：未识别到鸟 | 鸟框 |
 | the quick look's problems, on the page | | Part of the bird outside the photo · The frame can't keep up with the bird · Wings wider than the frame · Several birds in the picture · At 1440p the picture isn't steady | 鸟的部分超出照片边缘 · 取景框跟不上鸟 · 翅膀比画面还宽 · 画面中有多只鸟 · 分辨率 1440p 时画面不稳定 | |
 | whether the AI hears the page, and which model it is | | AI online · AI busy · AI offline · check the chat; · Claude Opus 5.5 | AI 在线 · AI 在忙 · AI 离线 · 请查看对话；· Claude Opus 5.5 | Claude 在听 |
+| AI frames Claude saw can't be made (bench.py offer --cannot), on the page | | AI can't smooth this burst · AI can't fill the skipped frames · AI can't make slow motion here · Without AI frames / Try anyway | 此组无法用 AI 补帧 · 漏拍的帧无法用 AI 补齐 · 此组无法用 AI 做慢动作 · 不用 AI 补帧 / 仍然尝试 | |
 | Claude's suggestion (bench.py suggest) | | AI suggests · Take it / No · AI's suggestion | AI 建议 · 采用 / 不用 · AI 建议的 | |
 | Claude's notes (bench.py note) | | AI's notes · {n} earlier · Show less | AI 的批注 · 之前的 {n} 条 · 收起 | |
 | the page's questions to Claude | | Why? · Ask AI for suggestions · The AI is answering… · AI's answer | 为什么？ · 请 AI 建议设置 · AI 正在回答… · AI 的回答 | |

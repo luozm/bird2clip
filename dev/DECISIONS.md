@@ -210,7 +210,15 @@ Add an entry when you make a choice the next person might undo without knowing w
   matches the camera's tones, so the RAW keeps no more of them than the JPEG.
 - **Broken made frames are held, or cut where the camera slowed.** A held real frame is a 1/30 s
   pause; a run of them where the camera slowed is a stutter, so that end of the clip goes. The
-  judge decides by measurement; the photographer is told what was held and cut.
+  judge's measure holds the plainly broken; the photographer is told what was held and cut.
+- **Whether AI frames can be made is Claude's to see, not a fixed number's.** No threshold tells a
+  head turned between two photos from a small move, nor a ghost from motion blur: the judge's score
+  of broken frames overlaps that of good ones (lessons.md). So before making, Claude looks at the
+  bird in every photo; what AI frames can't make is a problem on the page with why, made without them
+  by default, as the check's are; the user may still try. After making, the sheet shows the made
+  frames the judge scored highest, where a broken one it kept hides; one Claude sees broken is held
+  in the next version, the same settings, and said. The judge's own threshold stays, for when no
+  one looks. Claude never looks at every frame: each picture it reads stays in the conversation.
 - **One file per clip.** No version per platform and no separate master: the
   same file goes to any app, and the source is kept to remake it from.
 - **The install message is short: Bird2Clip and a link to install.txt,** a plain page published

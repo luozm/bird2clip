@@ -149,12 +149,14 @@ def size_of(shape: str, short: int) -> tuple[int, int]:
     return (long_, short) if a > b else (short, long_)
 
 
-def interp(step: str, clip: Path, out: Path, mode: list, kinds: list[str], scores: dict,
-           judge: bool = True) -> tuple[list[str], dict, dict]:
+def interp(step: str, clip: Path, out: Path, mode: list, kinds: list[str], scores: dict, judge: bool = True,
+           origin: list | None = None, stage: str = "", hold: list | None = None) -> tuple[list[str], dict, dict, list]:
     """interp.py, then each output frame's kind (real, made, or held: a real frame in a broken made
-    one's place) and the judge's score of each made frame, by output frame."""
+    one's place), the judge's score of each made frame, and where each made frame was made (the step
+    and its number there, for --hold), by output frame."""
     rep = json_of(run(step, [sys.executable, BC / "interp.py", clip, *mode[:2], "-o", out, "--overwrite", "--json"]
-                      + ([] if judge else ["--no-judge"])))
+                      + ([] if judge else ["--no-judge"]) + (["--hold", ",".join(map(str, hold))] if hold else [])))
+    origin = origin or [None] * len(kinds)
     j = rep.get("judged") or {}
     if "error" in j:
         stop(f"{step}: the judge did not run, so the made frames are unchecked (see the log)")
@@ -162,18 +164,56 @@ def interp(step: str, clip: Path, out: Path, mode: list, kinds: list[str], score
     new_scores = {int(i): v for i, v in j.get("scores", {}).items()}
     if mode[0] == "--fill":
         new = ["held" if i in held else ("made" if k == "missed" else k) for i, k in enumerate(kinds)]
+        new_origin = [[stage, i] if k == "missed" else origin[i] for i, k in enumerate(kinds)]
         new_scores = {**scores, **new_scores}
     else:
         k = int(mode[2])                                   # frames out per frame in
         new = [kinds[i // k] if i % k == 0 else ("held" if i in held else "made") for i in range((len(kinds) - 1) * k + 1)]
+        new_origin = [origin[i // k] if i % k == 0 else [stage, i] for i in range(len(new))]
         new_scores.update({i * k: v for i, v in scores.items()})
     if j.get("kept"):
         a, b = j["kept"]
-        new = new[a:b + 1]
+        new, new_origin = new[a:b + 1], new_origin[a:b + 1]
         new_scores = {i - a: v for i, v in new_scores.items() if a <= i <= b}
     if len(new) != rep["frames_out"]:
         stop(f"{step}: counted {len(new)} frames, interp.py wrote {rep['frames_out']}")
-    return new, rep, new_scores
+    return new, rep, new_scores, new_origin
+
+
+def asked_of(j: dict) -> str:
+    """The Settings words for made frames held because Claude or the user saw them broken (--hold)."""
+    n = len(j.get("asked") or [])
+    return f", {n} of them seen broken on looking (--hold)" if n else ""
+
+
+def version_flags(argv: list[str]) -> list[str]:
+    """make.py's flags that decide a version's frames: not where it goes, its language or --hold."""
+    out, skip = [], False
+    for x in argv:
+        if skip:
+            skip = False
+        elif x in ("-o", "--output", "--hold", "--lang"):
+            skip = True
+        elif x not in ("--overwrite", "--no-page") and not x.startswith(("--output=", "--hold=", "--lang=")):
+            out.append(x)
+    return out
+
+
+def holds_of(work: Path, frames: str, flags: list[str]) -> dict[str, list[int]]:
+    """--hold: the made frames named, numbered as the last version's sheet numbers them, per step that made them."""
+    try:
+        doc = json.loads((work / "frames.json").read_text())
+    except (OSError, ValueError):
+        stop("--hold names frames of the last version made in this work folder, and there is none")
+    if doc.get("flags") != flags:
+        stop("--hold names frames of the last version, which was made with other settings: hold them with the same "
+             "settings, or leave --hold out")
+    origin, out = doc.get("origin") or [], {}
+    for f in sorted({int(v) for v in frames.split(",") if v.strip()}):
+        if not (0 <= f < len(origin)) or origin[f] is None:
+            stop(f"frame {f} is not a made frame of the last version (the sheet names them 'made' or 'held')")
+        out.setdefault(origin[f][0], []).append(origin[f][1])
+    return out
 
 
 def count(path: Path) -> int:
@@ -191,7 +231,8 @@ def grey_frames(path: Path, w: int, h: int) -> np.ndarray:
 
 
 def sheet(out: Path, work: Path, kinds: list[str], scores: dict, spot=None) -> tuple[Path, str, list[str]]:
-    """The one picture to look at: whole frames, then the bird where it moves fastest."""
+    """The one picture to look at: whole frames, then the bird at the made frames the judge scored highest
+    (the likeliest broken ones it kept), or where it moves fastest when they were not judged."""
     info = probe(out)
     W, H = info["w"], info["h"]
     boxes = work / "final_boxes.json"
@@ -221,8 +262,11 @@ def sheet(out: Path, work: Path, kinds: list[str], scores: dict, spot=None) -> t
         motion[i] = float(np.abs(g[i + 1, y0:y1, x0:x1] - g[i - 1, y0:y1, x0:x1]).mean()) if x1 > x0 and y1 > y0 else 0
     made = [i for i in range(n) if kinds[i] == "made"]
     pool = made or list(range(n))
+    judged = [i for i in made if scores.get(i) is not None]
     picks: list[int] = []
-    for i in sorted(pool, key=lambda i: -motion[i]):         # fastest first, at least 3 frames apart
+    if judged:                     # the judge's highest scores, where a broken one hides; alike to 0.01, the fastest first
+        picks = sorted(judged, key=lambda i: (-round(scores[i], 2), -motion[i]))[:CROPS]
+    for i in sorted(pool, key=lambda i: -motion[i]):         # else fastest first, at least 3 frames apart
         if len(picks) < CROPS and all(abs(i - p) >= 3 for p in picks):
             picks.append(i)
     if len(picks) < min(CROPS, len(pool)):
@@ -268,7 +312,8 @@ def sheet(out: Path, work: Path, kinds: list[str], scores: dict, spot=None) -> t
                + f", {round(side)} px", fill="black", font_size=13)
     path = work / "sheet.jpg"
     img.save(path, quality=88)
-    what = f"{len(row)} whole frames; the bird at {len(picks)} " + ("made frames" if made else "real frames (none made)")
+    what = f"{len(row)} whole frames; the bird at {len(picks)} " + (
+        "made frames, the judge's highest scores first" if judged else "made frames" if made else "real frames (none made)")
     return path, what, flags
 
 
@@ -309,6 +354,8 @@ def main() -> None:
                          "default on, but off for a flight under 15 frames a second, where AI frames break")
     ap.add_argument("--smooth", choices=["on", "off"], default="on",
                     help="perched burst under 30 fps: smoothed to 30 fps by AI (on), or as shot (off)")
+    ap.add_argument("--hold", default="", help="made frames seen broken, as the last version's sheet numbers them (12,40): "
+                                               "made again with the same settings, a real frame in their place")
     ap.add_argument("--judge", choices=["on", "off"], default="on",
                     help="AI-made frames checked, a broken one swapped for a real frame or cut where the camera slowed (on), or kept as made")
     ap.add_argument("--sound", action="store_true", help="keep a video's sound (default muted)")
@@ -541,6 +588,10 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
     steps, notes, flags = [], [], []
     settings: list[str] = []                                   # every look-changing step, as applied
     scores: dict = {}
+    origin: list | None = None                                 # per frame: the step that made it, and its number there
+    flags_now = version_flags(sys.argv[1:])
+    hold_at = holds_of(work, a.hold, flags_now) if getattr(a, "hold", "") and out else {}
+    frames_before = len(json.loads((work / "frames.json").read_text()).get("origin") or []) if hold_at else 0
     motion_line = ""
     developed = False
     spot = None                                                # where the bird sits in a locked video, as shares
@@ -646,12 +697,13 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
         elif held:
             clip_n = work / "filled.mp4"
             P.start("fill")
-            kinds, rep, scores = interp("making the missed frames", clip, clip_n, ["--fill", b / "burst.json"], kinds, scores,
-                                        a.judge == "on")
+            kinds, rep, scores, origin = interp("making the missed frames", clip, clip_n, ["--fill", b / "burst.json"], kinds,
+                                                scores, a.judge == "on", origin, "fill", hold_at.get("fill"))
             j = rep.get("judged") or {"held": []}
             steps.append(f"{len(held)} missed frames made" + (f", {len(j['held'])} held" if j["held"] else ""))
             settings.append(f"skipped frames: {len(held)}, filled by AI" + (
-                f", checked: {len(j['held'])} swapped for a real frame" if a.judge == "on" else ", not checked (--judge off)"))
+                f", checked: {len(j['held'])} swapped for a real frame" if a.judge == "on" else ", not checked (--judge off)")
+                + asked_of(j))
             if j.get("kept"):
                 notes.append(f"cut to frames {j['kept'][0]}..{j['kept'][1]}: the made frames broke where the camera slowed")
             clip = clip_n
@@ -661,12 +713,13 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
             to = 30 if 30 % fps == 0 else fps * -(-24 // fps)
             clip_n = work / "smooth.mp4"
             P.start("smooth")
-            kinds, rep, scores = interp(f"smoothing to {to} fps", clip, clip_n, ["--to-fps", to, to // fps], kinds, scores,
-                                        a.judge == "on")
+            kinds, rep, scores, origin = interp(f"smoothing to {to} fps", clip, clip_n, ["--to-fps", to, to // fps], kinds,
+                                                scores, a.judge == "on", origin, "smooth", hold_at.get("smooth"))
             j = rep.get("judged") or {"held": []}
             steps.append(f"smoothed {fps} -> {to} fps" + (f", {len(j['held'])} made frames held" if j["held"] else ""))
             settings.append(f"smoothing: {fps} to {to} frames a second by AI" + (
-                f", checked: {len(j['held'])} swapped for a real frame" if a.judge == "on" else ", not checked (--judge off)"))
+                f", checked: {len(j['held'])} swapped for a real frame" if a.judge == "on" else ", not checked (--judge off)")
+                + asked_of(j))
             clip = clip_n
     else:                                                      # a video
         if a.first or a.last or a.jpeg:
@@ -803,12 +856,13 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
     if a.slow:
         clip_n = work / "slow.mp4"
         P.start("slow")
-        kinds, rep, scores = interp(f"slowing {a.slow}x", clip, clip_n, ["--slow", a.slow, a.slow], kinds, scores,
-                                    a.judge == "on")
+        kinds, rep, scores, origin = interp(f"slowing {a.slow}x", clip, clip_n, ["--slow", a.slow, a.slow], kinds, scores,
+                                            a.judge == "on", origin, "slow", hold_at.get("slow"))
         j = rep.get("judged") or {"held": []}
         steps.append(f"{a.slow}x slow motion" + (f", {len(j['held'])} made frames held" if j["held"] else ""))
         settings.append(f"slow motion: {a.slow}x, new frames made by AI" + (
-            f", checked: {len(j['held'])} swapped for a real frame" if a.judge == "on" else ", not checked (--judge off)"))
+            f", checked: {len(j['held'])} swapped for a real frame" if a.judge == "on" else ", not checked (--judge off)")
+                + asked_of(j))
         if a.sound:
             notes.append("slow motion has no sound")
         clip = clip_n
@@ -866,7 +920,11 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
     P.summary = f"{info['seconds']:.1f} s · {shape} · {info['w']}×{info['h']}"
     if count(out) != len(kinds):
         flags.append(f"the clip has {count(out)} frames where {len(kinds)} were counted: real/made labels left out")
-    (work / "frames.json").write_text(json.dumps(dict(fps=info["fps"], kinds=kinds)))   # the page's timeline: real or made
+    if hold_at and len(kinds) != frames_before:
+        flags.append(f"the clip has {len(kinds)} frames where the last version had {frames_before}: the frames held may not "
+                     "be the ones named; look at the sheet again")
+    (work / "frames.json").write_text(json.dumps(dict(fps=info["fps"], kinds=kinds, flags=flags_now,
+                                                      origin=origin or [None] * len(kinds))))   # the page's timeline; --hold
     path, what, more = sheet(out, work, kinds, scores, spot)
     flags += more
     nreal = sum(k == "real" for k in kinds)
@@ -882,6 +940,10 @@ def make(a, src: Path, out: Path | None, work: Path) -> list[str]:
     if motion_line:
         lines.append(motion_line)
     lines.append(f"Look: {path} ({what})" + (f"; flagged: {'; '.join(flags)}" if flags else ""))
+    if nmade:
+        lines.append(f"Made frames: look at each crop. One broken that the check kept (a ghost, a smear, a part missing or "
+                     f"doubled): hold it, bench.py swap {work} FRAMES \"what you saw\" (by hand: --hold FRAMES, the same "
+                     "settings); most of them broken: the AI frames cannot be made here, say so and offer the clip without them")
     held_at = [str(i) for i, k in enumerate(kinds) if k == "held"]
     lines.append(f"Notes: frames {nreal} real, {nmade} made" + (f", {nrep} repeated (skipped, not filled)" if nrep else "")
                  + (f", {nheld} held (made frames judged broken, a real frame in their place: frames {', '.join(held_at)})"

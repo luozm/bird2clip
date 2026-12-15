@@ -154,9 +154,8 @@
 - **RAW development: next.** Canon R8 untested (network drive dropped out); other
   colour patterns than RGGB; a quicker preview of one frame before a whole burst.
 - **The judge misses see-through wings** (RIFE blending a wing the same way forward and backward):
-  held 9 of 19 broken frames. It also let through made frames of a handheld 5 fps burst where the camera
-  moved far between photos, one that lost the bird (TRIALS.md: the upright owl). A second measure for
-  blends, or a better in-between model.
+  held 9 of 19 broken frames. Claude now looks at the frames it scored highest and holds what it sees
+  broken (DECISIONS.md); a second measure for blends, or a better in-between model, would need it less.
 - **Windows.** RIFE and the detector both have Windows builds; paths and GPU need work.
 - **Cowork mode.** Today it runs commands in a Linux VM without the Mac's GPU and reads only
   connected folders, so the chain would not run there. Revisit if that changes.

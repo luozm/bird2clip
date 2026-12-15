@@ -380,14 +380,21 @@ def cmd_export(a) -> None:
         names = [Path(f["name"]).stem for f in run]
         if _developed.ready(out, names[0], names[-1], a.lift, a.detail):
             print(f"developed before: {len(made)} photos, the same settings", file=sys.stderr)
+            said = _developed.said(out)                    # how far the bird was lifted then, for the report
+            if said:
+                print(said, file=sys.stderr)
         else:
             _developed.forget(out)
             dev.mkdir(exist_ok=True)
             (out / "develop.json").write_text(json.dumps(dict(lift=a.lift, detail=a.detail, turn=TURN.get(o, 0), frames=[
                 dict(raw=f["path"], jpeg=str(p), out=str(m)) for f, p, m in zip(run, jpgs, made)])))
-            if subprocess.run(["sh", str(HERE / "run.sh"), "develop.py", str(out / "develop.json")]).returncode != 0:
+            r = subprocess.run(["sh", str(HERE / "run.sh"), "develop.py", str(out / "develop.json")],
+                               stderr=subprocess.PIPE, text=True)
+            sys.stderr.write(r.stderr)
+            if r.returncode != 0:
                 fail("developing the RAWs failed (the message is above); without --develop the camera's JPEGs are used")
-            _developed.record(out, names, a.lift, a.detail)
+            _developed.record(out, names, a.lift, a.detail,
+                              next((l for l in r.stderr.splitlines() if l.startswith("bird lift")), ""))
         jpgs = made
     jpgs = stood_up(run, jpgs, out / "up")                 # shot upright: stood up, from whichever pictures were made
     frames_dir = out / "frames"
