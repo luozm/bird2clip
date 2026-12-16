@@ -228,6 +228,8 @@ var S = null, U = {}, sel = null, known = {}, frame = 0, view = "src", showBird 
 var drawn = {}, pointing = false, older = false;                    // what each panel shows now: redrawn only when it changes
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) {
   return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]; }); }
+// a passage that says two things: each sentence on a line of its own, so the user sees how many (the owner)
+function lines(s) { return esc(s).replace(/。(?=\S)/g, "。<br>").replace(/\. (?=[A-Z“"])/g, ".<br>"); }
 function $(id) { return document.getElementById(id); }
 function cur() { return S && S.clips.filter(function (c) { return c.id === sel; })[0] || null; }
 function put(id, html) { if (drawn[id] !== html) { drawn[id] = html; $(id).innerHTML = html; } }
@@ -290,7 +292,7 @@ function drawSteps(c) {
     if (i) h += '<span class="ln' + (i <= c.stage ? " done" : "") + '"></span>';
     h += '<span class="st ' + st + '"><b>' + (i < c.stage ? "✓" : i + 1) + "</b>" + esc(n) + "</span>";
   });
-  h += '<span class="now-l' + (c.bad ? " bad" : "") + '"><span>' + esc(U.now) + "</span>" + esc(c.now) + "</span>";
+  h += '<span class="now-l' + (c.bad ? " bad" : "") + '"><span>' + esc(U.now) + "</span>" + lines(c.now) + "</span>";
   put("steps", h);
 }
 
@@ -442,7 +444,7 @@ function drawInsp(c) {
   var h = "", locked = c.status !== "offered";
   var vv = view !== "src" && c.versions[view];
   if (vv && !vv.seen) h += '<div class="seen-note">' + esc(S.listening === "away" ? U.unseen : U.seeing) + "</div>";
-  if (c.ask) h += '<div class="ask"><div class="it">' + esc(c.ask.title) + '</div><div class="id">' + esc(c.ask.why) + "</div>" +
+  if (c.ask) h += '<div class="ask"><div class="it">' + esc(c.ask.title) + '</div><div class="id">' + lines(c.ask.why) + "</div>" +
     seg(c.ask.choices, locked) + "</div>";
   if (c.bird) h += '<div class="sec"><h4>' + esc(U.bird) + '</h4><div style="font-size:15px">' + esc(c.bird) + "</div>" +
     (c.status === "offered" ? '<button class="link" data-act="bird-search" style="margin-top:6px">' + esc(U.change_bird) + "</button>" : "") +
@@ -455,7 +457,7 @@ function drawInsp(c) {
       var wait = waits.indexOf("why:" + p.index) >= 0;
       return '<div class="issue' + (p.info ? " info" : "") + '"><div class="it">' + esc(p.title) +
         (asking && !locked && !wait ? ' <button class="link" data-act="ask-why" data-i="' + p.index + '">' + esc(U.ask_why) + "</button>" : "") +
-        '</div><div class="id">' + esc(p.detail) + "</div>" + (p.choices.length ? seg(p.choices, locked) + hintOf(p.choices) : "") +
+        '</div><div class="id">' + lines(p.detail) + "</div>" + (p.choices.length ? seg(p.choices, locked) + hintOf(p.choices) : "") +
         (pointIt ? '<button class="tg go" data-act="point" style="margin-top:8px">' + esc(U.point) + "</button>" : "") +
         sugOf(p.suggest) + (wait ? '<div class="pend">' + esc(U.answering) + "</div>" : "") +
         (ans ? '<div class="ans"><b>' + esc(U.answer) + "</b>" + esc(ans.text) + "</div>" : "") + "</div>";
@@ -463,13 +465,13 @@ function drawInsp(c) {
     var sw = waits.indexOf("suggest") >= 0;
     if (!locked) h += '<div class="sec" style="padding-top:12px"><button class="mini" data-act="ask-suggest"' + (asking && !sw ? "" : " disabled") +
       ">" + esc(U.ask_suggest) + "</button>" + (sw ? '<div class="pend">' + esc(U.answering) + "</div>" : "") + "</div>";
-    else if (c.locked_note) h += '<div class="note">' + esc(c.locked_note) + "</div>";
+    else if (c.locked_note) h += '<div class="note">' + lines(c.locked_note) + "</div>";
     c.groups.forEach(function (g) {
       h += '<div class="sec"><h4>' + esc(g.title) + "</h4>" + g.rows.map(function (r) {
         return '<div class="row"><div class="lab"><span>' + esc(r.title) + "</span>" + (r.mark ? '<span class="mk ' +
           esc(r.mark_kind) + '">' + esc(r.mark) + "</span>" : "") + "</div>" + seg(r.options, r.locked) + sugOf(r.suggest) +
           (r.hint && !r.options.some(function (o) { return o.on && o.label === r.hint; }) ?
-            '<div class="hint">' + esc(r.hint) + "</div>" : "") + "</div>";
+            '<div class="hint">' + lines(r.hint) + "</div>" : "") + "</div>";
       }).join("") + "</div>";
     });
   }
@@ -508,7 +510,7 @@ function sugOf(g) {
 }
 function hintOf(choices) {
   var on = choices.filter(function (o) { return o.on; })[0];
-  return on && on.hint && on.hint !== on.label ? '<div class="hint">' + esc(on.hint) + "</div>" : "";
+  return on && on.hint && on.hint !== on.label ? '<div class="hint">' + lines(on.hint) + "</div>" : "";
 }
 
 function clock(t) { t = +t || 0; return Math.floor(t / 60) + ":" + ("0" + (t % 60).toFixed(1)).slice(-4); }

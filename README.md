@@ -30,29 +30,57 @@
   <img src="assets/readme/hero_burst_en.webp" width="360" alt="A RAW burst of a kite as shot, then the smooth followed clip">
 </p>
 
-Shot a burst of a bird in flight and want to post it? Drag one of its photos into Claude. It finds the whole burst, opens a page where you check the frame and the settings, and makes the clip. Everything runs on your Mac, and your original photos are never changed.
+Shot a burst of a bird in flight and want to post it? Drag one of its photos into Claude, and it makes a clip ready to post.
+
+Everything runs on your Mac, and your original photos are never changed.
 
 ⭐ If Bird2Clip helps you, star this repository so other bird photographers can find it.
 
 ## Features
 
-- **Bursts to video**: a RAW burst made straight into a clip, no video editor.
-- **Auto follow**: the frame follows the bird, so it fills more of the picture, and is whole in every frame.
-- **Stabilization**: a perched bird filmed handheld looks shot from a tripod, its every move kept.
-- **AI frame fill**: missed frames filled, and smooth 2x slow motion. Every AI frame checked, a bad one swapped back.
-- **RAW processing**: AI denoise for noisy photos, the sharper in-camera JPEGs for clean ones. Your camera's colours, a dark bird brightened.
-- **Ready to post**: 4:3, 3:4 or 9:16, a light grade, muted for the app's own music, location and time removed.
+- **Bursts to video**: a RAW burst made straight into a clip, no video editor
+- **Auto follow**
+  - The frame follows the bird, so it fills more of the picture
+  - The whole bird in every frame
+- **Stabilization**
+  - A perched bird filmed handheld looks shot from a tripod
+  - Its every move kept
+- **AI frame fill**
+  - Missed frames filled
+  - Smooth 2x slow motion
+  - Every AI frame checked, a bad one swapped back
+- **RAW processing**
+  - Noisy photos: AI denoise
+  - Clean photos: the sharper in-camera JPEGs
+  - Your camera's colours, a dark bird brightened
+- **Ready to post**
+  - 4:3, 3:4 or 9:16
+  - A light grade
+  - Muted, for the app's own music
+  - Location and time removed
 
 ## How to use it
 
 The AI advises, you decide.
 
-1. **You**: drag in your footage and say what you want.
-2. **AI**: it looks first, says what may not come out well, and suggests settings.
-3. **You**: set it up on the page. The AI's suggestions change nothing until you take them. Or just tell the AI (Chat and tweak).
-4. **Automatic**: press Make clip. Steadying, frame fill and denoising each by its own tool, then checked: steady, and the bird whole.
+1. **You**: drag in your footage and say what you want
+2. **AI**
+   - It looks first
+   - It says what may not come out well
+   - It suggests settings
+3. **You**
+   - Set it up on the page
+   - The AI's suggestions change nothing until you take them
+   - Or just tell the AI (Chat and tweak)
+4. **Automatic**
+   - Press Make clip: steadying, frame fill and denoising, each by its own tool
+   - Then checked: steady, and the bird whole
 
-Not happy? The AI looks the clip over as well. Change the settings or tell the AI, then press Change settings and remake. Each version stays on the page.
+Not happy? Make another version:
+
+- The AI looks the clip over as well
+- Change the settings or tell the AI, then press Change settings and remake
+- Each version stays on the page
 
 <p align="center">
   <img src="assets/guide/workbench_en.jpg" width="760" alt="The page: the clips on the left, a photo with the clip's frame drawn on it, every photo below, the settings on the right">
@@ -63,41 +91,58 @@ Every setting, and more examples: [the guide](https://luozm.github.io/bird2clip/
 
 ## Install
 
-**You need** a Mac with Apple silicon, and the [Claude app](https://claude.com/download) with a paid Claude plan. Bird2Clip itself is free.
+**You need**:
 
-1. In the Claude app, open **Code** → **Local**, and choose the **Sonnet** model.
+- A Mac with Apple silicon
+- The [Claude app](https://claude.com/download) with a paid Claude plan
+
+Bird2Clip itself is free.
+
+1. Open Claude Code
+   - In the Claude app, open **Code** → **Local**
+   - Choose the **Sonnet** model
 2. Send this:
 
    ```
    Install Bird2Clip: https://luozm.github.io/bird2clip/install.txt
    ```
 
-3. Claude lists what it will add and asks you first, then shows you how to begin.
+3. Claude guides you from there
+   - It lists what it will add and asks you first
+   - Once it is in, it shows you how to begin
 
-When a new version is out, Claude offers it at the start of a conversation. To remove Bird2Clip, ask Claude to uninstall it: everything it added goes, your clips stay.
+Updates and removal:
+
+- **Update**: when a new version is out, Claude offers it at the start of a conversation
+- **Remove**: ask Claude to uninstall Bird2Clip. Everything it added goes, your clips stay
 
 ## Cameras
 
-Video and RAW bursts from **Sony, Nikon and Canon** cameras, shot level or upright.
-
-Another brand? Try it and [send a camera report](https://github.com/luozm/bird2clip/issues/new?template=camera.yml): it helps us add more cameras.
+- **Sony, Nikon and Canon**: video and RAW bursts, shot level or upright
+- **Another brand?** Try it and [send a camera report](https://github.com/luozm/bird2clip/issues/new?template=camera.yml): it helps us add more cameras
 
 ## Your photos stay yours
 
-- **Originals untouched:** your photos and videos are only read, never changed.
-- **Nothing uploaded:** everything runs on your Mac. Bird2Clip goes online only to download its tools, after asking, and to check for a new version, which reads one small file from GitHub and sends nothing about you or your photos.
-- **Nest sites kept private:** each clip's location and time are removed unless you keep them.
+- **Originals untouched:** your photos and videos are only read, never changed
+- **Nothing uploaded:** everything runs on your Mac. Bird2Clip goes online only:
+  - to download its tools, after asking
+  - to check for a new version, reading one small file from GitHub and sending nothing about you or your photos
+- **Nest sites kept private:** each clip's location and time are removed unless you keep them
 
 ## Roadmap
 
-- **More ways to run it:** Claude's free plan, and other AI apps.
-- **More cameras:** Fujifilm, OM System, Panasonic and more, developing Canon RAWs, phone video, JPEG and HEIF bursts.
-- **More computers:** Windows and Intel Macs.
+- **More ways to run it:** Claude's free plan, and other AI apps
+- **More cameras**
+  - Fujifilm, OM System, Panasonic and more
+  - Developing Canon RAWs
+  - Phone video
+  - JPEG and HEIF bursts
+- **More computers:** Windows and Intel Macs
 
 ## Feedback
 
-- **Tried it with your camera?** [Send a camera report](https://github.com/luozm/bird2clip/issues/new?template=camera.yml): what worked and what didn't.
-- **Something went wrong?** [Report a problem](https://github.com/luozm/bird2clip/issues/new?template=problem.yml).
+- **Tried it with your camera?** [Send a camera report](https://github.com/luozm/bird2clip/issues/new?template=camera.yml): what worked and what didn't
+- **Something went wrong?** [Report a problem](https://github.com/luozm/bird2clip/issues/new?template=problem.yml)
 
 Claude can write either for you: ask it to *"write a Bird2Clip camera report"*.
 

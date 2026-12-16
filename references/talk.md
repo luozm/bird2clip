@@ -7,7 +7,7 @@ what happens next or the one thing to answer. Chinese: [zh.md](zh.md), the same 
 Words: [terms.md](terms.md), its English column; things on screen as the user's screen names them, and
 settings and buttons as the page names them (Bird centred, Shape, the frame, Noise reduction: Standard),
 so the user finds them there. Plain and neutral: no filler ("to be honest", "just"), no service phrases. No
-semicolons: two thoughts are two sentences.
+semicolons: two thoughts are two sentences. Two things or more: a list, one per line, so the user sees how many.
 
 ## Setup
 
@@ -104,16 +104,19 @@ says when it's ready. You can stop it any time." The minutes are the card's, rou
 As each one finishes, before the next:
 
 > **Clip 1 ready:** 1-snail-kite-landing.mp4, 2 s, 4:3, in the Movies folder, in Bird2Clip (shown in Finder).
-> - Done: from the RAW, noise reduction Standard. Camera: Follow. 11 skipped frames filled
->   by AI, each checked, none swapped. Dark bird brightened, its dark tones about +1.4 EV (27 → 48 of 255),
->   blacks held. Saturation Standard, no contrast, no sound.
+> - Done:
+>   - From the RAW, noise reduction Standard
+>   - Camera: Follow
+>   - 11 skipped frames filled by AI, each checked, none swapped
+>   - Dark bird brightened, its dark tones about +1.4 EV (27 → 48 of 255), blacks held
+>   - Saturation Standard, no contrast, no sound
 > - The whole bird in every frame, the background barely moving.
 > - Worth a look: at 0.8 s a wing tip touches the frame's edge.
 >
 > Please watch it once before posting. Phone: AirDrop it, add music in the app.
 > Next: another burst (just drag it in, no need to type /bird2clip again), or this one in 3:4 or slow motion?
 
-"Done" is the report's `Settings:` line, every item; saturation and contrast by the page's step (Off, Low,
+"Done" is the report's `Settings:` line, every item, one per line. Saturation and contrast by the page's step (Off, Low,
 Standard, High), not a percentage. Say what was swapped or cut. A made frame you saw broken (the report's
 `Made frames:`): `bench.py swap` first and one line ("Frames 41 and 43 show a ghost head: making it again with
 the real frames there, about 1 minute"), then this message for the version it makes. Every clip: say

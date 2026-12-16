@@ -10,6 +10,8 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
   使用指南的中文在任何宽度下都按词句换行，手机和电脑上都一样：“机内 JPEG”这样的词不再被拆到两行。
 - No more semicolons in the guide, on the page or in the AI's messages: each thought is a sentence of its own.
   使用指南、网页和 AI 的回复不再使用分号，每个意思单独成句。
+- Several points are now a list, one per line, so you see at a glance how many there are: in the guide, on the page's hints and in the AI's messages.
+  讲几件事的地方改成分行列出，一行一件，一眼就能看出有几点：使用指南、网页上的提示和 AI 的回复都是这样。
 
 ## v0.6.0 · 2026-12-15
 

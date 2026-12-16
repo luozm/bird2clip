@@ -984,3 +984,13 @@ No places, names or file paths.
   link or bold word too; a quoted name stays with its words; an arrow ends a line; the copyright and the app's menu
   path never break; the menu sentence got a comma. The same scan: no line ends inside a phrase at any width, in
   WebKit and in Chromium (390 to 1440), and nothing is wider than the window. It is now self-test 87.
+
+## 2026-12 · one point per line · WebKit, seven widths, and a made-up workbench page
+
+- The owner, on the guide with no semicolons: a reader still can't count the points when sentences wrap ("没法一眼根据
+  句尾的句号和逗号来判断到底是几个点"). Several points became a list, one per line: the guide's cards, the needs, the
+  install steps and the questions, the READMEs, and the AI's messages (talk.md and zh.md, with their examples).
+- The page: a hint, a problem's detail, the reason for a question and the locked note now put each sentence on a line
+  of its own. On a made-up quiet clip in WebKit, the camera's hint reads as two lines.
+- The guide shots, desktop and phone, read as lists. The scan caught the install step glued into one chunk at 360 px
+  (在 Claude 桌面版中进入 Code → Local, broken inside Local): the comma went back. Self-test 87 passes at seven widths.
