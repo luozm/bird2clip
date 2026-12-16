@@ -39,20 +39,20 @@ Shot a burst of a bird in flight and want to post it? Drag one of its photos int
 - **Bursts to video**: a RAW burst made straight into a clip, no video editor.
 - **Auto follow**: the frame follows the bird, so it fills more of the picture, and is whole in every frame.
 - **Stabilization**: a perched bird filmed handheld looks shot from a tripod, its every move kept.
-- **AI frame fill**: missed frames filled, and smooth 2x slow motion; every AI frame checked, a bad one swapped back.
-- **RAW processing**: AI denoise for noisy photos, the sharper in-camera JPEGs for clean ones; your camera's colours, a dark bird brightened.
-- **Ready to post**: 4:3, 3:4 or 9:16; a light grade; muted, for the app's own music; location and time removed.
+- **AI frame fill**: missed frames filled, and smooth 2x slow motion. Every AI frame checked, a bad one swapped back.
+- **RAW processing**: AI denoise for noisy photos, the sharper in-camera JPEGs for clean ones. Your camera's colours, a dark bird brightened.
+- **Ready to post**: 4:3, 3:4 or 9:16, a light grade, muted for the app's own music, location and time removed.
 
 ## How to use it
 
-The AI advises; you decide.
+The AI advises, you decide.
 
 1. **You**: drag in your footage and say what you want.
 2. **AI**: it looks first, says what may not come out well, and suggests settings.
-3. **You**: set it up on the page. The AI's suggestions change nothing until you take them; or just tell the AI (Chat and tweak).
-4. **Automatic**: press Make clip; steadying, frame fill and denoising each by its own tool, then checked: steady, and the bird whole.
+3. **You**: set it up on the page. The AI's suggestions change nothing until you take them. Or just tell the AI (Chat and tweak).
+4. **Automatic**: press Make clip. Steadying, frame fill and denoising each by its own tool, then checked: steady, and the bird whole.
 
-Not happy? The AI looks the clip over as well; change the settings or tell the AI, then press Change settings and remake. Each version stays on the page.
+Not happy? The AI looks the clip over as well. Change the settings or tell the AI, then press Change settings and remake. Each version stays on the page.
 
 <p align="center">
   <img src="assets/guide/workbench_en.jpg" width="760" alt="The page: the clips on the left, a photo with the clip's frame drawn on it, every photo below, the settings on the right">
@@ -91,7 +91,7 @@ Another brand? Try it and [send a camera report](https://github.com/luozm/bird2c
 ## Roadmap
 
 - **More ways to run it:** Claude's free plan, and other AI apps.
-- **More cameras:** Fujifilm, OM System, Panasonic and more; developing Canon RAWs; phone video; JPEG and HEIF bursts.
+- **More cameras:** Fujifilm, OM System, Panasonic and more, developing Canon RAWs, phone video, JPEG and HEIF bursts.
 - **More computers:** Windows and Intel Macs.
 
 ## Feedback
@@ -115,12 +115,12 @@ Claude follows [SKILL.md](SKILL.md) and runs the scripts. It looks at a contact 
 
 | Step | What happens | Scripts |
 |---|---|---|
-| Check | The bird found in each photo or moment (YOLO11); the frame worked out for each framing; what may go wrong: a wing cut, frames missed, a camera too shaky | `make.py --check`, `detect.py`, `follow.py` |
-| The page | A small server on 127.0.0.1 shows the check and every setting; choices on the page and requests in the chat change the same clip | `bench.py`, `bench.html` |
-| Make | RAWs developed on the GPU (RawNIND denoise, the camera's look) or the camera's JPEGs; the bird held still or followed; skipped frames and slow motion made by RIFE, each made frame judged; a dark bird brightened, the grade, location and time removed | `make.py`, `bursts.py`, `develop.py`, `lock.py`, `interp.py`, `judge.py`, `shadows.py`, `finish.py` |
-| Proof | Every clip measured (the whole bird in frame, a steady background, the made frames); its report says what was done; Claude looks at its sheet before saying it is ready | `make.py` |
+| Check | The bird found in each photo or moment (YOLO11). The frame worked out for each framing. What may go wrong: a wing cut, frames missed, a camera too shaky | `make.py --check`, `detect.py`, `follow.py` |
+| The page | A small server on 127.0.0.1 shows the check and every setting. Choices on the page and requests in the chat change the same clip | `bench.py`, `bench.html` |
+| Make | RAWs developed on the GPU (RawNIND denoise, the camera's look) or the camera's JPEGs. The bird held still or followed. Skipped frames and slow motion made by RIFE, each made frame judged. A dark bird brightened, the grade, location and time removed | `make.py`, `bursts.py`, `develop.py`, `lock.py`, `interp.py`, `judge.py`, `shadows.py`, `finish.py` |
+| Proof | Every clip measured (the whole bird in frame, a steady background, the made frames). Its report says what was done. Claude looks at its sheet before saying it is ready | `make.py` |
 
-Why each part works as it does: [dev/DECISIONS.md](dev/DECISIONS.md); the measurements behind it: [references/lessons.md](references/lessons.md).
+Why each part works as it does: [dev/DECISIONS.md](dev/DECISIONS.md). The measurements behind it: [references/lessons.md](references/lessons.md).
 
 ### Repository
 
@@ -138,7 +138,7 @@ Why each part works as it does: [dev/DECISIONS.md](dev/DECISIONS.md); the measur
 On an Apple Silicon Mac with [uv](https://docs.astral.sh/uv/):
 
 ```
-sh scripts/setup.sh                 # what this Mac has; --install puts the tools in place
+sh scripts/setup.sh                 # what this Mac has (--install puts the tools in place)
 git config core.hooksPath dev/hooks # once per clone: each commit runs the docs check and the self-test it reaches
 uv run scripts/selftest.py          # the whole self-test, on made-up clips
 python3 dev/checkdocs.py            # the docs check
@@ -148,4 +148,4 @@ A change that depends on what is in the picture is proven on real clips and logg
 
 ## Credits and licence
 
-Built on RIFE, Ultralytics YOLO11, RawNIND (published by darktable), LibRaw and rawpy, FFmpeg, ffmpeg-skill and ExifTool, with bird names from eBird; licences in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The code is AGPL-3.0, because the bird detector it runs is. All photos and videos in this repository are © 2026 Zhimeng Luo, all rights reserved, and not covered by the software licence.
+Built on RIFE, Ultralytics YOLO11, RawNIND (published by darktable), LibRaw and rawpy, FFmpeg, ffmpeg-skill and ExifTool, with bird names from eBird. Licences in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The code is AGPL-3.0, because the bird detector it runs is. All photos and videos in this repository are © 2026 Zhimeng Luo, all rights reserved, and not covered by the software licence.

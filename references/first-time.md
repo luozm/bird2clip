@@ -11,7 +11,7 @@ Bird2Clip is installed. It turns bird videos and RAW bursts into short clips.
 
 1. Drag the material in from Finder: one photo per burst is enough, or a folder or a video.
 2. A page opens in your browser: choose the settings there and press Make clip.
-3. When it is done, play it on the page; the clip is saved in your Movies folder.
+3. When it is done, play it on the page. The clip is saved in your Movies folder.
 
 Your original photos are never changed. Anything else, tell me here.
 

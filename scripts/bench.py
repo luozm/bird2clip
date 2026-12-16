@@ -71,7 +71,7 @@ WORDS = {
         ask_first="Better posted as photos",
         why_slow="only {fps} photos a second in flight, so a clip would stutter, and AI can't fill it in",
         why_mid="in photos {at} part of the bird is outside the photo, in the middle, so they can't be left out",
-        a_skip="Don't make it; post as photos", a_make="Make anyway",
+        a_skip="Don't make it, post as photos", a_make="Make anyway",
         none="Checked beforehand: no problems found.",
         edge="Part of the bird is outside the photo in photo {at}, at the {where}.",
         edge_v="Part of the bird is outside the picture at {at}, at the {where}.",
@@ -91,7 +91,7 @@ WORDS = {
         several="Several birds in the picture: the frame may jump from one to another.",
         s_pan="Your own camera movement kept, its shake taken out, a little cropped",
         s_follow="Follow one bird: click on the one you want, in the photo",
-        vroom="The camera moved too much: at {size}p the picture isn't steady; {fits}p stays steady.",
+        vroom="The camera moved too much: at {size}p the picture isn't steady, at {fits}p it is.",
         vroom_none="The camera moves too much: the picture isn't steady at any resolution.",
         v_smaller="{fits}p", v_keep="{size}p (not steady at {at} s)",
         ref_moved="The bird isn't found where the frame is set ({at}), but is at {found}.",
@@ -169,9 +169,9 @@ SETTINGS = {
 }
 LABELS = {
     "en": dict(
-        framing=("Camera", dict(follow="as if someone followed the bird with the camera, smoothly; the bird may drift a little in the frame",
-                                body="the bird held in the middle, the background moving; a tighter frame, a wing tip may be cut",
-                                still="the background still, as on a tripod; the bird moves in the picture",
+        framing=("Camera", dict(follow="as if someone followed the bird with the camera, smoothly, the bird drifting a little in the frame",
+                                body="the bird held in the middle, the background moving. A tighter frame, so a wing tip may be cut",
+                                still="the background still, as on a tripod, the bird moving in the picture",
                                 pan="your own camera movement, its shake taken out, a little cropped")),
         shape=("Shape", {"4:3": "4:3", "3:4": "3:4", "9:16": "9:16"}),
         size=("Resolution", {"1440": "1440p", "1080": "1080p"}),
@@ -180,8 +180,8 @@ LABELS = {
         dark=("Dark bird brightening", dict(on="Standard: how much, from how dark the bird is", softer="Low: less, closer to how it was shot",
                                             off="Off: not brightened")),
         saturation=("Saturation", dict(off="Off", low="Low", on="Standard", high="High")),
-        contrast=("Contrast", dict(off="Off", low="Low; none when the bird is brightened", auto="Standard; none when the bird is brightened",
-                                   high="High; none when the bird is brightened")),
+        contrast=("Contrast", dict(off="Off", low="Low (none when the bird is brightened)", auto="Standard (none when the bird is brightened)",
+                                   high="High (none when the bird is brightened)")),
         fill=("Skipped frames", {"ai": "{missed} filled by AI", "as-shot": "Left as they are, the frame before repeated"}),
         smooth=("Frame rate", {"ai": "Smoothed {fps} → 30 frames a second by AI", "as-shot": "As shot, {fps} frames a second"}),
         slow=("Slow motion", {"off": "Off", "2": "2x, new frames made in between"}),
@@ -190,9 +190,9 @@ LABELS = {
         place=("Place and time filmed", dict(off="Removed from the clip, so a nest stays hidden", on="Kept")),
     ),
     "zh": dict(
-        framing=("镜头", dict(follow="取景随鸟平滑移动，如同手持跟拍；鸟在画面中的位置可略有前后",
-                            body="鸟始终位于画面正中，背景随之移动；取景更紧，翅尖可能被裁切",
-                            still="背景静止，如同使用三脚架；鸟在画面中自由移动",
+        framing=("镜头", dict(follow="取景随鸟平滑移动，如同手持跟拍，鸟在画面中的位置可略有前后",
+                            body="鸟始终位于画面正中，背景随之移动。取景更紧，翅尖可能被裁切",
+                            still="背景静止，如同使用三脚架，鸟在画面中自由移动",
                             pan="保留拍摄时的运镜，去除手抖，画面四周略有裁切")),
         shape=("画幅", {"4:3": "4:3 横版", "3:4": "3:4 竖版", "9:16": "9:16 竖屏"}),
         size=("分辨率", {"1440": "1440p", "1080": "1080p"}),
@@ -200,7 +200,7 @@ LABELS = {
                           "raw-stronger": "RAW，降噪：强", "jpeg": "机内 JPEG（快，不降噪）"}),
         dark=("深色的鸟提亮", dict(on="标准：按鸟的明暗自动调整提亮幅度", softer="弱：提亮幅度较小，更接近拍摄时的效果", off="关：不提亮")),
         saturation=("饱和度", dict(off="关", low="低", on="标准", high="高")),
-        contrast=("对比度", dict(off="关", low="低；深色的鸟提亮时不加", auto="标准；深色的鸟提亮时不加", high="高；深色的鸟提亮时不加")),
+        contrast=("对比度", dict(off="关", low="低（深色的鸟提亮时不加）", auto="标准（深色的鸟提亮时不加）", high="高（深色的鸟提亮时不加）")),
         fill=("漏拍的帧", {"ai": "{missed} 帧由 AI 补上", "as-shot": "保持原样，用上一帧补位"}),
         smooth=("帧率", {"ai": "AI 从每秒 {fps} 帧补到 30 帧", "as-shot": "保持原帧率，每秒 {fps} 帧"}),
         slow=("慢动作", {"off": "关", "2": "2 倍，AI 补帧"}),
@@ -1190,7 +1190,7 @@ def option_text(key: str, opt: str, lang: str, o: dict) -> str:
 def made_with(chosen: dict, c: dict, lang: str) -> str:
     probe = dict(c, chosen=chosen)
     sep = "：" if lang == "zh" else ": "
-    return (" · " if lang != "zh" else "；").join(f"{LABELS[lang][k][0]}{sep}{option_text(k, chosen[k], lang, c['offer'])}"
+    return " · ".join(f"{LABELS[lang][k][0]}{sep}{option_text(k, chosen[k], lang, c['offer'])}"
                                                    for k in SETTINGS if k in chosen and shown(k, probe))
 
 
@@ -1215,7 +1215,7 @@ UI = {
         chat="from the chat", photo="Photo {n}", clip="Clip {n}", source="Photos", result="Clip", queued_after="after clip {n}",
         facts_b="{n} photos · {fps} fps · {shot}", facts_v="{s} s · {fps} fps · {shot}",
         listening="AI online", busy="AI busy", away="AI offline · check the chat",
-        listening_t="The AI hears what you ask on this page.", busy_t="The AI is doing something else; what you ask waits for it.",
+        listening_t="The AI hears what you ask on this page.", busy_t="The AI is doing something else. What you ask waits for it.",
         away_t="The AI can't hear this page: it is most likely waiting for you to allow something in the chat, or the chat is closed.",
         say_hint="Anything else: tell the AI in the chat.", start_here="Set as start", end_here="Set as end", all_frames="Select all",
         point="Pick the bird", pointing="Click on the bird in the photo (Esc: cancel)", clicked="You picked here",
@@ -1228,7 +1228,7 @@ UI = {
         no_match="Not in eBird's list: ask the AI in the chat.", at_time="{t} s",
         whole_all="the whole bird in every frame", whole_some="the whole bird in {a} of {b} photos", in_picture="In the picture: ",
         st_check="Check", st_set="Set up", st_make="Make", st_done="Clip", st_stopped="Stopped", st_skipped="Skipped",
-        now="Now: ", now_check="checking, about a minute", now_review="checked; the AI is looking at the preview",
+        now="Now: ", now_check="checking, about a minute", now_review="checked, and the AI is looking at the preview",
         now_recheck="checking again from where you picked, a few seconds", now_point="pick the bird in the photo first",
         now_recheck_shape="checking again for the new shape, a few seconds",
         now_recheck_auto="checking again from where the bird was found, a few seconds",
@@ -1242,9 +1242,9 @@ UI = {
         now_skip="by default this one isn't made: press “Skip” below, or choose “Make anyway” on the right",
         now_skip_shake="the shake can't be taken out, so by default it isn't made: “Skip” below, or “Make as shot” on the right, or another camera framing",
         now_set="choose the settings, then press “Make clip” below", now_stopped_you="stopped. Change what you like, then press “Make clip”",
-        now_set_clicked="the frame is set from where you picked the bird, for the whole clip; choose the rest, then press “Make clip” below",
+        now_set_clicked="the frame is set from where you picked the bird, for the whole clip. Choose the rest, then press “Make clip” below",
         now_queued="queued, after clip {n}", now_making="making ({i}/{n}): {step}",
-        now_stopped="stopped: something went wrong; the AI explains in the chat what to do", now_starting="starting…",
+        now_stopped="stopped: something went wrong, and the AI explains in the chat what to do", now_starting="starting…",
         now_recheck_failed="checking again from where you picked didn't work: pick another spot on the bird",
         now_broken="this clip can't be shown: tell the AI in the chat",
         locked_making="While it is being made, the settings stay as they are: to change one, press Stop first.",
@@ -1270,7 +1270,7 @@ UI = {
         chat="对话里改的", photo="第 {n} 张", clip="第 {n} 条", source="照片", result="成片", queued_after="等第 {n} 条",
         facts_b="{n} 张 · 每秒 {fps} 张 · {shot}", facts_v="{s} 秒 · 每秒 {fps} 帧 · {shot}",
         listening="AI 在线", busy="AI 在忙", away="AI 离线 · 请查看对话",
-        listening_t="你在网页上问 AI，它马上能听到。", busy_t="AI 在做别的事；你的提问先排着，它做完就看。",
+        listening_t="你在网页上问 AI，它马上能听到。", busy_t="AI 正在处理其他事。你的提问会排队，处理完后再回答。",
         away_t="AI 听不到网页了：多半是在对话里等你点确认，或者对话已经关了。",
         say_hint="想要别的：在对话里跟 AI 说。", start_here="设为起点", end_here="设为终点", all_frames="全选",
         point="点选鸟的位置", pointing="在大图上点选鸟（Esc 取消）", clicked="你点选的位置",
@@ -1293,17 +1293,17 @@ UI = {
         answer="AI 的回答", not_in_clip="这张照片不在此版成片中",
         now_recheck_shape_failed="按新的画幅检查未成功：请重新选择画幅",
         now_wait_ai="等 AI 回答", now_measure="正在量镜头是怎么动的，十几秒",
-        now_skip="此组默认不制作：请按右下角“跳过”；如需制作，请在右侧选择“仍然制作”",
-        now_skip_shake="无法去除手抖，默认不制作：请按右下角“跳过”；如需制作，请在右侧选择“按原片制作”，或改用其他镜头",
+        now_skip="此组默认不制作：请按右下角“跳过”。如需制作，请在右侧选择“仍然制作”",
+        now_skip_shake="无法去除手抖，默认不制作：请按右下角“跳过”。如需制作，请在右侧选择“按原片制作”，或改用其他镜头",
         now_set="选择设置后，按右下角“制作”", now_stopped_you="已停止。修改设置后，再按右下角“制作”",
-        now_set_clicked="已按你点选的位置重新取景，适用于整段；选择其余设置后，按右下角“制作”",
+        now_set_clicked="已按你点选的位置重新取景，适用于整段。选择其余设置后，按右下角“制作”",
         now_queued="排队中，等第 {n} 条完成", now_making="正在制作（{i}/{n}）：{step}",
         now_stopped="已停止：出了问题，AI 会在对话里说明处理办法", now_starting="开始制作……",
         now_recheck_failed="从你点选的位置检查没成功：在鸟身上换个地方再点选一次",
         now_broken="此条无法显示：请在对话中告诉 AI",
-        locked_making="制作中，暂时无法修改设置；如需修改，请先按“停止”。",
+        locked_making="制作中，暂时无法修改设置。如需修改，请先按“停止”。",
         locked_done="以下是此版本使用的设置。如需修改，请按下方“修改设置，重新制作”。",
-        now_done="已完成，可在中间播放；如需修改，请按“修改设置，重新制作”",
+        now_done="已完成，可在中间播放。如需修改，请按“修改设置，重新制作”",
         now_skipped="已跳过，未制作。如需制作，请按右下角“仍然制作”",
     ),
 }
@@ -1651,8 +1651,9 @@ def clip_view(c: dict, lang: str, making: str | None, queued: list[str], work: P
     locked = st != "offered"
     af = o.get("ask_first")
     if af:
-        sep = "；" if lang == "zh" else "; "
-        reasons = sep.join(w(lang, "why_slow", fps=f"{x['fps']:g}") if x["kind"] == "slow" else w(lang, "why_mid", at=x["at"]) for x in af)
+        sep = "。" if lang == "zh" else ". "                 # each reason its own sentence, no semicolons (the owner)
+        reasons = sep.join((lambda r: r[:1].upper() + r[1:])(w(lang, "why_slow", fps=f"{x['fps']:g}") if x["kind"] == "slow"
+                                                              else w(lang, "why_mid", at=x["at"])) for x in af)
         v["ask"] = dict(title=w(lang, "ask_first"), why=reasons[:1].upper() + reasons[1:], choices=[
             dict(label=w(lang, "a_skip"), key="ask_first", value="skip", on=ch.get("ask_first") == "skip"),
             dict(label=w(lang, "a_make"), key="ask_first", value="make", on=ch.get("ask_first") == "make")])

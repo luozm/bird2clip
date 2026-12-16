@@ -39,9 +39,9 @@
 - **连拍成片**：RAW 连拍直接做成视频，不用剪辑软件。
 - **智能跟拍**：取景框跟着鸟走，鸟在画面里更大，每一帧都完整入镜。
 - **视频防抖**：手持拍停栖的鸟，画面像上了三脚架，鸟的动作完整保留。
-- **AI 补帧**：补上漏拍的帧，2 倍慢动作不卡顿；每一帧 AI 补帧都检查过，出错的换回原帧。
-- **RAW 处理**：噪点多时 AI 降噪，噪点少时用更清晰的机内 JPEG；保留原厂色彩，深色的鸟自动提亮。
-- **可直接发布**：4:3、3:4 或 9:16 画幅；轻度调色；默认静音，便于在发布平台配乐；去除拍摄地点和时间。
+- **AI 补帧**：补上漏拍的帧，2 倍慢动作不卡顿。每一帧 AI 补帧都检查过，出错的换回原帧。
+- **RAW 处理**：噪点多时 AI 降噪，噪点少时用更清晰的机内 JPEG。保留原厂色彩，深色的鸟自动提亮。
+- **可直接发布**：4:3、3:4 或 9:16 画幅，轻度调色，默认静音便于在发布平台配乐，去除拍摄地点和时间。
 
 ## 怎么用
 
@@ -49,10 +49,10 @@ AI 当参谋，决定权在你。
 
 1. **你**：拖入素材，说一句要求。
 2. **AI**：先看一遍素材，哪里可能做不好先说，再推荐设置。
-3. **你**：在网页上定设置。AI 的推荐要你点“采用”才生效；也可以直接跟 AI 说（边聊边调）。
+3. **你**：在网页上定设置。AI 的推荐要你点“采用”才生效。也可以直接跟 AI 说（边聊边调）。
 4. **自动**：按“制作”后，防抖、补帧、降噪各用专门的工具，做完检查画面稳不稳、鸟是否完整。
 
-不满意？AI 也会看成片并指出问题；你改设置或跟 AI 说，再按“修改设置，重新制作”。每一版都留在网页上。
+不满意？AI 也会看成片并指出问题。你改设置或跟 AI 说，再按“修改设置，重新制作”。每一版都留在网页上。
 
 <p align="center">
   <img src="assets/guide/workbench_zh.jpg" width="760" alt="网页：左侧是片段列表，中间是照片和取景框，下方是整组照片，右侧是设置">
@@ -85,13 +85,13 @@ AI 当参谋，决定权在你。
 ## 照片隐私
 
 - **原片不会被改动**：照片和视频只读取，不修改。
-- **不上传任何内容**：全部在你的 Mac 上处理。只有两种情况会联网：征得你同意后下载所需工具；检查是否有新版本，此时只从 GitHub 读取一个小文件，不发送任何关于你或你的照片的信息。
+- **不上传任何内容**：全部在你的 Mac 上处理。只有两种情况会联网：一是征得你同意后下载所需工具，二是检查是否有新版本。检查新版本时只从 GitHub 读取一个小文件，不发送任何关于你或你的照片的信息。
 - **保护鸟点和鸟巢**：成片默认去除拍摄地点和时间。
 
 ## 路线图
 
 - **更多使用方式**：Claude 免费版，以及其他 AI 应用。
-- **更多相机**：富士、OM System、松下等品牌；佳能 RAW 处理；手机视频；JPEG 和 HEIF 连拍。
+- **更多相机**：富士、OM System、松下等品牌，佳能 RAW 处理，手机视频，JPEG 和 HEIF 连拍。
 - **更多电脑**：Windows 和 Intel 芯片的 Mac。
 
 ## 反馈
@@ -109,18 +109,18 @@ AI 当参谋，决定权在你。
 
 ### 工作原理
 
-Claude 按 [SKILL.md](SKILL.md) 运行各个脚本；每一步只查看一张鸟的预览图，不逐帧查看。
+Claude 按 [SKILL.md](SKILL.md) 运行各个脚本。每一步只查看一张鸟的预览图，不逐帧查看。
 
 **照片或视频 → 检查 → 网页 → 制作 → 验证**
 
 | 步骤 | 内容 | 脚本 |
 |---|---|---|
 | 检查 | 在每张照片或每个时刻中找鸟（YOLO11），算出每种镜头的取景框，列出可能的问题：翅膀被裁、漏拍的帧、相机晃动过大 | `make.py --check`、`detect.py`、`follow.py` |
-| 网页 | 本机 127.0.0.1 上的小型服务，显示检查结果和全部设置；网页上的选择和对话中的要求，修改的是同一段视频 | `bench.py`、`bench.html` |
-| 制作 | 在显卡上进行 RAW 处理（RawNIND 降噪，对齐相机色调）或使用机内 JPEG；稳定或跟拍；漏拍的帧和慢动作由 RIFE 生成，每一帧补帧都经过检查；深色的鸟提亮、调色、去除地点和时间 | `make.py`、`bursts.py`、`develop.py`、`lock.py`、`interp.py`、`judge.py`、`shadows.py`、`finish.py` |
-| 验证 | 测量每段成片（鸟是否完整、背景是否稳定、补帧是否正常），报告写明处理内容；Claude 查看预览图后才告知完成 | `make.py` |
+| 网页 | 本机 127.0.0.1 上的小型服务，显示检查结果和全部设置。网页上的选择和对话中的要求，修改的是同一段视频 | `bench.py`、`bench.html` |
+| 制作 | 在显卡上进行 RAW 处理（RawNIND 降噪，对齐相机色调）或使用机内 JPEG。稳定或跟拍。漏拍的帧和慢动作由 RIFE 生成，每一帧补帧都经过检查。深色的鸟提亮、调色、去除地点和时间 | `make.py`、`bursts.py`、`develop.py`、`lock.py`、`interp.py`、`judge.py`、`shadows.py`、`finish.py` |
+| 验证 | 测量每段成片（鸟是否完整、背景是否稳定、补帧是否正常），报告写明处理内容。Claude 查看预览图后才告知完成 | `make.py` |
 
-设计原因见 [dev/DECISIONS.md](dev/DECISIONS.md)；背后的实测数据见 [references/lessons.md](references/lessons.md)。
+设计原因见 [dev/DECISIONS.md](dev/DECISIONS.md)，背后的实测数据见 [references/lessons.md](references/lessons.md)。
 
 ### 仓库结构
 
@@ -138,13 +138,13 @@ Claude 按 [SKILL.md](SKILL.md) 运行各个脚本；每一步只查看一张鸟
 在装有 [uv](https://docs.astral.sh/uv/) 的 Apple 芯片 Mac 上：
 
 ```
-sh scripts/setup.sh                 # 这台 Mac 已有什么；加 --install 安装所需工具
+sh scripts/setup.sh                 # 这台 Mac 已有什么（加 --install 安装所需工具）
 git config core.hooksPath dev/hooks # 每个克隆做一次：每次提交都会运行文档检查和相关自检
 uv run scripts/selftest.py          # 完整自检，使用虚构的片段
 python3 dev/checkdocs.py            # 文档检查
 ```
 
-结果取决于画面内容的改动，要在真实片段上验证，并记入 [dev/TRIALS.md](dev/TRIALS.md)。发布流程见 [CLAUDE.md](CLAUDE.md) 的“A release”。参与贡献见 [CONTRIBUTING.md](CONTRIBUTING.md)；安全问题见 [SECURITY.md](SECURITY.md)。
+结果取决于画面内容的改动，要在真实片段上验证，并记入 [dev/TRIALS.md](dev/TRIALS.md)。发布流程见 [CLAUDE.md](CLAUDE.md) 的“A release”。参与贡献见 [CONTRIBUTING.md](CONTRIBUTING.md)，安全问题见 [SECURITY.md](SECURITY.md)。
 
 ## 致谢和开源许可
 

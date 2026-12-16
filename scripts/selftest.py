@@ -1730,14 +1730,17 @@ def safari_checks(tmp: Path) -> list:
 GUIDE_LINES = r"""
 import json, sys
 from playwright.sync_api import sync_playwright
-SCAN = '''() => { const bad = [], ends = /[，。；：、？！）」”→\u200b]$/, starts = /^[\u200b\u2060\s]*[，。；：、？！）」”]/,
+SCAN = '''() => { const bad = [], ends = /[，。；：、？！）」”→\u200b\u2063]$/, starts = /^[\u200b\u2060\s]*[，。；：、？！）」”]/,
   opens = /^[\u200b\u2060\s]*[（©]/;
   document.querySelectorAll('[data-zh]').forEach(el => {
     if (el.closest('.paste') || el.offsetParent === null || el.querySelector('[data-zh]')) return;
     const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), chars = [];
-    for (let n; (n = w.nextNode());) for (let i = 0; i < n.length; i++) {
+    for (let n; (n = w.nextNode());) {
+      if (n.previousSibling && n.previousSibling.nodeName === 'BR' && chars.length)   // a <br>: the line ends there by design
+        chars.push(['\u2063', chars[chars.length - 1][1], 0]);
+      for (let i = 0; i < n.length; i++) {
       const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getClientRects()[0];
-      if (b) chars.push([n.nodeValue[i], Math.round(b.top), b.right]); }
+      if (b) chars.push([n.nodeValue[i], Math.round(b.top), b.right]); } }
     const lines = []; let cur = '', top = null;
     for (const [c, t] of chars) { if (top !== null && t > top + 4) { lines.push(cur); cur = ''; } top = t; cur += c; }
     if (cur) lines.push(cur);

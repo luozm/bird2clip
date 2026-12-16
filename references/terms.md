@@ -14,7 +14,7 @@ user reads to this table.
 
 | Report or code says | Where | English | 中文 | Never |
 |---|---|---|---|---|
-| clip, the clip | | clip | 视频；做好的那一段：成片 | 短片 |
+| clip, the clip | | clip | 视频（做好的那一段：成片） | 短片 |
 | burst | | burst (one run of photos) | 连拍（一组） | |
 | perched / flying / mixed | | perched / in flight / both | 停栖 / 飞行 / 两者都有 | 停着的, 飞着的 |
 | lock, held still | | steady, as if on a tripod | 稳定，如同使用三脚架 | 三脚架般稳定, 稳如三脚架, 纹丝不动 |
@@ -34,7 +34,7 @@ user reads to this table.
 | muted | | sound off (music in the app) | 静音（在发布平台内配乐） | |
 | bird whole 62/62 | | the whole bird in every frame | 每一帧鸟都完整入镜 | |
 | background jerk, Lock: PASS | | the background barely moves / steady | 背景几乎不动 / 很稳 | |
-| checks pass, warn subtitles and audio | | checked; no sound, as planned | 都检查过了；没有声音，是故意的 | |
+| checks pass, warn subtitles and audio | | checked, no sound, as planned | 已检查，静音为默认设置 | |
 | sheet (bursts.py list --sheet) | | the preview, each burst's bird | 预览图 | 抽图 |
 | make.py --check | | a quick look first | 提前检查 | |
 | Problems: none found | | checked beforehand: no problems found | 已提前检查，未发现问题 | |
@@ -46,7 +46,7 @@ user reads to this table.
 | several birds | | several birds in the picture: the frame may jump from one to another | 画面中有多只鸟：取景框可能在不同的鸟之间跳动 | 好几只鸟 |
 | spread wings wider than the frame | | spread wings wider than the frame: a wing tip cut in N photos | 翅膀张开比画面还宽：有 N 张会裁掉翅尖 | |
 | a flight under 15 fps, not at all | | these may work better posted as photos | 以照片发布可能更好 | |
-| held steady at 1440, the camera moves past the photo's edge | | the camera moved too much: at 1440p the picture isn't steady; 1080p stays steady | 相机晃动过大：1440p 下画面不稳定，1080p 可保持稳定 | 稳不住, 会晃, 稳得住 |
+| held steady at 1440, the camera moves past the photo's edge | | the camera moved too much: at 1440p the picture isn't steady, at 1080p it is | 相机晃动过大：1440p 下画面不稳定，1080p 可保持稳定 | 稳不住, 会晃, 稳得住 |
 | --frame whole, its room problem | | the whole bird, off centre at times | 整只鸟都在，有时偏到一边 | |
 | --frame body | | the body held in the middle, in a smaller frame (a wing tip cut in N photos) | 鸟身保持在画面中央，取景更紧（有 N 张会裁掉翅尖） | |
 | --frame pan | | your own camera movement kept, its shake taken out, a little cropped (Your pan) | 保留运镜（保留拍摄时的运镜，去除手抖，画面四周略有裁切） | |
@@ -55,9 +55,9 @@ user reads to this table.
 | --fill off by itself, in flight under 15 fps | | skipped frames left as they are: AI frames break at this rate | 漏拍的帧保持原样：帧率太低，AI 补帧会出错 | |
 | the check's Last time | | your last choice | 你上次的选择 | |
 | Ask first: better posted as photos | | better posted as photos | 建议以照片发布 | 当照片发 |
-| not making it (the default) / making it anyway | | don't make it; post as photos (default) / make anyway | 不制作，以照片发布（默认）/ 仍然制作 | 照样做 |
+| not making it (the default) / making it anyway | | don't make it, post as photos (default) / make anyway | 不制作，以照片发布（默认）/ 仍然制作 | 照样做 |
 | Not offered: slow motion, in flight under 15 fps | | slow motion: not for this burst, as AI frames break at this rate | 慢动作：此组不可用，帧率过低，AI 补帧会出错 | |
-| Not carried over from last time | | last time you chose …; not this time, as … | 上次选了……；这次不沿用，因为…… | |
+| Not carried over from last time | | last time you chose …, not this time, as … | 上次选择了……，这次不沿用，因为…… | |
 | Picture: the RAWs need Adobe DNG Converter, not installed | | this camera's RAWs need Adobe's free DNG Converter first / in-camera JPEGs for now (default) / install DNG Converter first | 这台相机的 RAW 要先装 Adobe 的免费工具 DNG Converter 才能进行 RAW 处理 / 先用机内 JPEG（默认）/ 先装 DNG Converter | |
 | the workbench page, one per conversation | | the same page for every clip today | 今天的所有视频都在同一个网页上 | |
 | the page's progress, the follow step | | Following the bird | 让画面跟随鸟 | |
@@ -71,10 +71,10 @@ user reads to this table.
 | names.py's last line (--names) | | bird names: English / English + Chinese / Chinese + English | 鸟名：英文 / 英文 + 中文 / 中文 + 英文 | |
 | setup's ask: the tools by name | | uv, Python, ffmpeg, ffprobe, ExifTool, the frame maker (RIFE), the bird finder (YOLO11), the RAW denoiser (RawNIND) | uv、Python、ffmpeg、ffprobe、ExifTool、补帧工具 RIFE、识别鸟的模型 YOLO11、RAW 降噪工具 RawNIND | |
 | the five features, in the guide and the READMEs | | Bursts to video · Auto follow · Stabilization · AI frame fill · RAW processing | 连拍成片 · 智能跟拍 · 视频防抖 · AI 补帧 · RAW 处理 | 双重检查 |
-| the steps, in the guide and the READMEs: who does each; talking to the AI about the settings | | You · AI · Automatic; Chat and tweak | 你 · AI · 自动；边聊边调 | |
+| the steps, in the guide and the READMEs: who does each; talking to the AI about the settings | | You · AI · Automatic · Chat and tweak | 你 · AI · 自动 · 边聊边调 | |
 | the workbench page | | the page (in your browser) | 网页（浏览器里） | 进度页 |
 | the page's buttons | | Make clip · Skip (when it isn't made by default) · Make anyway · Change settings and remake · Stop | 制作 · 跳过（默认不制作时） · 仍然制作 · 修改设置，重新制作 · 停止 | 跳过这条, 改设置，再做一版 |
-| framing, on the page | | Camera: Follow · Bird centred · Tripod · Your pan; below it, "In the picture: …" | 镜头：跟拍 · 鸟居中 · 三脚架 · 保留运镜；下面一句“画面：……” | 跟随鸟, 鸟身居中, 只防抖 |
+| framing, on the page | | Camera: Follow · Bird centred · Tripod · Your pan, and below it "In the picture: …" | 镜头：跟拍 · 鸟居中 · 三脚架 · 保留运镜，下面一句“画面：……” | 跟随鸟, 鸟身居中, 只防抖 |
 | picture, on the page | | Source: RAW / In-camera JPEG · Noise reduction: Low / Standard / High | 图像来源：RAW / 机内 JPEG · 降噪：弱 / 标准 / 强 | 出片：RAW |
 | why the source, under it on the page | | Clean photos, and the bird needs little brightening: the camera's JPEGs are sharper · Noisy photos: RAW, with AI noise reduction, is cleaner · The bird needs a lot of brightening: RAW keeps its dark tones clean | 照片噪点少，鸟无需大幅提亮：机内 JPEG 更清晰 · 照片噪点较多：RAW 经 AI 降噪，画面更干净 · 鸟需要大幅提亮：RAW 的暗部更干净 | |
 | dark bird, on the page | | Dark bird brightening: Off / Low / Standard (Standard: how much, from how dark the bird is) | 深色的鸟提亮：关 / 弱 / 标准（标准：按鸟的明暗自动调整提亮幅度） | 按亮度定 |
@@ -83,7 +83,7 @@ user reads to this table.
 | output, on the page | | Sound: Off / Kept · Place and time: Removed / Kept | 声音：静音 / 保留 · 地点和时间：去除 / 保留 | 不放进成片 |
 | the clip's frame drawn on the photo | | Frame · Frame (rough) · ✓ Show frame · ✓ Show detection box · red line: part of the bird outside the photo · grey line: the bird not found | 取景框 · 取景框（大致） · ✓ 显示取景框 · ✓ 显示识别框 · 红线：鸟的部分超出照片边缘 · 灰线：未识别到鸟 | 鸟框 |
 | the quick look's problems, on the page | | Part of the bird outside the photo · The frame can't keep up with the bird · Wings wider than the frame · Several birds in the picture · At 1440p the picture isn't steady | 鸟的部分超出照片边缘 · 取景框跟不上鸟 · 翅膀比画面还宽 · 画面中有多只鸟 · 分辨率 1440p 时画面不稳定 | |
-| whether the AI hears the page, and which model it is | | AI online · AI busy · AI offline · check the chat; · Claude Opus 5.5 | AI 在线 · AI 在忙 · AI 离线 · 请查看对话；· Claude Opus 5.5 | Claude 在听 |
+| whether the AI hears the page, and which model it is | | AI online · AI busy · AI offline · check the chat · Claude Opus 5.5 | AI 在线 · AI 在忙 · AI 离线 · 请查看对话 · Claude Opus 5.5 | Claude 在听 |
 | AI frames Claude saw can't be made (bench.py offer --cannot), on the page | | AI can't smooth this burst · AI can't fill the skipped frames · AI can't make slow motion here · Without AI frames / Try anyway | 此组无法用 AI 补帧 · 漏拍的帧无法用 AI 补齐 · 此组无法用 AI 做慢动作 · 不用 AI 补帧 / 仍然尝试 | |
 | Claude's suggestion (bench.py suggest) | | AI suggests · Take it / No · AI's suggestion | AI 建议 · 采用 / 不用 · AI 建议的 | |
 | Claude's notes (bench.py note) | | AI's notes · {n} earlier · Show less | AI 的批注 · 之前的 {n} 条 · 收起 | |
@@ -102,7 +102,7 @@ user reads to this table.
 | setup.sh --update, a newer release | | Bird2Clip v0.6.0 is out: (its title). Update now? Your settings and clips stay. · Update / Not now (I won't mention this version again) | Bird2Clip 有新版 v0.6.0：（标题）。现在更新吗？设置和成片都会保留。 · 更新 / 先不更新（这一版不再提醒） | |
 | after --update --yes | | Updated to v0.6.0. What's new: (its title): … | 已更新到 v0.6.0。这一版的重点：（标题），…… | |
 | an update that failed | | The update didn't go through: (why). The version you have works as before. | 更新没有成功：（原因）。旧版照常能用。 | |
-| the page won't open | | the page couldn't open: (what happened); shall I report it to Bird2Clip's developer? | 网页打不开：（出了什么问题）；要不要报告给 Bird2Clip 的开发者？ | |
+| the page won't open | | the page couldn't open: (what happened). Shall I report it to Bird2Clip's developer? | 网页无法打开：（出了什么问题）。是否报告给 Bird2Clip 的开发者？ | |
 | the clip's timeline (look only) | | Real frame · AI fill · Repeated frame (why, on pointing at it) · This photo is not in this version | 原帧 · AI 补帧 · 重复帧（指上去说为什么） · 这张照片不在此版成片中 | 换回真实 |
 | OUT | mac | the Movies folder, in Bird2Clip | Movies（影片）里的 Bird2Clip 文件夹 | |
 | Movies | mac | Movies | Movies（影片） | 影片 |

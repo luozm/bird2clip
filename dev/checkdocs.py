@@ -17,6 +17,9 @@
 5. Every text a user reads (SKILL.md, talk.md, zh.md, the READMEs, the guide and its install page,
    the progress page, the issue forms, CHANGELOG.md's Unreleased) uses references/terms.md's words:
    none of its Never words, but inside the forms the table gives (Finder（访达）, not 访达 alone).
+   And no semicolon in what users read, in either language (the owner: users can't read on past one):
+   no ； in their Chinese, no ; in their English (the guide's and README's text, the page's words,
+   terms.md's columns, the messages talk.md quotes); code, commands and scripts aside.
 6. What GitHub shows: no line break inside a Chinese sentence in a doc it renders (it shows the
    break as a space); every script the READMEs name exists; every link from the guide or a README to
    a README's heading lands on one (the guide is published from a release, the READMEs from main).
@@ -149,6 +152,45 @@ def words() -> list[str]:
     return found
 
 
+def semicolons() -> list[str]:
+    """No semicolon in what users read: two thoughts are two sentences."""
+    import ast
+    found = []
+
+    def prose(text: str) -> str:                   # code, commands, entities and links' targets aside
+        text = re.sub(r"<script.*?</script>|<style.*?</style>|```.*?```|`[^`\n]*`|&\w+;|\]\([^)]*\)", " ", text, flags=re.S)
+        return text
+
+    log = read("CHANGELOG.md")
+    zh = [(f, prose(read(f))) for f in dict.fromkeys(USERS_READ + RENDERED + listed(".github/ISSUE_TEMPLATE") + ["references/terms.md"])
+          if not f.endswith((".py", ".html")) or f == "assets/guide/index.html"]
+    zh.append(("CHANGELOG.md", log[log.find("## Unreleased"):log.find("\n## v")]))
+    words_of = {}
+    for f in ("scripts/bench.py", "scripts/_progress.py"):   # the page's words: the dicts it shows
+        t = ast.parse(read(f) or "x = 0")
+        words_of[f] = " ¶ ".join(c.value for n in t.body if isinstance(n, ast.Assign) and any(
+            getattr(x, "id", "") in ("WORDS", "LABELS", "UI", "ISSUE") for x in n.targets)
+            for c in ast.walk(n.value) if isinstance(c, ast.Constant) and isinstance(c.value, str))
+    zh += list(words_of.items())
+    found += [f"{f}: a semicolon (；) users read: \"…{m.group(0)}…\"" for f, text in zh
+              for m in re.finditer(r"[^\n。；]{0,24}；[^\n。；]{0,12}", text)]
+    guide = prose(read("assets/guide/index.html"))
+    en = [("assets/guide/index.html", " ¶ ".join(re.findall(r"<span data-en>(.*?)</span>", guide)
+                                                 + re.findall(r'(?:alt|aria-label|content)="([^"]*)"', guide)))]
+    en += [(f, prose(read(f))) for f in ("README.md", "CONTRIBUTING.md", "SECURITY.md", "references/first-time.md")]
+    en += [("references/talk.md", "\n".join(l for l in read("references/talk.md").splitlines() if l.startswith(">")))]
+    rows = [[c.strip() for c in line.strip().strip("|").split("|")] for line in read("references/terms.md").splitlines()
+            if line.startswith("|") and not line.startswith("|---")][1:]
+    en += [("references/terms.md", " ¶ ".join(r[2] for r in rows if len(r) > 2))]
+    en += list(words_of.items())
+    for f, text in en:
+        text = re.sub(r"https?://\S+", " ", text)
+        if f == "README.md" or f.endswith(("CONTRIBUTING.md", "SECURITY.md")):    # their Chinese half has its own rule
+            text = re.sub(r"(?m)^\s{4}.*$", " ", text)
+        found += [f"{f}: a semicolon (;) users read: \"…{m.group(0).strip()}…\"" for m in re.finditer(r"[A-Za-z)][^\n.;]{0,30}; [^\n.;]{0,20}", text)]
+    return found
+
+
 RENDERED = ["README.md", "README.zh-CN.md", "CONTRIBUTING.md", "SECURITY.md"]   # what GitHub shows as a page
 CJK = r"[\u3000-\u303f\u4e00-\u9fff\uff00-\uffef]"
 REPO = "https://github.com/luozm/bird2clip"
@@ -208,7 +250,7 @@ def main() -> None:
     base = sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else "HEAD"
     message = sys.argv[sys.argv.index("--message") + 1] if "--message" in sys.argv else None
     problems = (copies() + agent_commands() + shrunk(base, "dev/TRIALS.md", "## ") + shrunk(base, "CHANGELOG.md", "## v")
-                + changelog_form() + words() + github_page() + (unexplained(message) if message else []))
+                + changelog_form() + words() + semicolons() + github_page() + (unexplained(message) if message else []))
     for p in problems:
         print("error:", p)
     print(f"docs: {'FAIL, ' + str(len(problems)) + ' problem(s)' if problems else 'PASS'}")

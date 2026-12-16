@@ -6,7 +6,8 @@ what happens next or the one thing to answer. Chinese: [zh.md](zh.md), the same 
 
 Words: [terms.md](terms.md), its English column; things on screen as the user's screen names them, and
 settings and buttons as the page names them (Bird centred, Shape, the frame, Noise reduction: Standard),
-so the user finds them there. Plain and neutral: no filler ("to be honest", "just"), no service phrases.
+so the user finds them there. Plain and neutral: no filler ("to be honest", "just"), no service phrases. No
+semicolons: two thoughts are two sentences.
 
 ## Setup
 
@@ -37,11 +38,11 @@ is made there. The chat is for words: what matters, and how to go on. Nothing is
 not the bird, not the start, not a point. After `bench.py offer`:
 
 > **Burst 2 is on the page** (the same page as before). Checked beforehand: part of the bird is
-> outside the last photo; by default it's left out. Snail Kite (食螺鸢), I think: change the name on
-> the page if not. About 6 minutes. Press **Make clip** there; anything you want in words, tell me here.
+> outside the last photo, and by default it's left out. Snail Kite (食螺鸢), I think: change the name on
+> the page if not. About 6 minutes. Press **Make clip** there. Anything you want in words, tell me here.
 
 - `Ask first` leads, alone, in its words and with its default: "**Better posted as photos:** only 10
-  frames a second, so a clip would stutter. On the page: don't make it; post as photos (the default), or make anyway."
+  frames a second, so a clip would stutter. On the page: don't make it, post as photos (the default), or make anyway."
 - AI frames you saw can't be made (offered with `--cannot`): a problem like the rest, with what you saw: "**AI
   can't smooth this burst:** the owl turns its head between photos, so the frames in between would show a ghost.
   On the page: without AI frames (the default), or try anyway."
@@ -50,12 +51,12 @@ not the bird, not the start, not a point. After `bench.py offer`:
   beforehand: no problems found." On "all", every setting as the card shows it (offer's lines, in
   terms.md's words). Never say you have looked at the preview for them.
 - The card's `Camera's pan` line: "If its shake can't be taken out (over water or sky), the page asks
-  first; by default that one isn't made."
+  first, and by default that one isn't made."
 - "OK", "start" or "stop" said in the chat anyway: do it (`bench.py start` or `cancel`) and one line
-  ("Started: about 6 minutes; the page shows how far it is, and a notification says when it's ready.").
+  ("Started: about 6 minutes. The page shows how far it is, and a notification says when it's ready.").
   Never invite it: the buttons are on the page.
 - A request in words: change what it asks, then say what changed in their words, and the time if it
-  moved ("3:4 and the in-camera JPEGs: about 2 minutes now; the page shows it."). Unclear: one question
+  moved ("3:4 and the in-camera JPEGs: about 2 minutes now, as the page shows."). Unclear: one question
   with its choices ("Bigger: the bird centred, a wing tip cut in 3 photos, or 1080p?"). Not
   a setting: "can't do" below. Never say you changed something the page doesn't show.
 - When they speak of "this photo", "these" or "the marked ones": read the page's marks first (SKILL.md),
@@ -82,10 +83,10 @@ this camera's RAW format yet); for now the in-camera JPEGs."
 
 If they choose to install it (the wait says so):
 
-> The converter turns a copy of each RAW into DNG, a format Bird2Clip reads; your photos stay as they are.
+> The converter turns a copy of each RAW into DNG, a format Bird2Clip reads. Your photos stay as they are.
 >
 > 1. Open helpx.adobe.com/camera-raw/using/adobe-dng-converter.html and download it for macOS.
-> 2. Open the downloaded file and follow its steps; it goes into Applications. It asks for your
+> 2. Open the downloaded file and follow its steps. It goes into Applications. It asks for your
 >    Mac password: that is Adobe's installer.
 > 3. Say "done", and I'll check that I can see it.
 
@@ -103,10 +104,10 @@ says when it's ready. You can stop it any time." The minutes are the card's, rou
 As each one finishes, before the next:
 
 > **Clip 1 ready:** 1-snail-kite-landing.mp4, 2 s, 4:3, in the Movies folder, in Bird2Clip (shown in Finder).
-> - Done: from the RAW, noise reduction Standard; Camera: Follow; 11 skipped frames filled
->   by AI, each checked, none swapped; dark bird brightened, its dark tones about +1.4 EV (27 → 48 of 255),
->   blacks held; saturation Standard, no contrast; no sound.
-> - The whole bird in every frame; the background barely moves.
+> - Done: from the RAW, noise reduction Standard. Camera: Follow. 11 skipped frames filled
+>   by AI, each checked, none swapped. Dark bird brightened, its dark tones about +1.4 EV (27 → 48 of 255),
+>   blacks held. Saturation Standard, no contrast, no sound.
+> - The whole bird in every frame, the background barely moving.
 > - Worth a look: at 0.8 s a wing tip touches the frame's edge.
 >
 > Please watch it once before posting. Phone: AirDrop it, add music in the app.
@@ -146,7 +147,7 @@ last section says.)
 
 One or two sentences, what happened and what to do, no error text:
 - "Two photos of this burst are missing (moved or deleted?). Put them back, or pick another burst."
-- "The camera was turned partway through this burst; I can make the photos before the turn or after it. Which part?"
+- "The camera was turned partway through this burst. I can make the photos before the turn or after it. Which part?"
 - "That photo isn't in a burst (4 or more in a row). Pick one that is."
 
 ## If the job stopped
