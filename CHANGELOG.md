@@ -5,12 +5,14 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+### Headline
+- Drag in a burst shot upright as any other: its photos stand upright on the page, and the clip comes out upright, 3:4 for a perched bird.
+  竖拍的连拍和横拍一样直接拖入：网页上的照片自动转正，成片也是竖的，停栖的鸟默认 3:4。
+  picture: upright.jpg upright.jpg
+
 ### New
-- Bursts shot upright are made too: their photos stand upright on the page and in the clip, developed from the RAW as any other.
-  竖拍的连拍也能制作：网页上的照片和成片都会自动转正，同样从 RAW 处理。
 - Each burst is made from the source that suits its photos: the in-camera JPEGs, sharper, when they are clean and the bird needs little brightening; else the RAW, with AI noise reduction. The page says which and why, and you can take the other.
   每组连拍按照片自动选择图像来源：照片噪点少、鸟无需大幅提亮时用更清晰的机内 JPEG，否则 RAW 处理、AI 降噪。网页上写明用哪种及原因，也可以改用另一种。
-
 - Before making, the AI looks at the bird in every photo: where it moves too much between two for AI frames (an owl turning its head), the page says so and makes the clip without them by default; you can still try.
   制作前，AI 会查看每张照片中的鸟：两张之间动作太大、无法用 AI 补帧时（如猫头鹰转头），网页会说明原因，默认不补帧；你仍可选择尝试。
 - After making, the AI looks at the AI frames most likely broken, and swaps any it sees broken for the real frame beside it, in a new version made the same way.
