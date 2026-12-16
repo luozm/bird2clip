@@ -19,9 +19,9 @@
 
 <p align="center">
   <sub>Cameras</sub><br>
-  <a href="#cameras"><img src="https://img.shields.io/badge/-Sony-2f6b45?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyJyBzdHJva2UtbGluZWNhcD0ncm91bmQnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnPjxwYXRoIGQ9J00xNC41IDRoLTVMNyA3SDRhMiAyIDAgMCAwLTIgMnY5YTIgMiAwIDAgMCAyIDJoMTZhMiAyIDAgMCAwIDItMlY5YTIgMiAwIDAgMC0yLTJoLTNsLTIuNS0zeicvPjxjaXJjbGUgY3g9JzEyJyBjeT0nMTMnIHI9JzMnLz48L3N2Zz4=" alt="Sony"></a>
-  <a href="#cameras"><img src="https://img.shields.io/badge/-Nikon-2f6b45?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyJyBzdHJva2UtbGluZWNhcD0ncm91bmQnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnPjxwYXRoIGQ9J00xNC41IDRoLTVMNyA3SDRhMiAyIDAgMCAwLTIgMnY5YTIgMiAwIDAgMCAyIDJoMTZhMiAyIDAgMCAwIDItMlY5YTIgMiAwIDAgMC0yLTJoLTNsLTIuNS0zeicvPjxjaXJjbGUgY3g9JzEyJyBjeT0nMTMnIHI9JzMnLz48L3N2Zz4=" alt="Nikon"></a>
-  <a href="#cameras"><img src="https://img.shields.io/badge/-Canon-2f6b45?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyJyBzdHJva2UtbGluZWNhcD0ncm91bmQnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnPjxwYXRoIGQ9J00xNC41IDRoLTVMNyA3SDRhMiAyIDAgMCAwLTIgMnY5YTIgMiAwIDAgMCAyIDJoMTZhMiAyIDAgMCAwIDItMlY5YTIgMiAwIDAgMC0yLTJoLTNsLTIuNS0zeicvPjxjaXJjbGUgY3g9JzEyJyBjeT0nMTMnIHI9JzMnLz48L3N2Zz4=" alt="Canon"></a>
+  <a href="#cameras"><img src="assets/guide/cams/sony.svg" width="100" height="50" alt="Sony"></a>
+  <a href="#cameras"><img src="assets/guide/cams/nikon.svg" width="100" height="50" alt="Nikon"></a>
+  <a href="#cameras"><img src="assets/guide/cams/canon.svg" width="100" height="50" alt="Canon"></a>
 </p>
 
 <p align="center">
@@ -200,3 +200,5 @@ A change that depends on what is in the picture is proven on real clips and logg
 ## Credits and licence
 
 Built on RIFE, Ultralytics YOLO11, RawNIND (published by darktable), LibRaw and rawpy, FFmpeg, ffmpeg-skill and ExifTool, with bird names from eBird. Licences in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The code is AGPL-3.0, because the bird detector it runs is. All photos and videos in this repository are © 2026 Zhimeng Luo, all rights reserved, and not covered by the software licence.
+
+The Sony, Nikon and Canon logos are trademarks of their owners, shown only to say which cameras work. Bird2Clip is not affiliated with them.
