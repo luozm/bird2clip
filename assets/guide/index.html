@@ -152,6 +152,7 @@ footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--line);
 .faq details p { color: var(--dim); margin: 0 0 16px; max-width: 720px; }
 .faq details p:has(+ .sub) { margin-bottom: 4px; }
 .faq details .sub { margin: 0 0 16px; max-width: 720px; }
+.faq details .models b { color: var(--ink); margin-right: 6px; }
 .faq details .fine { color: var(--dim); font-size: 14px; margin-top: -8px; }
 .feature .sub { margin-top: 6px; }
 .feature .sub + .proof { margin-top: 14px; }
@@ -422,10 +423,10 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
       <p><span data-en>No. Talk to Claude, and it does the rest.</span><span data-zh>不需要。和 Claude 说话就行，其余都交给它。</span></p></details>
     <details><summary><span data-en>Which model should I use?</span><span data-zh>用哪个模型？</span></summary>
       <p><span data-en>The app's default works. To choose:</span><span data-zh>默认的就可以。按需要选：</span></p>
-      <ul class="sub">
-        <li><span data-en>Everyday: Sonnet. The same clips as Opus, using the least of your plan</span><span data-zh>日常使用：Sonnet，成片和 Opus 一样，最省额度</span></li>
-        <li><span data-en>The closest check of AI frames: Opus. Only it caught one gone wrong on the preview, and it uses more of your plan</span><span data-zh>想要补帧检查最仔细：Opus，只有它在预览图上看出过补坏的帧，额度用得多</span></li>
-        <li><span data-en>Not Haiku: it slips on details in its replies</span><span data-zh>不建议 Haiku：回复里会说错细节</span></li>
+      <ul class="sub models">
+        <li><span data-en><b>Sonnet</b> for every day, uses the least</span><span data-zh><b>Sonnet</b> 日常首选，最省额度</span></li>
+        <li><span data-en><b>Opus</b> closest frame check, uses more</span><span data-zh><b>Opus</b> 补帧检查最仔细，额度用得多</span></li>
+        <li><span data-en><b>Haiku</b> not advised, slips on details</span><span data-zh><b>Haiku</b> 不建议，回复会说错细节</span></li>
       </ul>
       <p class="fine"><span data-en>Tested on Bird2Clip&nbsp;v0.1 with the 5.5 models.</span><span data-zh>依据：Bird2Clip&nbsp;v0.1 测试，模型 5.5 版。</span></p></details>
     <details><summary><span data-en>Which cameras work?</span><span data-zh>支持哪些相机？</span></summary>
