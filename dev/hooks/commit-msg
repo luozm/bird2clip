@@ -8,6 +8,6 @@ changed=$(git diff --cached --name-only)
 if echo "$changed" | grep -q '^scripts/\|^vendor/'; then
   snap=$(mktemp -d "${TMPDIR:-/tmp}/bird2clip-commit.XXXXXX")
   trap 'rm -rf "$snap"' EXIT
-  git ls-files -z -- scripts vendor references | xargs -0 git checkout-index --prefix="$snap/" --
+  git ls-files -z -- scripts vendor references assets/guide | xargs -0 git checkout-index --prefix="$snap/" --
   uv run -q "$snap/scripts/selftest.py" --changed $changed || exit 1
 fi

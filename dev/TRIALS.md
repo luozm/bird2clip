@@ -974,3 +974,13 @@ No places, names or file paths.
 - The snail kite landing, from the RAW, 11 frames filled and 2x slow motion, 255 s: 51 real, 72 made, each
   traced (11 to filling, 61 to slow motion); the sheet's 8 made frames 0.027 to 0.044, clean to look at.
 - Not tried: `bench.py swap` from a page in Claude's app (the self-test runs the page's part).
+
+## 2026-12 · the guide's Chinese line breaks · WebKit and Chromium, seven widths
+
+- The owner, on the released guide: the RAW card's line broke between 机内 and JPEG ("为什么你又随意换行？"). The page
+  broke Chinese at every space, and a space sits between Chinese and a Latin word.
+- The released page, scanned in WebKit at 360 to 1440 px: 2 to 12 lines per width ending inside a phrase (机内 / JPEG,
+  RAW / 处理, 和 / “制作”按钮, Code → / Local, Zhimeng / Luo). Now: the space beside a Latin word holds, across a
+  link or bold word too; a quoted name stays with its words; an arrow ends a line; the copyright and the app's menu
+  path never break; the menu sentence got a comma. The same scan: no line ends inside a phrase at any width, in
+  WebKit and in Chromium (390 to 1440), and nothing is wider than the window. It is now self-test 87.

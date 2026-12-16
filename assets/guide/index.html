@@ -374,7 +374,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
   <p class="kicker"><span data-en>You need a Mac with Apple silicon, and the Claude app with a paid Claude plan. Bird2Clip itself is free.</span><span data-zh>需要搭载 Apple 芯片的 Mac，以及 Claude 桌面版和 Claude 付费套餐。Bird2Clip 本身免费。</span></p>
   <ol class="install">
     <li><h3><span data-en>Open Claude Code</span><span data-zh>打开 Claude Code</span></h3>
-      <p class="note"><span data-en>In the <a href="https://claude.com/download">Claude app</a>: <b>Code</b> → <b>Local</b>. Model: <b>Sonnet</b>.</span><span data-zh>在 <a href="https://claude.com/download">Claude 桌面版</a>中进入 <b>Code</b> → <b>Local</b>，模型选择 <b>Sonnet</b>。</span></p></li>
+      <p class="note"><span data-en>In the <a href="https://claude.com/download">Claude app</a>: <b>Code</b>&nbsp;→&nbsp;<b>Local</b>. Model: <b>Sonnet</b>.</span><span data-zh>在 <a href="https://claude.com/download">Claude 桌面版</a>中，进入 <b>Code</b>&nbsp;→&nbsp;<b>Local</b>，模型选择 <b>Sonnet</b>。</span></p></li>
     <li><h3><span data-en>Send this</span><span data-zh>发送这句话</span></h3>
       <div class="paste"><code id="install-line"><span data-en>Install Bird2Clip: </span><span data-zh>帮我安装 Bird2Clip：</span>https://luozm.github.io/bird2clip/install.txt</code><button type="button" data-copy="install-line"><span data-en>Copy</span><span data-zh>复制</span></button></div>
       <p class="note"><span data-en>Claude tells you what it will add and asks you first.</span><span data-zh>Claude 会先列出要安装的内容，征得你同意后再安装。</span></p></li>
@@ -407,7 +407,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
 </section>
 
 <footer>
-  <p><span data-en>All photos and videos on this page © 2026 Zhimeng Luo. All rights reserved.</span><span data-zh>本页所有照片和视频 © 2026 Zhimeng Luo，保留所有权利。</span></p>
+  <p><span data-en>All photos and videos on this page ©&nbsp;2026&nbsp;Zhimeng&nbsp;Luo. All rights reserved.</span><span data-zh>本页所有照片和视频 ©&nbsp;2026&nbsp;Zhimeng&nbsp;Luo，保留所有权利。</span></p>
   <p><a href="https://github.com/luozm/bird2clip"><span data-en>Source on GitHub</span><span data-zh>源码（GitHub）</span></a> · <a href="https://github.com/luozm/bird2clip/blob/HEAD/THIRD_PARTY_NOTICES.md"><span data-en>Credits and licences</span><span data-zh>致谢和开源许可</span></a></p>
 </footer>
 
@@ -430,11 +430,29 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
   set(q === 'zh' || q === 'en' ? q : start);
 
   // Chinese: a place to break after each punctuation mark and before a bracket (keep-all in the CSS keeps the rest
-  // together), so a line ends between phrases, not inside a word. Not in the install line, which is copied.
+  // together), so a line ends between phrases, not inside a word. A space between Chinese and a Latin word holds
+  // them together as one term (机内 JPEG, AI 降噪, 进入 Code), across a link or bold word too; so does a quoted name
+  // with its words (“制作”按钮); an arrow ends a line, never starts one. Not in the install line, which is copied.
+  const HAN = /[\u4e00-\u9fff]/, LATIN = /[A-Za-z0-9]/;
   document.querySelectorAll('[data-zh]').forEach(el => {
     if (el.parentElement.closest('[data-zh]') || el.closest('.paste')) return;
-    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-    for (let n; (n = w.nextNode());) n.nodeValue = n.nodeValue.replace(/([，。；：、？！）])(?=[^\s\u200b])|(?<=[^\s\u200b])(?=（)/g, '$1\u200b');
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), nodes = [];
+    for (let n; (n = w.nextNode());) nodes.push(n);
+    nodes.forEach(n => n.nodeValue = n.nodeValue.replace(/([，。；：、？！）])(?=[^\s\u200b])|(?<=[^\s\u200b])(?=（)/g, '$1\u200b')
+      .replace(/(?<=[\u4e00-\u9fff]) (?=[A-Za-z0-9])|(?<=[A-Za-z0-9]) (?=[\u4e00-\u9fff])| (?=→)/g, '\u00a0')
+      .replace(/(?<=[\u4e00-\u9fff])(?=“)|(?<=”)(?=[\u4e00-\u9fff])/g, '\u2060'));
+    nodes.forEach((n, i) => {                    // the space at a node's edge, the word beside it in the next node
+      const next = nodes[i + 1], v = n.nodeValue;
+      if (!next || !v.endsWith(' ') || v.length < 2) return;
+      const before = v[v.length - 2], after = next.nodeValue[0] || '';
+      if ((HAN.test(before) && LATIN.test(after)) || (LATIN.test(before) && HAN.test(after))) n.nodeValue = v.slice(0, -1) + '\u00a0';
+    });
+    nodes.forEach((n, i) => {
+      const prev = nodes[i - 1], v = n.nodeValue;
+      if (!prev || !v.startsWith(' ') || v.length < 2) return;
+      const before = prev.nodeValue.slice(-1), after = v[1];
+      if ((HAN.test(before) && LATIN.test(after)) || (LATIN.test(before) && HAN.test(after))) n.nodeValue = '\u00a0' + v.slice(1);
+    });
   });
 
   // Hero tiles: the label and the bar follow the video from before to after.

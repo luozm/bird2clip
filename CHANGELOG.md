@@ -5,6 +5,10 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+### Fixed
+- The guide page's Chinese lines end between phrases at any width, on a phone or a wide screen: a term like 机内 JPEG is no longer split across two lines.
+  使用指南的中文在任何宽度下都按词句换行，手机和电脑上都一样：“机内 JPEG”这样的词不再被拆到两行。
+
 ## v0.6.0 · 2026-12-15
 
 Bursts shot upright, too

@@ -149,6 +149,8 @@ The page in Safari's engine (WebKit, as Playwright ships it), on a made-up burst
 not installed, as on CI, and dev/release.sh refuses a skip:
 67. it opens with its pass, shows its steps and Make clip, wide and narrow, with no error and nothing
     wider than the window; it plays the clip made; leaving it says it closed.
+87. the guide's Chinese lines end between phrases at every width from a phone's to a wide screen: never
+    inside a word or a term (机内 JPEG), never before a comma, nothing wider than the window.
 The clips' working files (bench.py), in a made-up work folder:
 69. when the page's server stops, by itself or asked, make.py's working files go from the clips'
     folders and nothing else: not the page's photos, small files, a link or what it points at, a
@@ -1725,6 +1727,53 @@ def safari_checks(tmp: Path) -> list:
              f"wide {wide}; narrow {narrow}; closed: {page.get('closed')}")]
 
 
+GUIDE_LINES = r"""
+import json, sys
+from playwright.sync_api import sync_playwright
+SCAN = '''() => { const bad = [], ends = /[，。；：、？！）」”→\u200b]$/, starts = /^[\u200b\u2060\s]*[，。；：、？！）」”]/,
+  opens = /^[\u200b\u2060\s]*[（©]/;
+  document.querySelectorAll('[data-zh]').forEach(el => {
+    if (el.closest('.paste') || el.offsetParent === null || el.querySelector('[data-zh]')) return;
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT), chars = [];
+    for (let n; (n = w.nextNode());) for (let i = 0; i < n.length; i++) {
+      const r = document.createRange(); r.setStart(n, i); r.setEnd(n, i + 1); const b = r.getClientRects()[0];
+      if (b) chars.push([n.nodeValue[i], Math.round(b.top), b.right]); }
+    const lines = []; let cur = '', top = null;
+    for (const [c, t] of chars) { if (top !== null && t > top + 4) { lines.push(cur); cur = ''; } top = t; cur += c; }
+    if (cur) lines.push(cur);
+    for (let i = 0; i < lines.length - 1; i++)
+      if ((!ends.test(lines[i].trimEnd()) && !opens.test(lines[i + 1])) || starts.test(lines[i + 1]))   // a bracket or © starts a phrase
+        bad.push(lines[i] + ' / ' + lines[i + 1]);
+    if (chars.some(c => c[2] > innerWidth + 1)) bad.push('wider than the window: ' + el.textContent.slice(0, 30));
+  }); return bad; }'''
+out = {}
+with sync_playwright() as p:
+    b = p.webkit.launch()
+    for w in (360, 390, 430, 768, 1024, 1280, 1440):
+        page = b.new_page(viewport={"width": w, "height": 900})
+        page.goto(sys.argv[1] + "?lang=zh")
+        page.wait_for_timeout(800)
+        out[w] = page.evaluate(SCAN)
+        page.close()
+    b.close()
+print(json.dumps(out, ensure_ascii=False))
+"""
+
+
+def guide_line_checks(tmp: Path) -> list:
+    """The guide in Chinese, in Safari's engine, from a phone's width to a wide screen."""
+    r = subprocess.run(["uv", "run", "-q", "--no-project", "--with", PLAYWRIGHT, "python", "-c", GUIDE_LINES,
+                        (ROOT / "assets/guide/index.html").as_uri()], capture_output=True, text=True, timeout=300)
+    try:
+        seen = json.loads(r.stdout.strip().splitlines()[-1])
+    except (ValueError, IndexError):
+        return [(False, "the guide's Chinese lines end between phrases", (r.stdout + r.stderr)[-400:])]
+    bad = {w: v for w, v in seen.items() if v}
+    return [(not bad, "the guide's Chinese lines end between phrases, at every width from a phone's to a wide screen: never "
+                      "inside a word or a term (机内 JPEG), never before a comma, nothing wider than the window",
+             f"{len(seen)} widths; " + ("; ".join(f"{w}: {' | '.join(v[:3])}" for w, v in bad.items()) if bad else "every line"))]
+
+
 def converter_checks(tmp: Path) -> list:
     """Six made-up RAWs a tenth of a second apart, which LibRaw cannot read; no Adobe DNG Converter."""
     raws = tmp / "raws"
@@ -2035,12 +2084,14 @@ GROUPS = [("lock", ["lock.py", "checklock.py"], lock_checks, 3),
           ("raw-alignment", ["_align.py", "develop.py"], align_checks, 1),
           ("source", ["bench.py", "shadows.py", "_check.py"], source_checks, 1),
           ("in-between", ["interp.py"], inbetween_checks, 1),
-          ("ai-frames", ["interp.py", "make.py", "bench.py"], ai_frame_checks, 3)]
+          ("ai-frames", ["interp.py", "make.py", "bench.py"], ai_frame_checks, 3),
+          ("guide-lines", ["assets/guide/index.html"], guide_line_checks, 1)]
 
 
 def reach(entries: list[str]) -> set[str]:
     """The repo paths a group's scripts reach: themselves, what they name or import, vendor/."""
     seen, todo, paths = set(), list(entries), {"scripts/selftest.py"}
+    paths |= {e for e in entries if "/" in e}                  # a file outside scripts/, by its repo path
     while todo:
         name = todo.pop()
         if name in seen or not (HERE / name).is_file():
@@ -2084,7 +2135,7 @@ def main() -> None:
         if checks in (clip_checks, bench_clip_checks) and not detector():
             results.append((None, f"{n} {name} check(s)", "no bird detector here"))
             continue
-        if checks is safari_checks and not webkit():
+        if checks in (safari_checks, guide_line_checks) and not webkit():
             results.append((None, f"{n} {name} check(s)", f"no WebKit, Safari's engine, here; once, about 100 MB: "
                                                             f"uv run --with {PLAYWRIGHT} python -m playwright install webkit"))
             continue
