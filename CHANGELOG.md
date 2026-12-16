@@ -13,6 +13,9 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 - Several points are now a list, one per line, so you see at a glance how many there are: in the guide, on the page's hints and in the AI's messages.
   讲几件事的地方改成分行列出，一行一件，一眼就能看出有几点：使用指南、网页上的提示和 AI 的回复都是这样。
 
+### Small
+- The guide and the README show the supported camera brands on their first screen. The install steps no longer ask you to choose a model.
+
 ## v0.6.0 · 2026-12-15
 
 Bursts shot upright, too

@@ -57,6 +57,11 @@ img, video { display: block; width: 100%; height: auto; }
 .hero h1 .name { display: block; font-size: clamp(44px, 7vw, 72px); letter-spacing: -0.02em; }
 .hero h1 .tag { display: block; font-size: clamp(24px, 3.4vw, 34px); margin-top: 6px; }
 .hero .kicker { margin: 0 auto 26px; font-size: 19px; text-wrap: balance; }
+.cams { display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap; margin: -10px auto 26px; }
+.cams-lbl { color: var(--dim); font-size: 15px; margin-right: 2px; }
+.cam { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; font-weight: 600; color: var(--accent); background: var(--accent-soft); padding: 3px 12px 3px 10px; border-radius: 999px; }
+.cam::before { content: ""; width: 15px; height: 15px; background: currentColor; -webkit-mask: var(--cam-icon) center / contain no-repeat; mask: var(--cam-icon) center / contain no-repeat; }
+:root { --cam-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z'/%3E%3Ccircle cx='12' cy='13' r='3'/%3E%3C/svg%3E"); }
 .cta { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-bottom: 36px; }
 .btn { display: inline-block; padding: 11px 22px; border-radius: 999px; font-weight: 600; text-decoration: none; font-size: 16px; }
 .btn.primary { background: var(--accent); color: var(--accent-ink); }
@@ -221,6 +226,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
   <span class="early"><span data-en>Free and open source · early version</span><span data-zh>免费开源 · 早期版本</span></span>
   <h1><span class="name">Bird2Clip</span><span class="tag"><span data-en>The clip maker for bird photographers</span><span data-zh>专为拍鸟打造的视频制作工具</span></span></h1>
   <p class="kicker"><span data-en>Handheld shake removed, RAW bursts made straight into clips.<br>The AI advises, you decide.</span><span data-zh>去除手持抖动，RAW 连拍直接成片。<br>AI 当参谋，决定权在你。</span></p>
+  <p class="cams"><span class="cams-lbl"><span data-en>Cameras</span><span data-zh>支持的相机</span></span><span class="cam"><span data-en>Sony</span><span data-zh>索尼</span></span><span class="cam"><span data-en>Nikon</span><span data-zh>尼康</span></span><span class="cam"><span data-en>Canon</span><span data-zh>佳能</span></span></p>
   <div class="cta">
     <a class="btn primary" href="#start"><span data-en>Get started</span><span data-zh>开始使用</span></a>
     <a class="btn ghost" href="#examples"><span data-en>See more examples</span><span data-zh>查看效果</span></a>
@@ -394,10 +400,7 @@ figure.bench figcaption { margin-top: 8px; color: #5d625a; font-size: 15px; }
   <p class="kicker"><span data-en>Bird2Clip itself is free.</span><span data-zh>Bird2Clip 本身免费。</span></p>
   <ol class="install">
     <li><h3><span data-en>Open Claude Code</span><span data-zh>打开 Claude Code</span></h3>
-      <ul class="sub">
-        <li><span data-en>In the <a href="https://claude.com/download">Claude app</a>, open <b>Code</b>&nbsp;→&nbsp;<b>Local</b></span><span data-zh>在 <a href="https://claude.com/download">Claude 桌面版</a>中，进入 <b>Code</b>&nbsp;→&nbsp;<b>Local</b></span></li>
-        <li><span data-en>Model: <b>Sonnet</b></span><span data-zh>模型选择 <b>Sonnet</b></span></li>
-      </ul></li>
+      <p class="note"><span data-en>In the <a href="https://claude.com/download">Claude app</a>, open <b>Code</b>&nbsp;→&nbsp;<b>Local</b>.</span><span data-zh>在 <a href="https://claude.com/download">Claude 桌面版</a>中，进入 <b>Code</b>&nbsp;→&nbsp;<b>Local</b>。</span></p></li>
     <li><h3><span data-en>Send this</span><span data-zh>发送这句话</span></h3>
       <div class="paste"><code id="install-line"><span data-en>Install Bird2Clip: </span><span data-zh>帮我安装 Bird2Clip：</span>https://luozm.github.io/bird2clip/install.txt</code><button type="button" data-copy="install-line"><span data-en>Copy</span><span data-zh>复制</span></button></div>
       <p class="note"><span data-en>Claude tells you what it will add and asks you first.</span><span data-zh>Claude 会先列出要安装的内容，征得你同意后再安装。</span></p></li>

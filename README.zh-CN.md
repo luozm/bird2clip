@@ -6,7 +6,8 @@
 
 <p align="center">
   <b>专为拍鸟打造的视频制作工具</b><br>
-  Claude 技能 · 搭载 Apple 芯片的 Mac · 免费开源
+  Claude 技能 · 搭载 Apple 芯片的 Mac<br>
+  免费开源
 </p>
 
 <p align="center">
@@ -14,6 +15,13 @@
   <img src="https://img.shields.io/badge/macOS-Apple%20silicon-lightgrey?logo=apple" alt="macOS，Apple 芯片">
   <img src="https://img.shields.io/badge/runs-on%20your%20Mac-2f6b45" alt="在本机处理">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-blue" alt="AGPL-3.0 许可"></a>
+</p>
+
+<p align="center">
+  <sub>支持的相机</sub><br>
+  <a href="#支持的相机"><img src="https://img.shields.io/badge/-%E7%B4%A2%E5%B0%BC-2f6b45?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyJyBzdHJva2UtbGluZWNhcD0ncm91bmQnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnPjxwYXRoIGQ9J00xNC41IDRoLTVMNyA3SDRhMiAyIDAgMCAwLTIgMnY5YTIgMiAwIDAgMCAyIDJoMTZhMiAyIDAgMCAwIDItMlY5YTIgMiAwIDAgMC0yLTJoLTNsLTIuNS0zeicvPjxjaXJjbGUgY3g9JzEyJyBjeT0nMTMnIHI9JzMnLz48L3N2Zz4=" alt="索尼"></a>
+  <a href="#支持的相机"><img src="https://img.shields.io/badge/-%E5%B0%BC%E5%BA%B7-2f6b45?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyJyBzdHJva2UtbGluZWNhcD0ncm91bmQnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnPjxwYXRoIGQ9J00xNC41IDRoLTVMNyA3SDRhMiAyIDAgMCAwLTIgMnY5YTIgMiAwIDAgMCAyIDJoMTZhMiAyIDAgMCAwIDItMlY5YTIgMiAwIDAgMC0yLTJoLTNsLTIuNS0zeicvPjxjaXJjbGUgY3g9JzEyJyBjeT0nMTMnIHI9JzMnLz48L3N2Zz4=" alt="尼康"></a>
+  <a href="#支持的相机"><img src="https://img.shields.io/badge/-%E4%BD%B3%E8%83%BD-2f6b45?style=for-the-badge&logo=data:image/svg%2bxml;base64,PHN2ZyB4bWxucz0naHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmcnIHZpZXdCb3g9JzAgMCAyNCAyNCcgZmlsbD0nbm9uZScgc3Ryb2tlPSd3aGl0ZScgc3Ryb2tlLXdpZHRoPScyJyBzdHJva2UtbGluZWNhcD0ncm91bmQnIHN0cm9rZS1saW5lam9pbj0ncm91bmQnPjxwYXRoIGQ9J00xNC41IDRoLTVMNyA3SDRhMiAyIDAgMCAwLTIgMnY5YTIgMiAwIDAgMCAyIDJoMTZhMiAyIDAgMCAwIDItMlY5YTIgMiAwIDAgMC0yLTJoLTNsLTIuNS0zeicvPjxjaXJjbGUgY3g9JzEyJyBjeT0nMTMnIHI9JzMnLz48L3N2Zz4=" alt="佳能"></a>
 </p>
 
 <p align="center">
@@ -98,9 +106,7 @@ AI 当参谋，决定权在你。
 
 Bird2Clip 本身免费。
 
-1. 打开 Claude Code
-   - 在 Claude 桌面版中，进入 **Code** → **Local**
-   - 模型选择 **Sonnet**
+1. 打开 Claude Code：在 Claude 桌面版中，进入 **Code** → **Local**
 2. 发送这句话：
 
    ```
