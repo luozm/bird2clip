@@ -5,6 +5,11 @@ A change users get adds an entry under Unreleased in the same commit (CLAUDE.md 
 
 ## Unreleased
 
+## v0.6.0 · 2026-12-15
+
+Bursts shot upright, too
+竖拍的连拍也能制作
+
 ### Headline
 - Drag in a burst shot upright as any other: its photos stand upright on the page, and the clip comes out upright, 3:4 for a perched bird.
   竖拍的连拍和横拍一样直接拖入：网页上的照片自动转正，成片也是竖的，停栖的鸟默认 3:4。
